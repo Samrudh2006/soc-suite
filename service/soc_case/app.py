@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from uuid import UUID
 
 import httpx
@@ -19,7 +19,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from .engine import BadEmail, MAX_EMAIL, PHISHSCOPE_REVISION, run_phishscope
+from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .store import Cases
 
 STATIC = Path(__file__).parent / 'static'
@@ -70,6 +70,7 @@ def create_app():
             raise ValueError('Expected canonical HTTPS origins')
     db = Cases(os.environ['SOC_DATABASE_DSN'], password=os.environ.get('SOC_DATABASE_PASSWORD'))
     scan_slots = asyncio.Semaphore(1)
+    popular_path = str(Path(os.environ.get('SOC_BEACON_POPULAR_PATH', '/app/assets/popular-domains-top100k.csv')).resolve())
 
     @asynccontextmanager
     async def lifespan(app):
@@ -182,24 +183,40 @@ def create_app():
         members, rows = result
         return {'members': members, 'cases': rows[:50], 'has_more': len(rows) > 50}
 
-    @app.post('/api/workspaces/{workspace}/cases/phishscope', status_code=201)
-    async def submit(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
-        if request.headers.get('content-type', '').split(';')[0] not in {'message/rfc822', 'application/octet-stream'}:
-            raise HTTPException(415, 'Send raw .eml bytes as message/rfc822.')
+    @app.post('/api/workspaces/{workspace}/cases/{tool}', status_code=201)
+    async def submit(workspace: UUID, tool: str, request: Request, uid: UUID = Depends(actor)):
+        scanner = SCANNERS.get(tool)
+        if scanner is None:
+            raise HTTPException(404, 'Scanner not found.')
+        content_type = request.headers.get('content-type', '').split(';')[0].strip().lower()
+        if content_type not in scanner.content_types:
+            message = ('Send raw .eml bytes as message/rfc822.' if tool == 'phishscope'
+                       else f'Send the original {scanner.label} file as application/octet-stream.')
+            raise HTTPException(415, message)
+        log_format = request.query_params.get('format', 'auto') if tool == 'loghawk' else 'auto'
+        if log_format not in LOG_FORMATS:
+            raise HTTPException(422, 'Choose a supported LogHawk format.')
         if not any(w['id'] == workspace for w in await run_in_threadpool(db.workspaces, uid)):
             raise HTTPException(404, 'Workspace not found.')
         if scan_slots.locked():
             raise HTTPException(429, 'The scanner is busy. Try again in a moment.')
         async with scan_slots:
-            payload = await limited_body(request, MAX_EMAIL)
+            payload = await limited_body(request, scanner.limit)
             try:
-                result = await run_in_threadpool(run_phishscope, payload)
-            except BadEmail as exc:
+                result = await run_in_threadpool(run_scan, tool, payload, log_format, popular_path)
+            except BadScan as exc:
                 raise HTTPException(422, str(exc)) from exc
-            title = (result.get('email', {}).get('subject') or '(No subject)').replace('\x00', '').strip()[:200]
+            except (OSError, RuntimeError) as exc:
+                raise HTTPException(503, 'The scanner is temporarily unavailable.') from exc
+            if tool == 'phishscope':
+                title = (result.get('email', {}).get('subject') or '(No subject)').replace('\x00', '').strip()[:200]
+                title = title or '(No subject)'
+            else:
+                label = unquote(request.headers.get('x-upload-name', '')[:1200]).replace('\\', '/').rsplit('/',1)[-1]
+                label = ''.join(c for c in label if c.isprintable()).strip()[:170]
+                title = f'{scanner.label}: {label}' if label else f'{scanner.label} analysis'
             try:
-                row = await run_in_threadpool(db.add, uid, workspace, PHISHSCOPE_REVISION,
-                                               title or '(No subject)', result)
+                row = await run_in_threadpool(db.add, uid, workspace, tool, scanner.revision, title, result)
             except OverflowError as exc:
                 raise HTTPException(409, 'This workspace has reached its 150-case limit.') from exc
             if row is None:

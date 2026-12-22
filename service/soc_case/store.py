@@ -31,7 +31,13 @@ class Cases:
             members = db.execute('select user_id,name from soc.members where workspace_id=%s order by name,user_id',
                                  (workspace,)).fetchall()
             q = """select id,title,tool,status,assignee_id,created_at,updated_at,revision,
-                           findings->>'verdict' as verdict, findings->>'score' as score
+                           findings->>'verdict' as verdict, findings->>'score' as score,
+                           case tool when 'loghawk' then jsonb_build_object(
+                             'alerts',findings#>'{stats,alerts}', 'incidents',findings#>'{stats,incidents}',
+                             'events',findings#>'{stats,events}')
+                           when 'beaconhunter' then jsonb_build_object('packets',findings->'packets_parsed',
+                             'beacons',findings->'flagged_beacons','sessions',findings->'flagged_sessions',
+                             'dns',findings->'flagged_dns') end as tool_counts
                       from soc.cases where workspace_id = %s"""
             args = [workspace]
             if cursor:
@@ -40,7 +46,7 @@ class Cases:
             rows = db.execute(q + ' order by created_at desc,id desc limit 51', args).fetchall()
             return members, rows
 
-    def add(self, actor, workspace, revision, title, findings):
+    def add(self, actor, workspace, tool, revision, title, findings):
         with self.transaction(actor) as db:
             if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
                 return None
@@ -50,8 +56,8 @@ class Cases:
                           (workspace,)).fetchone()['n'] >= 150:
                 raise OverflowError
             return db.execute("""insert into soc.cases(workspace_id,created_by,tool,engine_revision,title,findings)
-                                  values (%s,%s,'phishscope',%s,%s,%s) returning id""",
-                              (workspace, actor, revision, title, Jsonb(findings))).fetchone()
+                                  values (%s,%s,%s,%s,%s,%s) returning id""",
+                              (workspace, actor, tool, revision, title, Jsonb(findings))).fetchone()
 
     def detail(self, actor, case_id):
         with self.transaction(actor) as db:

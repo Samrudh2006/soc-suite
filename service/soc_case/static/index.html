@@ -10,7 +10,7 @@
 <body>
   <header><div class="bar"><a class="brand" href="/">SOC SUITE <span>ANALYST WORKSPACE</span></a><button id="logout" type="button" hidden>Sign out</button></div></header>
   <main>
-    <div class="intro"><p class="eyebrow">INCIDENT TRIAGE</p><h1>Case Queue</h1><p>Analyze emails with PhishScope, keep the findings, and track the investigation.</p></div>
+    <div class="intro"><p class="eyebrow">INCIDENT TRIAGE</p><h1>Case Queue</h1><p>Analyze email, log files and packet captures. Keep the findings and track the investigation.</p></div>
     <p id="notice" role="status" aria-live="polite"></p>
     <section class="panel sign-in" id="signIn" aria-labelledby="signInHeading" hidden>
       <h2 id="signInHeading">Analyst sign-in</h2><p>Use an account provisioned for this workspace.</p>
@@ -21,8 +21,12 @@
     <div id="workspace" hidden>
       <section class="panel controls" aria-label="Workspace and upload">
         <div><label for="workspaceId">Workspace</label><select id="workspaceId"></select></div>
-        <form id="upload"><label for="emailFile">Analyze an email</label><div class="actionRow"><input type="file" id="emailFile" accept=".eml,message/rfc822" required><button class="primary" type="submit">Analyze &amp; save</button></div></form>
-        <p class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
+        <form id="upload">
+          <div class="scanOptions"><div><label for="scanner">Analyzer</label><select id="scanner"><option value="phishscope">PhishScope · Email</option><option value="loghawk">LogHawk · Logs</option><option value="beaconhunter">BeaconHunter · Packet capture</option></select></div>
+          <div id="logControls" hidden><label for="logFormat">Log format</label><select id="logFormat"><option value="auto">Detect format</option><option value="sshd">OpenSSH</option><option value="syslog">Syslog</option><option value="weblog">Access log</option><option value="httpraw">Raw HTTP log</option><option value="windows">Windows text/XML</option><option value="auditd">Linux auditd</option><option value="hdfs">HDFS CSV</option></select></div></div>
+          <label id="uploadLabel" for="emailFile">Analyze an email</label><div class="actionRow"><input type="file" id="emailFile" accept=".eml,message/rfc822" required><button class="primary" type="submit">Analyze &amp; save</button></div>
+        </form>
+        <p id="uploadHelp" class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
       </section>
       <div class="grid">
         <section class="panel queue" aria-labelledby="queueHeading"><h2 id="queueHeading">Cases</h2><div id="cases"></div><button type="button" id="older" hidden>Load older cases</button></section>
@@ -31,7 +35,7 @@
             <form id="editCase"><div><label for="status">Status</label><select id="status"><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></div>
               <div><label for="assignee">Assignee</label><select id="assignee"></select></div><button class="primary" type="submit">Save changes</button></form>
             <a id="ticket" class="download" download>Download ticket (JSON)</a>
-            <h3>Findings</h3><ul id="findings"></ul><details><summary>Full engine report</summary><pre id="report"></pre></details>
+            <h3>Findings</h3><ul id="findings"></ul><p id="findingNote" class="help" hidden></p><details><summary>Full engine report</summary><pre id="report"></pre></details>
             <h3>History</h3><ul id="history"></ul><p id="moreHistory" class="help" hidden>Showing the latest 500 changes.</p>
           </div>
         </section>

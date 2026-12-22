@@ -110,3 +110,64 @@ def test_case_workflow_and_isolation(system, sample):
     assert client.patch(case,headers={**other_auth,**origin},json={'revision':2,'status':'closed'}).status_code == 404
     assert client.post('/api/sign-out',headers=origin).status_code == 200
     assert client.get(case).status_code == 401
+
+
+@pytest.fixture(scope='module')
+def public_inputs():
+    keys = ('LOGHAWK_PUBLIC_FIXTURE','BEACONHUNTER_PUBLIC_FIXTURE','SOC_BEACON_POPULAR_PATH')
+    values = [os.getenv(k) for k in keys]
+    if not all(values):
+        pytest.skip('Set log/capture fixture paths and BeaconHunter pinned popularity CSV')
+    log, pcap, popular = (Path(p).resolve() for p in values)
+    return log.read_bytes(), pcap.read_bytes(), str(popular)
+
+
+def test_log_and_capture_match_upstream(public_inputs, tmp_path):
+    import json
+    from soc_case.engine import run_scan
+    log, pcap, popular = public_inputs
+    (tmp_path/'upload.log').write_bytes(log)
+    (tmp_path/'upload.pcap').write_bytes(pcap)
+    subprocess.run([sys.executable,'-m','loghawk.cli','triage','--input','upload.log',
+                    '--format','sshd','--out','run'], cwd=tmp_path, capture_output=True, check=True)
+    expected = json.loads((tmp_path/'run/run.json').read_text())
+    actual = run_scan('loghawk', log, 'auto', popular)
+    for report in (expected,actual):
+        report['stats'].pop('elapsed_seconds')
+    assert expected == actual
+    output = subprocess.check_output([sys.executable,'-m','beaconhunter','analyze','upload.pcap',
+                                     '--json','-','--min-score','45','--popular',popular], cwd=tmp_path)
+    expected = json.loads(output)
+    actual = run_scan('beaconhunter', pcap, 'auto', popular)
+    for report in (expected,actual):
+        report.pop('elapsed_s')
+    assert expected == actual
+
+
+def test_log_and_capture_queue_and_tickets(system, public_inputs):
+    from soc_case.engine import LOGHAWK_REVISION, BEACONHUNTER_REVISION
+    client,wid,_,b,_ = system
+    log, pcap, _ = public_inputs
+    origin = {'Origin':'https://service.example.test'}
+    headers = {**origin,'Content-Type':'application/octet-stream'}
+    assert client.post('/api/sign-in',headers=origin,json={'email':'qa@example.test','password':'test-password'}).status_code == 200
+    root = f'/api/workspaces/{wid}/cases'
+    assert client.post(root+'/loghawk',headers=headers,content=b'not a log').status_code == 422
+    assert client.post(root+'/loghawk?format=invalid',headers=headers,content=log).status_code == 422
+    assert client.post(root+'/beaconhunter',headers=headers,content=log).status_code == 422
+    assert client.post(root+'/unknown',headers=headers,content=pcap).status_code == 404
+    for tool,payload,revision in [('loghawk',log,LOGHAWK_REVISION),('beaconhunter',pcap,BEACONHUNTER_REVISION)]:
+        result=client.post(root+'/'+tool,headers={**headers,'X-Upload-Name':'test%20input'},content=payload)
+        assert result.status_code == 201, result.text
+        route='/api/cases/'+result.json()['id']
+        assert client.patch(route,headers=origin,json={'revision':1,'status':'in_review','assignee_id':str(b)}).json() == {'revision':2}
+        response = client.get(route+'/ticket')
+        assert response.status_code == 200
+        ticket = response.json()
+        assert ticket['case']['tool'] == tool and ticket['case']['engine_revision'] == revision
+        assert ticket['case']['status'] == 'in_review' and ticket['case']['assignee_id'] == str(b)
+        assert ticket['case']['title'].endswith(': test input')
+        assert [event['kind'] for event in ticket['history']] == ['updated','created']
+    queue = client.get(root).json()['cases']
+    assert {case['tool'] for case in queue} == {'loghawk','beaconhunter'}
+    assert all(case['tool_counts'] for case in queue)

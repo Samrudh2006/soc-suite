@@ -2,6 +2,42 @@
 const get = id => document.getElementById(id);
 const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 0, caseEpoch: 0 };
 const labels = { open: 'Open', in_review: 'In review', closed: 'Closed' };
+const scanners = {
+  phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
+    help: 'Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.'},
+  loghawk: {label: 'Analyze a log file', accept: '.log,.txt,.csv,.xml,text/plain', suffix: /\.(log|txt|csv|xml)$/i, limit: 2,
+    help: 'Upload one text log or XML export (up to 2 MiB). Choose the log format if it is known. The report stores alert evidence, which may include log excerpts; the original file is not saved.'},
+  beaconhunter: {label: 'Analyze a packet capture', accept: '.pcap,.pcapng,application/vnd.tcpdump.pcap', suffix: /\.(pcap|pcapng)$/i, limit: 8,
+    help: 'Upload one uncompressed .pcap or .pcapng (up to 8 MiB). Processed offline. The report may contain IPs, domains and capture warnings; the original capture is not saved.'},
+};
+function count(n, singular, plural = `${singular}s`) { return `${n} ${n === 1 ? singular : plural}`; }
+function caseResult(row) {
+  if (row.tool === 'loghawk') {
+    const c = row.tool_counts || row.findings.stats;
+    return `${count(c.alerts, 'alert')} · ${count(c.incidents, 'incident')} · ${count(c.events, 'event')}`;
+  }
+  if (row.tool === 'beaconhunter') {
+    const f = row.findings;
+    const c = row.tool_counts || {beacons:f.flagged_beacons, sessions:f.flagged_sessions, dns:f.flagged_dns, packets:f.packets_parsed};
+    return `${count(c.beacons, 'flagged beacon')} · ${count(c.sessions, 'flagged session')} · ${count(c.dns, 'flagged DNS finding')} · ${count(c.packets, 'parsed packet')}`;
+  }
+  const f = row.findings || row;
+  return `${f.verdict} · ${f.score}/100`;
+}
+function describeFindings(row) {
+  const report = row.findings;
+  if (row.tool === 'loghawk') return [
+    ...report.incidents.map(i => `Incident ${i.incident_id}: ${i.title} (${i.priority}, risk ${i.risk})`),
+    ...report.alerts.map(a => `Alert ${a.alert_id}: ${a.title} (${a.severity}, risk ${a.risk})`),
+  ];
+  if (row.tool === 'beaconhunter') return [
+    ...report.capture_warnings.map(warning => `Capture warning: ${warning}`),
+    ...report.dns_tunnels.map(item => `DNS candidate: ${item.domain} from ${item.client} · score ${item.score}`),
+    ...report.beacons.map(item => `Beacon candidate: ${item.client} → ${item.server}:${item.server_port} · score ${item.score}`),
+    ...report.sessions.map(item => `Session candidate: ${item.client} → ${item.server}:${item.server_port} · score ${item.score}`),
+  ];
+  return report.findings.map(item => `${item.code}: ${item.note} (${item.points} points)`);
+}
 const name = id => state.members.find(person => person.user_id === id)?.name || (id ? 'Former member' : 'Unassigned');
 const date = timestamp => new Date(timestamp).toLocaleString();
 function element(tag, text, klass) {
@@ -39,12 +75,12 @@ function options(select, entries) {
 function caseList(rows, append) {
   const node = get('cases');
   if (!append) node.replaceChildren();
-  if (!rows.length && !append) node.append(element('p', 'No cases yet. Upload an .eml to open the first one.', 'help'));
+  if (!rows.length && !append) node.append(element('p', 'No cases yet. Choose an analyzer and upload a file to open the first one.', 'help'));
   for (const row of rows) {
     const button = element('button', '', 'caseRow');
     button.type = 'button';
     const title = element('strong', row.title);
-    const status = element('span', `${labels[row.status]} · ${row.verdict} · ${row.score}/100`, 'badge');
+    const status = element('span', `${labels[row.status]} · ${caseResult(row)}`, 'badge');
     const detail = element('span', `${name(row.assignee_id)} · ${date(row.created_at)}`, 'caseMeta');
     button.append(title, status, detail);
     button.dataset.caseId = row.id;
@@ -91,14 +127,18 @@ async function openCase(id, focus = false) {
   for (const button of document.querySelectorAll('[data-case-id]')) button.setAttribute('aria-current', button.dataset.caseId === id ? 'true' : 'false');
   get('emptyDetail').hidden = true;
   get('caseDetail').hidden = false;
-  get('caseSummary').replaceChildren(element('p', `${row.title} · ${row.findings.verdict} (${row.findings.score}/100)`, 'summary'),
-    element('p', row.findings.action, 'help'));
+  const summary = row.tool === 'phishscope' ? [element('p', `${row.title} · ${row.findings.verdict} (${row.findings.score}/100)`, 'summary'),
+    element('p', row.findings.action, 'help')] : [element('p', row.title, 'summary'), element('p', caseResult(row), 'badge')];
+  get('caseSummary').replaceChildren(...summary);
   get('status').value = row.status;
   options(get('assignee'), [['', 'Unassigned'], ...state.members.map(person => [person.user_id, person.name])]);
   get('assignee').value = row.assignee_id || '';
   get('ticket').href = `/api/cases/${id}/ticket`;
-  const items = row.findings.findings;
-  get('findings').replaceChildren(...(items.length ? items.map(item => element('li', `${item.code}: ${item.note} (${item.points} points)`)) : [element('li', 'No findings returned.') ]));
+  const items = describeFindings(row);
+  const shown = row.tool === 'phishscope' ? items : items.slice(0, 25);
+  get('findings').replaceChildren(...(shown.length ? shown.map(item => element('li', item)) : [element('li', 'No findings returned.')]));
+  get('findingNote').hidden = items.length <= shown.length;
+  get('findingNote').textContent = 'Showing the first 25 items. See the full engine report for the rest.';
   get('report').textContent = JSON.stringify(row.findings, null, 2);
   get('history').replaceChildren(...data.history.map(event => element('li', `${date(event.happened_at)} · ${changeText(event)}`)));
   get('moreHistory').hidden = !data.more_history;
@@ -136,15 +176,30 @@ get('older').addEventListener('click', async () => {
   try { await loadQueue(true); } catch (err) { notice(err.message, true); }
   finally { get('older').disabled = false; }
 });
+get('scanner').addEventListener('change', () => {
+  const tool = get('scanner').value;
+  const config = scanners[tool];
+  get('emailFile').value = '';
+  get('emailFile').accept = config.accept;
+  get('uploadLabel').textContent = config.label;
+  get('uploadHelp').textContent = config.help;
+  get('logControls').hidden = tool !== 'loghawk';
+});
 get('upload').addEventListener('submit', event => {
   event.preventDefault();
   submit(event.currentTarget, async () => {
     const wid = state.wid;
+    const tool = get('scanner').value;
+    const config = scanners[tool];
     const file = get('emailFile').files[0];
-    if (!file?.name.toLowerCase().endsWith('.eml')) throw new Error('Choose an .eml file.');
-    if (file.size > 1048576) throw new Error('Choose an .eml under 1 MiB.');
-    notice('Analyzing email…');
-    const row = await request(`/api/workspaces/${wid}/cases/phishscope`, {method: 'POST', headers: {'Content-Type': 'message/rfc822'}, body: file});
+    if (!file || !config.suffix.test(file.name)) throw new Error(`Choose a supported file for this analyzer (${config.accept.split(',').filter(s => s.startsWith('.')).join(', ')}).`);
+    if (file.size > config.limit * 1024 * 1024) throw new Error(`Choose a file up to ${config.limit} MiB.`);
+    notice(tool === 'phishscope' ? 'Analyzing email…' : 'Analyzing file…');
+    const route = `/api/workspaces/${wid}/cases/${tool}`;
+    const query = tool === 'loghawk' ? '?' + new URLSearchParams({format:get('logFormat').value}) : '';
+    const headers = tool === 'phishscope' ? {'Content-Type':'message/rfc822'} :
+      {'Content-Type':'application/octet-stream', 'X-Upload-Name':encodeURIComponent(file.name)};
+    const row = await request(route + query, {method:'POST', headers, body:file});
     get('emailFile').value = '';
     notice('Case saved.');
     if (wid === state.wid) { await loadQueue(); await openCase(row.id, true); }
