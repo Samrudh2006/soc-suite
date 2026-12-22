@@ -347,18 +347,16 @@
                 <div class="k">precision on 61,065 labelled web requests</div>
               </div>
               <div class="stat">
-                <div class="v">0</div>
-                <div class="k">false positives on 36,000 normal requests</div>
+                <div class="v">0.660</div>
+                <div class="k">F1 on 1,561 HDFS test blocks</div>
               </div>
               <div class="stat">
-                <div class="v">11/11</div>
-                <div class="k">ATT&amp;CK techniques covered in 12 capture scenarios</div>
+                <div class="v">12/12</div>
+                <div class="k">evaluable ATT&amp;CK scenarios detected (13 total)</div>
               </div>
             </div>
             <p class="card-note">
-              38 rules, six parsers. Recall 0.252 on the full attack set and 0.512 on attacks that
-              carry a payload; parameter tampering is in the set and cannot be separated without
-              application context.
+              46 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK: 13 scenarios, 12 evaluable, 25,921 events, 65 alerts.
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>Windows precision is unmeasured: the ATT&amp;CK
@@ -399,8 +397,7 @@
               </div>
             </div>
             <p class="card-note">
-              18 captures, 1.80 M packets, 491 k flows. 13 true positives against 3 false positives;
-              the two missed endpoints poll on no fixed cadence.
+              18 captures, 1.80 M packets, 491 k flows. 13 TP, 3 FP, 5 FN across 18 labelled endpoints; 12 of 14 malware captures detected.
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>JA3 is fragile: Chrome permutes extension order, so a
@@ -428,25 +425,24 @@
             </p>
             <div class="stats">
               <div class="stat">
-                <div class="v">0.943</div>
+                <div class="v">0.941</div>
                 <div class="k">precision on 4,925 held-out test messages</div>
               </div>
               <div class="stat">
-                <div class="v">0.872</div>
+                <div class="v">0.887</div>
                 <div class="k">recall</div>
               </div>
               <div class="stat">
-                <div class="v">0.906</div>
+                <div class="v">0.913</div>
                 <div class="k">F1</div>
               </div>
             </div>
             <p class="card-note">
-              ROC AUC 0.964, ham false-positive rate 3.35%. Corpus 16,205 real messages: 11,280 dev,
-              4,925 test, split so campaign variants cannot straddle the line.
+              ROC AUC 0.963, ham false-positive rate 3.19%. Corpus 16,205 real messages: 11,280 dev, 4,925 test, split so campaign variants stay together.
             </p>
             <p class="card-note limit">
-              <span class="tagline">Limit</span>Cross-corpus it drops: F1 0.392 phishing_pot to
-              Nazario, 0.202 the other way. The weights are tuned for modern mail.
+              <span class="tagline">Limit</span>
+               Cross-corpus it drops: F1 0.437 phishing_pot to Nazario, 0.166 the other way. The weights are tuned for modern mail.
             </p>
           </div>
           <div class="card-actions">
