@@ -85,7 +85,7 @@ Limits:
 - It does not fetch links or sandbox attachments; nothing in a message is opened, resolved or detonated.
 - It does not verify DKIM signatures cryptographically; it recomputes the body hash and checks alignment, and reads the receiver's Authentication-Results as authoritative.
 - It is not a spam filter and not a mail gateway: it is a triage layer for a human or a queue.
-- The published technical report PDF is the 911974a snapshot: precision 0.9590, recall 0.9445, F1 0.9517, ham false positives 1.83%. The current main figures above come from a later rule change (commit 5ec3e01, 23 Dec 2026).
+- The technical report PDF is generated from this same commit, so its figures match the ones above.
 
 Links:
 
