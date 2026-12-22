@@ -356,7 +356,7 @@
               </div>
             </div>
             <p class="card-note">
-              46 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK: 13 scenarios, 12 evaluable, 25,921 events, 65 alerts.
+              46 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK: 13 scenarios, 12 evaluable, 25,921 events, 50 alerts (1.9 per 1,000, down from 2.5). Windows benign run: 29 alerts on 1,026,289 parsed events (0.03 per 1,000).
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>Windows precision is unmeasured: the ATT&amp;CK
@@ -429,20 +429,20 @@
             </p>
             <div class="stats">
               <div class="stat">
-                <div class="v">0.961</div>
-                <div class="k">precision on 4,925 held-out test messages</div>
+                <div class="v">0.959</div>
+                <div class="k">precision on 5,116 held-out test messages</div>
               </div>
               <div class="stat">
-                <div class="v">0.905</div>
+                <div class="v">0.945</div>
                 <div class="k">recall</div>
               </div>
               <div class="stat">
-                <div class="v">0.932</div>
+                <div class="v">0.952</div>
                 <div class="k">F1</div>
               </div>
             </div>
             <p class="card-note">
-              ROC AUC 0.975, ham false-positive rate 3.27%, hard-ham false-positive rate 42.9%. Corpus 16,205 real messages: 11,280 dev, 4,925 test, split so campaign variants stay together.
+              ROC AUC 0.986, ham false-positive rate 1.83%, hard-ham false-positive rate 8.57%. Refit on 11,670 dev rows; 5,116 held-out messages across five source groups, grouped by sender domain and subject prefix, which reduces overlap but is not a campaign split.
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>
