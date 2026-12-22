@@ -20,6 +20,7 @@ from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
+from .query import MAX_QUERY, QueryError, parse_query
 from .store import Cases
 
 STATIC = Path(__file__).parent / 'static'
@@ -29,6 +30,10 @@ COOKIE = '__Host-soc_session'
 class Login(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=256)
+
+
+class SearchInput(BaseModel):
+    query: str = Field(default='', max_length=MAX_QUERY)
 
 
 class Change(BaseModel):
@@ -182,6 +187,18 @@ def create_app():
             raise HTTPException(404, 'Workspace not found.')
         members, rows = result
         return {'members': members, 'cases': rows[:50], 'has_more': len(rows) > 50}
+
+    @app.post('/api/workspaces/{workspace}/search')
+    async def search(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, SearchInput)
+        try:
+            query = parse_query(form.query)
+        except QueryError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        result = await run_in_threadpool(db.search, uid, workspace, query)
+        if result is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return result
 
     @app.post('/api/workspaces/{workspace}/cases/{tool}', status_code=201)
     async def submit(workspace: UUID, tool: str, request: Request, uid: UUID = Depends(actor)):

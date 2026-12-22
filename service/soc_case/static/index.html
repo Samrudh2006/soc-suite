@@ -18,7 +18,8 @@
         <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="256" required>
         <button class="primary" type="submit">Sign in</button></form>
     </section>
-    <div id="workspace" hidden>
+    <div id="workspace" hidden data-view="queue">
+      <nav class="views" aria-label="Workspace views"><button id="queueViewButton" type="button" aria-controls="caseQueue" aria-pressed="true">Case queue</button><button id="searchViewButton" type="button" aria-controls="queryView" aria-pressed="false">Query console</button></nav>
       <section class="panel controls" aria-label="Workspace and upload">
         <div><label for="workspaceId">Workspace</label><select id="workspaceId"></select></div>
         <form id="upload">
@@ -28,7 +29,7 @@
         </form>
         <p id="uploadHelp" class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
       </section>
-      <div class="grid">
+      <div class="grid" id="caseQueue">
         <section class="panel queue" aria-labelledby="queueHeading"><h2 id="queueHeading">Cases</h2><div id="cases"></div><button type="button" id="older" hidden>Load older cases</button></section>
         <section class="panel detail" aria-labelledby="caseHeading"><h2 id="caseHeading" tabindex="-1">Case detail</h2><p id="emptyDetail">Select a case to see its findings and history.</p>
           <div id="caseDetail" hidden><div id="caseSummary"></div>
@@ -40,6 +41,33 @@
           </div>
         </section>
       </div>
+      <section class="panel queryView" id="queryView" aria-labelledby="queryHeading" hidden>
+        <h2 id="queryHeading">Query console</h2>
+        <form id="queryForm">
+          <label for="queryText">Search saved cases and findings</label>
+          <textarea id="queryText" rows="2" maxlength="1024" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="queryIntro"></textarea>
+          <p class="help" id="queryIntro">Use field:value, quotes, AND/OR/NOT, or a stats pipe. A blank query shows all indexed rows in this workspace.</p>
+          <button class="primary" type="submit">Run query</button>
+        </form>
+        <details class="syntax">
+          <summary>Syntax, searchable fields and limits</summary>
+          <p>Search is case-insensitive. Quote phrases or values with spaces, such as <code>text:&quot;failed password&quot;</code>. Bare terms search across the fields below. Adjacent terms are AND. NOT binds first, then AND, then OR. Use parentheses to change the order. <code>*</code> matches any sequence; <code>?</code> matches one character. Structured values match whole fields; bare terms, title and text match within a field. Inside quotes, escape a quote with <code>\&quot;</code> and a backslash with <code>\\</code>.</p>
+          <p>Use <code>| stats count by rule</code>, <code>host</code> or <code>technique</code> after a filter. Counts are rows, not unique cases. A row with multiple hosts or techniques may count in more than one group. Rows missing the group field do not count in a group.</p>
+          <dl class="fieldList">
+            <dt>Case fields</dt><dd><code>case</code> (ID), <code>title</code>, <code>tool</code>, <code>status</code>, <code>assignee</code> (name or ID), <code>kind</code></dd>
+            <dt>Finding fields</dt><dd><code>rule</code>, <code>host</code>, <code>src</code>, <code>dst</code>, <code>domain</code>, <code>technique</code>, <code>severity</code>, <code>score</code>, <code>verdict</code>, <code>category</code>, <code>entity</code>, <code>text</code></dd>
+          </dl>
+          <p>ATT&amp;CK techniques are taken from LogHawk alerts and incidents only. PhishScope rule values are finding codes, and its host is the sender domain. BeaconHunter rule values identify its detector type: <code>beacon</code>, <code>session</code>, or <code>dns_tunnel</code>. Fields absent in the original report do not match. NOT applies to individual rows, not the entire case.</p>
+          <p>Search covers one case row plus up to 500 findings per case and returns up to 100 rows or groups. The full report remains in the case. No raw log, packet or email search, time ranges, numerical comparisons, arbitrary SQL, or multi-stage pipelines.</p>
+        </details>
+        <p class="queryExamples" aria-label="Example queries">
+          <button type="button" data-query="tool:loghawk AND kind:alert | stats count by rule">Alert counts by rule</button>
+          <button type="button" data-query="tool:beaconhunter AND domain:*.sea">BeaconHunter domain wildcard</button>
+          <button type="button" data-query="kind:alert AND technique:T1110* | stats count by technique">ATT&amp;CK counts</button>
+        </p>
+        <p id="queryCount" class="help" role="status"></p>
+        <div id="queryResult" class="tableScroll" tabindex="0" role="region" aria-label="Query results" hidden></div>
+      </section>
     </div>
   </main>
 </body>

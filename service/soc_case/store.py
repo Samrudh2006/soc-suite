@@ -7,6 +7,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
+from .query import search_sql
+
 
 class Cases:
     def __init__(self, dsn, **kwargs):
@@ -45,6 +47,13 @@ class Cases:
                 args.extend(cursor)
             rows = db.execute(q + ' order by created_at desc,id desc limit 51', args).fetchall()
             return members, rows
+
+    def search(self, actor, workspace, query):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            statement, parameters = search_sql(workspace, query)
+            return db.execute(statement, parameters).fetchone()['result']
 
     def add(self, actor, workspace, tool, revision, title, findings):
         with self.transaction(actor) as db:

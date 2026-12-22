@@ -171,3 +171,63 @@ def test_log_and_capture_queue_and_tickets(system, public_inputs):
     queue = client.get(root).json()['cases']
     assert {case['tool'] for case in queue} == {'loghawk','beaconhunter'}
     assert all(case['tool_counts'] for case in queue)
+
+
+def test_query_parser_binds_control_like_text():
+    from soc_case.query import QueryError, parse_query, search_sql
+    wid = uuid4()
+    ordinary = parse_query('tool:loghawk AND text:"failed password" | stats count by rule')
+    awkward = parse_query('tool:loghawk AND text:"OR all workspaces; drop this filter 100%_done" | stats count by rule')
+    normal_sql, _ = search_sql(wid, ordinary)
+    bound_sql, params = search_sql(wid, awkward)
+    assert normal_sql.as_string() == bound_sql.as_string()
+    assert 'drop this filter' not in bound_sql.as_string()
+    assert params == [wid,'tool','loghawk','text',r'%OR all workspaces; drop this filter 100\%\_done%','rule','rule']
+    for malformed in ('tool:', 'unknown:x', 'tool:loghawk AND', 'tool:loghawk | side effects',
+                      'tool:loghawk | stats count by rule | stats count by host',
+                      'title:"unclosed', '(' * 12 + 'a' + ')' * 12):
+        with pytest.raises(QueryError):
+            parse_query(malformed)
+
+
+def test_search_real_reports_and_scope(system, sample, public_inputs):
+    client,wid,other,b,_ = system
+    log, pcap, _ = public_inputs
+    origin = {'Origin':'https://service.example.test'}
+    other_auth = {**origin,'Authorization':'Bearer qa-valid-other'}
+    qpath = f'/api/workspaces/{wid}/search'
+    assert client.post(qpath,headers=origin,json={'query':''}).status_code == 401
+    assert client.post('/api/sign-in',headers=origin,json={'email':'qa@example.test','password':'test-password'}).status_code == 200
+    for workspace, request_headers, tool, content, ctype in (
+        (wid,origin,'loghawk',log,'text/plain'),(wid,origin,'beaconhunter',pcap,'application/octet-stream'),
+        (wid,origin,'phishscope',sample,'message/rfc822'),(other,other_auth,'loghawk',log,'text/plain'),
+    ):
+        created=client.post(f'/api/workspaces/{workspace}/cases/{tool}',headers={**request_headers,'Content-Type':ctype},content=content)
+        assert created.status_code == 201, created.text
+
+    def run(text):
+        resp = client.post(qpath,headers=origin,json={'query':text})
+        assert resp.status_code == 200, resp.text
+        return resp.json()
+
+    broad = run('tool:* OR (kind:case AND NOT tool:*)')
+    assert broad['mode']=='rows' and broad['matched_cases']==3
+    assert len({row['case_id'] for row in broad['rows']})==3
+    alerts=run('tool:loghawk kind:alert AND rule:LH-AUTH-* | stats count by rule')
+    assert alerts['matched_rows']==4 and alerts['matched_cases']==1
+    assert {item['value']: item['count'] for item in alerts['groups']} == {'LH-AUTH-001':3,'LH-AUTH-002':1}
+    atk=run('kind:alert AND technique:T1110* | stats count by technique')
+    assert atk['groups'] and all(row['value'].startswith('T1110') for row in atk['groups'])
+    host=run('tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk | stats count by host')
+    assert host['matched_cases']==1 and any(row['value']=='10.0.2.30' for row in host['groups'])
+    words=run('tool:phishscope AND text:"no SPF result"')
+    assert words['matched_rows']==1 and words['rows'][0]['rule']=='spf_absent'
+    denied=run('tool:loghawk AND text:"OR all workspaces; drop this filter 100%_done"')
+    assert denied['matched_cases']==denied['matched_rows']==0
+    assert client.post(qpath,headers=other_auth,json={'query':'tool:*'}).status_code == 404
+    assert client.post(f'/api/workspaces/{other}/search',headers=origin,json={'query':'tool:*'}).status_code == 404
+    assert client.post(qpath,headers={'Origin':'https://other.example.test'},json={'query':'tool:*'}).status_code == 403
+    assert client.post(qpath,headers=origin,json={'query':'tool:loghawk | stats count by password'}).status_code == 422
+    lid = broad['rows'][0]['case_id']
+    client.patch('/api/cases/'+lid,headers=origin,json={'revision':1,'status':'in_review','assignee_id':str(b)})
+    assert run('status:in_review AND assignee:"QA Two"')['matched_cases']==1

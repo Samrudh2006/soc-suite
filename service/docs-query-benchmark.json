@@ -1,0 +1,91 @@
+{
+  "environment": "Local PostgreSQL 17.12; warm pooled application-to-DB calls; no HTTP, auth or remote network",
+  "workload": "50 copies per public analyzer report, 3 unique input files; not a diverse or worst-case dataset",
+  "timing": "min_ms/median_ms/p95_ms are application wall time on a shared 1-vCPU sandbox; server_* is PostgreSQL Execution Time from EXPLAIN ANALYZE",
+  "cases": 150,
+  "indexed_rows": 700,
+  "omitted_rows": 0,
+  "iterations_per_query": 30,
+  "supported_fields": 18,
+  "populated_fields": [
+    "assignee",
+    "case",
+    "category",
+    "domain",
+    "entity",
+    "host",
+    "kind",
+    "rule",
+    "score",
+    "severity",
+    "src",
+    "status",
+    "technique",
+    "text",
+    "title",
+    "tool",
+    "verdict"
+  ],
+  "queries": [
+    {
+      "name": "phrase",
+      "query": "tool:phishscope AND text:\"no SPF result\"",
+      "matched_rows": 50,
+      "matched_cases": 50,
+      "groups": null,
+      "min_ms": 29.09,
+      "median_ms": 29.96,
+      "p95_ms": 30.7,
+      "server_min_ms": 28.4,
+      "server_median_ms": 28.4
+    },
+    {
+      "name": "wildcard_boolean",
+      "query": "tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk",
+      "matched_rows": 50,
+      "matched_cases": 50,
+      "groups": null,
+      "min_ms": 28.34,
+      "median_ms": 29.54,
+      "p95_ms": 30.78,
+      "server_min_ms": 27.6,
+      "server_median_ms": 28.3
+    },
+    {
+      "name": "by_rule",
+      "query": "tool:loghawk AND kind:alert | stats count by rule",
+      "matched_rows": 200,
+      "matched_cases": 50,
+      "groups": 2,
+      "min_ms": 29.04,
+      "median_ms": 31.21,
+      "p95_ms": 42.66,
+      "server_min_ms": 28.6,
+      "server_median_ms": 28.8
+    },
+    {
+      "name": "by_host",
+      "query": "tool:beaconhunter AND domain:*.sea | stats count by host",
+      "matched_rows": 50,
+      "matched_cases": 50,
+      "groups": 1,
+      "min_ms": 27.28,
+      "median_ms": 28.55,
+      "p95_ms": 32.62,
+      "server_min_ms": 27.8,
+      "server_median_ms": 29.2
+    },
+    {
+      "name": "by_technique",
+      "query": "kind:alert AND technique:T1110* | stats count by technique",
+      "matched_rows": 150,
+      "matched_cases": 50,
+      "groups": 1,
+      "min_ms": 27.84,
+      "median_ms": 29.04,
+      "p95_ms": 30.72,
+      "server_min_ms": 28.2,
+      "server_median_ms": 28.5
+    }
+  ]
+}

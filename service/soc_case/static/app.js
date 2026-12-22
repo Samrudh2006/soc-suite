@@ -1,6 +1,6 @@
 'use strict';
 const get = id => document.getElementById(id);
-const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 0, caseEpoch: 0 };
+const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 0, caseEpoch: 0, searchEpoch: 0 };
 const labels = { open: 'Open', in_review: 'In review', closed: 'Closed' };
 const scanners = {
   phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
@@ -48,6 +48,8 @@ function element(tag, text, klass) {
 }
 function signedOut() {
   state.wid = null; state.queueEpoch++; state.caseEpoch++; state.active = null;
+  resetQuery();
+  showView('queue');
   for (const id of ['cases', 'caseSummary', 'findings', 'history', 'report', 'workspaceId', 'assignee']) get(id).replaceChildren();
   get('workspace').hidden = get('caseDetail').hidden = get('logout').hidden = true;
   get('signIn').hidden = get('emptyDetail').hidden = false;
@@ -166,6 +168,7 @@ get('logout').addEventListener('click', async () => {
 });
 get('workspaceId').addEventListener('change', event => {
   state.wid = event.target.value; state.active = null; state.caseEpoch++;
+  resetQuery();
   get('cases').replaceChildren(); get('older').hidden = true;
   get('caseDetail').hidden = true; get('emptyDetail').hidden = false;
   notice('');
@@ -216,6 +219,86 @@ get('editCase').addEventListener('submit', event => {
       await loadQueue();
       if (state.active?.id === row.id) await openCase(row.id);
     }
+  });
+});
+function resetQuery() {
+  state.searchEpoch++;
+  get('queryText').value = '';
+  get('queryCount').textContent = '';
+  get('queryResult').replaceChildren();
+  get('queryResult').hidden = true;
+}
+function showView(view) {
+  const search = view === 'search';
+  get('workspace').dataset.view = view;
+  get('caseQueue').hidden = search;
+  get('queryView').hidden = !search;
+  get('upload').hidden = search;
+  get('uploadHelp').hidden = search;
+  get('queueViewButton').setAttribute('aria-pressed', String(!search));
+  get('searchViewButton').setAttribute('aria-pressed', String(search));
+}
+function renderSearch(result) {
+  const groups = result.mode === 'groups';
+  const rows = groups ? result.groups : result.rows;
+  const total = groups ? result.group_count : result.matched_rows;
+  let summary = `${count(result.matched_rows, 'matching row')} in ${count(result.matched_cases, 'case')}.`;
+  if (groups) summary += ` ${count(result.group_count, 'group')}.`;
+  if (rows.length < total) summary += ` Showing the first ${rows.length}.`;
+  if (result.partial_cases) summary += ` Index limit omitted ${count(result.omitted_rows, 'finding')} across ${count(result.partial_cases, 'case')}.`;
+  get('queryCount').textContent = summary;
+  const output = get('queryResult');
+  output.replaceChildren();
+  output.hidden = !rows.length;
+  if (!rows.length) return;
+  const table = element('table', '', 'queryTable');
+  table.setAttribute('aria-label', groups ? 'Grouped results' : 'Matching records');
+  const thead = document.createElement('thead');
+  const header = document.createElement('tr');
+  for (const heading of groups ? [result.field, 'Count'] : ['Case', 'Tool / row', 'Status', 'Rule', 'Hosts', 'ATT&CK', 'Finding']) {
+    const th = element('th', heading); th.scope = 'col'; header.append(th);
+  }
+  thead.append(header);
+  table.append(thead);
+  const tbody = document.createElement('tbody');
+  for (const row of rows) {
+    const tr = document.createElement('tr');
+    if (groups) {
+      tr.append(element('td', row.value), element('td', String(row.count), 'numeric'));
+    } else {
+      const cell = document.createElement('td');
+      const link = element('button', row.title, 'openCase'); link.type = 'button';
+      link.addEventListener('click', () => {
+        showView('queue');
+        openCase(row.case_id, true).catch(err => notice(err.message,true));
+      });
+      cell.append(link); tr.append(cell);
+      const kind = row.kind.replaceAll('_',' ');
+      for (const raw of [`${row.tool} / ${kind}`,labels[row.status],row.rule,row.hosts.join(', '),row.techniques.join(', '),row.preview]) {
+        tr.append(element('td', raw || 'Not reported'));
+      }
+    }
+    tbody.append(tr);
+  }
+  table.append(tbody);
+  output.append(table);
+}
+get('queueViewButton').addEventListener('click', () => showView('queue'));
+get('searchViewButton').addEventListener('click', () => showView('search'));
+for (const button of document.querySelectorAll('[data-query]')) {
+  button.addEventListener('click', () => { get('queryText').value = button.dataset.query; get('queryText').focus(); });
+}
+get('queryForm').addEventListener('submit', event => {
+  event.preventDefault();
+  submit(event.currentTarget, async () => {
+    if (!state.wid) return;
+    const epoch = ++state.searchEpoch;
+    const workspace = state.wid;
+    get('queryCount').textContent = '';
+    get('queryResult').replaceChildren();
+    get('queryResult').hidden = true;
+    const data = await request(`/api/workspaces/${workspace}/search`, json('POST', {query:get('queryText').value}));
+    if (epoch === state.searchEpoch && workspace === state.wid) renderSearch(data);
   });
 });
 loadWorkspaces().catch(err => { if (!get('signIn').hidden) return; notice(err.message, true); });
