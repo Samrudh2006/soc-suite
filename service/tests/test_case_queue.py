@@ -231,3 +231,24 @@ def test_search_real_reports_and_scope(system, sample, public_inputs):
     lid = broad['rows'][0]['case_id']
     client.patch('/api/cases/'+lid,headers=origin,json={'revision':1,'status':'in_review','assignee_id':str(b)})
     assert run('status:in_review AND assignee:"QA Two"')['matched_cases']==1
+
+
+def test_rate_limit_and_structured_errors(system, monkeypatch):
+    from soc_case.app import RateLimits
+    limits = RateLimits('search=3:60,sign-in=2:60')
+    assert limits.rules['search'] == (3, 60) and limits.rules['upload'] == (8, 60)
+    now = 100.0
+    assert [limits.allow('1.2.3.4', 'search', now) for _ in range(3)] == [True, True, True]
+    assert limits.allow('1.2.3.4', 'search', now) is False
+    assert limits.allow('5.6.7.8', 'search', now) is True
+    assert limits.allow('1.2.3.4', 'search', now + 61) is True
+    client, *_ = system
+    client.app.state.limits = RateLimits('sign-in=2:60,search=3:60')
+    origin = {'Origin':'https://service.example.test'}
+    for _ in range(2):
+        assert client.post('/api/sign-in', headers=origin, json={'email':'qa@example.test','password':'test-password'}).status_code == 200
+    limited = client.post('/api/sign-in', headers=origin, json={'email':'qa@example.test','password':'test-password'})
+    assert limited.status_code == 429 and limited.headers['retry-after'] == '60'
+    assert limited.json() == {'detail': 'Too many requests. Try again shortly.'}
+    timed = client.get('/api/workspaces', headers={'Authorization':'Bearer qa-valid-a'})
+    assert timed.status_code == 200 and timed.headers['server-timing'].startswith('app;dur=')

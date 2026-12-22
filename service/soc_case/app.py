@@ -3,6 +3,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -34,6 +36,60 @@ class Login(BaseModel):
 
 class SearchInput(BaseModel):
     query: str = Field(default='', max_length=MAX_QUERY)
+
+
+class Bucket:
+    """Sliding-window request counter for one client and route class."""
+
+    def __init__(self, limit, window):
+        self.limit, self.window = limit, window
+        self.hits = deque()
+
+    def take(self, now):
+        while self.hits and now - self.hits[0] > self.window:
+            self.hits.popleft()
+        if len(self.hits) >= self.limit:
+            return False
+        self.hits.append(now)
+        return True
+
+
+class RateLimits:
+    """Per-instance limits. A restart or a second instance resets them."""
+
+    RULES = {'sign-in': (10, 60), 'search': (40, 60), 'upload': (8, 60), 'read': (240, 60)}
+    MAX_CLIENTS = 4000
+
+    def __init__(self, rules=None):
+        self.rules = dict(self.RULES)
+        for item in (rules or os.environ.get('SOC_RATE_LIMITS', '')).split(','):
+            if '=' in item:
+                kind, _, spec = item.partition('=')
+                limit, _, window = spec.partition(':')
+                if kind.strip() in self.rules and limit.strip().isdigit():
+                    self.rules[kind.strip()] = (int(limit), int(window or 60))
+        self.buckets = {}
+
+    def allow(self, client, kind, now):
+        if len(self.buckets) > self.MAX_CLIENTS:
+            self.buckets = {k: v for k, v in self.buckets.items()
+                            if v.hits and now - v.hits[-1] < v.window}
+            if len(self.buckets) > self.MAX_CLIENTS:
+                self.buckets.clear()
+        bucket = self.buckets.get((client, kind))
+        if bucket is None:
+            bucket = self.buckets[(client, kind)] = Bucket(*self.rules[kind])
+        return bucket.take(now)
+
+
+def route_kind(method, path):
+    if path == '/api/sign-in':
+        return 'sign-in'
+    if path.endswith('/search'):
+        return 'search'
+    if method == 'POST' and '/cases/' in path:
+        return 'upload'
+    return 'read'
 
 
 class Change(BaseModel):
@@ -88,10 +144,23 @@ def create_app():
         db.pool.close()
 
     app = FastAPI(title='SOC Case Queue', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app.state.limits = RateLimits()
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(request, exc):
+        # A structured body and no traceback: the client sees a stable shape.
+        return JSONResponse({'detail': 'The request could not be completed.'}, status_code=500)
 
     @app.middleware('http')
     async def security(request, next_handler):
-        if request.method in {'POST', 'PATCH', 'DELETE', 'PUT'} and request.headers.get('origin') != origin:
+        started = time.perf_counter()
+        client = (request.headers.get('x-forwarded-for', '').split(',')[0].strip()
+                  or (request.client.host if request.client else 'unknown'))
+        limits = request.app.state.limits
+        if not limits.allow(client, route_kind(request.method, request.url.path), time.monotonic()):
+            response = JSONResponse({'detail': 'Too many requests. Try again shortly.'}, status_code=429,
+                                    headers={'Retry-After': '60'})
+        elif request.method in {'POST', 'PATCH', 'DELETE', 'PUT'} and request.headers.get('origin') != origin:
             response = JSONResponse({'detail': 'Request origin is not allowed.'}, status_code=403)
         else:
             response = await next_handler(request)
@@ -100,6 +169,7 @@ def create_app():
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'no-referrer'
         response.headers['Cache-Control'] = 'no-store'
+        response.headers['Server-Timing'] = f'app;dur={(time.perf_counter() - started) * 1000:.1f}'
         return response
 
     @app.exception_handler(PostgresError)

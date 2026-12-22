@@ -1,91 +1,162 @@
 {
   "environment": "Local PostgreSQL 17.12; warm pooled application-to-DB calls; no HTTP, auth or remote network",
-  "workload": "50 copies per public analyzer report, 3 unique input files; not a diverse or worst-case dataset",
-  "timing": "min_ms/median_ms/p95_ms are application wall time on a shared 1-vCPU sandbox; server_* is PostgreSQL Execution Time from EXPLAIN ANALYZE",
-  "cases": 150,
-  "indexed_rows": 700,
-  "omitted_rows": 0,
+  "timing": "min/median/p95 are application wall time on a shared 1-vCPU sandbox; server_* is PostgreSQL Execution Time from EXPLAIN ANALYZE",
   "iterations_per_query": 30,
   "supported_fields": 18,
-  "populated_fields": [
-    "assignee",
-    "case",
-    "category",
-    "domain",
-    "entity",
-    "host",
-    "kind",
-    "rule",
-    "score",
-    "severity",
-    "src",
-    "status",
-    "technique",
-    "text",
-    "title",
-    "tool",
-    "verdict"
-  ],
-  "queries": [
-    {
-      "name": "phrase",
-      "query": "tool:phishscope AND text:\"no SPF result\"",
-      "matched_rows": 50,
-      "matched_cases": 50,
-      "groups": null,
-      "min_ms": 29.09,
-      "median_ms": 29.96,
-      "p95_ms": 30.7,
-      "server_min_ms": 28.4,
-      "server_median_ms": 28.4
-    },
-    {
-      "name": "wildcard_boolean",
-      "query": "tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk",
-      "matched_rows": 50,
-      "matched_cases": 50,
-      "groups": null,
-      "min_ms": 28.34,
-      "median_ms": 29.54,
-      "p95_ms": 30.78,
-      "server_min_ms": 27.6,
-      "server_median_ms": 28.3
-    },
-    {
-      "name": "by_rule",
-      "query": "tool:loghawk AND kind:alert | stats count by rule",
-      "matched_rows": 200,
-      "matched_cases": 50,
-      "groups": 2,
-      "min_ms": 29.04,
-      "median_ms": 31.21,
-      "p95_ms": 42.66,
-      "server_min_ms": 28.6,
-      "server_median_ms": 28.8
-    },
-    {
-      "name": "by_host",
-      "query": "tool:beaconhunter AND domain:*.sea | stats count by host",
-      "matched_rows": 50,
-      "matched_cases": 50,
-      "groups": 1,
-      "min_ms": 27.28,
-      "median_ms": 28.55,
-      "p95_ms": 32.62,
-      "server_min_ms": 27.8,
-      "server_median_ms": 29.2
-    },
-    {
-      "name": "by_technique",
-      "query": "kind:alert AND technique:T1110* | stats count by technique",
-      "matched_rows": 150,
-      "matched_cases": 50,
-      "groups": 1,
-      "min_ms": 27.84,
-      "median_ms": 29.04,
-      "p95_ms": 30.72,
-      "server_min_ms": 28.2,
-      "server_median_ms": 28.5
-    }
-  ]
+  "small": {
+    "workload": "150 cases, each search row built by the insert trigger from a real analyzer report",
+    "cases": 150,
+    "indexed_rows": 700,
+    "omitted_rows": 0,
+    "populated_fields": [
+      "assignee",
+      "case",
+      "category",
+      "domain",
+      "entity",
+      "host",
+      "kind",
+      "rule",
+      "score",
+      "severity",
+      "src",
+      "status",
+      "technique",
+      "text",
+      "title",
+      "tool",
+      "verdict"
+    ],
+    "queries": [
+      {
+        "name": "phrase",
+        "query": "tool:phishscope AND text:\"no SPF result\"",
+        "matched_rows": 50,
+        "matched_cases": 50,
+        "groups": null,
+        "min_ms": 29.72,
+        "median_ms": 32.13,
+        "p95_ms": 38.92,
+        "server_min_ms": 29.4,
+        "server_median_ms": 29.6
+      },
+      {
+        "name": "wildcard_boolean",
+        "query": "tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk",
+        "matched_rows": 50,
+        "matched_cases": 50,
+        "groups": null,
+        "min_ms": 30.66,
+        "median_ms": 32.17,
+        "p95_ms": 36.95,
+        "server_min_ms": 32.4,
+        "server_median_ms": 33.9
+      },
+      {
+        "name": "by_rule",
+        "query": "tool:loghawk AND kind:alert | stats count by rule",
+        "matched_rows": 200,
+        "matched_cases": 50,
+        "groups": 2,
+        "min_ms": 29.99,
+        "median_ms": 33.29,
+        "p95_ms": 37.85,
+        "server_min_ms": 30.4,
+        "server_median_ms": 30.9
+      },
+      {
+        "name": "by_host",
+        "query": "tool:beaconhunter AND domain:*.sea | stats count by host",
+        "matched_rows": 50,
+        "matched_cases": 50,
+        "groups": 1,
+        "min_ms": 28.1,
+        "median_ms": 29.95,
+        "p95_ms": 37.57,
+        "server_min_ms": 27.4,
+        "server_median_ms": 28.0
+      },
+      {
+        "name": "by_technique",
+        "query": "kind:alert AND technique:T1110* | stats count by technique",
+        "matched_rows": 150,
+        "matched_cases": 50,
+        "groups": 1,
+        "min_ms": 29.46,
+        "median_ms": 32.52,
+        "p95_ms": 40.77,
+        "server_min_ms": 30.2,
+        "server_median_ms": 32.5
+      }
+    ]
+  },
+  "large": {
+    "workload": "10 workspaces x 150 cases; the measured workspace holds 150 cases, the rest are copies of the same reports with copied search rows",
+    "cases": 1500,
+    "indexed_rows": 9681,
+    "omitted_rows": 0,
+    "build_seconds": 0.4,
+    "queries": [
+      {
+        "name": "phrase",
+        "query": "tool:phishscope AND text:\"no SPF result\"",
+        "matched_rows": 50,
+        "matched_cases": 50,
+        "groups": null,
+        "min_ms": 21.62,
+        "median_ms": 22.64,
+        "p95_ms": 31.4,
+        "server_min_ms": 24.4,
+        "server_median_ms": 25.9
+      },
+      {
+        "name": "wildcard_boolean",
+        "query": "tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk",
+        "matched_rows": 50,
+        "matched_cases": 50,
+        "groups": null,
+        "min_ms": 20.83,
+        "median_ms": 21.9,
+        "p95_ms": 24.11,
+        "server_min_ms": 20.8,
+        "server_median_ms": 21.4
+      },
+      {
+        "name": "by_rule",
+        "query": "tool:loghawk AND kind:alert | stats count by rule",
+        "matched_rows": 200,
+        "matched_cases": 50,
+        "groups": 2,
+        "min_ms": 22.71,
+        "median_ms": 24.42,
+        "p95_ms": 30.67,
+        "server_min_ms": 24.6,
+        "server_median_ms": 26.0
+      },
+      {
+        "name": "by_host",
+        "query": "tool:beaconhunter AND domain:*.sea | stats count by host",
+        "matched_rows": 50,
+        "matched_cases": 50,
+        "groups": 1,
+        "min_ms": 19.45,
+        "median_ms": 20.74,
+        "p95_ms": 24.85,
+        "server_min_ms": 19.9,
+        "server_median_ms": 21.0
+      },
+      {
+        "name": "by_technique",
+        "query": "kind:alert AND technique:T1110* | stats count by technique",
+        "matched_rows": 150,
+        "matched_cases": 50,
+        "groups": 1,
+        "min_ms": 20.69,
+        "median_ms": 21.47,
+        "p95_ms": 23.56,
+        "server_min_ms": 20.3,
+        "server_median_ms": 20.7
+      }
+    ]
+  }
 }

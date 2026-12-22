@@ -73,16 +73,51 @@ Tests compare each engine report against the upstream CLI, use real PostgreSQL c
 
 Search endpoint: `POST /api/workspaces/{uuid}/search` with `{"query": "tool:loghawk AND kind:alert | stats count by rule"}`. It returns the mode, matched row and case counts, the projection's omitted-row count, and either `rows` or `groups`; an empty query returns every indexed row in the workspace.
 
+## Database schema and migrations
+
+Two migrations build the store; both are additive and are applied in order as database owner.
+
+| Table | Holds | Indexes |
+| --- | --- | --- |
+| `soc.workspaces`, `soc.members` | Tenants and the analyst accounts allowed in each | primary keys, membership lookup |
+| `soc.cases` | One row per analyzer run: tool, engine revision, title, status, assignee, revision counter and the full analyzer report in `findings` (JSONB) | `(workspace_id, created_at desc, id desc)` for the queue |
+| `soc.case_events` | Analyst actions: who created a case and who changed status or assignee, with before and after values | `(case_id, id desc)` |
+| `soc.query_rows` | The searchable projection of each report: one row per case plus up to 500 finding rows, built by a trigger in the same transaction as the insert | primary key `(case_id, ordinal)` and `(workspace_id, case_id)` |
+
+Everything lives in PostgreSQL, so a case, its history and its search rows survive a restart or redeploy; nothing is held in process memory. Row-level security on every table restricts reads to members of the workspace, and the service runs as a restricted login that cannot write the projection directly.
+
 ## Local query benchmark
 
-`python -m scripts.benchmark_search` seeds a new local workspace with 150 cases (50 copies of each of the three public fixture reports, scanned by the real engines), measures warm queries through the application store, and deletes only that workspace. It refuses a database that is not on `127.0.0.1`. `docs-query-benchmark.json` holds one run from this development machine:
+`python -m scripts.benchmark_search` seeds local workspaces, measures warm queries through the application store, and deletes only the workspaces it created. It refuses a database that is not on `127.0.0.1`. `docs-query-benchmark.json` holds one run on local PostgreSQL 17.12, with 30 measured iterations per query after 3 warm-ups.
+
+**150 cases, 700 search rows, every row built by the insert trigger from a real analyzer report**
 
 | Query | Rows | Cases | Groups | Server p50 | App p50 | App p95 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `tool:phishscope AND text:"no SPF result"` | 50 | 50 | - | 28.4 ms | 30.0 ms | 30.7 ms |
-| `tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk` | 50 | 50 | - | 28.3 ms | 29.5 ms | 30.8 ms |
-| `tool:loghawk AND kind:alert | stats count by rule` | 200 | 50 | 2 | 28.8 ms | 31.2 ms | 42.7 ms |
-| `tool:beaconhunter AND domain:*.sea | stats count by host` | 50 | 50 | 1 | 29.2 ms | 28.6 ms | 32.6 ms |
-| `kind:alert AND technique:T1110* | stats count by technique` | 150 | 50 | 1 | 28.5 ms | 29.0 ms | 30.7 ms |
+| `tool:phishscope AND text:"no SPF result"` | 50 | 50 | - | 29.6 ms | 32.1 ms | 38.9 ms |
+| `tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk` | 50 | 50 | - | 33.9 ms | 32.2 ms | 37.0 ms |
+| `tool:loghawk AND kind:alert | stats count by rule` | 200 | 50 | 2 | 30.9 ms | 33.3 ms | 37.9 ms |
+| `tool:beaconhunter AND domain:*.sea | stats count by host` | 50 | 50 | 1 | 28.0 ms | 30.0 ms | 37.6 ms |
+| `kind:alert AND technique:T1110* | stats count by technique` | 150 | 50 | 1 | 32.5 ms | 32.5 ms | 40.8 ms |
 
-Run conditions: local PostgreSQL 17.12, 700 indexed rows, 30 measured iterations after 3 warm-ups, single-vCPU sandbox. Server p50 is PostgreSQL's own execution time; app p50 is the pooled application call around it. These numbers exclude HTTP, authentication, Render cold start and network latency, and the corpus is three repeated public reports rather than a diverse analyst workload. 17 of the 18 supported fields carried values on this corpus; `dst` did not, because the fixture reports contain no destination address for the rows they produce. A row-to-row projection of this size is not a capacity test for a large production workspace.
+**Larger table: 1,500 cases across 10 workspaces, 9,681 search rows, one workspace measured**
+
+| Query | App p50 | App p95 | Server p50 |
+| --- | --- | --- | --- |
+| phrase | 22.6 ms | 31.4 ms | 25.9 ms |
+| wildcard and Boolean | 21.9 ms | 24.1 ms | 21.4 ms |
+| `stats count by rule` | 24.4 ms | 30.7 ms | 26.0 ms |
+| `stats count by host` | 20.7 ms | 24.9 ms | 21.0 ms |
+| `stats count by technique` | 21.5 ms | 23.6 ms | 20.7 ms |
+
+Server p50 is PostgreSQL's own execution time from `EXPLAIN ANALYZE`; app p50 is the pooled application call around it. Both exclude HTTP, authentication, Render cold start and network latency. The corpus is three repeated public reports rather than a diverse analyst workload, and the 1,500-case table copies the same reports (its search rows are copied set-wise), so it measures query latency at that row count, not ingest cost. 17 of the 18 supported fields carried values on this corpus; `dst` did not, because these reports contain no destination address.
+
+The first version joined `soc.query_rows` to `soc.cases` directly, and the planner, working from estimates taken before a bulk insert, rescanned the case index once per row: 700 rows took 526 ms. Measuring that plan is what changed the SQL. The join now uses a `LIMIT 1` lateral lookup, so every case is a primary-key hit regardless of statistics, and the same query runs in 22-28 ms.
+
+## Hardening
+
+- Every route except `/`, `/healthz`, the static files and `/api/sign-in` requires a verified Supabase Auth token or session cookie, and the token is checked against Supabase Auth on each request rather than trusted from the cookie alone.
+- Mutations must carry the exact `APP_ORIGIN`; anything else gets 403 before the handler runs.
+- Bodies are capped (4 KiB for JSON, 1-8 MiB for uploads, 12-second read deadline) and validated with Pydantic; a bad field is a 422 with a message, never a stack trace.
+- Rate limits per client and route class in this instance: 10 sign-in attempts, 40 searches, 8 uploads and 240 reads per minute. A refusal is a 429 with `Retry-After`. The limits are per process, so a restart or a second instance resets them.
+- Database and pool failures return a structured 503; any other unhandled error returns `{"detail": "The request could not be completed."}` with no traceback. Every response carries `Server-Timing: app;dur=<ms>`, which splits app time from network time.
