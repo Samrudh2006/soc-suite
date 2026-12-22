@@ -282,6 +282,222 @@
     .card:hover{transform:none}
   }
 </style>
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CollectionPage",
+   "name": "SOC analyst suite",
+   "url": "https://samrudh2006.github.io/soc-suite/",
+   "description": "LogHawk, BeaconHunter and PhishScope: log triage, network detection and mail triage, each measured on public data.",
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula"
+   },
+   "hasPart": [
+    {
+     "@type": "SoftwareApplication",
+     "name": "LogHawk",
+     "url": "https://samrudh2006.github.io/loghawk/"
+    },
+    {
+     "@type": "SoftwareApplication",
+     "name": "BeaconHunter",
+     "url": "https://samrudh2006.github.io/beaconhunter/"
+    },
+    {
+     "@type": "SoftwareApplication",
+     "name": "PhishScope",
+     "url": "https://samrudh2006.github.io/PhishScope/"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "LogHawk",
+   "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+   "url": "https://samrudh2006.github.io/loghawk/",
+   "codeRepository": "https://github.com/Samrudh2006/loghawk",
+   "license": "https://opensource.org/licenses/MIT",
+   "programmingLanguage": "Python",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula",
+    "url": "https://github.com/Samrudh2006"
+   },
+   "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d"
+   ],
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "Web requests evaluated",
+     "value": "61,065"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Web precision",
+     "value": "1.0000"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Web recall",
+     "value": "0.2521"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "HDFS test blocks",
+     "value": "1,561"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "HDFS F1",
+     "value": "0.6602"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "ATT&CK scenarios detected",
+     "value": "12 of 12 evaluable"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "ATT&CK alerts per 1,000 events",
+     "value": "1.9"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Windows benign alerts per 1,000 events",
+     "value": "0.03"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "BeaconHunter",
+   "description": "C2 beacon detector over packet captures: parses pcap and pcapng, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like command and control.",
+   "url": "https://samrudh2006.github.io/beaconhunter/",
+   "codeRepository": "https://github.com/Samrudh2006/beaconhunter",
+   "license": "https://opensource.org/licenses/MIT",
+   "programmingLanguage": "Python",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula",
+    "url": "https://github.com/Samrudh2006"
+   },
+   "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/beaconhunter-measuring-c2-beacon-detection-on-18-captures-then-checking-whether-the-number-48pg"
+   ],
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "Captures evaluated",
+     "value": "18"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Packets parsed",
+     "value": "1803589"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Flows parsed",
+     "value": "491025"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Labelled C2 endpoints found",
+     "value": "13 of 18"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Combined precision",
+     "value": "0.812"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Combined recall",
+     "value": "0.722"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Malware captures detected",
+     "value": "12 of 14"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Throughput megabytes per second",
+     "value": "59.0"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "PhishScope",
+   "description": "Phishing email triage: checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict, with the evidence behind the score attached.",
+   "url": "https://samrudh2006.github.io/PhishScope/",
+   "codeRepository": "https://github.com/Samrudh2006/PhishScope",
+   "license": "https://opensource.org/licenses/MIT",
+   "programmingLanguage": "Python",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula",
+    "url": "https://github.com/Samrudh2006"
+   },
+   "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7"
+   ],
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "Held-out test messages",
+     "value": "5116"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Precision",
+     "value": "0.9594"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Recall",
+     "value": "0.9458"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "F1",
+     "value": "0.9525"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "ROC AUC",
+     "value": "0.9866"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Ham false positive rate",
+     "value": "0.0163"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Deployed cutoff",
+     "value": "47"
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body>
 
@@ -300,6 +516,7 @@
       <a href="#loghawk">LogHawk</a>
       <a href="#beaconhunter">BeaconHunter</a>
       <a href="#phishscope">PhishScope</a>
+      <a href="./facts.html">Measured facts</a>
       <a class="gh" href="https://github.com/Samrudh2006" target="_blank" rel="noreferrer noopener">GitHub</a>
     </nav>
   </div>

@@ -1,0 +1,100 @@
+# SOC analyst suite
+
+> Three SOC analyst tools by Samrudh Dwivedula: LogHawk for log triage, BeaconHunter for C2 detection in packet captures, PhishScope for phishing triage. Each is measured on public data and states its limits.
+
+Hub: https://samrudh2006.github.io/soc-suite/
+Measured facts for all three: https://samrudh2006.github.io/soc-suite/facts.html
+
+## LogHawk
+
+Offline log triage: 46 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events and 1,026,289 benign Windows events.
+
+Measured results:
+
+- CSIC 2010 web requests (61,065 labelled requests: 18,747 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
+- HDFS 100k block baseline (1,561 held-out test blocks, 69 of them anomalous, 99th-percentile cutoff from normal training blocks): precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
+- MITRE ATT&CK lab captures (13 scenarios, 12 evaluable, 25,921 events): 12 of 12 evaluable scenarios detected, 50 alerts, 1.9 alerts per 1,000 events.
+- Windows benign corpus (Nextron evtx-baseline) (1,026,289 events in 682 files of ordinary Windows activity): 29 alerts, 0.03 alerts per 1,000 events; 9 of the 25 Windows rules fired at least once.
+
+Limits:
+
+- Windows precision is not measured. The ATT&CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.
+- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test.
+- Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
+- The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
+- The service-installation ATT&CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.
+- No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
+
+Links:
+
+- Console: https://samrudh2006.github.io/loghawk/
+- Source: https://github.com/Samrudh2006/loghawk
+- Measured facts: https://samrudh2006.github.io/loghawk/facts.html
+- Technical report (PDF): https://samrudh2006.github.io/soc-suite/docs/reports/loghawk-technical-report.pdf
+- Write-up: https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d
+
+## BeaconHunter
+
+C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 13 of 18 labelled endpoints, precision 0.812, recall 0.722.
+
+Measured results:
+
+- Corpus (18 public captures from Malware Traffic Analysis and one Elastic iodine DNS tunnel capture: 14 malware, 3 controls, 1 DNS tunnel): 1,803,589 packets, 491,025 flows.
+- Combined detectors at cutoffs beacon 55 / session 50 (18 labelled C2 endpoints across the 18 captures): 13 of 18 endpoints found, 12 of 14 malware captures detected, precision 0.812, recall 0.722 (13 TP, 3 FP, 5 FN).
+- Each detector alone (Same corpus): beacon: 7 TP, 1 FP, 11 FN, precision 0.875, recall 0.389; session: 12 TP, 2 FP, 7 FN, precision 0.857, recall 0.611.
+- Leave-one-capture-out (18 folds; the threshold is chosen on the other 17 captures and applied once): beacon 6 TP, 1 FP, 12 FN (precision 0.857, recall 0.333); session 11 TP, 2 FP, 7 FN (precision 0.846, recall 0.611).
+- RITA v5 scoring port on the same corpus (Same labelled endpoints, different units and filtering): 2 of 18 endpoints, 232 unmatched flags, precision 0.009, recall 0.111.
+- DNS tunnel (The one labelled domain in the corpus): found at score cutoff 50, top score 76.7; no DNS flags on the three control captures.
+- Throughput (668.7 MB, 1,803,589 packets, one CPU, Python 3.10): 11.33 s total, 59.0 MB/s, median capture 0.175 s, peak RSS 400.2 MiB.
+
+Limits:
+
+- The three negative captures are publisher traces (an initial-download trace and two web-server traces), not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.
+- The folds separate captures, not campaigns, endpoints or malware families; related activity can stay in the training folds.
+- The archived summary holds at most 12 beacon and 6 session candidates per capture, so the replay checks threshold selection, not the full candidate population.
+- Interactive C2 is not a beacon, and short polls are missed: the DowntheDRAIN capture is not found by either detector.
+- JA3 alone is unstable: Chrome permutes TLS extension order, giving 20 distinct JA3s from 161 ClientHellos in the 5.3-hour NetSupport capture, where JA4 gives 9.
+- QUIC carries no fingerprint here and DTLS is not parsed; encrypted DNS defeats the tunnel heuristics.
+
+Links:
+
+- Console: https://samrudh2006.github.io/beaconhunter/
+- Source: https://github.com/Samrudh2006/beaconhunter
+- Measured facts: https://samrudh2006.github.io/beaconhunter/facts.html
+- Technical report (PDF): https://samrudh2006.github.io/soc-suite/docs/reports/beaconhunter-technical-report.pdf
+- Write-up: https://dev.to/dwivedula_samrudh_e8cad8d/beaconhunter-measuring-c2-beacon-detection-on-18-captures-then-checking-whether-the-number-48pg
+
+## PhishScope
+
+Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9594, recall 0.9458, F1 0.9525, 1.63% of legitimate mail flagged.
+
+Measured results:
+
+- Held-out test set at the deployed cutoff 47 (5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam): precision 0.9594, recall 0.9458, F1 0.9525, accuracy 0.9429, ROC AUC 0.9866 (2,930 TP, 124 FP, 168 FN, 1,894 TN).
+- Legitimate mail flagged (1,475 ham messages): 1.63% (24 of 1,475); hard_ham 8.6% (6 of 70); 2024-2026 list mail 4.7% (9 of 191); easy_ham 0.8%.
+- Fit (11,670 dev rows: 7,147 positive, 4,523 negative): 46 features, L2 strength 2.0, weights frozen into phishscope/weights.json and scored on test once.
+- Modern slice (1,881 rows including 2024-2026 list mail): precision 0.9947, recall 0.9752, F1 0.9848.
+- Cross-corpus transfer (Train on one phishing source, test on the other, SpamAssassin negatives split): phishing_pot to Nazario F1 0.6264; Nazario to phishing_pot F1 0.2495.
+- Text baseline on the 4,925 rows without the 2024-2026 list mail (TF-IDF logistic regression, fixed 0.5 cutoff): F1 0.999, ROC AUC 1.000: the baseline beats PhishScope on that row set.
+
+Limits:
+
+- The dev/test split is grouped by registrable sender domain and the first six subject words; that reduces overlap but is not a campaign or time split.
+- Cross-corpus transfer collapses: F1 0.6264 one way and 0.2495 the other. The weights are tuned for modern mail.
+- A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.
+- It does not fetch links or sandbox attachments; nothing in a message is opened, resolved or detonated.
+- It does not verify DKIM signatures cryptographically; it recomputes the body hash and checks alignment, and reads the receiver's Authentication-Results as authoritative.
+- It is not a spam filter and not a mail gateway: it is a triage layer for a human or a queue.
+- The published technical report PDF is the 911974a snapshot: precision 0.9590, recall 0.9445, F1 0.9517, ham false positives 1.83%. The current main figures above come from a later rule change (commit 5ec3e01, 23 Dec 2026).
+
+Links:
+
+- Console: https://samrudh2006.github.io/PhishScope/
+- Source: https://github.com/Samrudh2006/PhishScope
+- Measured facts: https://samrudh2006.github.io/PhishScope/facts.html
+- Technical report (PDF): https://samrudh2006.github.io/soc-suite/docs/reports/phishscope-technical-report.pdf
+- Write-up: https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7
+
+## Licence
+
+All three tools are MIT licensed.

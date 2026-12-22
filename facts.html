@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC analyst suite: what each tool measures, and what it does not</title>
+<meta name="description" content="Measured facts for LogHawk, BeaconHunter and PhishScope: data sets, results, limits and how to reproduce every number.">
+<link rel="canonical" href="https://samrudh2006.github.io/soc-suite/facts.html">
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:#fff; color:#16181d;
+  font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 40px 22px 72px; }
+h1 { font-size: 30px; line-height:1.2; margin: 0 0 8px; letter-spacing:-.01em; }
+h2 { font-size: 19px; margin: 36px 0 8px; padding-bottom:6px; border-bottom:1px solid #e6e6e6; }
+p, li { max-width: 76ch; }
+.kicker { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px;
+  letter-spacing:.14em; text-transform:uppercase; color:#6b7280; margin:0 0 14px; }
+table { border-collapse: collapse; width:100%; margin: 12px 0 4px; font-size:14.5px; }
+th, td { text-align:left; vertical-align: top; padding:8px 10px; border-bottom:1px solid #ececec; }
+tbody th { font-weight:600; width: 34%; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+.note { color:#4b5158; font-size:14.5px; }
+a { color:#0b57d0; overflow-wrap:anywhere; }
+pre { max-width:100%; overflow-x:auto; }
+pre code { display:block; white-space:pre; }
+footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; color:#6b7280; font-size:13px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CollectionPage",
+   "name": "SOC analyst suite",
+   "url": "https://samrudh2006.github.io/soc-suite/",
+   "description": "LogHawk, BeaconHunter and PhishScope: log triage, network detection and mail triage, each measured on public data.",
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula"
+   },
+   "hasPart": [
+    {
+     "@type": "SoftwareApplication",
+     "name": "LogHawk",
+     "url": "https://samrudh2006.github.io/loghawk/"
+    },
+    {
+     "@type": "SoftwareApplication",
+     "name": "BeaconHunter",
+     "url": "https://samrudh2006.github.io/beaconhunter/"
+    },
+    {
+     "@type": "SoftwareApplication",
+     "name": "PhishScope",
+     "url": "https://samrudh2006.github.io/PhishScope/"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "LogHawk",
+   "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+   "url": "https://samrudh2006.github.io/loghawk/",
+   "codeRepository": "https://github.com/Samrudh2006/loghawk",
+   "license": "https://opensource.org/licenses/MIT",
+   "programmingLanguage": "Python",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula",
+    "url": "https://github.com/Samrudh2006"
+   },
+   "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d"
+   ],
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "Web requests evaluated",
+     "value": "61,065"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Web precision",
+     "value": "1.0000"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Web recall",
+     "value": "0.2521"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "HDFS test blocks",
+     "value": "1,561"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "HDFS F1",
+     "value": "0.6602"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "ATT&CK scenarios detected",
+     "value": "12 of 12 evaluable"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "ATT&CK alerts per 1,000 events",
+     "value": "1.9"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Windows benign alerts per 1,000 events",
+     "value": "0.03"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "BeaconHunter",
+   "description": "C2 beacon detector over packet captures: parses pcap and pcapng, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like command and control.",
+   "url": "https://samrudh2006.github.io/beaconhunter/",
+   "codeRepository": "https://github.com/Samrudh2006/beaconhunter",
+   "license": "https://opensource.org/licenses/MIT",
+   "programmingLanguage": "Python",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula",
+    "url": "https://github.com/Samrudh2006"
+   },
+   "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/beaconhunter-measuring-c2-beacon-detection-on-18-captures-then-checking-whether-the-number-48pg"
+   ],
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "Captures evaluated",
+     "value": "18"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Packets parsed",
+     "value": "1803589"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Flows parsed",
+     "value": "491025"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Labelled C2 endpoints found",
+     "value": "13 of 18"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Combined precision",
+     "value": "0.812"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Combined recall",
+     "value": "0.722"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Malware captures detected",
+     "value": "12 of 14"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Throughput megabytes per second",
+     "value": "59.0"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "name": "PhishScope",
+   "description": "Phishing email triage: checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict, with the evidence behind the score attached.",
+   "url": "https://samrudh2006.github.io/PhishScope/",
+   "codeRepository": "https://github.com/Samrudh2006/PhishScope",
+   "license": "https://opensource.org/licenses/MIT",
+   "programmingLanguage": "Python",
+   "applicationCategory": "SecurityApplication",
+   "operatingSystem": "Linux, macOS, Windows",
+   "isAccessibleForFree": true,
+   "author": {
+    "@type": "Person",
+    "name": "Samrudh Dwivedula",
+    "url": "https://github.com/Samrudh2006"
+   },
+   "sameAs": [
+    "https://dev.to/dwivedula_samrudh_e8cad8d/phishscope-an-explained-phishing-verdict-and-the-honest-cost-of-explaining-it-23n7"
+   ],
+   "additionalProperty": [
+    {
+     "@type": "PropertyValue",
+     "name": "Held-out test messages",
+     "value": "5116"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Precision",
+     "value": "0.9594"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Recall",
+     "value": "0.9458"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "F1",
+     "value": "0.9525"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "ROC AUC",
+     "value": "0.9866"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Ham false positive rate",
+     "value": "0.0163"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Deployed cutoff",
+     "value": "47"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<main>
+<p class="kicker">SOC analyst suite &middot; measured facts</p>
+<h1>Three SOC tools, and the numbers behind them</h1>
+<p>LogHawk, BeaconHunter and PhishScope are one SOC analyst suite built to the same shape: each runs a real engine over public data, publishes what it measured and states what it does not measure. Every figure below is a field in that repository's committed result files and is regenerated by the commands in its facts page. Facts last checked 2026-12-23.</p>
+<p class="note">This page exists so a reader, or an assistant answering a question, can quote one number with its data set attached instead of a marketing claim. It does not rank the tools, and nothing here is a benchmark against commercial products.</p>
+    <section id="loghawk">
+      <h2>LogHawk</h2>
+      <p>Offline log triage: 46 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events and 1,026,289 benign Windows events.</p>
+      <table>
+        <tbody>
+        <tr><th scope="row">Web precision / recall</th><td>1.0000 / 0.2521 on 61,065 CSIC requests</td></tr>
+        <tr><th scope="row">HDFS F1</th><td>0.6602 on 1,561 test blocks</td></tr>
+        <tr><th scope="row">ATT&amp;CK coverage</th><td>12 of 12 evaluable scenarios, 1.9 alerts per 1,000 events</td></tr>
+        <tr><th scope="row">Windows benign alerts</th><td>0.03 per 1,000 events (29 in 1,026,289)</td></tr>
+        </tbody>
+      </table>
+      <p class="note">What it does not do, in four points:</p>
+      <ul class="limits">
+        <li>Windows precision is not measured. The ATT&amp;CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.</li>
+        <li>The ATT&amp;CK rules were written while reading those captures, so 12 of 12 is not a blind test.</li>
+        <li>Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.</li>
+        <li>The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.</li>
+      </ul>
+      <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/loghawk/facts.html">https://samrudh2006.github.io/loghawk/facts.html</a> &middot; <a href="https://samrudh2006.github.io/loghawk/llms.txt">llms.txt</a></p>
+    </section>
+    <section id="beaconhunter">
+      <h2>BeaconHunter</h2>
+      <p>C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 13 of 18 labelled endpoints, precision 0.812, recall 0.722.</p>
+      <table>
+        <tbody>
+        <tr><th scope="row">Endpoints found</th><td>13 of 18 labelled C2 endpoints</td></tr>
+        <tr><th scope="row">Precision / recall</th><td>0.812 / 0.722 on 18 captures</td></tr>
+        <tr><th scope="row">Malware captures</th><td>12 of 14 detected</td></tr>
+        <tr><th scope="row">Throughput</th><td>59.0 MB/s, 1.8 M packets in 11.33 s</td></tr>
+        </tbody>
+      </table>
+      <p class="note">What it does not do, in four points:</p>
+      <ul class="limits">
+        <li>The three negative captures are publisher traces (an initial-download trace and two web-server traces), not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.</li>
+        <li>The folds separate captures, not campaigns, endpoints or malware families; related activity can stay in the training folds.</li>
+        <li>The archived summary holds at most 12 beacon and 6 session candidates per capture, so the replay checks threshold selection, not the full candidate population.</li>
+        <li>Interactive C2 is not a beacon, and short polls are missed: the DowntheDRAIN capture is not found by either detector.</li>
+      </ul>
+      <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/beaconhunter/facts.html">https://samrudh2006.github.io/beaconhunter/facts.html</a> &middot; <a href="https://samrudh2006.github.io/beaconhunter/llms.txt">llms.txt</a></p>
+    </section>
+    <section id="phishscope">
+      <h2>PhishScope</h2>
+      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9594, recall 0.9458, F1 0.9525, 1.63% of legitimate mail flagged.</p>
+      <table>
+        <tbody>
+        <tr><th scope="row">Held-out messages</th><td>5,116 (3,098 phishing, 1,475 ham, 543 spam)</td></tr>
+        <tr><th scope="row">Precision / recall / F1</th><td>0.9594 / 0.9458 / 0.9525</td></tr>
+        <tr><th scope="row">Ham false positives</th><td>1.63% (24 of 1,475)</td></tr>
+        <tr><th scope="row">Cross-corpus F1</th><td>0.6264 one way, 0.2495 the other</td></tr>
+        </tbody>
+      </table>
+      <p class="note">What it does not do, in four points:</p>
+      <ul class="limits">
+        <li>The dev/test split is grouped by registrable sender domain and the first six subject words; that reduces overlap but is not a campaign or time split.</li>
+        <li>Cross-corpus transfer collapses: F1 0.6264 one way and 0.2495 the other. The weights are tuned for modern mail.</li>
+        <li>A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.</li>
+        <li>It does not fetch links or sandbox attachments; nothing in a message is opened, resolved or detonated.</li>
+      </ul>
+      <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/PhishScope/facts.html">https://samrudh2006.github.io/PhishScope/facts.html</a> &middot; <a href="https://samrudh2006.github.io/PhishScope/llms.txt">llms.txt</a></p>
+    </section>
+
+    <section id="reproduce">
+      <h2>Reproducing any number</h2>
+      <p>Each tool's facts page carries the exact commands, the result files they write, and the commit the numbers were read from. Each repository runs those checks in CI, and the SOC suite's report PDFs are generated from the same committed results.</p>
+    </section>
+
+<footer>
+  LogHawk, BeaconHunter and PhishScope are MIT licensed. Built by <a href="https://github.com/Samrudh2006">Samrudh Dwivedula</a>. Machine-readable summary: <a href="./llms.txt">llms.txt</a>.
+</footer>
+</main>
+</body>
+</html>
