@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOC Analyst Suite — LogHawk, BeaconHunter, PhishScope</title>
+<meta name="description" content="One SOC analyst suite: LogHawk for log triage, BeaconHunter for C2 detection in packet captures, PhishScope for phishing triage. Every figure is measured by the tool's own evaluation on public data.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Crect x='7' y='9' width='18' height='3' rx='1.5' fill='%23f0a726'/%3E%3Crect x='7' y='14.5' width='18' height='3' rx='1.5' fill='%232dd4bf'/%3E%3Crect x='7' y='20' width='18' height='3' rx='1.5' fill='%23e9ecf1'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0b0c0e;
+    --panel:#111316;
+    --line:#22262c;
+    --line-2:#2f353d;
+    --text:#e9ecf1;
+    --muted:#98a1ad;
+    --muted-2:#6f7884;
+
+    --lh-bg:#171410;
+    --lh-panel:#1c1813;
+    --lh-line:#302a21;
+    --lh-text:#f2ece2;
+    --lh-muted:#a3947f;
+    --lh-accent:#f0a726;
+
+    --bh-bg:#0d1319;
+    --bh-panel:#111821;
+    --bh-line:#22303e;
+    --bh-text:#dbe4ee;
+    --bh-muted:#8494a7;
+    --bh-accent:#2dd4bf;
+
+    --ps-bg:#f7f4ec;
+    --ps-panel:#efeade;
+    --ps-line:#d8d1c0;
+    --ps-text:#16233a;
+    --ps-muted:#5d6675;
+    --ps-accent:#16233a;
+
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --wrap:1160px;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  a{color:inherit}
+  img{display:block;max-width:100%}
+
+  .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 28px}
+
+  /* ---------- chrome ---------- */
+  .site-head{
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.022),transparent);
+  }
+  .site-head .wrap{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    height:66px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+  .brand svg{flex:none}
+  .brand-name{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--text);
+  }
+  .brand-name span{color:var(--muted-2)}
+  .site-nav{display:flex;align-items:center;gap:4px}
+  .site-nav a{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:7px;
+    border:1px solid transparent;
+  }
+  .site-nav a:hover{color:var(--text);border-color:var(--line-2);background:#15181c}
+  .site-nav a.gh{color:var(--text);border-color:var(--line-2)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:62px 0 44px}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .eyebrow i{display:block;width:5px;height:5px;border-radius:50%;background:var(--lh-accent)}
+  .eyebrow i:nth-of-type(2){background:var(--bh-accent)}
+  .eyebrow i:nth-of-type(3){background:var(--text)}
+  .eyebrow span{color:var(--muted-2)}
+  h1{
+    margin:20px 0 0;
+    font-size:clamp(29px,3.5vw,43px);
+    line-height:1.08;
+    letter-spacing:-.025em;
+    font-weight:640;
+    max-width:23ch;
+  }
+  .lead{
+    margin:18px 0 0;
+    font-size:16.5px;
+    line-height:1.62;
+    color:#b7bec8;
+    max-width:66ch;
+  }
+  .lead b{color:var(--text);font-weight:600}
+  .facts{
+    margin:34px 0 0;
+    display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);
+  }
+  .facts div{
+    padding:13px 20px 0 0;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;color:var(--muted);
+  }
+  .facts div + div{border-left:1px solid var(--line);padding-left:20px}
+  .facts em{font-style:normal;color:var(--text)}
+
+  /* ---------- cards ---------- */
+  .suite{padding:8px 0 0}
+  .cards{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;align-items:stretch;
+  }
+  .card{
+    position:relative;
+    display:flex;flex-direction:column;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    background:var(--panel);
+    transition:border-color .18s ease,transform .18s ease;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--accent);opacity:.85;
+  }
+  .card:hover{transform:translateY(-2px)}
+
+  .card.lh{--accent:var(--lh-accent);background:var(--lh-bg);border-color:var(--lh-line);color:var(--lh-text)}
+  .card.bh{--accent:var(--bh-accent);background:var(--bh-bg);border-color:var(--bh-line);color:var(--bh-text)}
+  .card.ps{--accent:var(--ps-accent);background:var(--ps-bg);border-color:var(--ps-line);color:var(--ps-text)}
+  .card.lh:hover{border-color:#4a3d27}
+  .card.bh:hover{border-color:#2a4254}
+  .card.ps:hover{border-color:#bdb4a0}
+
+  .shot{
+    position:relative;
+    aspect-ratio:16/10;
+    background:#0a0a0a;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .card.lh .shot{border-bottom-color:var(--lh-line)}
+  .card.bh .shot{border-bottom-color:var(--bh-line)}
+  .shot img{width:100%;height:100%;object-fit:cover;object-position:top left;opacity:.97}
+  .card.ps .shot{flex:1;aspect-ratio:auto;min-height:210px}
+  .card.ps .card-body{flex:0 0 auto}
+  .shot-note{
+    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:
+      linear-gradient(0deg,rgba(22,35,58,.035),rgba(22,35,58,.035)),
+      repeating-linear-gradient(90deg,transparent 0 23px,rgba(22,35,58,.07) 23px 24px);
+    border-bottom:1px solid var(--ps-line);
+  }
+  .shot-note .tag{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ps-text);border:1px solid var(--ps-line);background:rgba(255,255,255,.55);
+    padding:5px 10px;border-radius:999px;
+  }
+  .shot-note .sub{font-family:var(--mono);font-size:11px;color:var(--ps-muted)}
+
+  .card-body{padding:19px 20px 0;display:flex;flex-direction:column;flex:1}
+
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card-name{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0}
+  .chip{
+    font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    padding:4px 8px;border-radius:5px;white-space:nowrap;
+  }
+  .card.lh .chip{color:var(--lh-accent);border:1px solid rgba(240,167,38,.35);background:rgba(240,167,38,.09)}
+  .card.bh .chip{color:var(--bh-accent);border:1px solid rgba(45,212,191,.35);background:rgba(45,212,191,.08)}
+  .card.ps .chip{color:var(--ps-text);border:1px solid var(--ps-line);background:rgba(255,255,255,.6)}
+
+  .card-desc{margin:11px 0 0;font-size:13.5px;line-height:1.58}
+  .card.lh .card-desc{color:#c6b9a6}
+  .card.bh .card-desc{color:#a8b6c6}
+  .card.ps .card-desc{color:#414a5a}
+
+  .stats{
+    margin:17px 0 0;padding:15px 0 0;border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  }
+  .card.lh .stats{border-top-color:var(--lh-line)}
+  .card.bh .stats{border-top-color:var(--bh-line)}
+  .card.ps .stats{border-top-color:var(--ps-line)}
+  .stat .v{
+    font-family:var(--mono);font-size:23px;line-height:1.05;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;color:var(--accent);
+  }
+  .stat .k{margin-top:6px;font-size:11px;line-height:1.38;color:var(--muted)}
+  .card.lh .stat .k{color:#9c8d78}
+  .card.bh .stat .k{color:#7e8fa3}
+  .card.ps .stat .k{color:var(--ps-muted)}
+
+  .card-note{
+    margin:15px 0 0;padding-top:13px;border-top:1px dashed var(--line);
+    font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--muted-2);
+  }
+  .card.lh .card-note{border-top-color:#2a241c;color:#8a7c69}
+  .card.bh .card-note{border-top-color:#1d2a36;color:#6f8194}
+  .card.ps .card-note{border-top-color:#d0c8b6;color:#6b7280}
+
+  .no-numbers{
+    margin:17px 0 0;padding:15px 0 0;border-top:1px solid var(--ps-line);
+  }
+  .no-numbers .v{
+    font-family:var(--mono);font-size:13px;color:var(--ps-text);
+  }
+  .no-numbers p{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#4c5666}
+
+  .card-actions{
+    margin-top:auto;padding:16px 20px 17px;
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-decoration:none;
+    padding:8px 12px;border-radius:7px;border:1px solid transparent;
+    transition:background .15s ease,border-color .15s ease,color .15s ease;
+  }
+  .btn .arw{opacity:.7}
+  .card.lh .btn.primary{color:var(--lh-accent);border-color:rgba(240,167,38,.4)}
+  .card.lh .btn.primary:hover{background:var(--lh-accent);color:#1a1409;border-color:var(--lh-accent)}
+  .card.bh .btn.primary{color:var(--bh-accent);border-color:rgba(45,212,191,.4)}
+  .card.bh .btn.primary:hover{background:var(--bh-accent);color:#062a26;border-color:var(--bh-accent)}
+  .btn.ghost{color:var(--muted);border-color:var(--line)}
+  .card.lh .btn.ghost{color:#a2937e;border-color:#332c22}
+  .card.bh .btn.ghost{color:#8296a9;border-color:#243340}
+  .card.lh .btn.ghost:hover,.card.bh .btn.ghost:hover{color:inherit;border-color:currentColor}
+  .soon{
+    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ps-muted);
+  }
+
+  /* ---------- footer ---------- */
+  .site-foot{margin-top:64px;border-top:1px solid var(--line)}
+  .site-foot .wrap{padding-top:34px;padding-bottom:44px}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:40px}
+  .foot-label{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);
+  }
+  .foot-statement{
+    margin:12px 0 0;font-size:15px;line-height:1.6;color:#c3c9d2;max-width:56ch;
+  }
+  .foot-statement strong{color:var(--text);font-weight:600}
+  .foot-links{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .foot-links a{
+    font-family:var(--mono);font-size:11.5px;color:var(--muted);text-decoration:none;
+    display:flex;align-items:center;gap:8px;
+  }
+  .foot-links a:hover{color:var(--text)}
+  .foot-links a::before{content:"";width:12px;height:1px;background:var(--line-2);flex:none}
+  .foot-bottom{
+    margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--muted-2);max-width:92ch;
+  }
+
+  a:focus-visible,.btn:focus-visible{outline:2px solid var(--text);outline-offset:3px;border-radius:6px}
+
+  @media (max-width:980px){
+    .cards{grid-template-columns:1fr}
+    .facts{grid-template-columns:1fr}
+    .facts div{padding:11px 0}
+    .facts div + div{border-left:0;border-top:1px solid var(--line);padding-left:0}
+    .foot-grid{grid-template-columns:1fr;gap:26px}
+    .hero{padding:48px 0 34px}
+  }
+  @media (max-width:620px){
+    .wrap{padding:0 18px}
+    .site-head .wrap{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap;gap:10px}
+    .site-nav a{padding:6px 8px;font-size:11px}
+    .brand-name{font-size:10px;letter-spacing:.13em}
+    .site-foot{margin-top:44px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+    .card:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#15181c" stroke="#2f353d"/>
+        <rect x="7" y="9" width="18" height="3" rx="1.5" fill="#f0a726"/>
+        <rect x="7" y="14.5" width="18" height="3" rx="1.5" fill="#2dd4bf"/>
+        <rect x="7" y="20" width="18" height="3" rx="1.5" fill="#e9ecf1"/>
+      </svg>
+      <span class="brand-name">SOC analyst suite <span>/ Samrudh Dwivedula</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Tools">
+      <a href="#loghawk">LogHawk</a>
+      <a href="#beaconhunter">BeaconHunter</a>
+      <a href="#phishscope">PhishScope</a>
+      <a class="gh" href="https://github.com/Samrudh2006" target="_blank" rel="noreferrer noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><i></i>log triage <span>·</span> <i></i>network <span>·</span> <i></i>mail</p>
+      <h1>Three tools for the first hour of a SOC shift.</h1>
+      <p class="lead">
+        <b>LogHawk</b> reads log files and writes incident tickets. <b>BeaconHunter</b> finds
+        command-and-control in packet captures. <b>PhishScope</b> triages reported mail. Each one runs
+        its own evaluation on public data and publishes the result, including the parts that are
+        unflattering.
+      </p>
+      <div class="facts">
+        <div><em>Two tools live</em>, one in development</div>
+        <div><em>Python</em>, standard library only</div>
+        <div>Every figure from <em>the tool's own eval</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="suite" aria-label="The three tools">
+    <div class="wrap">
+      <div class="cards">
+
+        <article class="card lh" id="loghawk">
+          <div class="shot">
+            <img src="./card-loghawk.png" alt="LogHawk triage queue: incident rows with ATT&amp;CK technique, risk score and last seen time, beside severity mix and coverage panels." width="792" height="495">
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <h2 class="card-name">LogHawk</h2>
+              <span class="chip">Log triage</span>
+            </div>
+            <p class="card-desc">
+              Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, scores what it finds,
+              correlates alerts into incidents and writes a ticket for each one.
+            </p>
+            <div class="stats">
+              <div class="stat">
+                <div class="v">1.000</div>
+                <div class="k">precision on 61,065 labelled web requests</div>
+              </div>
+              <div class="stat">
+                <div class="v">0</div>
+                <div class="k">false positives on 36,000 normal requests</div>
+              </div>
+              <div class="stat">
+                <div class="v">11/11</div>
+                <div class="k">ATT&amp;CK techniques covered, of 11 evaluable</div>
+              </div>
+            </div>
+            <p class="card-note">
+              38 rules, six parsers. Recall 0.252 on the full attack set and 0.512 on attacks that
+              carry a payload; parameter tampering is in the set and cannot be separated without
+              application context.
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn primary" href="https://samrudh2006.github.io/loghawk/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
+            <a class="btn ghost" href="https://github.com/Samrudh2006/loghawk" target="_blank" rel="noreferrer noopener">Repository</a>
+          </div>
+        </article>
+
+        <article class="card bh" id="beaconhunter">
+          <div class="shot">
+            <img src="./beaconhunter.png" alt="BeaconHunter dashboard: capture list on the left, NetSupport RAT beacon scores with interval, jitter and context on the right." width="1440" height="1000">
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <h2 class="card-name">BeaconHunter</h2>
+              <span class="chip">Network</span>
+            </div>
+            <p class="card-desc">
+              Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS
+              tunnelling and JA3 fingerprints, and ranks the flows that behave like C2.
+            </p>
+            <div class="stats">
+              <div class="stat">
+                <div class="v">0.812</div>
+                <div class="k">precision, both detectors</div>
+              </div>
+              <div class="stat">
+                <div class="v">0.722</div>
+                <div class="k">recall per C2 endpoint</div>
+              </div>
+              <div class="stat">
+                <div class="v">13/18</div>
+                <div class="k">labelled C2 endpoints flagged</div>
+              </div>
+            </div>
+            <p class="card-note">
+              18 captures, 1.80 M packets, 491 k flows. 13 true positives against 3 false positives;
+              the two missed endpoints poll on no fixed cadence.
+            </p>
+          </div>
+          <div class="card-actions">
+            <a class="btn primary" href="https://samrudh2006.github.io/beaconhunter/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
+            <a class="btn ghost" href="https://github.com/Samrudh2006/beaconhunter" target="_blank" rel="noreferrer noopener">Repository</a>
+          </div>
+        </article>
+
+        <article class="card ps" id="phishscope">
+          <div class="shot">
+            <div class="shot-note">
+              <span class="tag">In development</span>
+              <span class="sub">no console yet</span>
+              <span class="sub">no measured results</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-top">
+              <h2 class="card-name">PhishScope</h2>
+              <span class="chip">Mail</span>
+            </div>
+            <p class="card-desc">
+              Phishing triage for reported mail: what the message claims, where its links really go,
+              and what the attachment is.
+            </p>
+            <div class="no-numbers">
+              <div class="v">Not published yet.</div>
+              <p>Nothing has been measured, so this card carries no precision, no recall and no corpus
+              size. It gets numbers when there are numbers.</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="soon">Coming soon</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <p class="foot-label">The suite</p>
+        <p class="foot-statement">
+          LogHawk, BeaconHunter and PhishScope are <strong>one SOC analyst suite</strong>: log triage,
+          network detection and mail triage built to the same shape and the same standard.
+          Built by <strong>Samrudh Dwivedula</strong>.
+        </p>
+      </div>
+      <div>
+        <p class="foot-label">Repositories</p>
+        <div class="foot-links">
+          <a href="https://github.com/Samrudh2006/loghawk" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006/loghawk</a>
+          <a href="https://github.com/Samrudh2006/beaconhunter" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006/beaconhunter</a>
+          <a href="https://github.com/Samrudh2006" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006</a>
+        </div>
+      </div>
+    </div>
+    <p class="foot-bottom">
+      Python 3.9+ and the standard library, with Pyodide for the in-browser consoles. Every figure on
+      this page is quoted from the tool's own README and produced by its own evaluation harness on
+      public data. Where a measurement is missing, the card says so instead of estimating it.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
