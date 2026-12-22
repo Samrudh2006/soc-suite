@@ -207,9 +207,11 @@
   .limit{margin-top:11px;padding-top:11px}
   .limit .tagline{
     display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
-    text-transform:uppercase;color:#8a6a2f;border:1px solid #ddd0ae;border-radius:4px;
-    padding:2px 5px;margin-right:7px;vertical-align:1px;
+    text-transform:uppercase;border-radius:4px;padding:2px 5px;margin-right:7px;vertical-align:1px;
   }
+  .card.lh .limit .tagline{color:#c08a2a;border:1px solid #3a3325}
+  .card.bh .limit .tagline{color:#5fc4b8;border:1px solid #24423f}
+  .card.ps .limit .tagline{color:#8a6a2f;border:1px solid #ddd0ae}
 
   .card-actions{
     margin-top:auto;padding:16px 20px 17px;
@@ -358,6 +360,10 @@
               carry a payload; parameter tampering is in the set and cannot be separated without
               application context.
             </p>
+            <p class="card-note limit">
+              <span class="tagline">Limit</span>Windows precision is unmeasured: the ATT&amp;CK
+              captures contain attacks only.
+            </p>
           </div>
           <div class="card-actions">
             <a class="btn primary" href="https://samrudh2006.github.io/loghawk/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
@@ -395,6 +401,10 @@
             <p class="card-note">
               18 captures, 1.80 M packets, 491 k flows. 13 true positives against 3 false positives;
               the two missed endpoints poll on no fixed cadence.
+            </p>
+            <p class="card-note limit">
+              <span class="tagline">Limit</span>JA3 is fragile: Chrome permutes extension order, so a
+              missing blocklist match proves nothing.
             </p>
           </div>
           <div class="card-actions">
