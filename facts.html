@@ -63,7 +63,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
   {
    "@type": "SoftwareApplication",
    "name": "LogHawk",
-   "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+   "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 48 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
    "url": "https://samrudh2006.github.io/loghawk/",
    "codeRepository": "https://github.com/Samrudh2006/loghawk",
    "license": "https://opensource.org/licenses/MIT",
@@ -107,13 +107,13 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     },
     {
      "@type": "PropertyValue",
-     "name": "ATT&CK scenarios detected",
+     "name": "ATT&CK scenarios detected, tuned set",
      "value": "12 of 12 evaluable"
     },
     {
      "@type": "PropertyValue",
-     "name": "ATT&CK alerts per 1,000 events",
-     "value": "1.9"
+     "name": "ATT&CK techniques detected, held out",
+     "value": "0 of 15"
     },
     {
      "@type": "PropertyValue",
@@ -160,27 +160,27 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     {
      "@type": "PropertyValue",
      "name": "Labelled C2 endpoints found",
-     "value": "13 of 18"
+     "value": "18 of 18"
     },
     {
      "@type": "PropertyValue",
      "name": "Combined precision",
-     "value": "0.812"
+     "value": "0.857"
     },
     {
      "@type": "PropertyValue",
      "name": "Combined recall",
-     "value": "0.722"
+     "value": "1.000"
     },
     {
      "@type": "PropertyValue",
-     "name": "Malware captures detected",
-     "value": "12 of 14"
+     "name": "External captures, published names found",
+     "value": "3 of 12"
     },
     {
      "@type": "PropertyValue",
      "name": "Throughput megabytes per second",
-     "value": "59.0"
+     "value": "47.7"
     }
    ]
   },
@@ -212,32 +212,32 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     {
      "@type": "PropertyValue",
      "name": "Precision",
-     "value": "0.9594"
+     "value": "0.9606"
     },
     {
      "@type": "PropertyValue",
      "name": "Recall",
-     "value": "0.9458"
+     "value": "0.9438"
     },
     {
      "@type": "PropertyValue",
      "name": "F1",
-     "value": "0.9525"
+     "value": "0.9521"
     },
     {
      "@type": "PropertyValue",
      "name": "ROC AUC",
-     "value": "0.9866"
+     "value": "0.9851"
     },
     {
      "@type": "PropertyValue",
      "name": "Ham false positive rate",
-     "value": "0.0163"
+     "value": "0.0122"
     },
     {
      "@type": "PropertyValue",
-     "name": "Deployed cutoff",
-     "value": "47"
+     "name": "External URL recall",
+     "value": "0.543"
     }
    ]
   }
@@ -265,7 +265,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
         <li>Windows precision is not measured. The ATT&amp;CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.</li>
-        <li>The ATT&amp;CK rules were written while reading those captures, so 12 of 12 is not a blind test.</li>
+        <li>The ATT&amp;CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 15.</li>
         <li>Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.</li>
         <li>The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.</li>
       </ul>
@@ -284,10 +284,10 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
       </table>
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
-        <li>The three negative captures are publisher traces (an initial-download trace and two web-server traces), not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.</li>
+        <li>The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 18 captures, and the four misses the earlier measurement carried have since been closed.</li>
+        <li>On three external captures the tool finds 3 of 12 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.</li>
+        <li>The three negative captures are publisher traces, not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.</li>
         <li>The folds separate captures, not campaigns, endpoints or malware families; related activity can stay in the training folds.</li>
-        <li>The archived summary holds at most 12 beacon and 6 session candidates per capture, so the replay checks threshold selection, not the full candidate population.</li>
-        <li>Interactive C2 is not a beacon, and short polls are missed: the DowntheDRAIN capture is not found by either detector.</li>
       </ul>
       <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/beaconhunter/facts.html">https://samrudh2006.github.io/beaconhunter/facts.html</a> &middot; <a href="https://samrudh2006.github.io/beaconhunter/llms.txt">llms.txt</a></p>
     </section>
@@ -305,9 +305,9 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
         <li>The dev/test split is grouped by registrable sender domain and the first six subject words; that reduces overlap but is not a campaign or time split.</li>
-        <li>Cross-corpus transfer collapses: F1 0.6264 one way and 0.2495 the other. The weights are tuned for modern mail.</li>
+        <li>Cross-corpus transfer collapses: F1 0.6128 one way and 0.2456 the other. The weights are tuned for modern mail.</li>
         <li>A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.</li>
-        <li>It does not fetch links or sandbox attachments; nothing in a message is opened, resolved or detonated.</li>
+        <li>On a live URL feed, recall is 54.3% with the headers and body absent. Half a feed caught by structure is a shortlist, not a block.</li>
       </ul>
       <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/PhishScope/facts.html">https://samrudh2006.github.io/PhishScope/facts.html</a> &middot; <a href="https://samrudh2006.github.io/PhishScope/llms.txt">llms.txt</a></p>
     </section>

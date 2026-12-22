@@ -76,7 +76,7 @@
     color:var(--text);
   }
   .brand-name span{color:var(--muted-2)}
-  .site-nav{display:flex;align-items:center;gap:4px}
+  .site-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
   .site-nav a{
     font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;
     color:var(--muted);text-decoration:none;padding:7px 11px;border-radius:7px;
@@ -274,6 +274,8 @@
     .wrap{padding:0 18px}
     .site-head .wrap{height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap;gap:10px}
     .site-nav a{padding:6px 8px;font-size:11px}
+    .site-nav{gap:2px}
+    header .wrap{flex-wrap:wrap}
     .brand-name{font-size:10px;letter-spacing:.13em}
     .site-foot{margin-top:44px}
   }
@@ -573,7 +575,7 @@
               </div>
             </div>
             <p class="card-note">
-              46 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK: 13 scenarios, 12 evaluable, 25,921 events, 50 alerts (1.9 per 1,000, down from 2.5). Windows benign run: 29 alerts on 1,026,289 parsed events (0.03 per 1,000).
+              48 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK, tuned set: 13 scenarios, 12 evaluable, 25,921 events, 51 alerts (2.0 per 1,000). Held-out set, no rule written for them: 0 of 15 techniques on 103,153 events. Windows benign run: 31 alerts on 1,026,289 parsed events (0.03 per 1,000).
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>Windows precision is unmeasured: the ATT&amp;CK
@@ -603,20 +605,20 @@
             </p>
             <div class="stats">
               <div class="stat">
-                <div class="v">0.812</div>
+                <div class="v">0.857</div>
                 <div class="k">precision, both detectors</div>
               </div>
               <div class="stat">
-                <div class="v">0.722</div>
+                <div class="v">1.000</div>
                 <div class="k">recall per C2 endpoint</div>
               </div>
               <div class="stat">
-                <div class="v">13/18</div>
+                <div class="v">18/18</div>
                 <div class="k">labelled C2 endpoints flagged</div>
               </div>
             </div>
             <p class="card-note">
-              18 captures, 1.80 M packets, 491 k flows. 13 TP, 3 FP, 5 FN across 18 labelled endpoints; 12 of 14 malware captures detected.
+              18 captures, 1.80 M packets, 491 k flows. 18 TP, 3 FP, 0 FN across 18 labelled endpoints; 14 of 14 malware captures detected. That corpus is the one the cutoffs were tuned on: on 3 external captures it finds 3 of 12 published C2 names.
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>JA3 is fragile: Chrome permutes extension order, so a
@@ -646,11 +648,11 @@
             </p>
             <div class="stats">
               <div class="stat">
-                <div class="v">0.959</div>
+                <div class="v">0.961</div>
                 <div class="k">precision on 5,116 held-out test messages</div>
               </div>
               <div class="stat">
-                <div class="v">0.945</div>
+                <div class="v">0.944</div>
                 <div class="k">recall</div>
               </div>
               <div class="stat">
@@ -659,11 +661,11 @@
               </div>
             </div>
             <p class="card-note">
-              ROC AUC 0.987, ham false-positive rate 1.63% (24 of 1,475), hard-ham 8.57%, modern list mail 4.71% (9 of 191). Refit on 11,670 dev rows; 5,116 held-out messages across five source groups, grouped by sender domain and subject prefix, which reduces overlap but is not a campaign split.
+              ROC AUC 0.985, ham false-positive rate 1.22% (18 of 1,475), hard-ham 8.57%, modern list mail 2.09% (4 of 191). On a live URL feed, 54.3% of 300 phishing URLs caught at a 1.0% benign flag rate. Refit on 11,670 dev rows; 5,116 held-out messages across five source groups, grouped by sender domain and subject prefix, which reduces overlap but is not a campaign split.
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>
-               Cross-corpus it drops: F1 0.626 phishing_pot to Nazario, 0.249 the other way. The weights are tuned for modern mail.
+               Cross-corpus it drops: F1 0.613 phishing_pot to Nazario, 0.246 the other way. The weights are tuned for modern mail.
             </p>
             <p class="card-note"><strong>Technical report:</strong> Email triage, false positives, and the cutoff the tool actually uses.</p>
           </div>
