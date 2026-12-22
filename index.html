@@ -161,21 +161,7 @@
   .card.lh .shot{border-bottom-color:var(--lh-line)}
   .card.bh .shot{border-bottom-color:var(--bh-line)}
   .shot img{width:100%;height:100%;object-fit:cover;object-position:top left;opacity:.97}
-  .card.ps .shot{flex:1;aspect-ratio:auto;min-height:210px}
-  .card.ps .card-body{flex:0 0 auto}
-  .shot-note{
-    height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-    background:
-      linear-gradient(0deg,rgba(22,35,58,.035),rgba(22,35,58,.035)),
-      repeating-linear-gradient(90deg,transparent 0 23px,rgba(22,35,58,.07) 23px 24px);
-    border-bottom:1px solid var(--ps-line);
-  }
-  .shot-note .tag{
-    font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
-    color:var(--ps-text);border:1px solid var(--ps-line);background:rgba(255,255,255,.55);
-    padding:5px 10px;border-radius:999px;
-  }
-  .shot-note .sub{font-family:var(--mono);font-size:11px;color:var(--ps-muted)}
+  .card.ps .shot{background:#fff}
 
   .card-body{padding:19px 20px 0;display:flex;flex-direction:column;flex:1}
 
@@ -218,13 +204,12 @@
   .card.bh .card-note{border-top-color:#1d2a36;color:#6f8194}
   .card.ps .card-note{border-top-color:#d0c8b6;color:#6b7280}
 
-  .no-numbers{
-    margin:17px 0 0;padding:15px 0 0;border-top:1px solid var(--ps-line);
+  .limit{margin-top:11px;padding-top:11px}
+  .limit .tagline{
+    display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:#8a6a2f;border:1px solid #ddd0ae;border-radius:4px;
+    padding:2px 5px;margin-right:7px;vertical-align:1px;
   }
-  .no-numbers .v{
-    font-family:var(--mono);font-size:13px;color:var(--ps-text);
-  }
-  .no-numbers p{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#4c5666}
 
   .card-actions{
     margin-top:auto;padding:16px 20px 17px;
@@ -241,14 +226,14 @@
   .card.lh .btn.primary:hover{background:var(--lh-accent);color:#1a1409;border-color:var(--lh-accent)}
   .card.bh .btn.primary{color:var(--bh-accent);border-color:rgba(45,212,191,.4)}
   .card.bh .btn.primary:hover{background:var(--bh-accent);color:#062a26;border-color:var(--bh-accent)}
+  .card.ps .btn.primary{color:#16233a;border-color:#16233a}
+  .card.ps .btn.primary:hover{background:#16233a;color:#f7f4ec;border-color:#16233a}
+  .card.ps .btn.ghost{color:#4c5666;border-color:#cfc7b4}
+  .card.ps .btn.ghost:hover{color:#16233a;border-color:#16233a}
   .btn.ghost{color:var(--muted);border-color:var(--line)}
   .card.lh .btn.ghost{color:#a2937e;border-color:#332c22}
   .card.bh .btn.ghost{color:#8296a9;border-color:#243340}
   .card.lh .btn.ghost:hover,.card.bh .btn.ghost:hover{color:inherit;border-color:currentColor}
-  .soon{
-    font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
-    color:var(--ps-muted);
-  }
 
   /* ---------- footer ---------- */
   .site-foot{margin-top:64px;border-top:1px solid var(--line)}
@@ -330,7 +315,7 @@
         unflattering.
       </p>
       <div class="facts">
-        <div><em>Two tools live</em>, one in development</div>
+        <div><em>Three tools</em>, all live</div>
         <div><em>Python</em>, standard library only</div>
         <div>Every figure from <em>the tool's own eval</em></div>
       </div>
@@ -420,11 +405,7 @@
 
         <article class="card ps" id="phishscope">
           <div class="shot">
-            <div class="shot-note">
-              <span class="tag">In development</span>
-              <span class="sub">no console yet</span>
-              <span class="sub">no measured results</span>
-            </div>
+            <img src="./phishscope.png" alt="PhishScope console: triage queue scored from 100 down, with the selected Huntington Bank message open beside SPF, DKIM and DMARC results and the evidence behind its score." width="1440" height="900">
           </div>
           <div class="card-body">
             <div class="card-top">
@@ -432,17 +413,35 @@
               <span class="chip">Mail</span>
             </div>
             <p class="card-desc">
-              Phishing triage for reported mail: what the message claims, where its links really go,
-              and what the attachment is.
+              Checks SPF, DKIM and DMARC, pulls the links and attachments apart, scores the message and
+              writes the analyst verdict: malicious, suspicious or benign.
             </p>
-            <div class="no-numbers">
-              <div class="v">Not published yet.</div>
-              <p>Nothing has been measured, so this card carries no precision, no recall and no corpus
-              size. It gets numbers when there are numbers.</p>
+            <div class="stats">
+              <div class="stat">
+                <div class="v">0.943</div>
+                <div class="k">precision on 4,925 held-out test messages</div>
+              </div>
+              <div class="stat">
+                <div class="v">0.872</div>
+                <div class="k">recall</div>
+              </div>
+              <div class="stat">
+                <div class="v">0.906</div>
+                <div class="k">F1</div>
+              </div>
             </div>
+            <p class="card-note">
+              ROC AUC 0.964, ham false-positive rate 3.35%. Corpus 16,205 real messages: 11,280 dev,
+              4,925 test, split so campaign variants cannot straddle the line.
+            </p>
+            <p class="card-note limit">
+              <span class="tagline">Limit</span>Cross-corpus it drops: F1 0.392 phishing_pot to
+              Nazario, 0.202 the other way. The weights are tuned for modern mail.
+            </p>
           </div>
           <div class="card-actions">
-            <span class="soon">Coming soon</span>
+            <a class="btn primary" href="https://samrudh2006.github.io/PhishScope/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
+            <a class="btn ghost" href="https://github.com/Samrudh2006/PhishScope" target="_blank" rel="noreferrer noopener">Repository</a>
           </div>
         </article>
 
@@ -473,8 +472,8 @@
     </div>
     <p class="foot-bottom">
       Python 3.9+ and the standard library, with Pyodide for the in-browser consoles. Every figure on
-      this page is quoted from the tool's own README and produced by its own evaluation harness on
-      public data. Where a measurement is missing, the card says so instead of estimating it.
+      this page comes from the tool's own repository, from its README or its published evaluation
+      output. Where a measurement is missing, the card says so instead of estimating it.
     </p>
   </div>
 </footer>
