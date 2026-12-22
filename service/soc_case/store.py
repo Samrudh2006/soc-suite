@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+from contextlib import contextmanager
+from uuid import UUID
+
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
+
+
+class Cases:
+    def __init__(self, dsn, **kwargs):
+        self.pool = ConnectionPool(dsn, kwargs={**kwargs, 'row_factory': dict_row},
+                                   min_size=0, max_size=3, timeout=4, open=False)
+
+    @contextmanager
+    def transaction(self, actor: UUID):
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute('set local statement_timeout = 4000')
+            conn.execute("select set_config('soc.actor_id', %s, true)", (str(actor),))
+            yield conn
+
+    def workspaces(self, actor):
+        with self.transaction(actor) as db:
+            return db.execute('select id,name from soc.workspaces order by name,id').fetchall()
+
+    def queue(self, actor, workspace, cursor):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            members = db.execute('select user_id,name from soc.members where workspace_id=%s order by name,user_id',
+                                 (workspace,)).fetchall()
+            q = """select id,title,tool,status,assignee_id,created_at,updated_at,revision,
+                           findings->>'verdict' as verdict, findings->>'score' as score
+                      from soc.cases where workspace_id = %s"""
+            args = [workspace]
+            if cursor:
+                q += ' and (created_at,id) < (%s,%s)'
+                args.extend(cursor)
+            rows = db.execute(q + ' order by created_at desc,id desc limit 51', args).fetchall()
+            return members, rows
+
+    def add(self, actor, workspace, revision, title, findings):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            # Serialize the quota check within a workspace. Small caps fit free storage.
+            db.execute('select pg_advisory_xact_lock(hashtextextended(%s,0))', (str(workspace),))
+            if db.execute('select count(*) as n from soc.cases where workspace_id=%s',
+                          (workspace,)).fetchone()['n'] >= 150:
+                raise OverflowError
+            return db.execute("""insert into soc.cases(workspace_id,created_by,tool,engine_revision,title,findings)
+                                  values (%s,%s,'phishscope',%s,%s,%s) returning id""",
+                              (workspace, actor, revision, title, Jsonb(findings))).fetchone()
+
+    def detail(self, actor, case_id):
+        with self.transaction(actor) as db:
+            case = db.execute('select * from soc.cases where id=%s', (case_id,)).fetchone()
+            if case is None:
+                return None
+            history = db.execute("""select e.id,e.actor_id,m.name as actor,e.kind,e.changes,e.happened_at
+              from soc.case_events e left join soc.members m
+              on m.workspace_id=%s and m.user_id=e.actor_id
+              where e.case_id=%s order by e.id desc limit 501""", (case['workspace_id'], case_id)).fetchall()
+            # The audit trail remains in Postgres even when the response is capped.
+            return {'case': case, 'history': history[:500], 'more_history': len(history) > 500}
+
+    def update(self, actor, case_id, change):
+        with self.transaction(actor) as db:
+            case = db.execute('select workspace_id,revision from soc.cases where id=%s for update',
+                              (case_id,)).fetchone()
+            if case is None:
+                return None
+            if case['revision'] != change.revision:
+                return 'conflict'
+            if change.assignee_id is not None and not db.execute(
+                'select 1 from soc.members where workspace_id=%s and user_id=%s',
+                (case['workspace_id'], change.assignee_id),
+            ).fetchone():
+                return 'assignee'
+            return db.execute('update soc.cases set status=%s,assignee_id=%s where id=%s returning revision',
+                              (change.status, change.assignee_id, case_id)).fetchone()

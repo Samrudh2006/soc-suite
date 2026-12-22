@@ -1,0 +1,5 @@
+fastapi==0.162.5
+uvicorn==0.54.0
+httpx==0.28.1
+psycopg[binary,pool]==3.3.10
+phishscope @ git+https://github.com/Samrudh2006/PhishScope.git@f6f5576372ec66e633d2a0068025c5b01366e36a

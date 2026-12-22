@@ -1,0 +1,237 @@
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+from contextlib import asynccontextmanager
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+from urllib.parse import urlsplit
+from uuid import UUID
+
+import httpx
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field, ValidationError
+from psycopg import Error as PostgresError
+from psycopg_pool import PoolTimeout
+from starlette.concurrency import run_in_threadpool
+
+from .engine import BadEmail, MAX_EMAIL, PHISHSCOPE_REVISION, run_phishscope
+from .store import Cases
+
+STATIC = Path(__file__).parent / 'static'
+COOKIE = '__Host-soc_session'
+
+
+class Login(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class Change(BaseModel):
+    revision: int = Field(ge=1)
+    status: Literal['open', 'in_review', 'closed']
+    assignee_id: UUID | None = None
+
+
+async def limited_body(request: Request, cap: int) -> bytes:
+    async def collect():
+        buf = bytearray()
+        async for chunk in request.stream():
+            if len(chunk) > cap - len(buf):
+                raise HTTPException(413, 'Upload exceeds the limit.')
+            buf.extend(chunk)
+        return bytes(buf)
+    try:
+        return await asyncio.wait_for(collect(), timeout=12)
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(408, 'Upload took too long.') from exc
+
+
+async def parse_json(request, model):
+    if request.headers.get('content-type', '').split(';')[0] != 'application/json':
+        raise HTTPException(415, 'Use application/json.')
+    try:
+        return model.model_validate_json(await limited_body(request, 4096))
+    except ValidationError as exc:
+        raise HTTPException(422, 'Check the fields and try again.') from exc
+
+
+def create_app():
+    api_url = os.environ['SUPABASE_URL'].rstrip('/')
+    api_key = os.environ['SUPABASE_PUBLISHABLE_KEY']
+    origin = (os.environ.get('APP_ORIGIN') or os.environ['RENDER_EXTERNAL_URL']).rstrip('/')
+    auth_host, app_host = urlsplit(api_url), urlsplit(origin)
+    for parsed in (auth_host, app_host):
+        if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.path or parsed.query or parsed.fragment:
+            raise ValueError('Expected canonical HTTPS origins')
+    db = Cases(os.environ['SOC_DATABASE_DSN'], password=os.environ.get('SOC_DATABASE_PASSWORD'))
+    scan_slots = asyncio.Semaphore(1)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        db.pool.open()
+        async with httpx.AsyncClient(base_url=f'{api_url}/auth/v1/', timeout=7,
+                                     limits=httpx.Limits(max_connections=12),
+                                     headers={'apikey': api_key}, trust_env=False) as auth:
+            app.state.auth = auth
+            yield
+        db.pool.close()
+
+    app = FastAPI(title='SOC Case Queue', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+
+    @app.middleware('http')
+    async def security(request, next_handler):
+        if request.method in {'POST', 'PATCH', 'DELETE', 'PUT'} and request.headers.get('origin') != origin:
+            response = JSONResponse({'detail': 'Request origin is not allowed.'}, status_code=403)
+        else:
+            response = await next_handler(request)
+        response.headers['Content-Security-Policy'] = ("default-src 'none'; script-src 'self'; style-src 'self'; "
+            "connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    @app.exception_handler(PostgresError)
+    @app.exception_handler(PoolTimeout)
+    async def database_error(request, exc):
+        return JSONResponse({'detail': 'Case storage is temporarily unavailable.'}, status_code=503)
+
+    async def auth_request(method, route, **kwargs):
+        try:
+            result = await app.state.auth.request(method, route, **kwargs)
+        except httpx.HTTPError as exc:
+            raise HTTPException(503, 'Sign-in is temporarily unavailable.') from exc
+        if result.status_code >= 500:
+            raise HTTPException(503, 'Sign-in is temporarily unavailable.')
+        return result
+
+    async def actor(request: Request) -> UUID:
+        authorization = request.headers.get('authorization', '')
+        token = (authorization[7:] if authorization.startswith('Bearer ')
+                 else request.cookies.get(COOKIE, ''))
+        if not token or len(token) > 3500 or not token.isascii() or any(c.isspace() for c in token):
+            raise HTTPException(401, 'Sign in to continue.')
+        result = await auth_request('GET', 'user', headers={'Authorization': f'Bearer {token}'})
+        if result.status_code != 200:
+            raise HTTPException(401, 'Your session expired. Sign in again.')
+        try:
+            return UUID(result.json()['id'])
+        except (ValueError, TypeError, KeyError) as exc:
+            raise HTTPException(503, 'Sign-in is temporarily unavailable.') from exc
+
+    @app.get('/', include_in_schema=False)
+    def home():
+        return FileResponse(STATIC / 'index.html')
+
+    @app.get('/app.js', include_in_schema=False)
+    def js():
+        return FileResponse(STATIC / 'app.js', media_type='text/javascript')
+
+    @app.get('/app.css', include_in_schema=False)
+    def css():
+        return FileResponse(STATIC / 'app.css', media_type='text/css')
+
+    @app.get('/healthz')
+    def health():
+        return {'status': 'ok'}  # Liveness only. Does not assert auth or storage readiness.
+
+    @app.post('/api/sign-in')
+    async def login(request: Request, response: Response):
+        form = await parse_json(request, Login)
+        result = await auth_request('POST', 'token', params={'grant_type': 'password'},
+                                    json={'email': form.email, 'password': form.password})
+        if result.status_code == 429:
+            raise HTTPException(429, 'Too many attempts. Wait and try again.')
+        if result.status_code != 200:
+            raise HTTPException(401, 'Email or password was not accepted.')
+        try:
+            auth = result.json()
+            token, uid = auth['access_token'], UUID(auth['user']['id'])
+            age = min(int(auth['expires_in']), 3600)
+            if not isinstance(token, str) or not 0 < len(token) <= 3500 or age <= 0:
+                raise ValueError
+        except (ValueError, KeyError, TypeError) as exc:
+            raise HTTPException(503, 'Sign-in is temporarily unavailable.') from exc
+        if not await run_in_threadpool(db.workspaces, uid):
+            raise HTTPException(403, 'This account is not a member of a case workspace.')
+        response.set_cookie(COOKIE, token, max_age=age, secure=True, httponly=True, samesite='strict', path='/')
+        return {'signed_in': True}
+
+    @app.post('/api/sign-out')
+    async def logout(response: Response):
+        response.delete_cookie(COOKIE, httponly=True, secure=True, samesite='strict', path='/')
+        return {'signed_in': False}
+
+    @app.get('/api/workspaces')
+    def workspaces(uid: UUID = Depends(actor)):
+        return db.workspaces(uid)
+
+    @app.get('/api/workspaces/{workspace}/cases')
+    def queue(workspace: UUID, before: datetime | None = None, after_id: UUID | None = None,
+              uid: UUID = Depends(actor)):
+        if (before is None) != (after_id is None) or (before is not None and before.tzinfo is None):
+            raise HTTPException(422, 'The queue cursor is invalid.')
+        result = db.queue(uid, workspace, (before, after_id) if before else None)
+        if result is None:
+            raise HTTPException(404, 'Workspace not found.')
+        members, rows = result
+        return {'members': members, 'cases': rows[:50], 'has_more': len(rows) > 50}
+
+    @app.post('/api/workspaces/{workspace}/cases/phishscope', status_code=201)
+    async def submit(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
+        if request.headers.get('content-type', '').split(';')[0] not in {'message/rfc822', 'application/octet-stream'}:
+            raise HTTPException(415, 'Send raw .eml bytes as message/rfc822.')
+        if not any(w['id'] == workspace for w in await run_in_threadpool(db.workspaces, uid)):
+            raise HTTPException(404, 'Workspace not found.')
+        if scan_slots.locked():
+            raise HTTPException(429, 'The scanner is busy. Try again in a moment.')
+        async with scan_slots:
+            payload = await limited_body(request, MAX_EMAIL)
+            try:
+                result = await run_in_threadpool(run_phishscope, payload)
+            except BadEmail as exc:
+                raise HTTPException(422, str(exc)) from exc
+            title = (result.get('email', {}).get('subject') or '(No subject)').replace('\x00', '').strip()[:200]
+            try:
+                row = await run_in_threadpool(db.add, uid, workspace, PHISHSCOPE_REVISION,
+                                               title or '(No subject)', result)
+            except OverflowError as exc:
+                raise HTTPException(409, 'This workspace has reached its 150-case limit.') from exc
+            if row is None:
+                raise HTTPException(404, 'Workspace not found.')
+            return row
+
+    @app.get('/api/cases/{case_id}')
+    def detail(case_id: UUID, uid: UUID = Depends(actor)):
+        result = db.detail(uid, case_id)
+        if result is None:
+            raise HTTPException(404, 'Case not found.')
+        return result
+
+    @app.patch('/api/cases/{case_id}')
+    async def update(case_id: UUID, request: Request, uid: UUID = Depends(actor)):
+        result = await run_in_threadpool(db.update, uid, case_id, await parse_json(request, Change))
+        if result is None:
+            raise HTTPException(404, 'Case not found.')
+        if result == 'conflict':
+            raise HTTPException(409, 'This case changed. Reopen it to see the latest version before saving.')
+        if result == 'assignee':
+            raise HTTPException(422, 'Select a member of this workspace.')
+        return result
+
+    @app.get('/api/cases/{case_id}/ticket')
+    def ticket(case_id: UUID, uid: UUID = Depends(actor)):
+        result = db.detail(uid, case_id)
+        if result is None:
+            raise HTTPException(404, 'Case not found.')
+        payload = {'format': 'soc-ticket-v1', **result}
+        return Response(json.dumps(jsonable_encoder(payload), ensure_ascii=True, indent=2),
+                        media_type='application/json',
+                        headers={'Content-Disposition': f'attachment; filename="soc-case-{case_id}.json"'})
+
+    return app
