@@ -11,7 +11,7 @@
     ]
   },
   "loghawk": {
-    "commit": "6afa386",
+    "commit": "2e462c9",
     "files": [
       {
         "bytes": 264821,
@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "737f852",
+    "commit": "5e8e606",
     "files": [
       {
         "bytes": 129,
