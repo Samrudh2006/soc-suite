@@ -8,21 +8,32 @@
 
 **Live workspace:** <https://soc-suite.onrender.com/> · **Hub:** <https://samrudh2006.github.io/soc-suite/> · **Measured facts:** <https://samrudh2006.github.io/soc-suite/facts.html> · **For a machine:** [llms.txt](https://samrudh2006.github.io/soc-suite/llms.txt)
 
-LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads reported email. Each one is a working engine you can point at your own file, and each one publishes what it measured on public data, including the parts that are unflattering.
+LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads reported email. Each one is a working engine you can point at your own file, in the tab or on the command line, and each one publishes what it measured on public data, including the parts that are unflattering.
 
 **LogHawk** · log triage · [console](https://samrudh2006.github.io/loghawk/) · [source](https://github.com/Samrudh2006/loghawk)<br>
-Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, maps findings to ATT&CK, correlates alerts into incidents and writes a ticket.
-Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, 12 of 12 evaluable ATT&CK scenarios, and **0 of 12** on techniques with no rule (0 of 15 on the set it replaced).
+Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, maps findings to ATT&CK, correlates alerts into incidents and writes a ticket. It also follows a live log file: bounded per-host state, several sensors through one engine, and a stated memory ceiling. A rule leaves as Sigma or as a STIX bundle.
+Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, **12 of 12** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
-Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2.
+Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
 Measured: **18 of 18** labelled C2 endpoints, precision **0.857**, recall **1.000** on 18 public captures, and **3 of 12** published C2 names on three external captures.
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
-Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict.
-Measured: precision **0.9606**, recall **0.9438**, F1 **0.9521** on 5,116 held-out messages, and **1.22%** of legitimate mail flagged.
+Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
+Measured: precision **0.961**, recall **0.944**, F1 **0.952** on 5,116 held-out messages, and **1.22%** of legitimate mail flagged.
 
 <p align="center"><img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="440"></p>
+
+## What changed in the last build
+
+The suite used to read a file and stop. It now does four things a queue needs, and each one is measured rather than asserted.
+
+- **It runs on a stream.** LogHawk tails log files with state capped at 4,096 host-and-rule groups: ten million events across 200,000 hosts went through at **157,597 events per second** with **7.0 MB** of resident growth against a **31.3 MB** stated bound. BeaconHunter takes a live interface, a Zeek `conn.log` or replayed pcap, holds state for 256 hosts, and reads 2,156,659 flow records from seven CTU-13 scenarios.
+- **An analyst can write a rule.** LogHawk's console carries a rule lab that validates JSON against the engine's own loader, runs it on a capture and reports events matched, alerts after the window and the values that matched. BeaconHunter has the same thing for its detector language, and a spec that names a field the engine does not produce is refused with the known fields listed.
+- **A finding can leave.** All three export Sigma, and all three export a STIX 2.1 bundle. Every emitted rule is read back and matched against the finding that produced it: 28 of 28 BeaconHunter findings pass both validators, and PhishScope refuses to write an export that fails its own.
+- **A decision is remembered.** BeaconHunter's case panel writes to the same JSON store `beaconhunter case` reads, with the analyst, the reason and the scope on each record. PhishScope's queue keeps suppressions across restarts. Both are tested for what a wrong decision costs, not only for the happy path.
+
+None of that is claimed as finished: the streaming path agrees with the batch path on **7 of the 16** captures it can finish, and the two new detection families (BeaconHunter's anomaly family, LogHawk's per-host baseline) are published as measured negatives and shipped off.
 
 ## The workspace
 
@@ -40,19 +51,25 @@ Accounts are provisioned per workspace, so every case carries who opened it. Wha
 
 ## Screenshots
 
-Real captures of the running tools, not mockups.
+Real captures of the running pages, taken today from the deployed console at each tool's current commit, not mockups.
 
-![LogHawk's console after running its OpenSSH sample: 300 events, 4 alerts, and the queue with priority, ATT&CK technique and risk score](card-loghawk.png)
+![LogHawk's console after running its OpenSSH sample: 300 events, 4 alerts, 2 incidents, the triage queue with priority, ATT&CK technique and risk score, and the measured panel underneath](card-loghawk.png)
 
 LogHawk's queue on a sample capture. Each incident carries the priority, the ATT&CK techniques behind it and a risk score, and opens into a ticket.
 
 ![BeaconHunter with a real DNS-tunnel capture loaded: 18/18 endpoints, 14/14 captures and 0.86 precision in the header, and the iodine tunnel scored 76.7 with its queries](beaconhunter.png)
 
-BeaconHunter replaying a NetSupport RAT capture. The header counts the whole corpus, and the console rounds precision to two places, so 0.857 reads as 0.86 there.
+BeaconHunter replaying a published DNS-tunnel capture. The header counts the whole corpus, and the console rounds precision to two places, so 0.857 reads as 0.86 there.
 
-![PhishScope analysing a real phishing message: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the evidence lines underneath](phishscope.png)
+![PhishScope analysing a real phishing message live in the tab: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the weighted evidence lines underneath](phishscope.png)
 
-PhishScope's replay queue. Every message is scored, the authentication verdicts sit beside it, and the evidence column shows what moved the score.
+PhishScope's live scan. The message is analysed in the tab, the authentication verdicts sit beside the score, and every point is attached to a named piece of evidence.
+
+The two labs, which are the newest surfaces here. Both run the engine's own validator and its own matcher in the browser, and neither can commit anything.
+
+![LogHawk's rule lab with a shipped rule loaded and tested on the bundled sample: 300 events parsed, 131 matched, 3 alerts, and the matched events underneath](docs/screenshots/loghawk-rule-lab.png)
+
+![BeaconHunter's detector lab with a JSON detector validated and run on the loaded capture: valid, one match at 76.7, the same score the README publishes for that capture](docs/screenshots/beaconhunter-detector-lab.png)
 
 ## Measured results
 
@@ -65,10 +82,14 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision **1.0000**, recall **0.2521**, F1 0.4026, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 1,561 held-out blocks, 69 of them anomalous | precision 1.0000, recall 0.4928, F1 **0.6602** | `eval/results.json` → `suites[1]` |
 | MITRE ATT&CK captures | 13 scenarios, 12 evaluable, 25,921 events | coverage **12 of 12**, 51 alerts, **2.0 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
-| Held-out ATT&CK techniques | 12 techniques frozen 23 Dec 2026, no rule written for any of them | coverage **0 of 12**; the set it replaced stays at **0 of 15** (42 alerts over 103,153 events) | `eval/results.json` → `suites[3]` |
+| Held-out ATT&CK techniques | 12 techniques frozen with no rule written for any of them, 151,671 events | coverage **0 of 12**, 37 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 31 Windows rules fired | `eval/results.json` → `suites[4]` |
+| A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
+| Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **157,597 events per second**, 7.0 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
+| Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **132,754 lines per second**, 18.6 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
+| Chainsaw with SigmaHQ, same files | 6 EVTX captures, 69 events, both tools | LogHawk **10 alerts / 9 techniques**, Chainsaw 20 / 9 | `docs/data/comparison.json` |
 
-Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/RESULTS.md`.
+Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/RESULTS.md`. The per-rule false-positive table is in `docs/RULE-FALSE-POSITIVES.md`.
 
 ### BeaconHunter
 
@@ -78,6 +99,10 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 | Leave-one-capture-out | 18 folds, the cutoff chosen on the other 17 | beacon 8 TP, 1 FP, 10 FN; session 16 TP, 2 FP, 2 FN; the same cutoffs chosen in all 18 folds | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **3 of 12** names found | `data/external.json` |
 | Throughput | 668.7 MB, 1,803,589 packets, one CPU | **47.7 MB/s**, 14.02 s total, median capture 0.317 s, peak memory 400.3 MB | `results/bench.json` |
+| Per-host baselining | 18 captures scored against each host's own history | 10 TP, 0 FP, precision **1.000**, recall 0.389 | `results/baseline.json` |
+| Streaming path against the batch path | 16 captures it can finish | the same endpoint set on **7 of 16** | `results/live.json` |
+| Flow records, seven botnet scenarios | 2,156,659 Argus records, 12.5 hours | 25 of 2,078 labelled destinations (1.2%), 0 host evictions with `--monitored`, 9,216 records/s, 84.0 MB peak | `results/scale.json` |
+| Anomaly family, published as a negative | 18 captures, per-host model alone | 3 TP, 4 FP, precision 0.429, recall 0.167; union with the shipped pair drops precision from 0.857 to 0.720 | `results/anomaly.json` |
 
 The RITA v5 port on the same corpus is in `comparison/results.json`, written up in `docs/COMPARISON.md`; the per-capture table is in `results/captures/`.
 
@@ -85,17 +110,20 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Held-out test set | 5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam | precision **0.9606**, recall **0.9438**, F1 **0.9521**, ROC AUC 0.9851, **1.22%** of ham flagged | `eval/results/metrics.json` → `test_pooled` |
-| Cross-corpus transfer | Train on one phishing source, test on the other | F1 **0.6128** one way, **0.2456** the other | `eval/results/cross_corpus.json` |
+| Held-out test set | 5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam | precision **0.961**, recall **0.944**, F1 **0.952**, ROC AUC 0.985, **1.22%** of ham flagged | `eval/results/metrics.json` → `test_pooled` |
+| Cross-corpus transfer | Train on one phishing source, test on the other | F1 **0.613** one way, **0.246** the other | `eval/results/cross_corpus.json` |
 | Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.3%** (163 of 300), precision 0.982, benign flag rate 1.0% | `eval/results/external_urls.json` |
+| A live queue, on the committed gate pack | 300 public messages: 150 phishing, 150 ham | static engine precision 0.993 / recall 0.960; with per-domain history 0.967 / 0.987 | `eval/results/stream.json`, `scripts/measure_stream.py` |
+| Template similarity, published as a negative | 55 templates, 75 held-out phishing messages, 150 ham | alone 0.950 precision at 0.253 recall; union with the engine adds nothing and costs one false positive | `eval/results/dom_templates.json` |
 
 The per-source table, the ablation against a TF-IDF baseline and the calibration curve are in `eval/results/`.
 
-Three things worth knowing before quoting any of it:
+Four things worth knowing before quoting any of it:
 
-- **LogHawk's 12 of 12 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques from `splunk/attack_data`, frozen on 23 Dec 2026, are held out with no rule written for them, and not one is detected. The fifteen techniques measured before any rule targeted them stay published beside it at 0 of 15.
-- **BeaconHunter's corpus number is tuned on the corpus.** Both cutoffs were chosen by looking at the same 18 captures. The leave-one-capture-out folds and the three external captures are the counterweight, and they say 3 of 12.
-- **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.999 on the rows that exclude the 2024-2026 list mail. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.6128 and 0.2456.
+- **LogHawk's 12 of 12 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques were frozen with no rule written for them, and on 151,671 events the engine raised 37 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score.
+- **BeaconHunter's corpus number is tuned on the corpus.** Both cutoffs were chosen by looking at the same 18 captures. The leave-one-capture-out folds and the three external captures are the counterweight, and they say 3 of 12. Its live path is not the batch path: the batch rarity term counts flows a stream has not seen yet, so a stream scores destinations higher, and the two agree on 7 of 16 captures.
+- **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.999 on the rows that exclude the 2024-2026 list mail, and calls 78% of real modern list mail phishing, against PhishScope's 4.1%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.613 and 0.246.
+- **The new detection families are negatives, and they stay published.** LogHawk's per-host baseline family raised 0 alerts on 11,158 benign Windows events, fired on 2 of 13 attack captures, and added no coverage the match rules did not already have, so it is written, tested and not shipped in `rules/`. BeaconHunter's anomaly family costs four false positives and finds no endpoint the other two miss.
 
 The full tables, per-rule detail and reproduction commands for each tool are on its own facts page: [LogHawk](https://samrudh2006.github.io/loghawk/facts.html), [BeaconHunter](https://samrudh2006.github.io/beaconhunter/facts.html), [PhishScope](https://samrudh2006.github.io/PhishScope/facts.html).
 
@@ -126,7 +154,7 @@ python3 scripts/sync_figures.py --check --verify-repos ../repos
 python3 scripts/build_readme_assets.py --check
 ```
 
-CI runs both checks on every push, so a stale number fails the build instead of shipping. Each tool's own CI does the same job inside its repository: LogHawk reproduces its committed results from a fresh run, BeaconHunter re-runs the held-out check and its README check, and PhishScope checks that the console's copy of the engine is byte-identical to the package.
+CI runs both checks on every push, so a stale number fails the build instead of shipping. Each tool's own CI does the same job inside its repository, and each now runs a nightly job as well: LogHawk re-runs its evaluation and compares every measured field against the committed file, BeaconHunter re-evaluates the 18 captures and fails when a detector's precision or recall drops, and PhishScope scores its 300-message gate pack and fails on a drop.
 
 ## Films
 
@@ -152,10 +180,11 @@ The same work is written up for a general reader: [LogHawk](https://dev.to/dwive
 
 <p align="center"><img src="docs/charts/architecture.svg" alt="Your file, the engine, where it runs, and the published numbers" width="440"></p>
 
-1. **One engine per tool, Python standard library only.** LogHawk parses six log formats and scores 48 JSON rules. BeaconHunter reads pcap and pcapng itself and scores flows. PhishScope parses `.eml`, recomputes the body hash, and scores 45 features.
+1. **One engine per tool, Python standard library only.** LogHawk parses six log formats and scores 52 JSON rules, including baseline rules that judge a host against its own history. BeaconHunter reads pcap and pcapng itself, scores flows with two detectors, and validates analyst-written detectors as JSON. PhishScope parses `.eml`, recomputes the body hash, and scores 45 features.
 2. **The same code runs three ways.** From a command line, in the browser tab through Pyodide and a JS port, and on the workspace server. The console's copy of the engine is checked byte for byte in PhishScope's CI and rebuilt as one bundle in LogHawk's.
-3. **The workspace owns the case.** Upload, run, save the report, assign it, move it through a status, search the saved findings, export the ticket.
-4. **The hub publishes the numbers.** `figures.json` feeds the JSON-LD, `facts.html`, `llms.txt` and the chart on this page, and the check in CI keeps all of them equal to the tools' own committed results.
+3. **It runs on a stream as well as a file.** LogHawk's streaming engine caps its state and reports what it evicted; BeaconHunter's live path reads an interface, Zeek or replayed pcap; PhishScope's queue keeps per-domain history and suppressions on disk.
+4. **A finding can leave the tool.** Sigma and STIX 2.1 exports from all three, each read back and validated against the finding that produced it.
+5. **The hub publishes the numbers.** `figures.json` feeds the JSON-LD, `facts.html`, `llms.txt` and the chart on this page, and the check in CI keeps all of them equal to the tools' own committed results.
 
 ## Quickstart
 
@@ -167,28 +196,35 @@ python3 scripts/build_readme_assets.py --check
 python3 -m pytest tests -q
 ```
 
-LogHawk, on its own log file:
+LogHawk, on its own log file, and then on a live one:
 
 ```bash
 git clone https://github.com/Samrudh2006/loghawk && cd loghawk && pip install -e .
 python -m loghawk.cli triage --input /var/log/auth.log --format auto --out runs/today
+python -m loghawk.cli stream --sensor name=/var/log/auth.log
+python -m loghawk.cli export --rule LH-WIN-028 --format sigma
 python -m eval.run_eval --data datasets --out eval
 ```
 
-BeaconHunter, on a capture:
+BeaconHunter, on a capture, and then on a sensor:
 
 ```bash
 git clone https://github.com/Samrudh2006/beaconhunter && cd beaconhunter && pip install -e .
 python -m beaconhunter fetch-captures
 python -m beaconhunter analyze 2026-11-16-Unidentified-ClickFix-pushes-NetSupport-RAT.pcap
+python -m beaconhunter live --zeek /var/log/zeek/conn.log --follow
+python -m beaconhunter detector validate detectors/smb-repeat.json
+python -m beaconhunter export --json-path result.json --format both --out rules/
 ```
 
-PhishScope, on an email:
+PhishScope, on an email, and then on a queue:
 
 ```bash
 git clone https://github.com/Samrudh2006/PhishScope && cd PhishScope && pip install -e .
 phishscope scan suspicious.eml
 phishscope scan suspicious.eml --format json --report ticket.json
+phishscope stream --dir /var/spool/reports --sensor reports --state state.json
+phishscope export suspicious.eml --format stix --out bundle.json
 ```
 
 Each repository's own README carries the full command list: datasets, evaluation, gates, regression suites and the static build for the console.
@@ -197,27 +233,33 @@ Each repository's own README carries the full command list: datasets, evaluation
 
 | Repository | What CI runs on every push |
 | --- | --- |
-| `loghawk` | unit tests and rule regression fixtures, the engine bundle is current, the precision and recall gate on CSIC 2010, and a fresh run that must reproduce the committed results |
-| `beaconhunter` | unit tests and a CLI smoke test, every detector still firing on its real capture, the precision gate, the held-out check reproducing the published numbers, and the README numbers matching the committed results |
-| `PhishScope` | pytest on Python 3.10, 3.11 and 3.12, and a check that the console's engine files are byte-identical to the package |
+| `loghawk` | 217 tests and rule regression fixtures, the engine bundle is current, the precision and recall gate on CSIC 2010, and a fresh run that must reproduce the committed results field by field; nightly, the same reproduction with every suite checked against its published floor |
+| `beaconhunter` | 253 tests and a CLI smoke test, every detector still firing on its real capture, the precision gate, the held-out check reproducing the published numbers, and the README numbers matching the committed results; nightly, a fresh evaluation of the whole corpus that fails when precision or recall drops |
+| `PhishScope` | 229 tests on Python 3.10, 3.11 and 3.12, and a check that the console's engine files are byte-identical to the package; nightly, the 300-message gate pack scored against a committed baseline |
 | `soc-suite` | figures agree across `index.html`, `facts.html`, `llms.txt` and `README.md` and with each tool's facts page at the pinned commit, the charts match `figures.json`, and the hub's own tests |
 
 ## What the suite does not do
 
-- **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the 15 techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
-- **It is not a SIEM.** LogHawk reads files. Nothing tails, forwards or queries a live estate, and there is no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
-- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 52 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, which is a trade-off rather than a clean pass.
+- **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the twelve techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
+- **It is not a SIEM.** LogHawk reads files and follows text logs. It does not speak syslog or OTLP, does not read the EVTX binary while Windows is writing it, and carries no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
+- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 52 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, and 11 of the 31 fired at least once. That is a trade-off rather than a clean pass.
+- **The streaming bound has a detection cost.** When LogHawk's live table is full the least recently seen host-and-rule group is evicted with its window, so a slow attack on an evicted host restarts from nothing. In the ten-million-event run that happened 9,995,904 times, which is what 200,000 hosts against 4,096 slots looks like.
 - **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 3 of 12 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
+- **BeaconHunter's live path is not its batch path, and it says so.** 7 of 16 captures produce the same endpoint set. What a stream cannot have is the future: the batch rarity term counts every flow in the capture, so a stream scores destinations higher and finds more, including on two week-long scan captures.
+- **Its enrichment is free sources only.** 27 of 28 flagged addresses get an ASN and organisation, 8 of 28 get a name from the traffic itself, and reputation is 0 of 28 because no snapshot is committed; the finding says no reputation was checked rather than implying a clean verdict.
 - **PhishScope does not open anything.** It never fetches a link or detonates an attachment, it recomputes the DKIM body hash rather than verifying the signature cryptographically, and it is a triage layer for a human, not a gateway or a spam filter.
+- **Its queue history is a nudge, not a verdict.** On the 300-message gate pack, per-domain and per-sender history bought recall with precision and left F1 where it was, because on a small pack almost every sender is new.
 - **The workspace is a queue, not a platform.** No raw log, packet or email search, no time ranges, no SQL, no rule editing, and no bundled dataset in this repository: each tool fetches its own public data through its manifest.
 
 ## Roadmap
 
 - One shared API for the three engines, so the workspace can be scripted and not only clicked.
+- A corpus with host-weeks of history, which is what both per-host families need before either can be judged.
 - Larger and more recent corpora, and a chronological split for every suite instead of a grouped one.
 - SigmaHQ import for LogHawk, so breadth stops being its weakest number.
 - A second benign Windows corpus, so LogHawk's Windows precision is measured twice rather than once.
-- BeaconHunter detections that do not depend on timing shape, for captures that only carry a payload transfer.
+- Closing the streaming gap: 7 of 16 captures is a measurement, not a feature.
+- BeaconHunter detections that do not depend on timing shape, and JA4 inside QUIC and DTLS.
 - PhishScope weights that survive cross-corpus transfer, and the 2024-2026 slice measured on its own.
 
 ## Licence

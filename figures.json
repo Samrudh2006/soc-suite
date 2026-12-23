@@ -39,6 +39,10 @@
         {
           "name": "Windows benign alerts per 1,000 events",
           "value": "0.03"
+        },
+        {
+          "name": "Streaming events per second",
+          "value": "157597"
         }
       ],
       "phrases": {
@@ -46,7 +50,7 @@
           "52 rules",
           "51 alerts",
           "2.0 per 1,000 events",
-          "34 in 1,026,289",
+          "34 alerts",
           "0 of 12"
         ],
         "llms.txt": [
@@ -63,7 +67,8 @@
           "2.0 alerts per 1,000 events",
           "0 of 12",
           "0.03 alerts per 1,000 events",
-          "52 rules"
+          "52 JSON rules",
+          "157,597 events per second"
         ]
       },
       "probe": [
@@ -75,7 +80,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "68a4e86",
+        "commit": "b94096c",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -110,6 +115,10 @@
         {
           "name": "Throughput megabytes per second",
           "value": "47.7"
+        },
+        {
+          "name": "Streaming parity, captures in agreement",
+          "value": "7 of 16"
         }
       ],
       "phrases": {
@@ -118,33 +127,36 @@
           "14 of 14",
           "0.857",
           "47.7 MB/s",
-          "3 of 12"
+          "3 of 12",
+          "7 of 16"
         ],
         "llms.txt": [
           "18 of 18",
           "14 of 14",
           "0.857",
           "47.7",
-          "3 of 12"
+          "3 of 12",
+          "7 of 16"
         ],
         "README.md": [
           "18 of 18",
           "0.857",
           "14 of 14",
           "47.7 MB/s",
-          "3 of 12"
+          "3 of 12",
+          "7 of 16"
         ]
       },
       "probe": [
         "18 of 18",
         "0.857",
-        "47.7"
+        "491,025"
       ]
     },
     "phishscope": {
       "source": {
         "repo": "Samrudh2006/PhishScope",
-        "commit": "51f2804",
+        "commit": "0548cce",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -179,33 +191,33 @@
       ],
       "phrases": {
         "facts.html": [
-          "0.9606",
-          "0.9438",
-          "0.9521",
+          "0.961",
+          "0.944",
+          "0.952",
           "1.22%",
-          "0.6128"
+          "0.613"
         ],
         "llms.txt": [
-          "0.9606",
-          "0.9438",
-          "0.9521",
+          "0.961",
+          "0.944",
+          "0.952",
           "1.22%",
-          "0.6128"
+          "0.613"
         ],
         "README.md": [
-          "0.9606",
-          "0.9438",
-          "0.9521",
+          "0.961",
+          "0.944",
+          "0.952",
           "1.22%",
           "54.3%",
-          "0.6128",
-          "0.2456"
+          "0.613",
+          "0.246"
         ]
       },
       "probe": [
+        "5,116",
         "0.961",
-        "1.22%",
-        "54.33"
+        "1.22%"
       ]
     }
   },
@@ -259,7 +271,7 @@
         {
           "label": "cross-corpus transfer",
           "value": 61.28,
-          "display": "0.6128"
+          "display": "0.613"
         }
       ],
       "source": "eval/results/metrics.json\neval/results/cross_corpus.json"

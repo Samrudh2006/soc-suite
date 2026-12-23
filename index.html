@@ -415,6 +415,11 @@
      "@type": "PropertyValue",
      "name": "Windows benign alerts per 1,000 events",
      "value": "0.03"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Streaming events per second",
+     "value": "157597"
     }
    ]
   },
@@ -477,6 +482,11 @@
      "@type": "PropertyValue",
      "name": "Throughput megabytes per second",
      "value": "47.7"
+    },
+    {
+     "@type": "PropertyValue",
+     "name": "Streaming parity, captures in agreement",
+     "value": "7 of 16"
     }
    ]
   },
@@ -688,7 +698,7 @@
 
         <article class="card lh" id="loghawk">
           <div class="shot">
-            <img src="./card-loghawk.png" alt="LogHawk triage queue: incident rows with ATT&amp;CK technique, risk score and last seen time, beside severity mix and coverage panels." width="792" height="495">
+            <img src="./card-loghawk.png" alt="LogHawk console after its OpenSSH sample: 300 events, 4 alerts, the triage queue with ATT&amp;CK technique and risk, beside coverage, timeline and priority panels and the measured results." width="1280" height="958">
           </div>
           <div class="card-body">
             <div class="card-top">
@@ -714,7 +724,7 @@
               </div>
             </div>
             <p class="card-note">
-              52 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK, tuned set: 13 scenarios, 12 evaluable, 25,921 events, 51 alerts (2.0 per 1,000). Held-out set, no rule written for them: 0 of 12 techniques on the frozen set, and 0 of 15 on the set it replaced. Windows benign run: 34 alerts on 1,026,289 parsed events (0.03 per 1,000).
+              52 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK, tuned set: 13 scenarios, 12 evaluable, 25,921 events, 51 alerts (2.0 per 1,000). Held-out set, no rule written for them: 0 of 12 techniques on 151,671 events. Windows benign run: 34 alerts on 1,026,289 parsed events (0.03 per 1,000). Streaming: 157,597 events per second over 10,000,000 events, 7.0 MB growth against a 31.3 MB bound.
             </p>
             <p class="card-note limit">
               <span class="tagline">Limit</span>Windows precision is unmeasured: the ATT&amp;CK
@@ -735,7 +745,7 @@
 
         <article class="card bh" id="beaconhunter">
           <div class="shot">
-            <img src="./beaconhunter.png" alt="BeaconHunter dashboard: capture list on the left, NetSupport RAT beacon scores with interval, jitter and context on the right." width="1440" height="1000">
+            <img src="./beaconhunter.png" alt="BeaconHunter console: the capture list on the left, and the iodine DNS tunnel scored 76.7 with its query evidence and case actions on the right." width="1280" height="830">
           </div>
           <div class="card-body">
             <div class="card-top">
@@ -779,7 +789,7 @@
 
         <article class="card ps" id="phishscope">
           <div class="shot">
-            <img src="./phishscope.png" alt="PhishScope console: triage queue scored from 100 down, with the selected Huntington Bank message open beside SPF, DKIM and DMARC results and the evidence behind its score." width="1440" height="900">
+            <img src="./phishscope.png" alt="PhishScope live scan: a real phishing message scored 100 MALICIOUS, with SPF, DKIM and DMARC all none and every point of the score attached to a named piece of evidence." width="1000" height="800">
           </div>
           <div class="card-body">
             <div class="card-top">

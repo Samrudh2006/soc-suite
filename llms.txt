@@ -1,30 +1,35 @@
 # SOC analyst suite
 
-> Three SOC analyst tools by Samrudh Dwivedula: LogHawk for log triage, BeaconHunter for C2 detection in packet captures, PhishScope for phishing triage. Each is measured on public data and states its limits.
+> Three SOC analyst tools by Samrudh Dwivedula: LogHawk for log triage, BeaconHunter for C2 detection in packet captures, PhishScope for phishing triage. Each is measured on public data, runs on a file or on a live stream, and states its limits.
 
 Hub: https://samrudh2006.github.io/soc-suite/
 Measured facts for all three: https://samrudh2006.github.io/soc-suite/facts.html
 
 ## LogHawk
 
-Offline log triage: 52 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events and 1,026,289 benign Windows events.
+Log triage: 52 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets, on a file or on a live log with bounded state. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events, 151,671 held-out events and 1,026,289 benign Windows events.
 
 Measured results:
 
 - CSIC 2010 web requests (61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
 - HDFS 100k block baseline (7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous): precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
 - MITRE ATT&CK captures, internal (13 scenarios, 12 evaluable, 25,921 events; rules were written against these captures): 12 of 12 evaluable scenarios detected, 51 alerts, 2.0 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
-- Held-out ATT&CK techniques, external (12 techniques with no rule written for them, frozen 23 Dec 2026): 0 of 12 techniques detected. The set it replaced, 15 techniques measured before any rule targeted them, stays published at 0 of 15 (42 alerts over 103,153 events).
+- Held-out ATT&CK techniques, external (12 techniques frozen with no rule written for them, 151,671 events, fetched from splunk/attack_data on 2026-12-23): 0 of 12 techniques detected; 37 alerts raised, 0.24 per 1,000 events.
 - Windows benign corpus (Nextron evtx-baseline) (1,026,289 events in 682 files of ordinary Windows activity): 34 alerts, 0.03 alerts per 1,000 events; 11 of the 31 Windows rules fired at least once.
+- A public corpus it was never written against (1,000,000 NASA Kennedy HTTP requests, no labels): 46 alerts, 0.046 alerts per 1,000 events.
+- Streaming core at volume (10,000,000 generated events, 200,000 hosts, one core): 157,597 events per second, 63.45 s, 7.0 MB resident growth against a stated 31.3 MB bound, 9,995,904 group evictions.
+- Throughput on a real log (1,000,000 log lines through parsing, rules, scoring and correlation): 132,754 lines per second, 18.6 MB peak.
 
 Limits:
 
 - Windows precision is not measured. The ATT&CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.
-- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 12, and 0 of 15 on the set it replaced.
+- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 12.
+- The streaming bound costs detections: when the live table is full the least recently seen host-and-rule group is evicted with its window.
+- Live collection is a follower, not a collector: it tails text files and reads stdin, does not speak syslog or OTLP, and does not read the EVTX binary while Windows writes it.
 - Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
 - The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
-- The service-installation ATT&CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.
-- No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
+- The per-host baseline family is measured and not shipped: 0 alerts on 11,158 benign Windows events, fires on 2 of 13 attack captures, adds no coverage the match rules do not already have.
+- No threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
 
 Links:
 
@@ -36,7 +41,7 @@ Links:
 
 ## BeaconHunter
 
-C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 18 of 18 labelled endpoints, precision 0.857, recall 1.000.
+C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 18 of 18 labelled endpoints, precision 0.857, recall 1.000.
 
 Measured results:
 
@@ -48,14 +53,20 @@ Measured results:
 - External captures, not in the corpus (3 Malware Traffic Analysis captures measured 2026-12-23, 12 published C2 names): 3 of 12 names found: a quarter. The nine misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
 - DNS tunnelling (The one labelled domain in the corpus, cutoff 50): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
 - Throughput (668.7 MB, 1,803,589 packets, one CPU, Python 3.10): 14.02 s total, 47.7 MB/s, median capture 0.317 s, peak memory 400.3 MB.
+- Per-host baselining (18 captures, each destination scored against its own host's history): 10 TP, 0 FP, precision 1.000, recall 0.389.
+- Streaming path against the batch path (16 captures the streaming engine can finish): the same endpoint set on 7 of 16; 26 extra streaming findings, mostly on two week-long scan captures; one attempt to close the gap was measured, reverted, and took parity from 7 to 6.
+- Flow-record scale (7 CTU-13 scenarios, 2,156,659 Argus records, 12.5 hours): 25 of 2,078 labelled botnet destinations flagged (1.2%), 0 host evictions with --monitored, 9,216 records/s, 84.0 MB peak.
+- Anomaly family, published as a negative (18 captures, per-host model alone at threshold 60): 3 TP, 4 FP, precision 0.429, recall 0.167; the union with the shipped pair drops precision from 0.857 to 0.720.
 
 Limits:
 
-- The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 18 captures, and the four misses the earlier measurement carried have since been closed.
+- The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 18 captures.
 - On three external captures the tool finds 3 of 12 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.
+- The live path is not the batch path: 7 of 16 captures produce the same endpoint set, and the differences run both ways.
+- The anomaly family adds no endpoint the other two miss and costs four false positives.
+- Enrichment is free sources only: 27 of 28 flagged addresses get an ASN, 8 of 28 a name from the traffic, and reputation is 0 of 28 because no snapshot is committed, which each finding states.
 - The three negative captures are publisher traces, not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.
 - The folds separate captures, not campaigns, endpoints or malware families; related activity can stay in the training folds.
-- The archived summary holds at most 12 beacon and 6 session candidates per capture, so the replay checks threshold selection, not the full candidate population.
 - JA3 alone is unstable: Chrome permutes TLS extension order, giving 20 distinct JA3s from 161 ClientHellos where JA4 gives 9.
 
 Links:
@@ -68,22 +79,25 @@ Links:
 
 ## PhishScope
 
-Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9606, recall 0.9438, F1 0.9521, 1.22% of legitimate mail flagged.
+Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,116 held-out real messages: precision 0.961, recall 0.944, F1 0.952, 1.22% of legitimate mail flagged.
 
 Measured results:
 
-- Held-out test set at the deployed cutoff 47 (5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam): precision 0.9606, recall 0.9438, F1 0.9521, accuracy 0.9425, ROC AUC 0.9851 (2,924 TP, 120 FP, 174 FN, 1,898 TN).
+- Held-out test set at the deployed cutoff 47 (5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam): precision 0.961, recall 0.944, F1 0.952, accuracy 0.943, ROC AUC 0.985 (2,924 TP, 120 FP, 174 FN, 1,898 TN).
 - Legitimate mail flagged (1,475 ham messages): 1.22% (18 of 1,475); hard_ham 8.57% (6 of 70); 2024-2026 list mail 2.09% (4 of 191); easy_ham 0.80%.
 - Fit (11,670 dev rows: 7,147 positive, 4,523 negative): 45 features, L2 strength 2.0, weights frozen into phishscope/weights.json and scored on test once.
-- Cross-corpus transfer (Train on one phishing source, test on the other, SpamAssassin negatives split): phishing_pot to Nazario F1 0.6128; Nazario to phishing_pot F1 0.2456.
+- Cross-corpus transfer (Train on one phishing source, test on the other, SpamAssassin negatives split): phishing_pot to Nazario F1 0.613; Nazario to phishing_pot F1 0.246.
 - External URL check (300 OpenPhish URLs and 300 Tranco top-100k URLs, fetched 2026-12-23, URL half of the engine only): recall 54.3% (163 of 300), precision 0.982, benign flag rate 1.0% (3 of 300).
+- Live queue on the committed gate pack (300 real public messages: 150 phishing, 150 ham, at the shipped cutoff 47): static engine precision 0.993 / recall 0.960 / F1 0.976; with per-domain and per-sender history 0.967 / 0.987 / 0.977; with an analyst mark per domain the same, because the one flagged ham domain never wrote a second message.
+- Template similarity, published as a negative (55 templates from the first half of the pack, 75 held-out phishing messages and 150 ham): alone 0.950 precision at 0.253 recall; the union with the engine catches no message the engine missed and costs one false positive.
 
 Limits:
 
 - The dev/test split is grouped by registrable sender domain and the first six subject words; that reduces overlap but is not a campaign or time split.
-- Cross-corpus transfer collapses: F1 0.6128 one way and 0.2456 the other. The weights are tuned for modern mail.
-- A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.
+- Cross-corpus transfer collapses: F1 0.613 one way and 0.246 the other. The weights are tuned for modern mail.
+- A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail, and calls 78.1% of real modern list mail phishing where PhishScope flags 4.1%. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.
 - On a live URL feed, recall is 54.3% with the headers and body absent. Half a feed caught by structure is a shortlist, not a block.
+- Queue history is a nudge, not a verdict: on the 300-message pack it bought recall with precision and left F1 where it was.
 - It does not fetch links or sandbox attachments; nothing in a message is opened, resolved or detonated.
 - It does not verify DKIM signatures cryptographically; it recomputes the body hash and checks alignment, and reads the receiver's Authentication-Results as authoritative.
 - It is not a spam filter and not a mail gateway: it is a triage layer for a human or a queue.
