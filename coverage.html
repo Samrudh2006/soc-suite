@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATT&CK coverage across the three tools</title>
+<style>
+  :root { --ink:#14181d; --muted:#5a6672; --line:#d6dbe1; --bg:#fbfcfd; --accent:#1f4d7a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  header, main, footer { max-width:1000px; margin:0 auto; padding:0 20px; }
+  header { padding-top:34px; }
+  h1 { font-size:26px; margin:0 0 8px; letter-spacing:-.01em; }
+  .lede { color:var(--muted); margin:0 0 6px; max-width:78ch; }
+  h2 { font-size:17px; margin:30px 0 10px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-bottom:8px; }
+  th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
+  .yes { color:#155724; } .part { color:#7a5b00; } .no { color:#8c1d18; }
+  .na { color:var(--muted); }
+  footer { padding:24px 20px 50px; color:var(--muted); font-size:13px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ATT&amp;CK coverage across the three tools</h1>
+  <p class="lede">Each tool publishes its own matrix, generated from its own mapping and
+  its own measurements. This page is those three pages read together: a technique one
+  tool covers and another does not is visible in one row, and every "not covered" cell
+  is a technique that tool says it does not handle.</p>
+  <p class="lede">42 technique(s) are covered by at least one tool.
+  The tools read different artefacts - a log file, a packet capture, a message - so the
+  gaps are mostly boundaries rather than omissions, and each matrix says which.</p>
+</header>
+<main>
+  <h2>Per tool</h2>
+  <table>
+    <thead><tr><th>Tool</th><th>Reads</th><th>Covered</th><th>Partial</th><th>Not covered</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://samrudh2006.github.io/loghawk/">LogHawk</a></td><td>logs</td><td class="yes">37</td><td class="part">0</td><td class="no">12</td><td><a href="https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md">matrix</a></td></tr>
+      <tr><td><a href="https://samrudh2006.github.io/beaconhunter/">BeaconHunter</a></td><td>packets</td><td class="yes">3</td><td class="part">4</td><td class="no">7</td><td><a href="https://github.com/Samrudh2006/beaconhunter/blob/main/docs/ATTACK-MATRIX.md">matrix</a></td></tr>
+      <tr><td><a href="https://samrudh2006.github.io/PhishScope/">PhishScope</a></td><td>reported mail</td><td class="yes">2</td><td class="part">2</td><td class="no">6</td><td><a href="https://github.com/Samrudh2006/PhishScope/blob/main/docs/ATTACK-MATRIX.md">matrix</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Every technique in any of the three matrices</h2>
+  <table>
+    <thead><tr><th>Technique</th><th>Name</th><th>LogHawk</th><th>BeaconHunter</th><th>PhishScope</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">T1003.001</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1003.002</td><td>3</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1003.006</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1003.008</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1005</td><td>Collection</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1008</td><td>Fallback Channels</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1021.002</td><td>1</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1036.005</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1041</td><td>Exfiltration Over C2 Channel</td><td class="no">not covered</td><td class="part">partial</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1046</td><td>Network Service Discovery</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1048.003</td><td>Exfiltration Over Unencrypted Non-C2 Protocol</td><td class="no">not covered</td><td class="part">partial</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1053.003</td><td>Persistence</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1053.005</td><td>Persistence</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1055</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1059.001</td><td>Execution</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1059.003</td><td>Execution</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1059.004</td><td>Execution</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1059.007</td><td>Execution</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1069.001</td><td>4</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1070.001</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1071.001</td><td>Application Layer Protocol: Web Protocols</td><td class="no">not covered</td><td class="yes">covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1071.004</td><td>Application Layer Protocol: DNS</td><td class="no">not covered</td><td class="yes">covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1078</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1078.003</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1083</td><td>Discovery</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1087.001</td><td>2</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1090</td><td>Proxy</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1095</td><td>Non-Application Layer Protocol</td><td class="no">not covered</td><td class="part">partial</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1098</td><td>Persistence</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1105</td><td>Command and Control</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1110</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1110.001</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1110.003</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1136.001</td><td>Persistence</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1190</td><td>Initial Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1197</td><td>4</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1204.001</td><td>User Execution: Malicious Link</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1204.002</td><td>User Execution: Malicious File</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1205</td><td>Traffic Signaling</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1218.004</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1218.005</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1218.010</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1218.011</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1222.001</td><td>3</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1485</td><td>4</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1490</td><td>Impact</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1543.003</td><td>Persistence</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1546.003</td><td>4</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1547.001</td><td>Persistence</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1548.002</td><td>3</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1548.003</td><td>Privilege Escalation</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1550.002</td><td>1</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1553.004</td><td>3</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1558.003</td><td>Credential Access</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1562.004</td><td>5</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1564.003</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1564.004</td><td>Defense Evasion</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1566</td><td>Phishing</td><td class="no">not covered</td><td class="no">not covered</td><td class="yes">covered</td></tr>
+      <tr><td class="mono">T1566.001</td><td>Spearphishing Attachment</td><td class="no">not covered</td><td class="no">not covered</td><td class="part">partial</td></tr>
+      <tr><td class="mono">T1566.002</td><td>Spearphishing Link</td><td class="no">not covered</td><td class="no">not covered</td><td class="yes">covered</td></tr>
+      <tr><td class="mono">T1566.003</td><td>Spearphishing via Service</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1568.001</td><td>Dynamic Resolution: Fast Flux DNS</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1568.002</td><td>Dynamic Resolution: Domain Generation Algorithms</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1571</td><td>Non-Standard Port</td><td class="no">not covered</td><td class="yes">covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1573.002</td><td>Encrypted Channel: Asymmetric Cryptography</td><td class="no">not covered</td><td class="part">partial</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1583.001</td><td>Acquire Infrastructure: Domains</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1589.001</td><td>Reconnaissance</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1595</td><td>Reconnaissance</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1595.002</td><td>Reconnaissance</td><td class="yes">covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1598</td><td>Phishing for Information</td><td class="no">not covered</td><td class="no">not covered</td><td class="no">not covered</td></tr>
+      <tr><td class="mono">T1656</td><td>Impersonation</td><td class="no">not covered</td><td class="no">not covered</td><td class="part">partial</td></tr>
+    </tbody>
+  </table>
+</main>
+<footer>
+  Generated by <span class="mono">scripts/build_coverage.py</span> from the three
+  committed matrices; <span class="mono">--check</span> fails when this page and those
+  pages disagree. A cell marked <span class="na">?</span> means the matrix was missing
+  from the build, which is a fault in this page, not a coverage claim.
+</footer>
+</body>
+</html>

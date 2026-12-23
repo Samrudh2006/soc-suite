@@ -30,6 +30,10 @@ jobs:
         run: python3 scripts/build_readme_assets.py --check
       - name: The published pages carry these figures
         run: python3 scripts/sync_figures.py --check --verify-live
+      - name: Coverage page matches the three matrices
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/build_coverage.py --check
       - name: The console runs the engines those commits shipped
         # build_console.py --check reads the pinned files out of git at the pinned
         # commit. Pointed at the clones above, this is a real check that the copies
