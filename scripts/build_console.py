@@ -39,9 +39,9 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 
 # tool -> (repository directory, pinned commit, files to copy)
 PINS = {
-    "loghawk": ("loghawk", "4d0a314", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "a780f9f", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "8a6e237", [
+    "loghawk": ("loghawk", "010a2f6", ["engine-bundle.json"]),
+    "beaconhunter": ("beaconhunter", "e1b45c5", ["docs/demo/beaconhunter.zip"]),
+    "phishscope": ("PhishScope", "fad44fe", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
         "docs/engine/eml.py", "docs/engine/explain.py", "docs/engine/htmlscan.py",

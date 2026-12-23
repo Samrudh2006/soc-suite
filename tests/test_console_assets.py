@@ -82,6 +82,21 @@ class ConsoleAssetTests(unittest.TestCase):
         problems = build_console.artefact_problems("beaconhunter", bh, "a25bd4d", stale)
         self.assertTrue(any("explain.py" in p for p in problems), problems)
 
+    def test_the_manifest_commits_are_the_pins_in_the_build_script(self):
+        # These two live in different files and drifted once: the manifest was
+        # rebuilt with new pins while build_console.py still held the old ones, so
+        # --check reported "manifest pins X, this build pins Y" in CI and the page
+        # was committed in a state that could not reproduce itself.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "build_console_under_test", os.path.join(ROOT, "scripts", "build_console.py"))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for tool, (_, commit, _) in module.PINS.items():
+            self.assertEqual(self.manifest[tool]["commit"], commit,
+                             "%s: manifest %s, build script %s"
+                             % (tool, self.manifest[tool]["commit"], commit))
+
 
 if __name__ == "__main__":
     unittest.main()
