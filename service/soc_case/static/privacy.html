@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy and data notes · SOC Suite</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/">SOC SUITE <span>ANALYST WORKSPACE</span></a></div></header>
+<main>
+  <section class="panel" aria-labelledby="privacyHeading">
+    <h1 id="privacyHeading">Privacy and data notes</h1>
+    <p>This is a public demonstration of a small SOC triage tool. Treat everything you put in it as public.</p>
+    <h2>What is stored</h2>
+    <ul>
+      <li>Your email address, a password hash, and the name you type. The password itself is never stored.</li>
+      <li>The analyzer report for each file you upload: findings, hosts, domains, rule identifiers and short excerpts. The uploaded file is not kept.</li>
+      <li>A history of who created a case and who changed its status or assignee.</li>
+      <li>A sign-in log: email address, whether the attempt succeeded, the client address and the time.</li>
+    </ul>
+    <h2>What is not</h2>
+    <ul>
+      <li>No cookies beyond one session cookie, which is HTTP-only, secure and expires within an hour.</li>
+      <li>No third-party analytics, advertising or tracking scripts.</li>
+      <li>No mail is sent, so your email is never verified.</li>
+    </ul>
+    <h2>Who can see it</h2>
+    <p>Only your own workspace. Row-level security in the database enforces that, not just the interface. The operator of this demo can still read the database directly and can delete cases or accounts at any time.</p>
+    <h2>Do not upload</h2>
+    <p>Anything confidential, personal, or belonging to someone else without permission. This is demo data by design; use the public sample files if you want to try it.</p>
+    <p><a href="/">Back to the workspace</a></p>
+  </section>
+</main>
+</body>
+</html>

@@ -8,15 +8,25 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header><div class="bar"><a class="brand" href="/">SOC SUITE <span>ANALYST WORKSPACE</span></a><button id="logout" type="button" hidden>Sign out</button></div></header>
+  <header><div class="bar"><a class="brand" href="/">SOC SUITE <span>ANALYST WORKSPACE</span></a><span class="accountButtons"><button id="logoutAll" type="button" hidden>Sign out everywhere</button><button id="logout" type="button" hidden>Sign out</button></span></div></header>
   <main>
     <div class="intro"><p class="eyebrow">INCIDENT TRIAGE</p><h1>Case Queue</h1><p>Analyze email, log files and packet captures. Keep the findings and track the investigation.</p></div>
     <p id="notice" role="status" aria-live="polite"></p>
     <section class="panel sign-in" id="signIn" aria-labelledby="signInHeading" hidden>
-      <h2 id="signInHeading">Analyst sign-in</h2><p>Use an account provisioned for this workspace.</p>
+      <h2 id="signInHeading">Analyst sign-in</h2><p>Sign in, or create an account and get your own workspace.</p>
       <form id="login"><label for="email">Email</label><input id="email" type="email" autocomplete="username" maxlength="254" required>
         <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" maxlength="256" required>
         <button class="primary" type="submit">Sign in</button></form>
+      <details class="signup" id="signupBox"><summary>Create an account</summary>
+        <form id="signupForm">
+          <label for="signupName">Name (optional)</label><input id="signupName" type="text" autocomplete="name" maxlength="80">
+          <label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="username" maxlength="254" required>
+          <label for="signupPassword">Password</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="passwordHelp">
+          <p class="help" id="passwordHelp">At least 12 characters, with a letter and a number. Your email is not verified: this pilot has no mail confirmation, so use an address you do not mind being unconfirmed. You get your own workspace, and only you can see its cases.</p>
+          <button class="primary" type="submit">Create account</button>
+        </form>
+      </details>
+      <p class="help">This is a public demo of a small SOC triage tool. Uploaded files are analyzed and only the report is stored; do not upload anything confidential. Anything you save is visible only to your own workspace, and cases can be deleted by the operator. <a href="/privacy">Privacy and data notes</a>.</p>
     </section>
     <div id="workspace" hidden data-view="queue">
       <nav class="views" aria-label="Workspace views"><button id="queueViewButton" type="button" aria-controls="caseQueue" aria-pressed="true">Case queue</button><button id="searchViewButton" type="button" aria-controls="queryView" aria-pressed="false">Query console</button></nav>

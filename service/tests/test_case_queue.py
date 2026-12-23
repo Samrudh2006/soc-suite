@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from soc_case.app import create_app
+from soc_case.query import parse_query
 from soc_case.engine import MAX_EMAIL, PHISHSCOPE_REVISION, run_phishscope
 
 
@@ -252,3 +253,36 @@ def test_rate_limit_and_structured_errors(system, monkeypatch):
     assert limited.json() == {'detail': 'Too many requests. Try again shortly.'}
     timed = client.get('/api/workspaces', headers={'Authorization':'Bearer qa-valid-a'})
     assert timed.status_code == 200 and timed.headers['server-timing'].startswith('app;dur=')
+
+
+def test_signup_creates_isolated_workspace(system):
+    client, wid, other, b, _ = system
+    origin = {'Origin':'https://service.example.test'}
+    policy = client.post('/api/sign-up', headers=origin, json={'email':'new@example.test','password':'short1'})
+    assert policy.status_code == 422 and 'at least 12' in policy.json()['detail']
+    bad = client.post('/api/sign-up', headers=origin, json={'email':'not-an-email','password':'correct horse 1'})
+    assert bad.status_code == 422
+    assert client.post('/api/sign-up', headers={}, json={'email':'x@example.test','password':'correct horse 1'}).status_code == 403
+    db = client.app.state.db
+    first, first_ws = db.register('first@example.test', 'correct horse 1', 'First')
+    second, second_ws = db.register('second@example.test', 'correct horse 2', 'Second')
+    assert first_ws != second_ws
+    with pytest.raises(ValueError):
+        db.register('FIRST@example.test', 'correct horse 1', 'Again')
+    assert [row['id'] for row in db.workspaces(first)] == [first_ws]
+    created = db.add(first, first_ws, 'phishscope', 'a' * 40, 'First case', {'verdict':'benign','score':1})
+    db.add(second, second_ws, 'phishscope', 'a' * 40, 'Second case', {'verdict':'benign','score':1})
+    assert db.queue(first, first_ws, None)[1][0]['id'] == created['id']
+    assert db.queue(first, second_ws, None) is None
+    assert db.search(first, second_ws, parse_query('tool:phishscope')) is None
+    assert db.search(second, first_ws, parse_query('tool:phishscope')) is None
+    rows = db.search(second, second_ws, parse_query('tool:phishscope'))
+    assert rows['matched_cases'] == 1 and rows['rows'][0]['title'] == 'Second case'
+    db.audit('203.0.113.9', 'first@example.test', first, 'failed')
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        assert conn.execute("select count(*) from soc.sign_in_events where email='first@example.test'").fetchone()[0] == 1
+        conn.execute('delete from soc.cases where workspace_id in (%s,%s)', (first_ws, second_ws))
+        conn.execute('delete from soc.members where workspace_id in (%s,%s)', (first_ws, second_ws))
+        conn.execute('delete from soc.workspaces where id in (%s,%s)', (first_ws, second_ws))
+        conn.execute('delete from auth.users where id in (%s,%s)', (first, second))
+        conn.execute("delete from soc.sign_in_events where email like '%@example.test'")

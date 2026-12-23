@@ -3,11 +3,17 @@ from __future__ import annotations
 from contextlib import contextmanager
 from uuid import UUID
 
+from psycopg import errors as pg_errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
 from .query import search_sql
+
+
+class SignupRejected(ValueError):
+    """A registration the database refused, with a message safe to show."""
+
 
 
 class Cases:
@@ -54,6 +60,27 @@ class Cases:
                 return None
             statement, parameters = search_sql(workspace, query)
             return db.execute(statement, parameters).fetchone()['result']
+
+    def register(self, email, password, display_name):
+        """Create the Auth account, its own workspace and its membership in one call."""
+        try:
+            with self.pool.connection() as conn, conn.transaction():
+                conn.execute('set local statement_timeout = 8000')
+                row = conn.execute('select user_id, workspace_id from soc.register_account(%s,%s,%s)',
+                                   (email, password, display_name)).fetchone()
+        except pg_errors.UniqueViolation as exc:
+            raise SignupRejected('An account with this email already exists.') from exc
+        except pg_errors.Error as exc:
+            state = exc.sqlstate or ''
+            message = (exc.diag.message_primary if exc.diag else '') or ''
+            if state.startswith('22') or state == '23505':
+                raise SignupRejected(message or 'Check the form and try again.') from exc
+            raise
+        return row['user_id'], row['workspace_id']
+
+    def audit(self, client, email, user, outcome):
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute('select soc.record_sign_in(%s,%s,%s,%s,%s)', (client, email, user, outcome, client))
 
     def add(self, actor, workspace, tool, revision, title, findings):
         with self.transaction(actor) as db:

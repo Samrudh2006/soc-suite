@@ -23,7 +23,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .query import MAX_QUERY, QueryError, parse_query
-from .store import Cases
+from .store import Cases, SignupRejected
 
 STATIC = Path(__file__).parent / 'static'
 COOKIE = '__Host-soc_session'
@@ -36,6 +36,12 @@ class Login(BaseModel):
 
 class SearchInput(BaseModel):
     query: str = Field(default='', max_length=MAX_QUERY)
+
+
+class Signup(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=1, max_length=72)
+    display_name: str = Field(default='', max_length=80)
 
 
 class Bucket:
@@ -57,7 +63,7 @@ class Bucket:
 class RateLimits:
     """Per-instance limits. A restart or a second instance resets them."""
 
-    RULES = {'sign-in': (10, 60), 'search': (40, 60), 'upload': (8, 60), 'read': (240, 60)}
+    RULES = {'sign-in': (10, 60), 'sign-up': (3, 600), 'search': (40, 60), 'upload': (8, 60), 'read': (240, 60)}
     MAX_CLIENTS = 4000
 
     def __init__(self, rules=None):
@@ -85,6 +91,8 @@ class RateLimits:
 def route_kind(method, path):
     if path == '/api/sign-in':
         return 'sign-in'
+    if path == '/api/sign-up':
+        return 'sign-up'
     if path.endswith('/search'):
         return 'search'
     if method == 'POST' and '/cases/' in path:
@@ -145,6 +153,7 @@ def create_app():
 
     app = FastAPI(title='SOC Case Queue', docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.limits = RateLimits()
+    app.state.db = db
 
     @app.exception_handler(Exception)
     async def unexpected_error(request, exc):
@@ -169,6 +178,10 @@ def create_app():
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'no-referrer'
         response.headers['Cache-Control'] = 'no-store'
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'no-referrer'
+        response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
         response.headers['Server-Timing'] = f'app;dur={(time.perf_counter() - started) * 1000:.1f}'
         return response
 
@@ -212,15 +225,30 @@ def create_app():
     def css():
         return FileResponse(STATIC / 'app.css', media_type='text/css')
 
+    @app.get('/privacy', include_in_schema=False)
+    def privacy():
+        return FileResponse(STATIC / 'privacy.html')
+
     @app.get('/healthz')
     def health():
         return {'status': 'ok'}  # Liveness only. Does not assert auth or storage readiness.
 
-    @app.post('/api/sign-in')
-    async def login(request: Request, response: Response):
-        form = await parse_json(request, Login)
+    @app.post('/api/sign-up', status_code=201)
+    async def sign_up(request: Request, response: Response):
+        form = await parse_json(request, Signup)
+        client = request.headers.get('x-forwarded-for', '').split(',')[0].strip() or (
+            request.client.host if request.client else 'unknown')
+        try:
+            user, workspace = await run_in_threadpool(db.register, form.email, form.password, form.display_name)
+        except SignupRejected as exc:
+            await run_in_threadpool(db.audit, client, form.email, None, 'failed')
+            raise HTTPException(422, str(exc)) from exc
+        await run_in_threadpool(db.audit, client, form.email, user, 'success')
+        return await start_session(form.email, form.password, response)
+
+    async def start_session(email, password, response):
         result = await auth_request('POST', 'token', params={'grant_type': 'password'},
-                                    json={'email': form.email, 'password': form.password})
+                                    json={'email': email, 'password': password})
         if result.status_code == 429:
             raise HTTPException(429, 'Too many attempts. Wait and try again.')
         if result.status_code != 200:
@@ -237,6 +265,32 @@ def create_app():
             raise HTTPException(403, 'This account is not a member of a case workspace.')
         response.set_cookie(COOKIE, token, max_age=age, secure=True, httponly=True, samesite='strict', path='/')
         return {'signed_in': True}
+
+    @app.post('/api/sign-out-all')
+    async def logout_all(request: Request, response: Response):
+        token = request.cookies.get(COOKIE, '')
+        if token:
+            # Supabase Auth revokes every refresh token for this user.
+            await auth_request('POST', 'logout', params={'scope': 'global'},
+                               headers={'Authorization': f'Bearer {token}'})
+        response.delete_cookie(COOKIE, httponly=True, secure=True, samesite='strict', path='/')
+        return {'signed_in': False, 'sessions_revoked': True}
+
+    @app.post('/api/sign-in')
+    async def login(request: Request, response: Response):
+        form = await parse_json(request, Login)
+        client = request.headers.get('x-forwarded-for', '').split(',')[0].strip() or (
+            request.client.host if request.client else 'unknown')
+        result = await auth_request('POST', 'token', params={'grant_type': 'password'},
+                                    json={'email': form.email, 'password': form.password})
+        if result.status_code == 429:
+            await run_in_threadpool(db.audit, client, form.email, None, 'rate_limited')
+            raise HTTPException(429, 'Too many attempts. Wait and try again.')
+        if result.status_code != 200:
+            await run_in_threadpool(db.audit, client, form.email, None, 'failed')
+            raise HTTPException(401, 'Email or password was not accepted.')
+        await run_in_threadpool(db.audit, client, form.email, None, 'success')
+        return await start_session(form.email, form.password, response)
 
     @app.post('/api/sign-out')
     async def logout(response: Response):

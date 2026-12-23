@@ -51,7 +51,7 @@ function signedOut() {
   resetQuery();
   showView('queue');
   for (const id of ['cases', 'caseSummary', 'findings', 'history', 'report', 'workspaceId', 'assignee']) get(id).replaceChildren();
-  get('workspace').hidden = get('caseDetail').hidden = get('logout').hidden = true;
+  get('workspace').hidden = get('caseDetail').hidden = get('logout').hidden = get('logoutAll').hidden = true;
   get('signIn').hidden = get('emptyDetail').hidden = false;
   get('ticket').removeAttribute('href');
 }
@@ -107,7 +107,7 @@ async function loadWorkspaces() {
   const list = await request('/api/workspaces');
   if (!list.length) { signedOut(); notice('This account is not a member of a case workspace.', true); return; }
   get('signIn').hidden = true;
-  get('workspace').hidden = get('logout').hidden = false;
+  get('workspace').hidden = get('logout').hidden = get('logoutAll').hidden = false;
   options(get('workspaceId'), list.map(row => [row.id, row.name]));
   state.wid = list[0].id;
   await loadQueue();
@@ -161,6 +161,22 @@ get('login').addEventListener('submit', event => {
     finally { get('password').value = ''; }
     await loadWorkspaces();
   });
+});
+get('signupForm').addEventListener('submit', event => {
+  event.preventDefault();
+  submit(event.currentTarget, async () => {
+    const form = event.currentTarget;
+    try {
+      await request('/api/sign-up', json('POST', {email: get('signupEmail').value,
+        password: get('signupPassword').value, display_name: get('signupName').value}));
+    } finally { get('signupPassword').value = ''; }
+    await loadWorkspaces();
+    notice('Account created. Your workspace is ready.');
+  });
+});
+get('logoutAll').addEventListener('click', async () => {
+  try { await request('/api/sign-out-all', {method: 'POST'}); signedOut(); notice('Signed out on every device.'); }
+  catch (err) { notice(err.message, true); }
 });
 get('logout').addEventListener('click', async () => {
   try { await request('/api/sign-out', {method: 'POST'}); signedOut(); notice('Signed out.'); }
