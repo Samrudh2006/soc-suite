@@ -121,3 +121,33 @@ The first version joined `soc.query_rows` to `soc.cases` directly, and the plann
 - Bodies are capped (4 KiB for JSON, 1-8 MiB for uploads, 12-second read deadline) and validated with Pydantic; a bad field is a 422 with a message, never a stack trace.
 - Rate limits per client and route class in this instance: 10 sign-in attempts, 40 searches, 8 uploads and 240 reads per minute. A refusal is a 429 with `Retry-After`. The limits are per process, so a restart or a second instance resets them.
 - Database and pool failures return a structured 503; any other unhandled error returns `{"detail": "The request could not be completed."}` with no traceback. Every response carries `Server-Timing: app;dur=<ms>`, which splits app time from network time.
+
+## Security engineering
+
+Four guards, each with a test that fails without it, plus a lab that plants the flaw so you can watch the guard catch it.
+
+### Roles
+
+| Role | Read a case | Create a case | Change status or assignee | Manage members |
+| --- | --- | --- | --- | --- |
+| `viewer` | yes | no | no | no |
+| `analyst` | yes | yes | yes | no |
+| `owner` | yes | yes | yes | yes |
+
+Roles live in `soc.members.role`. The database decides, not the app: `soc.can_write()` gates the insert and update policies on `soc.cases`, so a viewer's write is refused inside PostgreSQL even if the HTTP layer were bypassed. `soc.can_admin()` gates membership changes. A lower role in one workspace has no standing in another, because every policy is keyed on the workspace and the transaction's verified actor.
+
+### Idempotent writes
+
+`POST /api/workspaces/{id}/cases/{tool}` and `PATCH /api/cases/{id}` accept an `Idempotency-Key` header. The first request stores its status and body against the key in `soc.idempotency`; a retry with the same key and the same body replays that stored response instead of doing the work again. The same key with a different body is a 409. `PATCH` also needs `X-Workspace`, since a case id alone does not name the key space. The test sends the same upload twice and counts the case rows: one.
+
+### Hash-chained audit log
+
+Every case insert and every status or assignee change appends to `soc.audit_chain` from a database trigger, so no application path can skip it. Each entry carries `prev_hash` and `hash`, where the hash covers the previous hash, the workspace, the entry position, the action and the payload, with a per-workspace advisory lock so two writers cannot fork the chain. `GET /api/workspaces/{id}/audit` lists entries newest first; `GET /api/workspaces/{id}/audit/verify` recomputes the whole chain and returns `{ok, checked, first_bad_seq, reason}`. The test tampers with a stored entry as the database owner and asserts the verifier reports that exact entry and the reason.
+
+### SSRF guard
+
+`service/soc_case/netguard.py` backs `POST /api/workspaces/{id}/linkcheck`. It accepts only `http` and `https`, only ports 80, 443, 8080 and 8443, refuses credentials in the URL and local host names, resolves the name and refuses the request if any answer is loopback, link-local (which covers `169.254.169.254`), private, multicast, reserved, unspecified, or an IPv4 address mapped into IPv6. Redirects are followed by hand, up to three hops, with every hop re-validated, so a public host cannot bounce the request into the metadata service. Bodies are capped at 64 KiB and each request at five seconds. Tests cover each address class, the scheme, credential, host and port checks, and a redirect into link-local.
+
+### The lab
+
+`python -m scripts.security_lab` runs against a disposable local database. Each scenario plants a known flaw, runs the same attack, and shows the result with the flaw in place and after it is removed: a permissive row-level policy that leaks another tenant's case, a tampered audit entry, a deleted idempotency key that turns one retry into two cases, and the address check disabled so a metadata target is allowed. It prints a table, writes an HTML report, and exits non-zero if any guard fails when it should hold. It refuses any database that is not on `127.0.0.1`.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import time
@@ -22,6 +23,7 @@ from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
+from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
 from .store import Cases, SignupRejected
 
@@ -63,7 +65,8 @@ class Bucket:
 class RateLimits:
     """Per-instance limits. A restart or a second instance resets them."""
 
-    RULES = {'sign-in': (10, 60), 'sign-up': (3, 600), 'search': (40, 60), 'upload': (8, 60), 'read': (240, 60)}
+    RULES = {'sign-in': (10, 60), 'sign-up': (3, 600), 'search': (40, 60), 'upload': (8, 60),
+             'linkcheck': (10, 60), 'read': (240, 60)}
     MAX_CLIENTS = 4000
 
     def __init__(self, rules=None):
@@ -97,6 +100,8 @@ def route_kind(method, path):
         return 'search'
     if method == 'POST' and '/cases/' in path:
         return 'upload'
+    if path.endswith('/linkcheck'):
+        return 'linkcheck'
     return 'read'
 
 
@@ -104,6 +109,10 @@ class Change(BaseModel):
     revision: int = Field(ge=1)
     status: Literal['open', 'in_review', 'closed']
     assignee_id: UUID | None = None
+
+
+class LinkCheck(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
 
 
 async def limited_body(request: Request, cap: int) -> bytes:
@@ -188,6 +197,8 @@ def create_app():
     @app.exception_handler(PostgresError)
     @app.exception_handler(PoolTimeout)
     async def database_error(request, exc):
+        if isinstance(exc, PostgresError) and getattr(exc, 'sqlstate', '') == '42501':
+            return JSONResponse({'detail': 'Your role does not allow that in this workspace.'}, status_code=403)
         return JSONResponse({'detail': 'Case storage is temporarily unavailable.'}, status_code=503)
 
     async def auth_request(method, route, **kwargs):
@@ -345,6 +356,17 @@ def create_app():
             raise HTTPException(429, 'The scanner is busy. Try again in a moment.')
         async with scan_slots:
             payload = await limited_body(request, scanner.limit)
+            key = request.headers.get('idempotency-key')
+            if key:
+                state = await run_in_threadpool(db.idem, workspace, key, uid, 'POST',
+                                                f'/api/workspaces/{workspace}/cases/{tool}',
+                                                hashlib.sha256(payload).hexdigest())
+                if state['state'] == 'replay':
+                    return JSONResponse(state['response'], status_code=state['status'] or 201)
+                if state['state'] == 'conflict':
+                    raise HTTPException(409, 'That idempotency key was used for a different request.')
+                if state['state'] == 'in_progress':
+                    raise HTTPException(409, 'A request with that idempotency key is still in progress.')
             try:
                 result = await run_in_threadpool(run_scan, tool, payload, log_format, popular_path)
             except BadScan as exc:
@@ -364,6 +386,8 @@ def create_app():
                 raise HTTPException(409, 'This workspace has reached its 150-case limit.') from exc
             if row is None:
                 raise HTTPException(404, 'Workspace not found.')
+            if key:
+                await run_in_threadpool(db.idem_finish, workspace, key, 201, jsonable_encoder(row))
             return row
 
     @app.get('/api/cases/{case_id}')
@@ -375,14 +399,56 @@ def create_app():
 
     @app.patch('/api/cases/{case_id}')
     async def update(case_id: UUID, request: Request, uid: UUID = Depends(actor)):
-        result = await run_in_threadpool(db.update, uid, case_id, await parse_json(request, Change))
+        form = await parse_json(request, Change)
+        key = request.headers.get('idempotency-key')
+        body_hash = hashlib.sha256(json.dumps(form.model_dump(mode='json'), sort_keys=True).encode()).hexdigest()
+        workspace = request.headers.get('x-workspace', '')
+        if key and not workspace:
+            raise HTTPException(422, 'Send the workspace header with an idempotency key.')
+        if key:
+            state = await run_in_threadpool(db.idem, UUID(workspace), key, uid, 'PATCH', f'/api/cases/{case_id}', body_hash)
+            if state['state'] == 'replay':
+                return JSONResponse(state['response'], status_code=state['status'] or 200)
+            if state['state'] == 'conflict':
+                raise HTTPException(409, 'That idempotency key was used for a different request.')
+            if state['state'] == 'in_progress':
+                raise HTTPException(409, 'A request with that idempotency key is still in progress.')
+        result = await run_in_threadpool(db.update, uid, case_id, form)
         if result is None:
             raise HTTPException(404, 'Case not found.')
         if result == 'conflict':
             raise HTTPException(409, 'This case changed. Reopen it to see the latest version before saving.')
         if result == 'assignee':
             raise HTTPException(422, 'Select a member of this workspace.')
+        if key:
+            await run_in_threadpool(db.idem_finish, UUID(workspace), key, 200, jsonable_encoder(result))
         return result
+
+    @app.get('/api/workspaces/{workspace}/audit')
+    def audit(workspace: UUID, uid: UUID = Depends(actor)):
+        rows = db.audit_entries(uid, workspace)
+        if rows is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return {'entries': rows}
+
+    @app.get('/api/workspaces/{workspace}/audit/verify')
+    def audit_verify(workspace: UUID, uid: UUID = Depends(actor)):
+        result = db.audit_verify(uid, workspace)
+        if result is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return result
+
+    @app.post('/api/workspaces/{workspace}/linkcheck')
+    async def linkcheck(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, LinkCheck)
+        if await run_in_threadpool(db.role, uid, workspace) is None:
+            raise HTTPException(404, 'Workspace not found.')
+        try:
+            result = await run_in_threadpool(guarded_fetch, form.url)
+        except Blocked as exc:
+            raise HTTPException(422, str(exc)) from exc
+        return {key: value for key, value in result.items() if key != 'body'} | {
+            'preview': result['body'][:400]}
 
     @app.get('/api/cases/{case_id}/ticket')
     def ticket(case_id: UUID, uid: UUID = Depends(actor)):

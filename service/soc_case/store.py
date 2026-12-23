@@ -122,3 +122,36 @@ class Cases:
                 return 'assignee'
             return db.execute('update soc.cases set status=%s,assignee_id=%s where id=%s returning revision',
                               (change.status, change.assignee_id, case_id)).fetchone()
+
+    def idem(self, workspace, key, actor, method, path, body_hash):
+        with self.pool.connection() as conn, conn.transaction():
+            row = conn.execute('select state, status, response from soc.idem_begin(%s,%s,%s,%s,%s,%s)',
+                               (workspace, key, actor, method, path, body_hash)).fetchone()
+        if row and isinstance(row['state'], bytes):
+            row['state'] = row['state'].decode()
+        return row
+
+    def idem_finish(self, workspace, key, status, body):
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute('select soc.idem_finish(%s,%s,%s,%s)', (workspace, key, status, Jsonb(body)))
+
+    def audit_entries(self, actor, workspace, limit=100):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            return db.execute('''select seq, actor, action, payload, prev_hash, hash, happened_at
+                                 from soc.audit_chain where workspace_id=%s
+                                 order by seq desc limit %s''', (workspace, min(limit, 200))).fetchall()
+
+    def audit_verify(self, actor, workspace):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            return db.execute('select ok, checked, first_bad_seq, reason from soc.audit_verify(%s)',
+                              (workspace,)).fetchone()
+
+    def role(self, actor, workspace):
+        with self.transaction(actor) as db:
+            row = db.execute('select role from soc.members where workspace_id=%s and user_id=%s',
+                             (workspace, actor)).fetchone()
+        return row['role'] if row else None

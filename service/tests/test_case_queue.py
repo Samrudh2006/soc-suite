@@ -264,11 +264,13 @@ def test_signup_creates_isolated_workspace(system):
     assert bad.status_code == 422
     assert client.post('/api/sign-up', headers={}, json={'email':'x@example.test','password':'correct horse 1'}).status_code == 403
     db = client.app.state.db
-    first, first_ws = db.register('first@example.test', 'correct horse 1', 'First')
-    second, second_ws = db.register('second@example.test', 'correct horse 2', 'Second')
+    first_email = f'first.{uuid4().hex[:8]}@example.test'
+    second_email = f'second.{uuid4().hex[:8]}@example.test'
+    first, first_ws = db.register(first_email, 'correct horse 1', 'First')
+    second, second_ws = db.register(second_email, 'correct horse 2', 'Second')
     assert first_ws != second_ws
     with pytest.raises(ValueError):
-        db.register('FIRST@example.test', 'correct horse 1', 'Again')
+        db.register(first_email.upper(), 'correct horse 1', 'Again')
     assert [row['id'] for row in db.workspaces(first)] == [first_ws]
     created = db.add(first, first_ws, 'phishscope', 'a' * 40, 'First case', {'verdict':'benign','score':1})
     db.add(second, second_ws, 'phishscope', 'a' * 40, 'Second case', {'verdict':'benign','score':1})
@@ -278,11 +280,123 @@ def test_signup_creates_isolated_workspace(system):
     assert db.search(second, first_ws, parse_query('tool:phishscope')) is None
     rows = db.search(second, second_ws, parse_query('tool:phishscope'))
     assert rows['matched_cases'] == 1 and rows['rows'][0]['title'] == 'Second case'
-    db.audit('203.0.113.9', 'first@example.test', first, 'failed')
+    db.audit('203.0.113.9', first_email, first, 'failed')
     with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
-        assert conn.execute("select count(*) from soc.sign_in_events where email='first@example.test'").fetchone()[0] == 1
+        assert conn.execute("select count(*) from soc.sign_in_events where email=%s", (first_email,)).fetchone()[0] == 1
         conn.execute('delete from soc.cases where workspace_id in (%s,%s)', (first_ws, second_ws))
         conn.execute('delete from soc.members where workspace_id in (%s,%s)', (first_ws, second_ws))
         conn.execute('delete from soc.workspaces where id in (%s,%s)', (first_ws, second_ws))
         conn.execute('delete from auth.users where id in (%s,%s)', (first, second))
         conn.execute("delete from soc.sign_in_events where email like '%@example.test'")
+
+
+def test_idempotent_upload_and_update(system, sample):
+    client, wid, other, b, _ = system
+    origin = {'Origin':'https://service.example.test'}
+    assert client.post('/api/sign-in', headers=origin, json={'email':'qa@example.test','password':'test-password'}).status_code == 200
+    path = f'/api/workspaces/{wid}/cases/phishscope'
+    headers = {**origin, 'Content-Type':'message/rfc822', 'Idempotency-Key':'upload-key-0001'}
+    first = client.post(path, headers=headers, content=sample)
+    second = client.post(path, headers=headers, content=sample)
+    assert first.status_code == second.status_code == 201
+    assert first.json()['id'] == second.json()['id']
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        assert conn.execute('select count(*) from soc.cases where workspace_id=%s', (wid,)).fetchone()[0] == 1
+        assert conn.execute('select count(*) from soc.idempotency where workspace_id=%s', (wid,)).fetchone()[0] == 1
+    different = client.post(path, headers={**headers, 'Idempotency-Key':'upload-key-0001'}, content=sample + b'\nX-extra: 1\n')
+    assert different.status_code == 409 and 'different request' in different.json()['detail']
+    case_id = first.json()['id']
+    change = {'revision':1,'status':'in_review','assignee_id':None}
+    patch_headers = {**origin, 'Idempotency-Key':'patch-key-0001', 'X-Workspace':str(wid)}
+    one = client.patch(f'/api/cases/{case_id}', headers=patch_headers, json=change)
+    two = client.patch(f'/api/cases/{case_id}', headers=patch_headers, json=change)
+    assert one.status_code == two.status_code == 200 and one.json() == two.json()
+    assert one.json()['revision'] == 2
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        assert conn.execute('select count(*) from soc.case_events where case_id=%s and kind=%s', (case_id,'updated')).fetchone()[0] == 1
+
+
+def test_audit_chain_detects_tampering(system, sample):
+    client, wid, other, b, _ = system
+    origin = {'Origin':'https://service.example.test'}
+    client.post('/api/sign-in', headers=origin, json={'email':'qa@example.test','password':'test-password'})
+    hostile = b'Subject: <script>alert(1)</script>\nFrom: a@example.test\nTo: b@example.test\n\nbody\n'
+    made = client.post(f'/api/workspaces/{wid}/cases/phishscope', headers={**origin,'Content-Type':'message/rfc822'}, content=hostile)
+    assert made.status_code == 201
+    case_id = made.json()['id']
+    client.patch(f'/api/cases/{case_id}', headers=origin, json={'revision':1,'status':'closed','assignee_id':None})
+    good = client.get(f'/api/workspaces/{wid}/audit/verify', headers=origin)
+    assert good.status_code == 200 and good.json()['ok'] is True and good.json()['checked'] >= 2
+    entries = client.get(f'/api/workspaces/{wid}/audit', headers=origin).json()['entries']
+    assert entries and entries[0]['prev_hash'] and len(entries[0]['hash']) == 64
+    titles = [e['payload'].get('title','') for e in entries if e['action'] == 'case.created']
+    assert any('<script>alert(1)</script>' in t for t in titles), titles
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        seq = conn.execute("select min(seq) from soc.audit_chain where workspace_id=%s", (wid,)).fetchone()[0]
+        conn.execute("update soc.audit_chain set payload = jsonb_set(payload,'{title}','\"tampered\"') where workspace_id=%s and seq=%s", (wid, seq))
+    broken = client.get(f'/api/workspaces/{wid}/audit/verify', headers=origin)
+    assert broken.status_code == 200
+    assert broken.json()['ok'] is False and broken.json()['first_bad_seq'] == seq
+    assert 'hash' in broken.json()['reason']
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        conn.execute("update soc.audit_chain set payload = jsonb_set(payload,'{title}','\"restored\"') where workspace_id=%s and seq=%s", (wid, seq))
+        conn.execute('delete from soc.cases where workspace_id=%s', (wid,))
+        conn.execute('delete from soc.audit_chain where workspace_id=%s', (wid,))
+        conn.execute('delete from soc.audit_head where workspace_id=%s', (wid,))
+        conn.execute('delete from soc.idempotency where workspace_id=%s', (wid,))
+
+
+def test_rbac_matrix(system, sample):
+    client, wid, other, b, _ = system
+    viewer, analyst = b, None
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        analyst, = conn.execute('select user_id from soc.members where workspace_id=%s and name=%s', (wid,'QA One')).fetchone()
+        conn.execute("update soc.members set role='viewer' where workspace_id=%s and user_id=%s", (wid, viewer))
+        conn.execute("update soc.members set role='analyst' where workspace_id=%s and user_id=%s", (wid, analyst))
+    origin = {'Origin':'https://service.example.test'}
+    view_headers = {**origin, 'Authorization':'Bearer qa-valid-b'}
+    edit_headers = {**origin, 'Authorization':'Bearer qa-valid-a'}
+    path = f'/api/workspaces/{wid}/cases/phishscope'
+    assert client.post(path, headers={**view_headers,'Content-Type':'message/rfc822'}, content=sample).status_code == 403
+    created = client.post(path, headers={**edit_headers,'Content-Type':'message/rfc822'}, content=sample)
+    assert created.status_code == 201, created.text
+    case_id = created.json()['id']
+    # A viewer cannot see the row for update at all, so the database answers 404 or 403; both mean refused.
+    assert client.patch(f'/api/cases/{case_id}', headers=view_headers, json={'revision':1,'status':'closed','assignee_id':None}).status_code in (403, 404)
+    assert client.patch(f'/api/cases/{case_id}', headers=edit_headers, json={'revision':1,'status':'closed','assignee_id':None}).status_code == 200
+    assert client.get(f'/api/workspaces/{wid}/cases', headers=view_headers).status_code == 200
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        conn.execute("select set_config('soc.actor_id',%s,false)", (str(analyst),))
+        assert conn.execute('select soc.can_write(%s), soc.can_admin(%s)', (wid, wid)).fetchone() == (True, False)
+        conn.execute("select set_config('soc.actor_id',%s,false)", (str(viewer),))
+        assert conn.execute('select soc.can_write(%s), soc.can_admin(%s)', (wid, wid)).fetchone() == (False, False)
+    assert client.patch(f'/api/cases/{case_id}', headers={**edit_headers}, json={'revision':2,'status':'open','assignee_id':None}).status_code == 200
+
+
+def test_ssrf_guard_classes():
+    from soc_case import netguard
+    forbidden = {
+        '127.0.0.1':'loopback', '::1':'loopback', '10.1.2.3':'private', '192.168.0.5':'private',
+        '172.16.5.4':'private', 'fd00::1':'private', '169.254.169.254':'link-local',
+        '0.0.0.0':'unspecified', '224.0.0.1':'multicast', '::ffff:127.0.0.1':'loopback',
+    }
+    for address, reason in forbidden.items():
+        with pytest.raises(netguard.Blocked) as caught:
+            netguard.validate('http://metadata.example.test/latest', resolver=lambda h,p,a=address:(a,))
+        assert reason in str(caught.value), (address, str(caught.value))
+    public = netguard.validate('https://example.com/report', resolver=lambda h,p:('93.184.216.34',))
+    assert public.host == 'example.com' and public.port == 443 and public.addresses == ('93.184.216.34',)
+    for bad in ('ftp://example.com/x', 'http://user:pw@example.com/', 'http://localhost/', 'http://127.0.0.1/',
+                'http://example.com:22/', 'file:///etc/passwd'):
+        with pytest.raises(netguard.Blocked):
+            netguard.validate(bad, resolver=lambda h,p:('93.184.216.34',))
+    calls = []
+    def fake_request(target):
+        calls.append(target.url)
+        if len(calls) == 1:
+            return 302, {'Location':'http://169.254.169.254/latest/meta-data/'}, b''
+        return 200, {'Content-Type':'text/html'}, b'ok'
+    with pytest.raises(netguard.Blocked) as caught:
+        netguard.fetch('https://example.com/start', resolver=lambda h,p:('93.184.216.34',), requester=fake_request)
+    assert 'link-local' in str(caught.value)
+    assert len(calls) == 1
