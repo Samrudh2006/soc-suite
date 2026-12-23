@@ -32,10 +32,23 @@ class ConsoleAssetTests(unittest.TestCase):
                     digest = hashlib.sha256(handle.read()).hexdigest()
                 self.assertEqual(digest, item["sha256"], "%s: %s" % (tool, item["path"]))
 
-    def test_the_build_check_passes(self):
+    def test_the_build_check_either_passes_or_says_it_cannot_look(self):
+        # This check needs the three repositories. In CI they are cloned and
+        # SOCSUITE_REPOS points at them, so a pass here means the copies really do
+        # match their pins. Without them the check must say so and exit 2 - a
+        # check that cannot run must never look like one that passed, and this
+        # test used to fail every CI run because it assumed the local layout.
+        repos = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
+        have_all = repos and all(os.path.isdir(os.path.join(repos, name))
+                                 for name in ("loghawk", "beaconhunter", "PhishScope"))
         run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_console.py"), "--check"],
                              capture_output=True, text=True)
-        self.assertEqual(run.returncode, 0, run.stderr)
+        if have_all:
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn("match their pins", run.stdout)
+        else:
+            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            self.assertIn("cannot verify the pins", run.stderr)
 
     def test_the_page_loads_one_worker_and_names_the_download(self):
         with open(os.path.join(ROOT, "console.html"), encoding="utf-8") as handle:

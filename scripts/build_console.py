@@ -31,7 +31,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "console", "engines")
 MANIFEST = os.path.join(OUT, "manifest.json")
-SIBLING = os.path.dirname(ROOT)
+# Where the three repositories are cloned. Locally they sit beside this one; CI
+# clones them somewhere else and points here, because a check that silently skips
+# when it cannot see its sources is the failure mode this whole file exists to
+# prevent.
+SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 
 # tool -> (repository directory, pinned commit, files to copy)
 PINS = {
@@ -92,6 +96,16 @@ def build() -> dict:
 
 def check() -> int:
     problems = []
+    missing = [directory for directory, _, _ in PINS.values()
+               if not os.path.isdir(os.path.join(SIBLING, directory))]
+    if missing:
+        # Exit 2, not 1: drift and "cannot look" are different answers, and CI
+        # must not read the second as the first.
+        print("cannot verify the pins: %s not cloned under %s.\n"
+              "Set SOCSUITE_REPOS to the directory holding the three repositories, "
+              "or clone them beside this one." % (", ".join(missing), SIBLING),
+              file=sys.stderr)
+        return 2
     try:
         with open(MANIFEST, encoding="utf-8") as handle:
             manifest = json.load(handle)
