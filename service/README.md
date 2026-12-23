@@ -193,8 +193,11 @@ The console's left rail lists 18 public captures and fetches each analysis. The 
 | route | serves |
 | --- | --- |
 | `GET /api/index.json` | the capture index (18 entries: id, family, packets, scores) |
+| `GET /api/eval.json` | the measured detection numbers the console's stats strip shows |
 | `GET /api/capture/{id}` | one pre-analysed capture, `[a-z0-9][a-z0-9.-]{0,80}` only |
 | `GET /console/captures/dns-tunnel-iodine.pcap` | the sample the "Load sample capture" button parses in the tab |
+
+The stats strip and the rail both come from these two JSON routes: the vendored `app.js` reads `eval.combined` before it draws the rail, so a 404 JSON error body there stops the rail from rendering. That is why `eval.json` ships with the corpus.
 
 These are the same files the standalone static build ships, copied unchanged from the BeaconHunter lane's `results/` at `b94096c`; `soc_case/static/console/corpus/PROVENANCE.txt` records each publisher and licence (17 malware-traffic-analysis.net captures, 1 Elastic capture under Apache 2.0). Nothing from a workspace is ever served here, and the case API on the same origin stays behind the session cookie: `/api/index.json` is public, `/api/cases` is 401 without one.
 

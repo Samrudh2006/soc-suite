@@ -1,0 +1,2254 @@
+{
+ "combined": {
+  "tp": 18,
+  "fp": 3,
+  "fn": 0,
+  "captures_detected": 14,
+  "malware_captures": 14,
+  "endpoints": [
+   {
+    "capture": "mta-2026-01-22-remcos",
+    "ip": "109.172.91.23",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-01-29-njrat",
+    "ip": "104.248.130.195",
+    "port": 7492,
+    "detected": true,
+    "detectors": [
+     "beacon",
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-01-29-njrat",
+    "ip": "104.248.130.195",
+    "port": 10042,
+    "detected": true,
+    "detectors": [
+     "beacon"
+    ]
+   },
+   {
+    "capture": "mta-2026-02-02-ghostweaver",
+    "ip": "173.232.146.62",
+    "port": 25658,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-02-02-ghostweaver",
+    "ip": "85.137.253.64",
+    "port": 3456,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-03-12-remcos",
+    "ip": "193.178.170.155",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "beacon",
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-05-22-netsupport",
+    "ip": "89.110.110.119",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "beacon",
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-05-22-netsupport",
+    "ip": "194.180.191.223",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "beacon"
+    ]
+   },
+   {
+    "capture": "mta-2026-05-27-netsupport",
+    "ip": "89.110.110.119",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "beacon",
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-05-27-netsupport",
+    "ip": "185.163.47.217",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-08-06-remcos",
+    "ip": "185.14.92.102",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "beacon",
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-08-12-two-rats",
+    "ip": "144.124.242.171",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-08-12-two-rats",
+    "ip": "5.252.177.69",
+    "port": 80,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-09-08-xworm",
+    "ip": "43.228.157.141",
+    "port": 7007,
+    "detected": true,
+    "detectors": [
+     "beacon"
+    ]
+   },
+   {
+    "capture": "mta-2026-09-15-meshagent",
+    "ip": "144.124.242.171",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-09-30-cncmachinerms",
+    "ip": "195.63.128.106",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-11-12-cncmachinerms",
+    "ip": "87.199.205.61",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-11-16-netsupport",
+    "ip": "93.152.209.36",
+    "port": 443,
+    "detected": true,
+    "detectors": [
+     "beacon",
+     "session"
+    ]
+   },
+   {
+    "capture": "mta-2026-12-01-downthedrain",
+    "ip": "83.141.88.113",
+    "port": 8133,
+    "detected": true,
+    "detectors": [
+     "session"
+    ]
+   }
+  ],
+  "endpoints_matched": 18,
+  "endpoints_total": 18,
+  "precision": 0.857,
+  "recall": 1.0
+ },
+ "dns": {
+  "captures": 1,
+  "detected": 1,
+  "top_score": 76.7,
+  "benign_false_positives": 0
+ },
+ "sessions": {
+  "tp": 16,
+  "fp": 2,
+  "fn": 2,
+  "endpoints_matched": 16,
+  "endpoints_total": 18,
+  "captures_detected": 13,
+  "malware_captures": 14,
+  "precision": 0.889,
+  "recall": 0.889
+ },
+ "intel": {
+  "popular": {
+   "path": "data/popular-domains-top100k.csv",
+   "sha256": "1968570be8a5c984fd7351b828733c490232ad1ba282301f1210854d453b51fa",
+   "domains": 97928
+  },
+  "asn": {
+   "path": "data/ip2asn-v4.tsv.gz",
+   "sha256": "792035e6d9780e603128d41d7b0bfde31c7a9646b64f9ac2dd96d717e8813297",
+   "ranges": 540291
+  },
+  "ja3": null
+ },
+ "manifest": "data/manifest.json",
+ "thresholds": [
+  {
+   "threshold": 40,
+   "tp": 10,
+   "fp": 10,
+   "fn": 9,
+   "endpoints_matched": 9,
+   "endpoints_total": 18,
+   "precision": 0.5,
+   "recall": 0.5,
+   "captures_detected": 8,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 45,
+   "tp": 10,
+   "fp": 6,
+   "fn": 9,
+   "endpoints_matched": 9,
+   "endpoints_total": 18,
+   "precision": 0.625,
+   "recall": 0.5,
+   "captures_detected": 8,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 50,
+   "tp": 9,
+   "fp": 3,
+   "fn": 10,
+   "endpoints_matched": 8,
+   "endpoints_total": 18,
+   "precision": 0.75,
+   "recall": 0.444,
+   "captures_detected": 7,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 55,
+   "tp": 9,
+   "fp": 1,
+   "fn": 10,
+   "endpoints_matched": 8,
+   "endpoints_total": 18,
+   "precision": 0.9,
+   "recall": 0.444,
+   "captures_detected": 7,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 60,
+   "tp": 7,
+   "fp": 1,
+   "fn": 12,
+   "endpoints_matched": 6,
+   "endpoints_total": 18,
+   "precision": 0.875,
+   "recall": 0.333,
+   "captures_detected": 6,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 65,
+   "tp": 6,
+   "fp": 0,
+   "fn": 12,
+   "endpoints_matched": 6,
+   "endpoints_total": 18,
+   "precision": 1.0,
+   "recall": 0.333,
+   "captures_detected": 6,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 70,
+   "tp": 4,
+   "fp": 0,
+   "fn": 14,
+   "endpoints_matched": 4,
+   "endpoints_total": 18,
+   "precision": 1.0,
+   "recall": 0.222,
+   "captures_detected": 4,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 75,
+   "tp": 2,
+   "fp": 0,
+   "fn": 16,
+   "endpoints_matched": 2,
+   "endpoints_total": 18,
+   "precision": 1.0,
+   "recall": 0.111,
+   "captures_detected": 2,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 80,
+   "tp": 2,
+   "fp": 0,
+   "fn": 16,
+   "endpoints_matched": 2,
+   "endpoints_total": 18,
+   "precision": 1.0,
+   "recall": 0.111,
+   "captures_detected": 2,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 85,
+   "tp": 2,
+   "fp": 0,
+   "fn": 16,
+   "endpoints_matched": 2,
+   "endpoints_total": 18,
+   "precision": 1.0,
+   "recall": 0.111,
+   "captures_detected": 2,
+   "malware_captures": 14
+  },
+  {
+   "threshold": 90,
+   "tp": 1,
+   "fp": 0,
+   "fn": 17,
+   "endpoints_matched": 1,
+   "endpoints_total": 18,
+   "precision": 1.0,
+   "recall": 0.056,
+   "captures_detected": 1,
+   "malware_captures": 14
+  }
+ ],
+ "captures": [
+  {
+   "id": "mta-2026-01-22-remcos",
+   "status": "ok",
+   "kind": "malware",
+   "family": "Remcos RAT",
+   "duration_s": 236.8,
+   "flows": 172,
+   "beacons": [
+    {
+     "server": "142.250.115.94",
+     "port": 443,
+     "score": 34.7,
+     "interval": 1.15,
+     "events": 8,
+     "method": "reconnect",
+     "sni": "fonts.gstatic.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "104.16.174.226",
+     "port": 443,
+     "score": 28.0,
+     "interval": 22.54,
+     "events": 16,
+     "method": "single-flow",
+     "sni": "cdn.jsdelivr.net",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.115.94",
+     "port": 443,
+     "score": 27.9,
+     "interval": 45.01,
+     "events": 11,
+     "method": "single-flow",
+     "sni": "fonts.gstatic.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "151.101.2.137",
+     "port": 443,
+     "score": 27.4,
+     "interval": 45.01,
+     "events": 27,
+     "method": "single-flow",
+     "sni": "code.jquery.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.115.95",
+     "port": 443,
+     "score": 24.5,
+     "interval": 22.54,
+     "events": 17,
+     "method": "single-flow",
+     "sni": "ajax.googleapis.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "52.184.222.228",
+     "port": 443,
+     "score": 17.4,
+     "interval": 62.0,
+     "events": 5,
+     "method": "reconnect",
+     "sni": "z.clarity.ms",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.113.157",
+     "port": 443,
+     "score": 17.1,
+     "interval": 45.01,
+     "events": 5,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.251.186.139",
+     "port": 443,
+     "score": 17.1,
+     "interval": 45.01,
+     "events": 5,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.26.91",
+     "port": 443,
+     "score": 17.1,
+     "interval": 45.01,
+     "events": 5,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.251.186.156",
+     "port": 443,
+     "score": 17.1,
+     "interval": 45.01,
+     "events": 5,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.113.105",
+     "port": 443,
+     "score": 17.1,
+     "interval": 45.01,
+     "events": 5,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "192.178.220.95",
+     "port": 443,
+     "score": 17.1,
+     "interval": 45.02,
+     "events": 5,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "109.172.91.23",
+     "port": 443,
+     "score": 55.0,
+     "packets": 22,
+     "duration_s": 20.8,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.1.22.101",
+     "domain": "wpad.localdomain",
+     "queries": 15,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 16,
+     "txt_share": 0.0,
+     "queries_per_minute": 4.4,
+     "response_bytes": 0,
+     "first_seen": 1769097862.267,
+     "last_seen": 1769098067.741,
+     "score": 4.5,
+     "tier": "none",
+     "reasons": [
+      "15 queries for 1 unique names in 3 min"
+     ],
+     "sample_names": [
+      "wpad.localdomain",
+      "wpad.localdomain",
+      "wpad.localdomain"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-01-29-njrat",
+   "status": "ok",
+   "kind": "malware",
+   "family": "njRAT / MassLogger",
+   "duration_s": 448.9,
+   "flows": 109,
+   "beacons": [
+    {
+     "server": "104.248.130.195",
+     "port": 10042,
+     "score": 68.0,
+     "interval": 4.02,
+     "events": 97,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "medium",
+     "is_c2": true
+    },
+    {
+     "server": "104.248.130.195",
+     "port": 7492,
+     "score": 61.7,
+     "interval": 1.33,
+     "events": 153,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "medium",
+     "is_c2": true
+    }
+   ],
+   "sessions": [
+    {
+     "server": "104.248.130.195",
+     "port": 7492,
+     "score": 50.0,
+     "packets": 1281,
+     "duration_s": 442.6,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-02-02-ghostweaver",
+   "status": "ok",
+   "kind": "malware",
+   "family": "GhostWeaver RAT / MintsLoader",
+   "duration_s": 314.0,
+   "flows": 124,
+   "beacons": [
+    {
+     "server": "132.226.8.169",
+     "port": 80,
+     "score": 45.2,
+     "interval": 2.7,
+     "events": 12,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": false
+    },
+    {
+     "server": "173.232.146.62",
+     "port": 25658,
+     "score": 17.4,
+     "interval": 8.21,
+     "events": 5,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": true
+    },
+    {
+     "server": "142.250.114.154",
+     "port": 443,
+     "score": 15.8,
+     "interval": 16.06,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.113.95",
+     "port": 443,
+     "score": 15.8,
+     "interval": 15.89,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.138.132",
+     "port": 443,
+     "score": 15.8,
+     "interval": 15.54,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.251.116.97",
+     "port": 443,
+     "score": 14.7,
+     "interval": 16.06,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "192.178.220.139",
+     "port": 443,
+     "score": 14.7,
+     "interval": 14.91,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.26.138",
+     "port": 443,
+     "score": 14.5,
+     "interval": 32.63,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.115.101",
+     "port": 443,
+     "score": 14.4,
+     "interval": 34.83,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.114.102",
+     "port": 443,
+     "score": 14.4,
+     "interval": 34.79,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.114.94",
+     "port": 443,
+     "score": 14.0,
+     "interval": 2.02,
+     "events": 4,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.251.186.94",
+     "port": 443,
+     "score": 13.4,
+     "interval": 40.35,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "85.137.253.64",
+     "port": 3456,
+     "score": 50.0,
+     "packets": 26,
+     "duration_s": 0.8,
+     "is_c2": true
+    },
+    {
+     "server": "173.232.146.62",
+     "port": 25658,
+     "score": 50.0,
+     "packets": 1239,
+     "duration_s": 208.7,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.2.2.37",
+     "domain": "msftconnecttest.com",
+     "queries": 18,
+     "unique_names": 2,
+     "mean_subdomain_len": 3.9,
+     "max_subdomain_len": 4,
+     "mean_entropy": 1.89,
+     "max_qname_len": 24,
+     "txt_share": 0.0,
+     "queries_per_minute": 10.1,
+     "response_bytes": 0,
+     "first_seen": 1770054691.598,
+     "last_seen": 1770054798.236,
+     "score": 9.5,
+     "tier": "none",
+     "reasons": [
+      "18 queries for 2 unique names in 107s"
+     ],
+     "sample_names": [
+      "www.msftconnecttest.com",
+      "ipv6.msftconnecttest.com",
+      "ipv6.msftconnecttest.com"
+     ]
+    },
+    {
+     "client": "10.2.2.37",
+     "domain": "msftncsi.com",
+     "queries": 12,
+     "unique_names": 2,
+     "mean_subdomain_len": 3.7,
+     "max_subdomain_len": 4,
+     "mean_entropy": 1.86,
+     "max_qname_len": 17,
+     "txt_share": 0.0,
+     "queries_per_minute": 5.1,
+     "response_bytes": 0,
+     "first_seen": 1770054726.615,
+     "last_seen": 1770054868.802,
+     "score": 4.3,
+     "tier": "none",
+     "reasons": [
+      "12 queries for 2 unique names in 2 min"
+     ],
+     "sample_names": [
+      "dns.msftncsi.com",
+      "dns.msftncsi.com",
+      "dns.msftncsi.com"
+     ]
+    },
+    {
+     "client": "10.2.2.37",
+     "domain": "google.com",
+     "queries": 9,
+     "unique_names": 1,
+     "mean_subdomain_len": 3,
+     "max_subdomain_len": 3,
+     "mean_entropy": 0.0,
+     "max_qname_len": 14,
+     "txt_share": 0.0,
+     "queries_per_minute": 4.2,
+     "response_bytes": 0,
+     "first_seen": 1770054562.477,
+     "last_seen": 1770054691.436,
+     "score": 3.2,
+     "tier": "none",
+     "reasons": [
+      "9 queries for 1 unique names in 2 min"
+     ],
+     "sample_names": [
+      "www.google.com",
+      "www.google.com",
+      "www.google.com"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-03-12-remcos",
+   "status": "ok",
+   "kind": "malware",
+   "family": "Remcos RAT",
+   "duration_s": 232.9,
+   "flows": 44,
+   "beacons": [
+    {
+     "server": "193.178.170.155",
+     "port": 443,
+     "score": 58.6,
+     "interval": 1.12,
+     "events": 12,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": true
+    },
+    {
+     "server": "107.180.27.68",
+     "port": 443,
+     "score": 17.8,
+     "interval": 2.0,
+     "events": 6,
+     "method": "reconnect",
+     "sni": "heatingoilstoragetanks.com",
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "193.178.170.155",
+     "port": 443,
+     "score": 55.0,
+     "packets": 28,
+     "duration_s": 74.2,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-05-22-netsupport",
+   "status": "ok",
+   "kind": "malware",
+   "family": "NetSupport RAT + unidentified RAT",
+   "duration_s": 1473.7,
+   "flows": 190,
+   "beacons": [
+    {
+     "server": "89.110.110.119",
+     "port": 443,
+     "score": 74.2,
+     "interval": 19.96,
+     "events": 14,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "medium",
+     "is_c2": true
+    },
+    {
+     "server": "194.180.191.223",
+     "port": 443,
+     "score": 58.4,
+     "interval": 85.86,
+     "events": 12,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "low",
+     "is_c2": true
+    },
+    {
+     "server": "104.208.203.90",
+     "port": 443,
+     "score": 43.5,
+     "interval": 118.76,
+     "events": 11,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "184.29.90.9",
+     "port": 443,
+     "score": 39.0,
+     "interval": 45.0,
+     "events": 21,
+     "method": "single-flow",
+     "sni": "images-eds-ssl.xboxlive.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "23.194.131.55",
+     "port": 443,
+     "score": 36.0,
+     "interval": 45.0,
+     "events": 21,
+     "method": "single-flow",
+     "sni": "aefd.nelreports.net",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "23.219.89.34",
+     "port": 443,
+     "score": 34.6,
+     "interval": 45.0,
+     "events": 16,
+     "method": "single-flow",
+     "sni": "www.bing.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "23.219.89.25",
+     "port": 443,
+     "score": 33.3,
+     "interval": 9.99,
+     "events": 12,
+     "method": "single-flow",
+     "sni": "www.bing.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "23.219.89.33",
+     "port": 443,
+     "score": 28.9,
+     "interval": 11.0,
+     "events": 11,
+     "method": "single-flow",
+     "sni": "www.bing.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.250.113.94",
+     "port": 443,
+     "score": 18.3,
+     "interval": 1.67,
+     "events": 5,
+     "method": "reconnect",
+     "sni": "www.gstatic.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "178.156.199.54",
+     "port": 80,
+     "score": 11.6,
+     "interval": 2.55,
+     "events": 6,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "5.161.235.47",
+     "port": 80,
+     "score": 11.6,
+     "interval": 2.57,
+     "events": 6,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "89.110.110.119",
+     "port": 443,
+     "score": 60.0,
+     "packets": 13824,
+     "duration_s": 387.5,
+     "is_c2": true
+    },
+    {
+     "server": "5.78.196.236",
+     "port": 443,
+     "score": 45.0,
+     "packets": 1470,
+     "duration_s": 142.5,
+     "is_c2": false
+    },
+    {
+     "server": "5.78.196.180",
+     "port": 443,
+     "score": 45.0,
+     "packets": 26294,
+     "duration_s": 241.9,
+     "is_c2": false
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.5.22.101",
+     "domain": "microsoft.com",
+     "queries": 21,
+     "unique_names": 10,
+     "mean_subdomain_len": 15.3,
+     "max_subdomain_len": 27,
+     "mean_entropy": 3.07,
+     "max_qname_len": 41,
+     "txt_share": 0.0,
+     "queries_per_minute": 1.5,
+     "response_bytes": 0,
+     "first_seen": 1779480042.196,
+     "last_seen": 1779480891.151,
+     "score": 15.3,
+     "tier": "none",
+     "reasons": [
+      "21 queries for 10 unique names in 14 min"
+     ],
+     "sample_names": [
+      "settings-win.data.microsoft.com",
+      "msedge.b.tlu.dl.delivery.mp.microsoft.com",
+      "tas02.sls.update.microsoft.com"
+     ]
+    },
+    {
+     "client": "10.5.22.101",
+     "domain": "bing.com",
+     "queries": 10,
+     "unique_names": 2,
+     "mean_subdomain_len": 2.9,
+     "max_subdomain_len": 3,
+     "mean_entropy": 0.1,
+     "max_qname_len": 12,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.7,
+     "response_bytes": 0,
+     "first_seen": 1779480267.854,
+     "last_seen": 1779481103.374,
+     "score": 2.9,
+     "tier": "none",
+     "reasons": [
+      "10 queries for 2 unique names in 14 min"
+     ],
+     "sample_names": [
+      "www.bing.com",
+      "www.bing.com",
+      "www.bing.com"
+     ]
+    },
+    {
+     "client": "10.5.22.101",
+     "domain": "wpad.localdomain",
+     "queries": 60,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 16,
+     "txt_share": 0.0,
+     "queries_per_minute": 2.8,
+     "response_bytes": 0,
+     "first_seen": 1779480218.281,
+     "last_seen": 1779481502.474,
+     "score": 2.3,
+     "tier": "none",
+     "reasons": [
+      "60 queries for 1 unique names in 21 min"
+     ],
+     "sample_names": [
+      "wpad.localdomain",
+      "wpad.localdomain",
+      "wpad.localdomain"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-05-27-netsupport",
+   "status": "ok",
+   "kind": "malware",
+   "family": "NetSupport RAT + unidentified RAT",
+   "duration_s": 4465.5,
+   "flows": 245,
+   "beacons": [
+    {
+     "server": "89.110.110.119",
+     "port": 443,
+     "score": 73.3,
+     "interval": 5.35,
+     "events": 24,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "medium",
+     "is_c2": true
+    },
+    {
+     "server": "104.208.203.89",
+     "port": 443,
+     "score": 49.3,
+     "interval": 244.96,
+     "events": 25,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": false
+    },
+    {
+     "server": "2.20.178.238",
+     "port": 443,
+     "score": 41.2,
+     "interval": 2.52,
+     "events": 16,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "89.110.110.119",
+     "port": 443,
+     "score": 19.7,
+     "interval": 780.16,
+     "events": 6,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": true
+    },
+    {
+     "server": "199.232.214.172",
+     "port": 80,
+     "score": 13.4,
+     "interval": 3.52,
+     "events": 4,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "150.171.28.11",
+     "port": 443,
+     "score": 10.7,
+     "interval": 10.79,
+     "events": 7,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "185.163.47.217",
+     "port": 443,
+     "score": 70.0,
+     "packets": 3207,
+     "duration_s": 4316.7,
+     "is_c2": true
+    },
+    {
+     "server": "89.110.110.119",
+     "port": 443,
+     "score": 65.0,
+     "packets": 20970,
+     "duration_s": 416.2,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.5.27.101",
+     "domain": "microsoft.com",
+     "queries": 53,
+     "unique_names": 13,
+     "mean_subdomain_len": 13.6,
+     "max_subdomain_len": 35,
+     "mean_entropy": 2.72,
+     "max_qname_len": 49,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.8,
+     "response_bytes": 0,
+     "first_seen": 1779915111.415,
+     "last_seen": 1779919132.988,
+     "score": 9.0,
+     "tier": "none",
+     "reasons": [
+      "53 queries for 13 unique names in 67 min"
+     ],
+     "sample_names": [
+      "edge.microsoft.com",
+      "edge.microsoft.com",
+      "edge.microsoft.com"
+     ]
+    },
+    {
+     "client": "10.5.27.101",
+     "domain": "msn.com",
+     "queries": 37,
+     "unique_names": 8,
+     "mean_subdomain_len": 5.7,
+     "max_subdomain_len": 19,
+     "mean_entropy": 1.5,
+     "max_qname_len": 27,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.5,
+     "response_bytes": 0,
+     "first_seen": 1779915111.651,
+     "last_seen": 1779919216.9,
+     "score": 5.1,
+     "tier": "none",
+     "reasons": [
+      "37 queries for 8 unique names in 68 min"
+     ],
+     "sample_names": [
+      "www.msn.com",
+      "www.msn.com",
+      "assets.msn.com"
+     ]
+    },
+    {
+     "client": "10.5.27.101",
+     "domain": "bing.com",
+     "queries": 23,
+     "unique_names": 3,
+     "mean_subdomain_len": 2.4,
+     "max_subdomain_len": 3,
+     "mean_entropy": 0.39,
+     "max_qname_len": 12,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.3,
+     "response_bytes": 0,
+     "first_seen": 1779915111.724,
+     "last_seen": 1779919215.7,
+     "score": 3.1,
+     "tier": "none",
+     "reasons": [
+      "23 queries for 3 unique names in 68 min"
+     ],
+     "sample_names": [
+      "th.bing.com",
+      "th.bing.com",
+      "www.bing.com"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-08-06-remcos",
+   "status": "ok",
+   "kind": "malware",
+   "family": "Remcos RAT",
+   "duration_s": 1849.4,
+   "flows": 3,
+   "beacons": [
+    {
+     "server": "185.14.92.102",
+     "port": 443,
+     "score": 85.1,
+     "interval": 30.01,
+     "events": 65,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "high",
+     "is_c2": true
+    }
+   ],
+   "sessions": [
+    {
+     "server": "185.14.92.102",
+     "port": 443,
+     "score": 50.0,
+     "packets": 199,
+     "duration_s": 1849.2,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-08-12-two-rats",
+   "status": "ok",
+   "kind": "malware",
+   "family": "unidentified RAT + follow-up RAT",
+   "duration_s": 607.8,
+   "flows": 70,
+   "beacons": [
+    {
+     "server": "4.150.223.98",
+     "port": 443,
+     "score": 19.0,
+     "interval": 8.19,
+     "events": 4,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "20.190.157.14",
+     "port": 443,
+     "score": 13.0,
+     "interval": 53.4,
+     "events": 4,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "144.124.242.171",
+     "port": 443,
+     "score": 65.0,
+     "packets": 16751,
+     "duration_s": 54.4,
+     "is_c2": true
+    },
+    {
+     "server": "5.252.177.69",
+     "port": 80,
+     "score": 60.0,
+     "packets": 2519,
+     "duration_s": 15.9,
+     "is_c2": true
+    },
+    {
+     "server": "5.161.67.220",
+     "port": 443,
+     "score": 50.0,
+     "packets": 2339,
+     "duration_s": 146.9,
+     "is_c2": false
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.8.12.152",
+     "domain": "microsoft.com",
+     "queries": 12,
+     "unique_names": 7,
+     "mean_subdomain_len": 17,
+     "max_subdomain_len": 20,
+     "mean_entropy": 3.17,
+     "max_qname_len": 34,
+     "txt_share": 0.0,
+     "queries_per_minute": 1.8,
+     "response_bytes": 0,
+     "first_seen": 1786496316.739,
+     "last_seen": 1786496727.29,
+     "score": 12.2,
+     "tier": "none",
+     "reasons": [
+      "12 queries for 7 unique names in 7 min"
+     ],
+     "sample_names": [
+      "fe3cr.delivery.mp.microsoft.com",
+      "v10.events.data.microsoft.com",
+      "settings-win.data.microsoft.com"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-09-08-xworm",
+   "status": "ok",
+   "kind": "malware",
+   "family": "XWorm",
+   "duration_s": 291.7,
+   "flows": 1,
+   "beacons": [
+    {
+     "server": "43.228.157.141",
+     "port": 7007,
+     "score": 68.0,
+     "interval": 3.17,
+     "events": 62,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "medium",
+     "is_c2": true
+    }
+   ],
+   "sessions": [],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-09-15-meshagent",
+   "status": "ok",
+   "kind": "malware",
+   "family": "unidentified RAT + MeshAgent",
+   "duration_s": 503.3,
+   "flows": 13,
+   "beacons": [],
+   "sessions": [
+    {
+     "server": "144.124.242.171",
+     "port": 443,
+     "score": 70.0,
+     "packets": 1557,
+     "duration_s": 373.0,
+     "is_c2": true
+    },
+    {
+     "server": "37.120.237.197",
+     "port": 443,
+     "score": 50.0,
+     "packets": 1157,
+     "duration_s": 189.5,
+     "is_c2": false
+    }
+   ],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-09-30-cncmachinerms",
+   "status": "ok",
+   "kind": "malware",
+   "family": "CNCmachineRMS RAT",
+   "duration_s": 1329.2,
+   "flows": 13,
+   "beacons": [],
+   "sessions": [
+    {
+     "server": "195.63.128.106",
+     "port": 443,
+     "score": 80.0,
+     "packets": 15838,
+     "duration_s": 1191.4,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-11-12-cncmachinerms",
+   "status": "ok",
+   "kind": "malware",
+   "family": "CNCmachineRMS RAT",
+   "duration_s": 3002.4,
+   "flows": 165,
+   "beacons": [
+    {
+     "server": "104.208.203.88",
+     "port": 443,
+     "score": 51.5,
+     "interval": 245.07,
+     "events": 14,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": false
+    },
+    {
+     "server": "54.171.217.6",
+     "port": 443,
+     "score": 46.7,
+     "interval": 1.01,
+     "events": 43,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": false
+    },
+    {
+     "server": "150.171.27.11",
+     "port": 443,
+     "score": 39.1,
+     "interval": 9.01,
+     "events": 9,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "172.253.156.102",
+     "port": 443,
+     "score": 16.4,
+     "interval": 6.81,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "52.123.129.14",
+     "port": 443,
+     "score": 16.2,
+     "interval": 300.17,
+     "events": 4,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "150.171.28.11",
+     "port": 443,
+     "score": 13.4,
+     "interval": 6.3,
+     "events": 5,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "151.101.182.172",
+     "port": 80,
+     "score": 12.8,
+     "interval": 895.54,
+     "events": 5,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "173.194.208.141",
+     "port": 443,
+     "score": 12.2,
+     "interval": 3.88,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "142.251.150.120",
+     "port": 443,
+     "score": 12.2,
+     "interval": 3.73,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "173.194.208.156",
+     "port": 443,
+     "score": 12.2,
+     "interval": 3.73,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "172.253.135.95",
+     "port": 443,
+     "score": 12.2,
+     "interval": 3.63,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "172.253.156.84",
+     "port": 443,
+     "score": 12.2,
+     "interval": 2.93,
+     "events": 4,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "87.199.205.61",
+     "port": 443,
+     "score": 70.0,
+     "packets": 9824,
+     "duration_s": 2893.1,
+     "is_c2": true
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.11.12.57",
+     "domain": "msn.com",
+     "queries": 8,
+     "unique_names": 4,
+     "mean_subdomain_len": 7.2,
+     "max_subdomain_len": 19,
+     "mean_entropy": 1.68,
+     "max_qname_len": 27,
+     "txt_share": 0.0,
+     "queries_per_minute": 467.7,
+     "response_bytes": 0,
+     "first_seen": 1794515921.623,
+     "last_seen": 1794515922.649,
+     "score": 15.0,
+     "tier": "none",
+     "reasons": [
+      "8 queries for 4 unique names in 1s"
+     ],
+     "sample_names": [
+      "ntp.msn.com",
+      "ntp.msn.com",
+      "assets.msn.com"
+     ]
+    },
+    {
+     "client": "10.11.12.57",
+     "domain": "gstatic.com",
+     "queries": 8,
+     "unique_names": 2,
+     "mean_subdomain_len": 4,
+     "max_subdomain_len": 5,
+     "mean_entropy": 1.16,
+     "max_qname_len": 17,
+     "txt_share": 0.0,
+     "queries_per_minute": 389.0,
+     "response_bytes": 0,
+     "first_seen": 1794515287.626,
+     "last_seen": 1794515288.86,
+     "score": 11.7,
+     "tier": "none",
+     "reasons": [
+      "8 queries for 2 unique names in 1s"
+     ],
+     "sample_names": [
+      "fonts.gstatic.com",
+      "fonts.gstatic.com",
+      "www.gstatic.com"
+     ]
+    },
+    {
+     "client": "10.11.12.57",
+     "domain": "microsoft.com",
+     "queries": 21,
+     "unique_names": 8,
+     "mean_subdomain_len": 13.9,
+     "max_subdomain_len": 27,
+     "mean_entropy": 2.73,
+     "max_qname_len": 41,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.5,
+     "response_bytes": 0,
+     "first_seen": 1794515287.934,
+     "last_seen": 1794517991.666,
+     "score": 10.4,
+     "tier": "none",
+     "reasons": [
+      "21 queries for 8 unique names in 45 min"
+     ],
+     "sample_names": [
+      "edge.microsoft.com",
+      "edge.microsoft.com",
+      "edge.microsoft.com"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-11-16-netsupport",
+   "status": "ok",
+   "kind": "malware",
+   "family": "NetSupport RAT",
+   "duration_s": 19131.7,
+   "flows": 272,
+   "beacons": [
+    {
+     "server": "93.152.209.36",
+     "port": 443,
+     "score": 91.6,
+     "interval": 60.11,
+     "events": 323,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "high",
+     "is_c2": true
+    },
+    {
+     "server": "52.123.128.14",
+     "port": 443,
+     "score": 62.4,
+     "interval": 300.32,
+     "events": 15,
+     "method": "reconnect",
+     "sni": "ecs.office.com",
+     "tier": "medium",
+     "is_c2": false
+    },
+    {
+     "server": "150.171.87.254",
+     "port": 443,
+     "score": 43.8,
+     "interval": 45.0,
+     "events": 332,
+     "method": "single-flow",
+     "sni": "p-ring-fallback.msedge.net",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "40.90.67.15",
+     "port": 443,
+     "score": 40.9,
+     "interval": 45.0,
+     "events": 332,
+     "method": "single-flow",
+     "sni": "6eca35741fe2ecd778c4f56091ff83e4.azr.footprintdns.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "150.171.110.177",
+     "port": 443,
+     "score": 38.0,
+     "interval": 45.01,
+     "events": 100,
+     "method": "single-flow",
+     "sni": "lamr-prod-t-tunicast.msedge.net",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "104.208.203.89",
+     "port": 443,
+     "score": 35.9,
+     "interval": 244.88,
+     "events": 130,
+     "method": "single-flow",
+     "sni": "client.wns.windows.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "23.219.89.37",
+     "port": 443,
+     "score": 33.2,
+     "interval": 38.2,
+     "events": 16,
+     "method": "single-flow",
+     "sni": "www.bing.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "74.151.238.134",
+     "port": 443,
+     "score": 19.0,
+     "interval": 7.2,
+     "events": 4,
+     "method": "reconnect",
+     "sni": "v10.events.data.microsoft.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "52.123.250.31",
+     "port": 443,
+     "score": 18.3,
+     "interval": 300.27,
+     "events": 5,
+     "method": "reconnect",
+     "sni": "ecs.office.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "172.253.156.100",
+     "port": 443,
+     "score": 13.9,
+     "interval": 934.57,
+     "events": 6,
+     "method": "reconnect",
+     "sni": "www.google-analytics.com",
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "184.29.91.124",
+     "port": 80,
+     "score": 11.3,
+     "interval": 4146.75,
+     "events": 5,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [
+    {
+     "server": "93.152.209.36",
+     "port": 443,
+     "score": 75.0,
+     "packets": 646,
+     "duration_s": 19003.1,
+     "is_c2": true
+    },
+    {
+     "server": "94.26.0.162",
+     "port": 80,
+     "score": 45.0,
+     "packets": 4812,
+     "duration_s": 2.2,
+     "is_c2": false
+    }
+   ],
+   "dns_top": [
+    {
+     "client": "10.11.16.128",
+     "domain": "microsoft.com",
+     "queries": 69,
+     "unique_names": 11,
+     "mean_subdomain_len": 17.0,
+     "max_subdomain_len": 57,
+     "mean_entropy": 3.16,
+     "max_qname_len": 71,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.2,
+     "response_bytes": 0,
+     "first_seen": 1794866401.796,
+     "last_seen": 1794885011.96,
+     "score": 15.9,
+     "tier": "none",
+     "reasons": [
+      "69 queries for 11 unique names in 5.2 h"
+     ],
+     "sample_names": [
+      "v10.events.data.microsoft.com",
+      "fd.api.iris.microsoft.com",
+      "pti.store.microsoft.com"
+     ]
+    },
+    {
+     "client": "10.11.16.128",
+     "domain": "msedge.net",
+     "queries": 9,
+     "unique_names": 6,
+     "mean_subdomain_len": 7.8,
+     "max_subdomain_len": 20,
+     "mean_entropy": 2.39,
+     "max_qname_len": 31,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.0,
+     "response_bytes": 0,
+     "first_seen": 1794866788.982,
+     "last_seen": 1794881342.691,
+     "score": 8.8,
+     "tier": "none",
+     "reasons": [
+      "9 queries for 6 unique names in 4.0 h"
+     ],
+     "sample_names": [
+      "fp.msedge.net",
+      "l-ring.msedge.net",
+      "ax-ring.msedge.net"
+     ]
+    },
+    {
+     "client": "10.11.16.128",
+     "domain": "lencr.org",
+     "queries": 19,
+     "unique_names": 2,
+     "mean_subdomain_len": 4,
+     "max_subdomain_len": 4,
+     "mean_entropy": 1.58,
+     "max_qname_len": 14,
+     "txt_share": 0.0,
+     "queries_per_minute": 0.1,
+     "response_bytes": 0,
+     "first_seen": 1794868272.992,
+     "last_seen": 1794884667.029,
+     "score": 2.4,
+     "tier": "none",
+     "reasons": [
+      "19 queries for 2 unique names in 4.6 h"
+     ],
+     "sample_names": [
+      "x1.c.lencr.org",
+      "x1.c.lencr.org",
+      "yr.c.lencr.org"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-12-01-downthedrain",
+   "status": "ok",
+   "kind": "malware",
+   "family": "DowntheDRAIN infostealer",
+   "duration_s": 741.1,
+   "flows": 120,
+   "beacons": [
+    {
+     "server": "208.95.112.1",
+     "port": 80,
+     "score": 54.4,
+     "interval": 15.0,
+     "events": 8,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": false
+    },
+    {
+     "server": "83.141.88.113",
+     "port": 8133,
+     "score": 45.7,
+     "interval": 1.03,
+     "events": 13,
+     "method": "single-flow",
+     "sni": null,
+     "tier": "low",
+     "is_c2": true
+    }
+   ],
+   "sessions": [
+    {
+     "server": "83.141.88.113",
+     "port": 8133,
+     "score": 55.0,
+     "packets": 97,
+     "duration_s": 286.1,
+     "is_c2": true
+    },
+    {
+     "server": "2.56.127.220",
+     "port": 80,
+     "score": 45.0,
+     "packets": 34868,
+     "duration_s": 6.8,
+     "is_c2": false
+    }
+   ],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-08-06-initial-download",
+   "status": "ok",
+   "kind": "benign",
+   "family": "file download (no C2)",
+   "duration_s": 2.3,
+   "flows": 6,
+   "beacons": [],
+   "sessions": [],
+   "dns_top": [],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-11-25-web-server",
+   "status": "ok",
+   "kind": "benign",
+   "family": "web server scans and probes",
+   "duration_s": 604798.8,
+   "flows": 266294,
+   "beacons": [
+    {
+     "server": "203.161.44.208",
+     "port": 19,
+     "score": 19.2,
+     "interval": 1027.53,
+     "events": 10,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "203.161.44.208",
+     "port": 37020,
+     "score": 19.0,
+     "interval": 331.38,
+     "events": 12,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "203.161.44.208",
+     "port": 1900,
+     "score": 13.3,
+     "interval": 84603.9,
+     "events": 10,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    },
+    {
+     "server": "203.161.44.208",
+     "port": 3283,
+     "score": 11.8,
+     "interval": 43472.78,
+     "events": 9,
+     "method": "reconnect",
+     "sni": null,
+     "tier": "none",
+     "is_c2": false
+    }
+   ],
+   "sessions": [],
+   "dns_top": [
+    {
+     "client": "216.180.246.232",
+     "domain": "version.bind",
+     "queries": 16,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 12,
+     "txt_share": 1.0,
+     "queries_per_minute": 15.2,
+     "response_bytes": 0,
+     "first_seen": 1795622907.547,
+     "last_seen": 1795622970.517,
+     "score": 22.0,
+     "tier": "none",
+     "reasons": [
+      "16 queries for 1 unique names in 63s",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "version.bind",
+      "version.bind",
+      "version.bind"
+     ]
+    },
+    {
+     "client": "216.180.246.20",
+     "domain": "version.bind",
+     "queries": 16,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 12,
+     "txt_share": 1.0,
+     "queries_per_minute": 9.6,
+     "response_bytes": 0,
+     "first_seen": 1795365655.697,
+     "last_seen": 1795365755.71,
+     "score": 18.1,
+     "tier": "none",
+     "reasons": [
+      "16 queries for 1 unique names in 100s",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "version.bind",
+      "version.bind",
+      "version.bind"
+     ]
+    },
+    {
+     "client": "216.180.246.95",
+     "domain": "version.bind",
+     "queries": 15,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 12,
+     "txt_share": 1.0,
+     "queries_per_minute": 8.0,
+     "response_bytes": 0,
+     "first_seen": 1795106837.822,
+     "last_seen": 1795106950.17,
+     "score": 17.1,
+     "tier": "none",
+     "reasons": [
+      "15 queries for 1 unique names in 112s",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "version.bind",
+      "version.bind",
+      "version.bind"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "mta-2026-12-04-web-server",
+   "status": "ok",
+   "kind": "benign",
+   "family": "web server scans and probes",
+   "duration_s": 613993.6,
+   "flows": 223183,
+   "beacons": [],
+   "sessions": [],
+   "dns_top": [
+    {
+     "client": "216.180.246.110",
+     "domain": "version.bind",
+     "queries": 16,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 12,
+     "txt_share": 1.0,
+     "queries_per_minute": 26.3,
+     "response_bytes": 0,
+     "first_seen": 1796399564.331,
+     "last_seen": 1796399600.814,
+     "score": 25.4,
+     "tier": "none",
+     "reasons": [
+      "16 queries for 1 unique names in 36s",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "version.bind",
+      "version.bind",
+      "version.bind"
+     ]
+    },
+    {
+     "client": "216.180.246.209",
+     "domain": "version.bind",
+     "queries": 16,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 12,
+     "txt_share": 1.0,
+     "queries_per_minute": 9.4,
+     "response_bytes": 0,
+     "first_seen": 1796139772.398,
+     "last_seen": 1796139874.654,
+     "score": 18.0,
+     "tier": "none",
+     "reasons": [
+      "16 queries for 1 unique names in 102s",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "version.bind",
+      "version.bind",
+      "version.bind"
+     ]
+    },
+    {
+     "client": "216.180.246.122",
+     "domain": "version.bind",
+     "queries": 16,
+     "unique_names": 1,
+     "mean_subdomain_len": 0.0,
+     "max_subdomain_len": 0,
+     "mean_entropy": 0.0,
+     "max_qname_len": 12,
+     "txt_share": 1.0,
+     "queries_per_minute": 8.5,
+     "response_bytes": 0,
+     "first_seen": 1795883130.675,
+     "last_seen": 1795883243.693,
+     "score": 17.3,
+     "tier": "none",
+     "reasons": [
+      "16 queries for 1 unique names in 113s",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "version.bind",
+      "version.bind",
+      "version.bind"
+     ]
+    }
+   ],
+   "tunnel_domain": null
+  },
+  {
+   "id": "elastic-dns-tunnel-iodine",
+   "status": "ok",
+   "kind": "dnstunnel",
+   "family": "iodine DNS tunnel",
+   "duration_s": 24.5,
+   "flows": 1,
+   "beacons": [],
+   "sessions": [],
+   "dns_top": [
+    {
+     "client": "10.0.2.30",
+     "domain": "pirate.sea",
+     "queries": 222,
+     "unique_names": 222,
+     "mean_subdomain_len": 35.8,
+     "max_subdomain_len": 241,
+     "mean_entropy": 2.98,
+     "max_qname_len": 252,
+     "txt_share": 1.0,
+     "queries_per_minute": 544.0,
+     "response_bytes": 0,
+     "first_seen": 1282356640.051,
+     "last_seen": 1282356664.538,
+     "score": 76.7,
+     "tier": "high",
+     "reasons": [
+      "222 queries for 222 unique names in 24s",
+      "100% of queries use a fresh subdomain",
+      "mean subdomain length 36 characters",
+      "100% TXT/NULL/CNAME queries"
+     ],
+     "sample_names": [
+      "vaaaakardli.pirate.sea",
+      "laegpumiplhhpz12ynd1efljwlkjcgwy.pirate.sea",
+      "yrbi02.pirate.sea"
+     ]
+    }
+   ],
+   "tunnel_domain": "pirate.sea"
+  }
+ ]
+}

@@ -286,6 +286,10 @@ def create_app():
     def console_corpus_index():
         return FileResponse(STATIC / 'console' / 'corpus' / 'index.json', media_type='application/json')
 
+    @app.get('/api/eval.json', include_in_schema=False)
+    def console_corpus_eval():
+        return FileResponse(STATIC / 'console' / 'corpus' / 'eval.json', media_type='application/json')
+
     @app.get('/api/capture/{capture_id}', include_in_schema=False)
     def console_corpus_capture(capture_id: str):
         if not CAPTURE_ID.fullmatch(capture_id):

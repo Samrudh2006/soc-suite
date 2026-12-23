@@ -485,6 +485,8 @@ def test_console_corpus_is_public(system):
     assert one.status_code == 200 and one.json()['packets_total'] == 438 and one.json()['family'] == 'iodine DNS tunnel'
     assert client.get('/api/capture/..%2f..%2fapp.py').status_code == 404
     assert client.get('/api/capture/nope').status_code == 404
+    ev = client.get('/api/eval.json')
+    assert ev.status_code == 200 and ev.json()['combined']['tp'] == 18
     sample = client.get('/console/captures/dns-tunnel-iodine.pcap')
     assert sample.status_code == 200 and len(sample.content) == 77524
     assert client.get('/console/../soc_case/app.py').status_code == 404
