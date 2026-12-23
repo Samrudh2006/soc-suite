@@ -151,3 +151,12 @@ Every case insert and every status or assignee change appends to `soc.audit_chai
 ### The lab
 
 `python -m scripts.security_lab` runs against a disposable local database. Each scenario plants a known flaw, runs the same attack, and shows the result with the flaw in place and after it is removed: a permissive row-level policy that leaks another tenant's case, a tampered audit entry, a deleted idempotency key that turns one retry into two cases, and the address check disabled so a metadata target is allowed. It prints a table, writes an HTML report, and exits non-zero if any guard fails when it should hold. It refuses any database that is not on `127.0.0.1`.
+
+## Detector language
+
+The JSON detector language from the BeaconHunter lane (`beaconhunter/detector.py`, commit `b94096c`) is vendored unchanged as `service/soc_case/detectors.py`, so there is one implementation rather than two. The service exposes it over stored cases:
+
+- `POST /api/workspaces/{id}/detectors/validate` with `{"spec": {...}}` returns `{valid, problems, fields, operators}`. A bad spec is a 200 with the problems listed, because an author needs the reasons, not a status code.
+- `POST /api/cases/{id}/detectors/run` with `{"spec": {...}}` evaluates the spec over that case's stored rows and returns `{detector, severity, rows_evaluated, matches, hits}`. A spec that fails validation is a 422 with the engine's own message; a case that is not a BeaconHunter capture is a 422; another workspace's case is a 404.
+
+Both routes go through the same session, workspace membership and row-level security as every other route, so a detector author can only run rules over cases they can already read.

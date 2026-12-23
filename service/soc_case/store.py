@@ -155,3 +155,10 @@ class Cases:
             row = db.execute('select role from soc.members where workspace_id=%s and user_id=%s',
                              (workspace, actor)).fetchone()
         return row['role'] if row else None
+
+    def findings(self, actor, case_id):
+        with self.transaction(actor) as db:
+            row = db.execute('select tool, findings from soc.cases where id=%s', (case_id,)).fetchone()
+        if row and isinstance(row['tool'], bytes):
+            row['tool'] = row['tool'].decode()
+        return row

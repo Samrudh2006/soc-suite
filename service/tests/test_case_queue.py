@@ -400,3 +400,35 @@ def test_ssrf_guard_classes():
         netguard.fetch('https://example.com/start', resolver=lambda h,p:('93.184.216.34',), requester=fake_request)
     assert 'link-local' in str(caught.value)
     assert len(calls) == 1
+
+
+def test_detector_language_runs_over_stored_cases(system, public_inputs):
+    client, wid, other, b, _ = system
+    _, pcap, _ = public_inputs
+    origin = {'Origin':'https://service.example.test'}
+    client.post('/api/sign-in', headers=origin, json={'email':'qa@example.test','password':'test-password'})
+    made = client.post(f'/api/workspaces/{wid}/cases/beaconhunter',
+                       headers={**origin, 'Content-Type':'application/octet-stream'}, content=pcap)
+    assert made.status_code == 201, made.text
+    case_id = made.json()['id']
+    bad = {'name':'Bad Name','description':'','severity':'urgent','match':'all',
+           'conditions':[{'field':'nope','op':'eq','value':1}]}
+    checked = client.post(f'/api/workspaces/{wid}/detectors/validate', headers=origin, json={'spec':bad})
+    assert checked.status_code == 200 and checked.json()['valid'] is False
+    problems = ' '.join(checked.json()['problems'])
+    assert 'name must be' in problems and 'severity must be' in problems and 'unknown field' in problems
+    good = {'name':'lab-dns-long-names','description':'Any DNS tunnel row the engine flagged','severity':'high',
+            'match':'all','conditions':[{'field':'method','op':'eq','value':'dns_tunnel'}]}
+    assert client.post(f'/api/workspaces/{wid}/detectors/validate', headers=origin, json={'spec':good}).json()['valid'] is True
+    run = client.post(f'/api/cases/{case_id}/detectors/run', headers=origin, json={'spec':good})
+    assert run.status_code == 200, run.text
+    body = run.json()
+    assert body['detector'] == 'lab-dns-long-names' and body['rows_evaluated'] >= 1
+    assert body['matches'] == len(body['hits'])
+    impossible = {'name':'lab-no-match','description':'Nothing matches this','severity':'low',
+                  'match':'all','conditions':[{'field':'server_port','op':'eq','value':1}]}
+    assert client.post(f'/api/cases/{case_id}/detectors/run', headers=origin, json={'spec':impossible}).json()['matches'] == 0
+    assert client.post(f'/api/cases/{case_id}/detectors/run', headers=origin, json={'spec':bad}).status_code == 422
+    assert client.post(f'/api/workspaces/{other}/detectors/validate', headers=origin, json={'spec':good}).status_code == 404
+    assert client.post('/api/cases/00000000-0000-0000-0000-000000000000/detectors/run', headers=origin,
+                       json={'spec':good}).status_code == 404

@@ -22,6 +22,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
+from . import detectors
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
@@ -113,6 +114,10 @@ class Change(BaseModel):
 
 class LinkCheck(BaseModel):
     url: str = Field(min_length=8, max_length=2000)
+
+
+class DetectorSpec(BaseModel):
+    spec: dict
 
 
 async def limited_body(request: Request, cap: int) -> bytes:
@@ -436,6 +441,32 @@ def create_app():
         result = db.audit_verify(uid, workspace)
         if result is None:
             raise HTTPException(404, 'Workspace not found.')
+        return result
+
+    @app.post('/api/workspaces/{workspace}/detectors/validate')
+    async def detector_validate(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, DetectorSpec)
+        if await run_in_threadpool(db.role, uid, workspace) is None:
+            raise HTTPException(404, 'Workspace not found.')
+        problems = detectors.validate(form.spec)
+        return {'valid': not problems, 'problems': problems,
+                'fields': sorted(detectors.FIELDS), 'operators': list(detectors.OPERATORS)}
+
+    @app.post('/api/cases/{case_id}/detectors/run')
+    async def detector_run(case_id: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, DetectorSpec)
+        row = await run_in_threadpool(db.findings, uid, case_id)
+        if row is None:
+            raise HTTPException(404, 'Case not found.')
+        if row['tool'] != 'beaconhunter':
+            raise HTTPException(422, 'Detectors run over BeaconHunter captures only.')
+        rows = detectors.rows_from_result(row['findings'])
+        try:
+            result = await run_in_threadpool(detectors.run, form.spec, rows)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        result['rows_evaluated'] = len(rows)
+        result['case'] = str(case_id)
         return result
 
     @app.post('/api/workspaces/{workspace}/linkcheck')
