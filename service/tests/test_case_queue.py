@@ -465,6 +465,11 @@ def test_console_case_api_maps_states(system):
     assert client.post('/api/cases/mark', headers=origin, json={'id':'nope','state':'triaged'}).status_code == 404
     client.cookies.clear()
     assert client.get('/api/cases').status_code == 401
+    # The console needs its worker and the Pyodide CDN; the case API must not get them.
+    console_csp = client.get('/console/').headers['content-security-policy']
+    assert 'https://cdn.jsdelivr.net' in console_csp and "worker-src 'self' blob:" in console_csp
+    api_csp = client.get('/api/cases').headers['content-security-policy']
+    assert 'cdn.jsdelivr.net' not in api_csp
     with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
         actions = [r[0].decode() if isinstance(r[0], bytes) else r[0] for r in conn.execute(
             "select action from soc.audit_chain where workspace_id=%s and action like 'case.%%' order by seq", (wid,)).fetchall()]
@@ -495,3 +500,8 @@ def test_console_corpus_is_public(system):
     assert client.get('/console/../soc_case/app.py').status_code == 404
     # The corpus is public, but the case store is not: same origin, different rule.
     assert client.get('/api/cases').status_code == 401
+    # The console needs its worker and the Pyodide CDN; the case API must not get them.
+    console_csp = client.get('/console/').headers['content-security-policy']
+    assert 'https://cdn.jsdelivr.net' in console_csp and "worker-src 'self' blob:" in console_csp
+    api_csp = client.get('/api/cases').headers['content-security-policy']
+    assert 'cdn.jsdelivr.net' not in api_csp

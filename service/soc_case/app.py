@@ -32,6 +32,7 @@ from .store import Cases, SignupRejected
 STATIC = Path(__file__).parent / 'static'
 COOKIE = '__Host-soc_session'
 CAPTURE_ID = re.compile(r'[a-z0-9][a-z0-9.-]{0,80}')
+CONSOLE_PUBLIC_API = {'/api/index.json', '/api/eval.json'}
 
 
 class Login(BaseModel):
@@ -208,8 +209,18 @@ def create_app():
             response = JSONResponse({'detail': 'Request origin is not allowed.'}, status_code=403)
         else:
             response = await next_handler(request)
-        response.headers['Content-Security-Policy'] = ("default-src 'none'; script-src 'self'; style-src 'self'; "
-            "connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        # The console runs the real engine in a worker through Pyodide from a CDN,
+        # so its own pages and the public corpus get a policy that allows exactly
+        # that: its worker, the CDN script and wasm, and nothing else. Every other
+        # route keeps the strict policy, which has no third party in it at all.
+        if request.url.path.startswith('/console') or request.url.path in CONSOLE_PUBLIC_API:
+            response.headers['Content-Security-Policy'] = (
+                "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; "
+                "worker-src 'self' blob:; style-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; "
+                "img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        else:
+            response.headers['Content-Security-Policy'] = ("default-src 'none'; script-src 'self'; style-src 'self'; "
+                "connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'no-referrer'
         response.headers['Cache-Control'] = 'no-store'
