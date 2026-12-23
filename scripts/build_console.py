@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Copy the three engines into the hub console, from pinned commits, with hashes.
+
+The hub's one-console page runs LogHawk, BeaconHunter and PhishScope in the tab,
+and it must run the engines those repositories actually ship. GitHub Pages sends
+no CORS headers, so the page cannot fetch them from the tool sites at runtime;
+they are copied here at build time instead, and the copy is pinned to a commit
+and recorded by hash.
+
+That pin is the whole point. PhishScope's CI caught a vendored copy of its
+analyzer drifting from the package by comparing bytes, and a hub that quietly
+ran an engine three versions old would be the worst version of this page: it
+would look like the suite working while it measured something else.
+
+    python3 scripts/build_console.py            # copy, hash, write the manifest
+    python3 scripts/build_console.py --check    # fail if a copy is not its pin
+
+Every file is read out of git at the pinned commit (`git show <commit>:<path>`),
+not off the working tree, so an uncommitted edit in a sibling clone cannot leak
+into the published console.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "console", "engines")
+MANIFEST = os.path.join(OUT, "manifest.json")
+SIBLING = os.path.dirname(ROOT)
+
+# tool -> (repository directory, pinned commit, files to copy)
+PINS = {
+    "loghawk": ("loghawk", "987feec", ["engine-bundle.json"]),
+    "beaconhunter": ("beaconhunter", "300e454", ["docs/demo/beaconhunter.zip"]),
+    "phishscope": ("PhishScope", "c7adfaa", [
+        "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
+        "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
+        "docs/engine/eml.py", "docs/engine/htmlscan.py", "docs/engine/intel.py",
+        "docs/engine/report.py", "docs/engine/scoring.py", "docs/engine/urls.py",
+        "docs/engine/weights.json",
+    ]),
+}
+
+
+def git(repo: str, *args: str) -> bytes:
+    run = subprocess.run(["git", "-C", repo, *args], capture_output=True)
+    if run.returncode != 0:
+        raise SystemExit("%s: git %s failed: %s" % (repo, " ".join(args),
+                                                    run.stderr.decode().strip()))
+    return run.stdout
+
+
+def pinned_bytes(repo: str, commit: str, path: str) -> bytes:
+    return git(repo, "show", "%s:%s" % (commit, path))
+
+
+def target(tool: str, path: str) -> str:
+    """Where a copied file lives under console/engines/ - the tool's own shape."""
+    if tool == "phishscope":
+        return os.path.join(OUT, tool, os.path.basename(path))
+    return os.path.join(OUT, tool, os.path.basename(path))
+
+
+def build() -> dict:
+    manifest = {}
+    for tool, (directory, commit, files) in PINS.items():
+        repo = os.path.join(SIBLING, directory)
+        entry = {"commit": commit, "files": []}
+        for path in files:
+            data = pinned_bytes(repo, commit, path)
+            dest = target(tool, path)
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, "wb") as handle:
+                handle.write(data)
+            entry["files"].append({
+                "source": path,
+                "path": os.path.relpath(dest, OUT),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "bytes": len(data),
+            })
+        manifest[tool] = entry
+    with open(MANIFEST, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, sort_keys=True)
+        handle.write("\n")
+    return manifest
+
+
+def check() -> int:
+    problems = []
+    try:
+        with open(MANIFEST, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except OSError:
+        print("console/engines/manifest.json is missing; run scripts/build_console.py",
+              file=sys.stderr)
+        return 1
+    for tool, (directory, commit, files) in PINS.items():
+        repo = os.path.join(SIBLING, directory)
+        entry = manifest.get(tool)
+        if not entry:
+            problems.append("%s: missing from the manifest" % tool)
+            continue
+        if entry.get("commit") != commit:
+            problems.append("%s: manifest pins %s, this build pins %s"
+                            % (tool, entry.get("commit"), commit))
+        recorded = {item["source"]: item for item in entry.get("files", [])}
+        for path in files:
+            want = pinned_bytes(repo, commit, path)
+            item = recorded.get(path)
+            if not item:
+                problems.append("%s: %s is not in the manifest" % (tool, path))
+                continue
+            if item["sha256"] != hashlib.sha256(want).hexdigest():
+                problems.append("%s: %s does not match its pin %s" % (tool, path, commit))
+            copied = os.path.join(OUT, item["path"])
+            try:
+                with open(copied, "rb") as handle:
+                    have = handle.read()
+            except OSError:
+                problems.append("%s: %s is missing from the console" % (tool, item["path"]))
+                continue
+            if have != want:
+                problems.append("%s: %s differs from %s at %s"
+                                % (tool, item["path"], path, commit))
+    if problems:
+        for problem in problems:
+            print("drift: %s" % problem, file=sys.stderr)
+        return 1
+    total = sum(item["bytes"] for entry in manifest.values() for item in entry["files"])
+    print("console engines match their pins (%d files, %.1f MB)"
+          % (sum(len(entry["files"]) for entry in manifest.values()), total / 1e6))
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if args.check:
+        return check()
+    manifest = build()
+    total = sum(item["bytes"] for entry in manifest.values() for item in entry["files"])
+    print("copied %d files (%.1f MB) from %s"
+          % (sum(len(e["files"]) for e in manifest.values()), total / 1e6,
+             ", ".join("%s@%s" % (t, v["commit"]) for t, v in sorted(manifest.items()))))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

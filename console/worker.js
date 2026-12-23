@@ -1,0 +1,140 @@
+/* One Pyodide instance, three engines.
+ *
+ * The page's claim is that all three tools run here, in this tab, with nothing
+ * uploaded. That only holds if the runtime is loaded once: three Pyodide
+ * instances would be three ~10 MB downloads and three interpreters competing
+ * for one thread, and nobody waits for that. So this worker owns a single
+ * interpreter, installs each engine into its own directory on first use, and
+ * keeps them side by side.
+ */
+const PYODIDE_VERSION = "v0.28.0";
+const BASE = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
+
+let pyodide = null;
+// Relative URLs in a worker resolve against the worker's own script, not the
+// page, so the engine paths are anchored here once: engines/ sits beside this
+// file under console/.
+const ENGINES = new URL("engines/", self.location).href;
+const installed = new Set();
+
+const status = (text) => postMessage({ type: "status", text });
+// Pyodide raises objects, and String(anObject) is "[object Object]" - which
+// tells the person looking at the page nothing at all.
+const fail = (error) => postMessage({
+  type: "error",
+  error: (error && (error.message || error.toString())) || JSON.stringify(error) || String(error),
+});
+
+async function fetchBytes(url) {
+  const res = await fetch(url, { cache: "force-cache" });
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+async function install(tool) {
+  if (installed.has(tool)) return;
+  if (tool === "loghawk") {
+    status("unpacking LogHawk");
+    const bundle = JSON.parse(new TextDecoder().decode(await fetchBytes(ENGINES + "loghawk/engine-bundle.json")));
+    pyodide.FS.mkdirTree("/lh");
+    for (const [path, text] of Object.entries(bundle.files || bundle)) {
+      const full = "/lh/" + path;
+      const dir = full.slice(0, full.lastIndexOf("/"));
+      pyodide.FS.mkdirTree(dir);
+      pyodide.FS.writeFile(full, text);
+    }
+    pyodide.runPython(`
+import sys
+sys.path.insert(0, "/lh")
+def hub_loghawk(text, filename):
+    import json
+    from loghawk.parsers import parse_file
+    from loghawk.rules import load_rules
+    from loghawk.engine import Engine
+    path = "/tmp/" + (filename or "upload.log")
+    with open(path, "w", encoding="utf-8", errors="replace") as fh:
+        fh.write(text)
+    rules = load_rules(["/lh/rules"])
+    engine = Engine(rules)
+    for event in parse_file(path, fmt="auto"):
+        engine.process(event)
+    result = engine.run([])
+    return json.dumps({
+        "stats": result.stats(),
+        "alerts": [a.to_dict() for a in result.alerts],
+        "incidents": [i.to_dict() for i in result.incidents],
+        "rules": len(rules),
+    }, default=str)
+`);
+  } else if (tool === "beaconhunter") {
+    status("unpacking BeaconHunter");
+    const zip = await fetchBytes(ENGINES + "beaconhunter/beaconhunter.zip");
+    pyodide.FS.writeFile("/tmp/bh.zip", zip);
+    pyodide.runPython(`
+import sys, zipfile
+zipfile.ZipFile('/tmp/bh.zip').extractall('/tmp/bh')
+sys.path.insert(0, '/tmp/bh')
+from beaconhunter import analyze
+_POP = analyze.load_popular_domains('/tmp/bh/data/popular-domains-top100k.csv')
+def hub_beaconhunter(buffer, filename):
+    import json
+    path = '/tmp/' + (filename or 'upload.pcap')
+    with open(path, 'wb') as fh:
+        fh.write(bytes(buffer))
+    return json.dumps(analyze.analyze_capture(path, popular_domains=_POP, min_score=45.0), default=str)
+`);
+  } else if (tool === "phishscope") {
+    status("unpacking PhishScope");
+    pyodide.FS.mkdirTree("/ps/phishscope");
+    for (const name of ["__init__.py", "analyzer.py", "attachments.py", "auth.py", "content.py",
+                        "dnsq.py", "eml.py", "htmlscan.py", "intel.py", "report.py",
+                        "scoring.py", "urls.py", "weights.json"]) {
+      pyodide.FS.writeFile("/ps/phishscope/" + name, await fetchBytes(ENGINES + "phishscope/" + name));
+    }
+    pyodide.runPython(`
+import sys
+sys.path.insert(0, "/ps")
+from phishscope.analyzer import analyze_bytes
+def hub_phishscope(text, filename):
+    import json
+    return json.dumps(analyze_bytes(text.encode("utf-8", "replace")).to_dict(), default=str)
+`);
+  } else {
+    throw new Error("unknown tool " + tool);
+  }
+  installed.add(tool);
+}
+
+onmessage = async (e) => {
+  const m = e.data || {};
+  try {
+    if (m.type === "init") {
+      status("downloading Pyodide");
+      importScripts(BASE + "pyodide.js");
+      pyodide = await loadPyodide({ indexURL: BASE });
+      postMessage({ type: "ready" });
+      return;
+    }
+    if (m.type === "run") {
+      if (!pyodide) throw new Error("the runtime is not loaded yet");
+      await install(m.tool);
+      const t0 = Date.now();
+      let out;
+      if (m.tool === "beaconhunter") {
+        pyodide.FS.writeFile("/tmp/upload.bin", new Uint8Array(m.buffer));
+        out = await pyodide.runPythonAsync(
+          `hub_beaconhunter(open('/tmp/upload.bin','rb').read(), ${JSON.stringify(m.name)})`);
+      } else {
+        const text = new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(m.buffer));
+        pyodide.globals.set("_hub_text", text);
+        out = await pyodide.runPythonAsync(
+          `hub_${m.tool}(_hub_text, ${JSON.stringify(m.name)})`);
+        pyodide.globals.delete("_hub_text");
+      }
+      postMessage({ type: "result", tool: m.tool, ms: Date.now() - t0, payload: JSON.parse(out) });
+      return;
+    }
+  } catch (err) {
+    fail((err && err.message) || err);
+  }
+};

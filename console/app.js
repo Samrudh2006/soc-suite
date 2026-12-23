@@ -1,0 +1,166 @@
+/* The console's front end: one worker, three tabs, one result panel. */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { tool: "loghawk", file: null, buffer: null, ready: false, busy: false };
+  const worker = new Worker("console/worker.js");
+
+  const status = (text) => { $("status").textContent = text; };
+  const escape = (value) => String(value ?? "").replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const expected = {
+    loghawk: ".log, .txt, .json, .evtx-derived text",
+    beaconhunter: ".pcap, .pcapng, .cap",
+    phishscope: ".eml, .txt",
+  };
+
+  function selectTab(tool) {
+    state.tool = tool;
+    for (const tab of document.querySelectorAll(".tab")) {
+      tab.setAttribute("aria-selected", String(tab.dataset.tool === tool));
+    }
+    $("dropText").textContent = `Drop a file here (${expected[tool]}), or choose one`;
+    $("result").innerHTML = "";
+  }
+
+  function setFile(file) {
+    state.file = file;
+    state.buffer = null;
+    $("dropText").textContent = `${file.name} · ${(file.size / 1024).toFixed(1)} KB`;
+    $("run").disabled = false;
+    status("loaded, not run yet");
+  }
+
+  function startWorker() {
+    if (state.ready || state.busy) return;
+    state.busy = true;
+    status("loading the runtime and the engines, once");
+    worker.postMessage({ type: "init" });
+  }
+
+  worker.onmessage = (event) => {
+    const m = event.data || {};
+    if (m.type === "status") { status(m.text); return; }
+    if (m.type === "ready") {
+      state.ready = true; state.busy = false;
+      status("runtime ready");
+      return;
+    }
+    if (m.type === "error") {
+      state.busy = false;
+      status("that did not run");
+      $("result").innerHTML = `<p class="headline err">${escape(m.error)}</p>`;
+      return;
+    }
+    if (m.type === "result") {
+      state.busy = false;
+      $("run").disabled = false;
+      status(`${m.tool} ran in ${(m.ms / 1000).toFixed(1)}s`);
+      render(m.tool, m.payload);
+    }
+  };
+
+  const table = (headers, rows) => `
+    <table><thead><tr>${headers.map((h) => `<th>${escape(h)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+  function render(tool, payload) {
+    let headline = "";
+    let body = "";
+    if (tool === "loghawk") {
+      const incidents = payload.incidents || [];
+      const alerts = payload.alerts || [];
+      headline = `${payload.stats?.events ?? 0} events · ${alerts.length} alerts · ${incidents.length} incidents · ${payload.rules ?? 0} rules`;
+      body = incidents.length
+        ? table(["Incident", "Priority", "Risk", "What it is", "ATT&CK"], incidents.slice(0, 12).map((i) => [
+            `<span class="mono">${escape(i.incident_id)}</span>`, escape(i.priority),
+            escape(Number(i.risk).toFixed(1)), escape(i.title),
+            escape((i.techniques || []).join(", "))]))
+        : `<p>No incident crossed the correlation window. ${alerts.length} alerts fired and none of them correlated.</p>`;
+    } else if (tool === "beaconhunter") {
+      const flagged = ["beacons", "sessions", "dns_tunnels"].flatMap((key) =>
+        (payload[key] || []).filter((row) => Number(row.score) >= 45).map((row) => [key, row]));
+      headline = `${payload.packets ?? "?"} packets · ${flagged.length} finding(s) above the ranking floor`;
+      body = flagged.length
+        ? table(["Kind", "Score", "Client", "Server", "Port", "Why"], flagged.slice(0, 12).map(([kind, row]) => [
+            escape(kind), escape(Number(row.score).toFixed(1)), `<span class="mono">${escape(row.client)}</span>`,
+            `<span class="mono">${escape(row.server)}</span>`, escape(row.server_port ?? row.port ?? ""),
+            escape((row.reasons || []).slice(0, 1).join(""))]))
+        : "<p>Nothing in this capture scored above the floor.</p>";
+    } else {
+      const verdict = payload.verdict ?? payload.label ?? "unknown";
+      const score = payload.score ?? payload.risk_score ?? "";
+      const signals = payload.findings || payload.signals || [];
+      const detail = payload.score_detail || {};
+      headline = `Verdict: ${verdict} · score ${Number(score).toFixed(1)}`
+        + (payload.action ? ` · ${payload.action}` : "")
+        + (detail.model ? ` · ${detail.model} model` : "");
+      body = signals.length
+        ? table(["Signal", "Category", "Points", "Why"], signals.slice(0, 12).map((f) => [
+            `<span class="mono">${escape(f.code ?? f.name ?? "")}</span>`,
+            escape(f.category ?? ""),
+            escape(Number(f.points ?? f.contribution ?? 0).toFixed(1)),
+            escape(f.note ?? f.detail ?? "")]))
+        : "<p>No individual signal fired. The JSON below carries the whole analysis.</p>";
+    }
+    const json = JSON.stringify(payload, null, 2);
+    $("result").innerHTML = `<p class="headline">${escape(headline)}</p>${body}
+      <p><button class="primary" id="download" type="button">Download the JSON</button></p>`;
+    $("download").onclick = () => {
+      const blob = new Blob([json], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${tool}-result.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+  }
+
+  for (const tab of document.querySelectorAll(".tab")) {
+    tab.onclick = () => selectTab(tab.dataset.tool);
+  }
+
+  $("choose").onclick = () => $("file").click();
+  $("file").onchange = (e) => { if (e.target.files[0]) setFile(e.target.files[0]); };
+
+  const drop = $("drop");
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => {
+    e.preventDefault(); drop.classList.remove("over");
+    if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+  };
+
+  $("run").onclick = async () => {
+    if (!state.file) return;
+    $("run").disabled = true;
+    try {
+      state.buffer = state.buffer || await state.file.arrayBuffer();
+    } catch (err) {
+      // A File that cannot be read is worth saying out loud rather than
+      // leaving the page looking frozen: a dropped file can be a directory, or
+      // a handle that went away between the drop and the run.
+      state.busy = false;
+      $("run").disabled = false;
+      status("that file could not be read");
+      $("result").innerHTML = `<p class="headline err">Could not read ${escape(state.file.name)}: ${escape(err.message)}</p>`;
+      return;
+    }
+    if (!state.ready) {
+      // The runtime loads on the first run and stays loaded; the tab switch does
+      // not reload it, which is the whole point of one worker.
+      startWorker();
+      const wait = setInterval(() => {
+        if (state.ready) {
+          clearInterval(wait);
+          worker.postMessage({ type: "run", tool: state.tool, name: state.file.name, buffer: state.buffer });
+        }
+      }, 200);
+      return;
+    }
+    status(`running ${state.tool}`);
+    worker.postMessage({ type: "run", tool: state.tool, name: state.file.name, buffer: state.buffer });
+  };
+
+  selectTab("loghawk");
+})();

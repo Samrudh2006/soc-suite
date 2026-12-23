@@ -1,0 +1,107 @@
+{
+  "beaconhunter": {
+    "commit": "300e454",
+    "files": [
+      {
+        "bytes": 991355,
+        "path": "beaconhunter/beaconhunter.zip",
+        "sha256": "3206ca9bd13d9b14f4b15ef40a2ae9f90f01abcb5a28c0d5f14e6065ff15e5da",
+        "source": "docs/demo/beaconhunter.zip"
+      }
+    ]
+  },
+  "loghawk": {
+    "commit": "987feec",
+    "files": [
+      {
+        "bytes": 256087,
+        "path": "loghawk/engine-bundle.json",
+        "sha256": "f34eb334874c97b23bdc8d3dcda31c34e7866bbc1c70c1f42e558322f51ee8a7",
+        "source": "engine-bundle.json"
+      }
+    ]
+  },
+  "phishscope": {
+    "commit": "c7adfaa",
+    "files": [
+      {
+        "bytes": 129,
+        "path": "phishscope/__init__.py",
+        "sha256": "2ae1c3f9eb2a0ace3baa9ad61432254b465d1790b4000e6f93e90b918a32bfb3",
+        "source": "docs/engine/__init__.py"
+      },
+      {
+        "bytes": 3551,
+        "path": "phishscope/analyzer.py",
+        "sha256": "c650dce18363a7c727806cae204eb670d061661a8cc9819018b2b80cb5395804",
+        "source": "docs/engine/analyzer.py"
+      },
+      {
+        "bytes": 7721,
+        "path": "phishscope/attachments.py",
+        "sha256": "91c00bc9929364f1fc6eb71ea2dd1bb927539ed39b4ea37e50b3dbdef98c7560",
+        "source": "docs/engine/attachments.py"
+      },
+      {
+        "bytes": 14564,
+        "path": "phishscope/auth.py",
+        "sha256": "a002626935a415796ddcd1595aee9e2e7ded1c312b2623e77177662a2527f0f0",
+        "source": "docs/engine/auth.py"
+      },
+      {
+        "bytes": 11578,
+        "path": "phishscope/content.py",
+        "sha256": "1488a37fe7c811dd0b448bd1c059da7d5e9995c20f8714bdd6b7d7f4327b6464",
+        "source": "docs/engine/content.py"
+      },
+      {
+        "bytes": 4742,
+        "path": "phishscope/dnsq.py",
+        "sha256": "85ec7e114595cacc7f0aebb2ec69fa28f1b4c4b29eee72b46badd00259eed778",
+        "source": "docs/engine/dnsq.py"
+      },
+      {
+        "bytes": 12402,
+        "path": "phishscope/eml.py",
+        "sha256": "bd39a536b8fb80934905a3c886cfb92f1730f6395e7c41a92dca59dc54944602",
+        "source": "docs/engine/eml.py"
+      },
+      {
+        "bytes": 7156,
+        "path": "phishscope/htmlscan.py",
+        "sha256": "2e466062051d59b912e644cf4c3a1fe3aebff9c19a94999168bd4a3e4352e1a4",
+        "source": "docs/engine/htmlscan.py"
+      },
+      {
+        "bytes": 18089,
+        "path": "phishscope/intel.py",
+        "sha256": "904d2449a51f9c3d0599ba48dff0713d542014103f4400fc2f54fa6ca1c39606",
+        "source": "docs/engine/intel.py"
+      },
+      {
+        "bytes": 7875,
+        "path": "phishscope/report.py",
+        "sha256": "4050d4bc4ad669fd9caa38a2942dfcdab6f87495ec758ad900772b8a00fee494",
+        "source": "docs/engine/report.py"
+      },
+      {
+        "bytes": 9925,
+        "path": "phishscope/scoring.py",
+        "sha256": "47fb31158d4ffeac91f7914dffa01715300bd2dcc8c4224cfa2e50a6b260aac2",
+        "source": "docs/engine/scoring.py"
+      },
+      {
+        "bytes": 14830,
+        "path": "phishscope/urls.py",
+        "sha256": "f15295aacd3c1078c8f4fe06f239c3d8956a8f5b389fae0aadcc58091209b270",
+        "source": "docs/engine/urls.py"
+      },
+      {
+        "bytes": 2386,
+        "path": "phishscope/weights.json",
+        "sha256": "a7f3e5118b959522844e18a6b67fa5af4c639a906a48b8523abb1e81e5e4c07e",
+        "source": "docs/engine/weights.json"
+      }
+    ]
+  }
+}
