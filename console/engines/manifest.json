@@ -1,17 +1,17 @@
 {
   "beaconhunter": {
-    "commit": "fd3e5db",
+    "commit": "a6b4b76",
     "files": [
       {
-        "bytes": 998619,
+        "bytes": 999463,
         "path": "beaconhunter/beaconhunter.zip",
-        "sha256": "56133206881401f916a6863a29f411b54c7e09e33e4d3d2535e6126ab010e13f",
+        "sha256": "91185b789d71c77fa7e692f6d6c60629433608bd3ad23f8ad9dacfb1160a154e",
         "source": "docs/demo/beaconhunter.zip"
       }
     ]
   },
   "loghawk": {
-    "commit": "295cb1c",
+    "commit": "a78ce5a",
     "files": [
       {
         "bytes": 268473,
