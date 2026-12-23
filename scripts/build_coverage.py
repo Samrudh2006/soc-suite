@@ -45,7 +45,10 @@ HEADINGS = (
     # so it counts as covered here; whether it fired is that repository's own column.
     ("## techniques a rule targets", "covered"),
 )
-ROW = re.compile(r"^\|\s*(?:\[)?(T\d{4}(?:\.\d{3})?)(?:\])?[^|]*\|\s*([^|]+?)\s*\|")
+# Only the technique id is read from a row. The second column is a tactic in one
+# repository, a name in another and a rule list in a third, so reading it as a name
+# printed "Credential Access" and "3" as technique names on the first build of this page.
+ROW = re.compile(r"^\|\s*(?:\[)?(T\d{4}(?:\.\d{3})?)(?:\])?[^|]*\|")
 
 
 def read_matrix(directory: str) -> dict:
@@ -69,19 +72,17 @@ def read_matrix(directory: str) -> dict:
                 continue
             row = ROW.match(line)
             if row and claim:
-                technique, name = row.group(1), row.group(2)
-                found[claim].setdefault(technique, name)
+                found[claim].setdefault(row.group(1), True)
     return found
 
 
 def render(tools: list) -> str:
-    techniques = {}
+    techniques = set()
     for _, _, _, _, _, data in tools:
         if data.get("missing"):
             continue
         for claim in ("covered", "partial", "not covered"):
-            for technique, name in data[claim].items():
-                techniques.setdefault(technique, name)
+            techniques.update(data[claim])
     ordered = sorted(techniques)
 
     rows = []
@@ -97,8 +98,7 @@ def render(tools: list) -> str:
                 cells.append('<td class="part">partial</td>')
             else:
                 cells.append('<td class="no">not covered</td>')
-        rows.append("<tr><td class=\"mono\">%s</td><td>%s</td>%s</tr>"
-                    % (technique, html.escape(techniques[technique]), "".join(cells)))
+        rows.append("<tr><td class=\"mono\">%s</td>%s</tr>" % (technique, "".join(cells)))
 
     summary = []
     for directory, label, artefact, site, matrix, data in tools:
@@ -164,8 +164,11 @@ def render(tools: list) -> str:
   </table>
 
   <h2>Every technique in any of the three matrices</h2>
+  <p class="lede">Each tool's matrix names the technique and says what it measures; this
+  table only says whether the technique appears in that matrix as covered, partial or
+  not covered.</p>
   <table>
-    <thead><tr><th>Technique</th><th>Name</th>{"".join("<th>%s</th>" % label for _, label, _, _, _, _ in tools)}</tr></thead>
+    <thead><tr><th>Technique</th>{"".join("<th>%s</th>" % label for _, label, _, _, _, _ in tools)}</tr></thead>
     <tbody>
 {chr(10).join("      " + row for row in rows)}
     </tbody>
