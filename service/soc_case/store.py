@@ -162,3 +162,50 @@ class Cases:
         if row and isinstance(row['tool'], bytes):
             row['tool'] = row['tool'].decode()
         return row
+
+    def console_cases(self, actor, workspace):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            rows = db.execute("""select c.id,c.external_key,c.title,c.status,c.findings,c.created_at,c.updated_at,
+                    (select e.action from soc.audit_chain e
+                      where e.workspace_id=c.workspace_id and e.action in ('case.escalated','case.benign')
+                        and e.payload->>'case' = c.id::text
+                      order by e.seq desc limit 1) as marker
+                from soc.cases c where c.workspace_id=%s and c.external_key is not null
+                order by c.updated_at desc limit 500""", (workspace,)).fetchall()
+        for row in rows:
+            for field in ('external_key', 'status', 'marker', 'title'):
+                if isinstance(row.get(field), bytes):
+                    row[field] = row[field].decode()
+        return rows
+
+    def console_open(self, actor, workspace, key, body):
+        from .engine import SCANNERS
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            row = db.execute('select id from soc.cases where workspace_id=%s and external_key=%s',
+                             (workspace, key)).fetchone()
+            if row is None:
+                title = (f"{body.get('sensor') or 'capture'}: {body.get('server') or body.get('client') or key}")[:200]
+                row = db.execute("""insert into soc.cases(workspace_id,created_by,tool,engine_revision,title,findings,external_key)
+                                    values (%s,%s,'beaconhunter',%s,%s,%s,%s) returning id""",
+                                 (workspace, actor, SCANNERS['beaconhunter'].revision, title, Jsonb(body), key)).fetchone()
+            return row['id']
+
+    def console_mark(self, actor, workspace, key, state, reason, who):
+        from . import console_api
+        status = console_api.status_for(state)
+        with self.transaction(actor) as db:
+            row = db.execute("""select id,revision from soc.cases where workspace_id=%s and external_key=%s for update""",
+                             (workspace, key)).fetchone()
+            if row is None:
+                return None
+            db.execute('update soc.cases set status=%s where id=%s', (status, row['id']))
+            marker = console_api.MARKER.get(state)
+            if marker:
+                db.execute("select soc.audit_append(%s,%s,%s,%s)",
+                           (workspace, actor, marker, Jsonb({'case': str(row['id']), 'reason': (reason or '')[:200],
+                                                             'by': (who or '')[:80]})))
+            return row['id']

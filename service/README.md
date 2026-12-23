@@ -160,3 +160,30 @@ The JSON detector language from the BeaconHunter lane (`beaconhunter/detector.py
 - `POST /api/cases/{id}/detectors/run` with `{"spec": {...}}` evaluates the spec over that case's stored rows and returns `{detector, severity, rows_evaluated, matches, hits}`. A spec that fails validation is a 422 with the engine's own message; a case that is not a BeaconHunter capture is a 422; another workspace's case is a 404.
 
 Both routes go through the same session, workspace membership and row-level security as every other route, so a detector author can only run rules over cases they can already read.
+
+## The BeaconHunter console on this origin
+
+`GET /console` serves the BeaconHunter console from this service, vendored unchanged from `beaconhunter/web` at `b94096c` (`soc_case/static/console/PROVENANCE.txt` records it). The page is same-origin, so its case panel calls `/api/cases` on the host that served it, with the session cookie the user already has. No token is embedded in the page and no CORS exception exists.
+
+There are two backends for that panel, and the page says which one it is talking to (`store` in every response):
+
+| Mode | Case store | Auth | What it is for |
+| --- | --- | --- | --- |
+| `beaconhunter serve` | `cases.json` on disk | none | offline demo, no account, no server |
+| this service, `/console` | PostgreSQL | session, workspace, RLS, audit chain | shared backend |
+
+### State mapping
+
+The console's five states and the service's three statuses meet in `soc_case/console_api.py`, and nowhere else:
+
+| Console | Service status | Audit marker |
+| --- | --- | --- |
+| `new` | `open` | - |
+| `triaged` | `in_review` | - |
+| `escalated` | `in_review` | `case.escalated` |
+| `benign` | `closed` | `case.benign` |
+| `closed` | `closed` | - |
+
+Reading back, a case's console state comes from its status plus the newest marker, so an escalation does not quietly become an ordinary triage and a benign dismissal does not become an ordinary close. An unknown state is a 422 with the console's own vocabulary in the message, and the same console key never opens a second case.
+
+`install()` is deliberately not exposed here: writing a detector into a repository needs a repo write credential, and this service has none and should not get one.

@@ -1,0 +1,3 @@
+Vendored from the BeaconHunter lane: beaconhunter/web at b94096c.
+Served unchanged by this service so the console runs on the service origin;
+the only difference is which backend answers /api/cases.

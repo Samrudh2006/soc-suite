@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="SOC Analyst Suite mark">
+  <title>SOC Analyst Suite</title>
+  <defs>
+    <clipPath id="suite-shield">
+      <path d="M32 5 L57 14 V32 C57 47 45 57 32 61 C19 57 7 47 7 32 V14 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#suite-shield)">
+    <rect x="7"    y="0" width="16.7" height="64" fill="#f0a726"/>
+    <rect x="23.7" y="0" width="16.7" height="64" fill="#2dd4bf"/>
+    <rect x="40.4" y="0" width="17"   height="64" fill="#8fa0b5"/>
+  </g>
+</svg>

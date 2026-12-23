@@ -432,3 +432,44 @@ def test_detector_language_runs_over_stored_cases(system, public_inputs):
     assert client.post(f'/api/workspaces/{other}/detectors/validate', headers=origin, json={'spec':good}).status_code == 404
     assert client.post('/api/cases/00000000-0000-0000-0000-000000000000/detectors/run', headers=origin,
                        json={'spec':good}).status_code == 404
+
+
+def test_console_case_api_maps_states(system):
+    from soc_case import console_api
+    assert console_api.status_for('escalated') == 'in_review'
+    assert console_api.state_for('in_review', 'case.escalated') == 'escalated'
+    assert console_api.state_for('closed', 'case.benign') == 'benign'
+    assert console_api.state_for('closed', None) == 'closed'
+    with pytest.raises(ValueError):
+        console_api.status_for('confirmed')
+    client, wid, other, b, _ = system
+    origin = {'Origin':'https://service.example.test'}
+    client.post('/api/sign-in', headers=origin, json={'email':'qa@example.test','password':'test-password'})
+    opened = client.post('/api/cases/open', headers=origin,
+                         json={'id':'flow-abc','sensor':'local','client':'10.0.0.5','server':'10.0.0.9',
+                               'server_port':445,'score':62,'by':'console','reason':'first look'})
+    assert opened.status_code == 200, opened.text
+    assert opened.json()['case']['state'] == 'new' and opened.json()['store'] == 'service'
+    assert opened.json()['stats']['cases'] == 1
+    again = client.post('/api/cases/open', headers=origin, json={'id':'flow-abc','sensor':'local'})
+    assert again.json()['stats']['cases'] == 1, 'the same key must not create a second case'
+    triaged = client.post('/api/cases/mark', headers=origin, json={'id':'flow-abc','state':'triaged','reason':'assign'})
+    assert triaged.status_code == 200 and triaged.json()['case']['state'] == 'triaged'
+    escalated = client.post('/api/cases/mark', headers=origin, json={'id':'flow-abc','state':'escalated','reason':'looks live'})
+    assert escalated.json()['case']['state'] == 'escalated'
+    listed = client.get('/api/cases', headers=origin).json()
+    assert listed['cases'][0]['state'] == 'escalated' and listed['stats']['by_state'] == {'escalated': 1}
+    benign = client.post('/api/cases/mark', headers=origin, json={'id':'flow-abc','state':'benign','reason':'known scanner'})
+    assert benign.json()['case']['state'] == 'benign'
+    assert client.post('/api/cases/mark', headers=origin, json={'id':'flow-abc','state':'confirmed'}).status_code == 422
+    assert client.post('/api/cases/mark', headers=origin, json={'id':'nope','state':'triaged'}).status_code == 404
+    client.cookies.clear()
+    assert client.get('/api/cases').status_code == 401
+    with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
+        actions = [r[0].decode() if isinstance(r[0], bytes) else r[0] for r in conn.execute(
+            "select action from soc.audit_chain where workspace_id=%s and action like 'case.%%' order by seq", (wid,)).fetchall()]
+    assert 'case.escalated' in actions and 'case.benign' in actions
+    page = client.get('/console')
+    assert page.status_code == 200 and b'BeaconHunter' in page.content
+    assert client.get('/console/app.js').status_code == 200
+    assert client.get('/console/../app.py').status_code == 404

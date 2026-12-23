@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeaconHunter — C2 detection console</title>
+<link rel="icon" href="suite-mark.svg" type="image/svg+xml">
+<link rel="icon" href="suite-favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="suite-favicon-180.png">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "BeaconHunter",
+ "description": "C2 beacon detector over packet captures: parses pcap and pcapng, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like command and control.",
+ "url": "https://samrudh2006.github.io/beaconhunter/",
+ "codeRepository": "https://github.com/Samrudh2006/beaconhunter",
+ "license": "https://opensource.org/licenses/MIT",
+ "programmingLanguage": "Python",
+ "applicationCategory": "SecurityApplication",
+ "applicationSubCategory": "SOC analyst tool",
+ "operatingSystem": "Linux, macOS, Windows",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Samrudh Dwivedula",
+  "url": "https://github.com/Samrudh2006"
+ },
+ "sameAs": [
+  "https://dev.to/dwivedula_samrudh_e8cad8d/beaconhunter-measuring-c2-beacon-detection-on-18-captures-then-checking-whether-the-number-48pg",
+  "https://samrudh2006.github.io/soc-suite/"
+ ],
+ "additionalProperty": [
+  {
+   "@type": "PropertyValue",
+   "name": "Captures evaluated",
+   "value": "18"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Packets parsed",
+   "value": "1803589"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Flows parsed",
+   "value": "491025"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Labelled C2 endpoints found",
+   "value": "18 of 18"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Combined precision",
+   "value": "0.857"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Combined recall",
+   "value": "1.000"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Malware captures detected",
+   "value": "14 of 14"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Throughput megabytes per second",
+   "value": "47.7"
+  }
+ ],
+ "subjectOf": {
+  "@type": "TechArticle",
+  "url": "https://samrudh2006.github.io/soc-suite/docs/reports/beaconhunter-technical-report.pdf",
+  "name": "BeaconHunter technical report (PDF)"
+ }
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15" fill="none" stroke="#2dd4bf" stroke-opacity=".35"/>
+      <circle cx="17" cy="17" r="9" fill="none" stroke="#2dd4bf" stroke-opacity=".55"/>
+      <circle cx="17" cy="17" r="2.6" fill="#2dd4bf"/>
+      <path d="M17 17 L28 9" stroke="#fbbf24" stroke-width="1.6"/>
+      <circle cx="28" cy="9" r="2.2" fill="#fbbf24"/>
+    </svg>
+    <div>
+      <h1>BeaconHunter</h1>
+      <p>C2 detection console · runs the engine on your capture, in this tab</p>
+    </div>
+  </div>
+  <div class="corpus" id="corpus"></div>
+  <div class="top-actions">
+    <span class="pill" id="engine-pill">engine idle</span>
+    <button id="sample-btn" class="ghost">Load sample capture</button>
+    <button id="load-btn" class="primary">Load pcap</button>
+    <button id="help-btn" class="ghost" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="side">
+    <div class="side-head">
+      <h2>Captures</h2>
+      <span class="stored-badge" title="These verdicts were computed ahead of time by this engine on the published corpus, not in your browser now.">pre-analysed</span>
+    </div>
+    <div id="your-captures"></div>
+    <ul id="capture-list" class="captures"></ul>
+    <div class="side-foot" id="source-note">Public captures, labelled by their publisher. Your uploads are analysed in the browser and never leave it.</div>
+  </aside>
+  <section class="detail" id="detail">
+    <div class="empty" id="empty">
+      <h2>Load a capture or pick one</h2>
+      <p>Drop a pcap anywhere on this page, or press <kbd>L</kbd>. The detector runs in the browser through Pyodide, so the file is never uploaded anywhere.</p>
+      <p class="note">The corpus on the left is pre-analysed so the measured numbers can be explored without loading the engine. <b>Load sample capture</b> runs a real DNS-tunnel capture published by Elastic (Apache 2.0), 438 packets, through the engine in this tab.</p>
+    </div>
+  </section>
+</main>
+
+<section class="lab" id="lab">
+  <div class="lab-head">
+    <h2>Detector lab</h2>
+    <span class="note">Write a rule, check it against the engine's own fields, run it on the capture loaded above. Nothing is uploaded; the rule is validated by the same code the CLI uses.</span>
+  </div>
+  <div class="lab-body">
+    <label class="lab-field">
+      <span>Rule (JSON)</span>
+      <textarea id="lab-spec" spellcheck="false" rows="14"></textarea>
+    </label>
+    <div class="lab-side">
+      <div class="lab-actions">
+        <button id="lab-validate" class="ghost">Validate</button>
+        <button id="lab-run" class="primary">Run on this capture</button>
+        <button id="lab-download" class="ghost">Download rule</button>
+      </div>
+      <pre id="lab-out" class="lab-out">Validate a rule to see what the engine thinks of it.</pre>
+      <p class="note" id="lab-commit">Installing writes the rule into <code>detectors/</code> and prints the command to commit it. The page holds no write credential, so the commit is yours.</p>
+    </div>
+  </div>
+</section>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Cases</h2>
+    <button class="ghost" id="drawer-close">close</button>
+  </div>
+  <div id="drawer-body"></div>
+</aside>
+
+<div class="modal" id="modal" aria-hidden="true"><div class="modal-card" id="modal-card"></div></div>
+<div class="toasts" id="toasts"></div>
+<div class="help" id="help" aria-hidden="true"></div>
+
+<input type="file" id="file-input" accept=".pcap,.pcapng,.cap" hidden>
+<div class="drop" id="drop"><div class="drop-card"><b>Drop a pcap</b><span>analysed locally with Pyodide</span></div></div>
+
+<footer class="foot">
+  <span>BeaconHunter v1.1 · C2 detection console · engine: pure Python, standard library only</span>
+  <span id="foot-stats"></span>
+</footer>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

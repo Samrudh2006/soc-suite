@@ -22,7 +22,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from . import detectors
+from . import console_api, detectors
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
@@ -118,6 +118,25 @@ class LinkCheck(BaseModel):
 
 class DetectorSpec(BaseModel):
     spec: dict
+
+
+class ConsoleOpen(BaseModel):
+    id: str = Field(min_length=1, max_length=120)
+    sensor: str = Field(default='', max_length=80)
+    client: str = Field(default='', max_length=64)
+    server: str = Field(default='', max_length=64)
+    server_port: int = Field(default=0, ge=0, le=65535)
+    score: float = Field(default=0, ge=0, le=1000)
+    by: str = Field(default='console', max_length=80)
+    reason: str = Field(default='', max_length=200)
+
+
+class ConsoleMark(BaseModel):
+    id: str = Field(min_length=1, max_length=120)
+    state: str = Field(min_length=1, max_length=20)
+    reason: str = Field(default='', max_length=200)
+    by: str = Field(default='console', max_length=80)
+    scope: str = Field(default='endpoint', max_length=20)
 
 
 async def limited_body(request: Request, cap: int) -> bytes:
@@ -240,6 +259,81 @@ def create_app():
     @app.get('/app.css', include_in_schema=False)
     def css():
         return FileResponse(STATIC / 'app.css', media_type='text/css')
+
+    @app.get('/console', include_in_schema=False)
+    @app.get('/console/', include_in_schema=False)
+    def console_index():
+        return FileResponse(STATIC / 'console' / 'index.html')
+
+    @app.get('/console/{asset}', include_in_schema=False)
+    def console_asset(asset: str):
+        target = (STATIC / 'console' / asset).resolve()
+        if not str(target).startswith(str((STATIC / 'console').resolve())) or not target.is_file():
+            raise HTTPException(404, 'Not found.')
+        return FileResponse(target)
+
+    def primary_workspace(uid):
+        rows = db.workspaces(uid)
+        return rows[0]['id'] if rows else None
+
+    @app.get('/api/cases')
+    def console_cases(uid: UUID = Depends(actor)):
+        workspace = primary_workspace(uid)
+        if workspace is None:
+            raise HTTPException(403, 'This account is not a member of a case workspace.')
+        rows = db.console_cases(uid, workspace)
+        cases = [console_api.case_row(row, console_api.state_for(row['status'], row['marker'])) for row in rows]
+        counts = {}
+        for case in cases:
+            counts[case['state']] = counts.get(case['state'], 0) + 1
+        return {'stats': {'cases': len(cases), 'by_state': counts, 'suppressions': 0, 'host_scoped': 0},
+                'cases': cases, 'suppressions': [], 'store': 'service'}
+
+    @app.post('/api/cases/open')
+    async def console_open(request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, ConsoleOpen)
+        workspace = primary_workspace(uid)
+        if workspace is None:
+            raise HTTPException(403, 'This account is not a member of a case workspace.')
+        key = form.id.strip()[:120]
+        if not key:
+            raise HTTPException(422, 'A case needs an id.')
+        case_id = await run_in_threadpool(db.console_open, uid, workspace, key,
+                                          {'sensor': form.sensor, 'client': form.client, 'server': form.server,
+                                           'server_port': form.server_port, 'score': form.score,
+                                           'by': form.by, 'reason': form.reason})
+        if case_id is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return JSONResponse(await run_in_threadpool(console_state, uid, workspace, key), status_code=200)
+
+    @app.post('/api/cases/mark')
+    async def console_mark(request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, ConsoleMark)
+        workspace = primary_workspace(uid)
+        if workspace is None:
+            raise HTTPException(403, 'This account is not a member of a case workspace.')
+        try:
+            console_api.status_for(form.state)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        case_id = await run_in_threadpool(db.console_mark, uid, workspace, form.id.strip()[:120],
+                                          form.state, form.reason, form.by)
+        if case_id is None:
+            raise HTTPException(404, 'No such case.')
+        return JSONResponse(await run_in_threadpool(console_state, uid, workspace, form.id.strip()[:120]), status_code=200)
+
+    def console_state(uid, workspace, key):
+        rows = db.console_cases(uid, workspace) or []
+        for row in rows:
+            if (row['external_key'] or '') == key:
+                case = console_api.case_row(row, console_api.state_for(row['status'], row['marker']))
+                cases = [console_api.case_row(r, console_api.state_for(r['status'], r['marker'])) for r in rows]
+                counts = {}
+                for item in cases:
+                    counts[item['state']] = counts.get(item['state'], 0) + 1
+                return {'case': case, 'stats': {'cases': len(cases), 'by_state': counts,
+                                                'suppressions': 0, 'host_scoped': 0}, 'store': 'service'}
+        raise HTTPException(404, 'No such case.')
 
     @app.get('/privacy', include_in_schema=False)
     def privacy():
