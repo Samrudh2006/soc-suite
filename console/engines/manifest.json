@@ -11,18 +11,18 @@
     ]
   },
   "loghawk": {
-    "commit": "987feec",
+    "commit": "79cd680",
     "files": [
       {
-        "bytes": 256087,
+        "bytes": 263016,
         "path": "loghawk/engine-bundle.json",
-        "sha256": "f34eb334874c97b23bdc8d3dcda31c34e7866bbc1c70c1f42e558322f51ee8a7",
+        "sha256": "cefd82c62a49f54f3f2084756ab8ff4e091e5960fedc1d41cceceb7c4dc89606",
         "source": "engine-bundle.json"
       }
     ]
   },
   "phishscope": {
-    "commit": "c7adfaa",
+    "commit": "4aa2f2d",
     "files": [
       {
         "bytes": 129,
@@ -33,7 +33,7 @@
       {
         "bytes": 3551,
         "path": "phishscope/analyzer.py",
-        "sha256": "c650dce18363a7c727806cae204eb670d061661a8cc9819018b2b80cb5395804",
+        "sha256": "4836f7017a085aab6d2b25974c54968e703963802fa8ac1333cc519d0c9a8c3d",
         "source": "docs/engine/analyzer.py"
       },
       {

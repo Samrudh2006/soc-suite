@@ -14,7 +14,7 @@ from . import urls as urls_mod
 from .eml import list_domains, parse_date, parse_email
 from .htmlscan import scan_html
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"
 
 
 @dataclass

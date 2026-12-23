@@ -35,9 +35,9 @@ SIBLING = os.path.dirname(ROOT)
 
 # tool -> (repository directory, pinned commit, files to copy)
 PINS = {
-    "loghawk": ("loghawk", "987feec", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "79cd680", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "300e454", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "c7adfaa", [
+    "phishscope": ("PhishScope", "4aa2f2d", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
         "docs/engine/eml.py", "docs/engine/htmlscan.py", "docs/engine/intel.py",
