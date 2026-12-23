@@ -59,11 +59,16 @@ def hub_loghawk(text, filename):
     for event in parse_file(path, fmt="auto"):
         engine.process(event)
     result = engine.run([])
+    from loghawk import explain
+    # The explanation is built here, from the same objects the table is built from,
+    # so the page cannot show a reason the scorer did not produce.
+    explanations = [explain.explain_incident(i) for i in result.incidents[:3]]
     return json.dumps({
         "stats": result.stats(),
         "alerts": [a.to_dict() for a in result.alerts],
         "incidents": [i.to_dict() for i in result.incidents],
         "rules": len(rules),
+        "explain": "\n\n".join(explanations),
     }, default=str)
 `);
   } else if (tool === "beaconhunter") {
@@ -81,23 +86,29 @@ def hub_beaconhunter(buffer, filename):
     path = '/tmp/' + (filename or 'upload.pcap')
     with open(path, 'wb') as fh:
         fh.write(bytes(buffer))
-    return json.dumps(analyze.analyze_capture(path, popular_domains=_POP, min_score=45.0), default=str)
+    from beaconhunter import explain
+    payload = analyze.analyze_capture(path, popular_domains=_POP, min_score=45.0)
+    payload["explain"] = explain.explain_analysis(payload)
+    return json.dumps(payload, default=str)
 `);
   } else if (tool === "phishscope") {
     status("unpacking PhishScope");
     pyodide.FS.mkdirTree("/ps/phishscope");
     for (const name of ["__init__.py", "analyzer.py", "attachments.py", "auth.py", "content.py",
                         "dnsq.py", "eml.py", "htmlscan.py", "intel.py", "report.py",
-                        "scoring.py", "urls.py", "weights.json"]) {
+                        "scoring.py", "urls.py", "explain.py", "weights.json"]) {
       pyodide.FS.writeFile("/ps/phishscope/" + name, await fetchBytes(ENGINES + "phishscope/" + name));
     }
     pyodide.runPython(`
 import sys
 sys.path.insert(0, "/ps")
 from phishscope.analyzer import analyze_bytes
+from phishscope import explain
 def hub_phishscope(text, filename):
     import json
-    return json.dumps(analyze_bytes(text.encode("utf-8", "replace")).to_dict(), default=str)
+    payload = analyze_bytes(text.encode("utf-8", "replace")).to_dict()
+    payload["explain"] = explain.explain_analysis(payload)
+    return json.dumps(payload, default=str)
 `);
   } else {
     throw new Error("unknown tool " + tool);

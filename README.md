@@ -42,6 +42,15 @@ copied here. The only thing this package knows that the engines do not is how ea
 one takes a file - `--input` for LogHawk, positional for the other two - and that
 table is proved against the real PyPI packages in CI, not against fakes.
 
+## The console, toured end to end
+
+[`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) is a guided tour of the one console with
+four screenshots taken in a real browser: an empty console, LogHawk on 300 lines of
+sshd (300 events, 4 alerts, 2 incidents, 52 rules in 0.3s), BeaconHunter on a DNS
+tunnel capture (438 packets, one finding at 76.7 on `pirate.sea`) and PhishScope on a
+bank phish (malicious 100.0 with eight signals). It also records the load cost the
+page states up front - about 11 MB on the first run, under a second after that.
+
 ## What changed in the last build
 
 The suite used to read a file and stop. It now does four things a queue needs, and each one is measured rather than asserted.

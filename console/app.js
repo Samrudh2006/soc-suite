@@ -82,11 +82,14 @@
         (payload[key] || []).filter((row) => Number(row.score) >= 45).map((row) => [key, row]));
       const packets = payload.packets_total ?? payload.packets ?? payload.packets_parsed;
       const flows = payload.flows;
-      headline = `${packets ?? "?"} packets · ${flows ?? "?"} flows · ${flagged.length} finding(s) above the ranking floor`;
+      const count = (n, word) => `${n ?? "?"} ${word}${n === 1 ? "" : "s"}`;
+      headline = `${count(packets, "packet")} · ${count(flows, "flow")} · `
+        + `${count(flagged.length, "finding")} above the ranking floor`;
       body = flagged.length
         ? table(["Kind", "Score", "Client", "Server", "Port", "Why"], flagged.slice(0, 12).map(([kind, row]) => [
             escape(kind), escape(Number(row.score).toFixed(1)), `<span class="mono">${escape(row.client)}</span>`,
-            `<span class="mono">${escape(row.server)}</span>`, escape(row.server_port ?? row.port ?? ""),
+            `<span class="mono">${escape(kind === "dns_tunnels" ? (row.domain || row.server || "") : (row.server || ""))}</span>`,
+            escape(kind === "dns_tunnels" ? "" : (row.server_port ?? row.port ?? "")),
             escape((row.reasons || []).slice(0, 1).join(""))]))
         : "<p>Nothing in this capture scored above the floor.</p>";
     } else {
@@ -97,16 +100,30 @@
       headline = `Verdict: ${verdict} · score ${Number(score).toFixed(1)}`
         + (payload.action ? ` · ${payload.action}` : "")
         + (detail.model ? ` · ${detail.model} model` : "");
+      // `points` is the rule's own size and is always positive; `contribution` is
+      // what the fitted model actually added or removed, and it is signed. Three
+      // signals on this message subtract, so printing points made the table read
+      // as if they added to a score they pushed down.
+      const signed = (f) => {
+        const value = f.contribution ?? f.points ?? 0;
+        return (Number(value) > 0 ? "+" : "") + Number(value).toFixed(2);
+      };
       body = signals.length
-        ? table(["Signal", "Category", "Points", "Why"], signals.slice(0, 12).map((f) => [
+        ? table(["Signal", "Category", "Signed points", "Why"], signals.slice(0, 12).map((f) => [
             `<span class="mono">${escape(f.code ?? f.name ?? "")}</span>`,
             escape(f.category ?? ""),
-            escape(Number(f.points ?? f.contribution ?? 0).toFixed(1)),
+            escape(signed(f)),
             escape(f.note ?? f.detail ?? "")]))
         : "<p>No individual signal fired. The JSON below carries the whole analysis.</p>";
     }
+    // The engines write the explanation themselves, from the analysis that produced
+    // the finding, so this renders text rather than composing sentences here.
+    const explain = (payload.explain || "").trim();
+    const explanation = explain
+      ? `<h3>Why, in the engine's own words</h3><pre class="explain">${escape(explain)}</pre>`
+      : "";
     const json = JSON.stringify(payload, null, 2);
-    $("result").innerHTML = `<p class="headline">${escape(headline)}</p>${body}
+    $("result").innerHTML = `<p class="headline">${escape(headline)}</p>${body}${explanation}
       <p><button class="primary" id="download" type="button">Download the JSON</button></p>`;
     $("download").onclick = () => {
       const blob = new Blob([json], { type: "application/json" });
