@@ -204,6 +204,7 @@ Each repository's own README carries the full command list: datasets, evaluation
 
 ## What the suite does not do
 
+- **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the 15 techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
 - **It is not a SIEM.** LogHawk reads files. Nothing tails, forwards or queries a live estate, and there is no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
 - **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 27 of its 48 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 31 alerts fired, which is a trade-off rather than a clean pass.
 - **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 3 of 12 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
