@@ -1,0 +1,77 @@
+name: publish socsuite to PyPI
+
+# Trusted publishing, the same shape as the three engines: GitHub mints a
+# short-lived OIDC token, PyPI checks it against a pending publisher registered
+# for owner Samrudh2006, repository soc-suite, workflow socsuite-publish.yml, no
+# environment. There is no API token in this repository.
+#
+# That publisher has to exist on PyPI before this job can succeed. If it does
+# not, the upload answers 403 invalid-publisher, which reads like a credentials
+# problem and is not one.
+#
+# To publish: create a release tagged v1.0.0. A manual run builds and proves the
+# wheel but uploads nothing, because a version already on PyPI cannot be
+# overwritten.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and prove
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the sdist and the wheel
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+          ls -l dist
+      - name: The wheel must install into a clean environment and dispatch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/venv"
+          VENV="$RUNNER_TEMP/venv/bin"
+          "$VENV/pip" install dist/*.whl
+          "$VENV/socsuite" --version
+          "$VENV/socsuite" doctor
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o sample-beacon.pcap \
+            https://raw.githubusercontent.com/Samrudh2006/beaconhunter/main/examples/sample-beacon.pcap
+          "$VENV/socsuite" hawk  "$GITHUB_WORKSPACE/tests/fixtures/openssh-sample.txt" | tee hawk.txt
+          grep -q "incidents:" hawk.txt
+          "$VENV/socsuite" hunt  sample-beacon.pcap | tee hunt.txt
+          grep -q "203.0.113.9" hunt.txt
+          "$VENV/socsuite" phish "$GITHUB_WORKSPACE/tests/fixtures/phish-spf_none.eml" | tee phish.txt
+          grep -q "MALICIOUS" phish.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: upload with trusted publishing
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

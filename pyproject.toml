@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "socsuite"
+version = "1.0.0"
+description = "One command for LogHawk, BeaconHunter and PhishScope: socsuite hawk | hunt | phish"
+readme = "README-socsuite.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Samrudh Dwivedula" }]
+keywords = ["security", "soc", "dfir", "log-analysis", "pcap", "phishing", "detection"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Environment :: Console",
+  "Operating System :: OS Independent",
+]
+dependencies = [
+  "loghawk>=1.0.1",
+  "beaconhunter>=1.0.1",
+  "phishscope>=1.0.2",
+]
+
+[project.optional-dependencies]
+# Kept so `pip install "socsuite[all]"` works for anyone who follows the error
+# message in cli.py; the three engines are already required dependencies.
+all = ["loghawk>=1.0.1", "beaconhunter>=1.0.1", "phishscope>=1.0.2"]
+
+[project.scripts]
+socsuite = "socsuite.cli:main"
+
+[project.urls]
+Homepage = "https://samrudh2006.github.io/soc-suite/"
+Source = "https://github.com/Samrudh2006/soc-suite"
+"LogHawk" = "https://github.com/Samrudh2006/loghawk"
+"BeaconHunter" = "https://github.com/Samrudh2006/beaconhunter"
+"PhishScope" = "https://github.com/Samrudh2006/PhishScope"
+
+[tool.setuptools]
+packages = ["socsuite"]

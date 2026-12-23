@@ -24,6 +24,24 @@ Measured: precision **0.961**, recall **0.944**, F1 **0.952** on 5,116 held-out 
 
 <p align="center"><img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="440"></p>
 
+## One command for all three
+
+```bash
+pip install socsuite
+socsuite hawk  auth.log          # log triage      -> loghawk triage --input
+socsuite hunt  capture.pcap      # network         -> beaconhunter analyze
+socsuite phish reported.eml      # reported mail   -> phishscope scan
+socsuite doctor                  # which engines are installed
+```
+
+`pyproject.toml` and `socsuite/` in this repository are that package. Each verb is
+a pass-through: everything after it goes to that engine's own command line, so the
+engine's real subcommands and real help work (`socsuite hawk explain incident.log`),
+and the subcommand list is read off the engine's parser at call time rather than
+copied here. The only thing this package knows that the engines do not is how each
+one takes a file - `--input` for LogHawk, positional for the other two - and that
+table is proved against the real PyPI packages in CI, not against fakes.
+
 ## What changed in the last build
 
 The suite used to read a file and stop. It now does four things a queue needs, and each one is measured rather than asserted.

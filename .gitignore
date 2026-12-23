@@ -1,2 +1,7 @@
+# Build outputs of the socsuite package
+dist/
+build/
+*.egg-info/
 __pycache__/
-*.pyc
+# LogHawk writes its run here when a verb is exercised from this directory
+runs/
