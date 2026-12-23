@@ -12,7 +12,7 @@ LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads re
 
 **LogHawk** · log triage · [console](https://samrudh2006.github.io/loghawk/) · [source](https://github.com/Samrudh2006/loghawk)<br>
 Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, maps findings to ATT&CK, correlates alerts into incidents and writes a ticket.
-Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, 12 of 12 evaluable ATT&CK scenarios, and **0 of 15** on techniques with no rule.
+Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, 12 of 12 evaluable ATT&CK scenarios, and **0 of 12** on techniques with no rule (0 of 15 on the set it replaced).
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2.
@@ -65,8 +65,8 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision **1.0000**, recall **0.2521**, F1 0.4026, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 1,561 held-out blocks, 69 of them anomalous | precision 1.0000, recall 0.4928, F1 **0.6602** | `eval/results.json` → `suites[1]` |
 | MITRE ATT&CK captures | 13 scenarios, 12 evaluable, 25,921 events | coverage **12 of 12**, 51 alerts, **2.0 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
-| Held-out ATT&CK techniques | 15 techniques, 103,153 events, no rule written for any of them | coverage **0 of 15**, 42 alerts | `eval/results.json` → `suites[3]` |
-| Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 31 alerts, 10 of 27 Windows rules fired | `eval/results.json` → `suites[4]` |
+| Held-out ATT&CK techniques | 12 techniques frozen 23 Dec 2026, no rule written for any of them | coverage **0 of 12**; the set it replaced stays at **0 of 15** (42 alerts over 103,153 events) | `eval/results.json` → `suites[3]` |
+| Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 31 Windows rules fired | `eval/results.json` → `suites[4]` |
 
 Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/RESULTS.md`.
 
@@ -93,7 +93,7 @@ The per-source table, the ablation against a TF-IDF baseline and the calibration
 
 Three things worth knowing before quoting any of it:
 
-- **LogHawk's 12 of 12 is circular and 0 of 15 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Fifteen techniques from `splunk/attack_data` were held out with no rule written for them: on 103,153 events the engine raised 42 alerts and not one mapped to the technique under test.
+- **LogHawk's 12 of 12 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques from `splunk/attack_data`, frozen on 23 Dec 2026, are held out with no rule written for them, and not one is detected. The fifteen techniques measured before any rule targeted them stay published beside it at 0 of 15.
 - **BeaconHunter's corpus number is tuned on the corpus.** Both cutoffs were chosen by looking at the same 18 captures. The leave-one-capture-out folds and the three external captures are the counterweight, and they say 3 of 12.
 - **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.999 on the rows that exclude the 2024-2026 list mail. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.6128 and 0.2456.
 
@@ -206,7 +206,7 @@ Each repository's own README carries the full command list: datasets, evaluation
 
 - **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the 15 techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
 - **It is not a SIEM.** LogHawk reads files. Nothing tails, forwards or queries a live estate, and there is no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
-- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 27 of its 48 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 31 alerts fired, which is a trade-off rather than a clean pass.
+- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 52 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, which is a trade-off rather than a clean pass.
 - **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 3 of 12 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
 - **PhishScope does not open anything.** It never fetches a link or detonates an attachment, it recomputes the DKIM body hash rather than verifying the signature cryptographically, and it is a triage layer for a human, not a gateway or a spam filter.
 - **The workspace is a queue, not a platform.** No raw log, packet or email search, no time ranges, no SQL, no rule editing, and no bundled dataset in this repository: each tool fetches its own public data through its manifest.

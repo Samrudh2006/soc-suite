@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "032fc1d",
+        "commit": "0c87bdd",
         "path": "facts.html"
       },
       "jsonld": [
@@ -43,27 +43,27 @@
       ],
       "phrases": {
         "facts.html": [
-          "48 rules",
+          "52 rules",
           "51 alerts",
           "2.0 per 1,000 events",
-          "31 in 1,026,289",
-          "0 of 15"
+          "34 in 1,026,289",
+          "0 of 12"
         ],
         "llms.txt": [
-          "48 rules",
+          "52 rules",
           "51 alerts",
           "2.0 alerts per 1,000 events",
-          "31 alerts",
-          "0 of 15"
+          "34 alerts",
+          "0 of 12"
         ],
         "README.md": [
           "1.0000",
           "0.2521",
           "0.6602",
           "2.0 alerts per 1,000 events",
-          "0 of 15",
+          "0 of 12",
           "0.03 alerts per 1,000 events",
-          "48 rules"
+          "52 rules"
         ]
       },
       "probe": [
@@ -223,7 +223,7 @@
         {
           "label": "techniques with no rule written",
           "value": 0,
-          "display": "0 of 15"
+          "display": "0 of 12"
         }
       ],
       "source": "eval/results.json suites[2], suites[3]"

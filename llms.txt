@@ -7,20 +7,20 @@ Measured facts for all three: https://samrudh2006.github.io/soc-suite/facts.html
 
 ## LogHawk
 
-Offline log triage: 48 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events and 1,026,289 benign Windows events.
+Offline log triage: 52 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events and 1,026,289 benign Windows events.
 
 Measured results:
 
 - CSIC 2010 web requests (61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
 - HDFS 100k block baseline (7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous): precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
 - MITRE ATT&CK captures, internal (13 scenarios, 12 evaluable, 25,921 events; rules were written against these captures): 12 of 12 evaluable scenarios detected, 51 alerts, 2.0 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
-- Held-out ATT&CK techniques, external (15 techniques with no rule written for them, 103,153 events, fetched from splunk/attack_data on 2026-12-23): 0 of 15 techniques detected; 42 alerts raised, 0.41 per 1,000 events.
-- Windows benign corpus (Nextron evtx-baseline) (1,026,289 events in 682 files of ordinary Windows activity): 31 alerts, 0.03 alerts per 1,000 events; 10 of the 27 Windows rules fired at least once.
+- Held-out ATT&CK techniques, external (12 techniques with no rule written for them, frozen 23 Dec 2026): 0 of 12 techniques detected. The set it replaced, 15 techniques measured before any rule targeted them, stays published at 0 of 15 (42 alerts over 103,153 events).
+- Windows benign corpus (Nextron evtx-baseline) (1,026,289 events in 682 files of ordinary Windows activity): 34 alerts, 0.03 alerts per 1,000 events; 11 of the 31 Windows rules fired at least once.
 
 Limits:
 
 - Windows precision is not measured. The ATT&CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.
-- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 15.
+- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 12, and 0 of 15 on the set it replaced.
 - Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
 - The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
 - The service-installation ATT&CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.

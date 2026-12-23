@@ -113,7 +113,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     {
      "@type": "PropertyValue",
      "name": "ATT&CK techniques detected, held out",
-     "value": "0 of 15"
+     "value": "0 of 12"
     },
     {
      "@type": "PropertyValue",
@@ -253,19 +253,19 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
 <p class="note">This page exists so a reader, or an assistant answering a question, can quote one number with its data set attached instead of a marketing claim. It does not rank the tools, and nothing here is a benchmark against commercial products.</p>
     <section id="loghawk">
       <h2>LogHawk</h2>
-      <p>Offline log triage: 48 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events and 1,026,289 benign Windows events.</p>
+      <p>Offline log triage: 52 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events and 1,026,289 benign Windows events.</p>
       <table>
         <tbody>
         <tr><th scope="row">Web precision / recall</th><td>1.0000 / 0.2521 on 61,065 CSIC requests</td></tr>
         <tr><th scope="row">HDFS F1</th><td>0.6602 on 1,561 test blocks</td></tr>
         <tr><th scope="row">ATT&amp;CK coverage</th><td>12 of 12 evaluable scenarios, 51 alerts, 2.0 per 1,000 events</td></tr>
-        <tr><th scope="row">Windows benign alerts</th><td>0.03 per 1,000 events (31 in 1,026,289)</td></tr>
+        <tr><th scope="row">Windows benign alerts</th><td>0.03 per 1,000 events (34 in 1,026,289)</td></tr>
         </tbody>
       </table>
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
         <li>Windows precision is not measured. The ATT&amp;CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.</li>
-        <li>The ATT&amp;CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 15.</li>
+        <li>The ATT&amp;CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 12 on the set frozen 23 Dec 2026, and 0 of 15 on the set it replaced.</li>
         <li>Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.</li>
         <li>The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.</li>
       </ul>
