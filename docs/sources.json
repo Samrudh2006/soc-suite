@@ -25,7 +25,7 @@
    "label": "PhishScope"
   },
   "beaconhunter": {
-   "commit": "a6b4b76",
+   "commit": "0c0c436",
    "files": {
     "README.md": {
      "bytes": 72367,
