@@ -1,6 +1,6 @@
 {
   "beaconhunter": {
-    "commit": "e1b45c5",
+    "commit": "fd3e5db",
     "files": [
       {
         "bytes": 998619,
@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "fad44fe",
+    "commit": "74687dc",
     "files": [
       {
         "bytes": 129,
