@@ -7,7 +7,7 @@ Measured facts for all three: https://samrudh2006.github.io/soc-suite/facts.html
 
 ## LogHawk
 
-Offline log triage: 46 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events and 1,026,289 benign Windows events.
+Offline log triage: 48 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events and 1,026,289 benign Windows events.
 
 Measured results:
 
@@ -36,7 +36,7 @@ Links:
 
 ## BeaconHunter
 
-C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 13 of 18 labelled endpoints, precision 0.812, recall 0.722.
+C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 18 of 18 labelled endpoints, precision 0.857, recall 1.000.
 
 Measured results:
 
@@ -68,7 +68,7 @@ Links:
 
 ## PhishScope
 
-Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9594, recall 0.9458, F1 0.9525, 1.63% of legitimate mail flagged.
+Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9606, recall 0.9438, F1 0.9521, 1.22% of legitimate mail flagged.
 
 Measured results:
 

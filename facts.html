@@ -253,13 +253,13 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
 <p class="note">This page exists so a reader, or an assistant answering a question, can quote one number with its data set attached instead of a marketing claim. It does not rank the tools, and nothing here is a benchmark against commercial products.</p>
     <section id="loghawk">
       <h2>LogHawk</h2>
-      <p>Offline log triage: 46 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events and 1,026,289 benign Windows events.</p>
+      <p>Offline log triage: 48 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events and 1,026,289 benign Windows events.</p>
       <table>
         <tbody>
         <tr><th scope="row">Web precision / recall</th><td>1.0000 / 0.2521 on 61,065 CSIC requests</td></tr>
         <tr><th scope="row">HDFS F1</th><td>0.6602 on 1,561 test blocks</td></tr>
-        <tr><th scope="row">ATT&amp;CK coverage</th><td>12 of 12 evaluable scenarios, 1.9 alerts per 1,000 events</td></tr>
-        <tr><th scope="row">Windows benign alerts</th><td>0.03 per 1,000 events (29 in 1,026,289)</td></tr>
+        <tr><th scope="row">ATT&amp;CK coverage</th><td>12 of 12 evaluable scenarios, 51 alerts, 2.0 per 1,000 events</td></tr>
+        <tr><th scope="row">Windows benign alerts</th><td>0.03 per 1,000 events (31 in 1,026,289)</td></tr>
         </tbody>
       </table>
       <p class="note">What it does not do, in four points:</p>
@@ -273,18 +273,18 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     </section>
     <section id="beaconhunter">
       <h2>BeaconHunter</h2>
-      <p>C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 13 of 18 labelled endpoints, precision 0.812, recall 0.722.</p>
+      <p>C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 18 of 18 labelled endpoints, precision 0.857, recall 1.000.</p>
       <table>
         <tbody>
-        <tr><th scope="row">Endpoints found</th><td>13 of 18 labelled C2 endpoints</td></tr>
-        <tr><th scope="row">Precision / recall</th><td>0.812 / 0.722 on 18 captures</td></tr>
-        <tr><th scope="row">Malware captures</th><td>12 of 14 detected</td></tr>
-        <tr><th scope="row">Throughput</th><td>59.0 MB/s, 1.8 M packets in 11.33 s</td></tr>
+        <tr><th scope="row">Endpoints found</th><td>18 of 18 labelled C2 endpoints</td></tr>
+        <tr><th scope="row">Precision / recall</th><td>0.857 / 1.000 on 18 captures</td></tr>
+        <tr><th scope="row">Malware captures</th><td>14 of 14 detected</td></tr>
+        <tr><th scope="row">Throughput</th><td>47.7 MB/s on 668.7 MB, 1.8 M packets across the 18 captures</td></tr>
         </tbody>
       </table>
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
-        <li>The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 18 captures, and the four misses the earlier measurement carried have since been closed.</li>
+        <li>The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 18 captures.</li>
         <li>On three external captures the tool finds 3 of 12 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.</li>
         <li>The three negative captures are publisher traces, not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.</li>
         <li>The folds separate captures, not campaigns, endpoints or malware families; related activity can stay in the training folds.</li>
@@ -293,13 +293,13 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     </section>
     <section id="phishscope">
       <h2>PhishScope</h2>
-      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9594, recall 0.9458, F1 0.9525, 1.63% of legitimate mail flagged.</p>
+      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict. Measured on 5,116 held-out real messages: precision 0.9606, recall 0.9438, F1 0.9521, 1.22% of legitimate mail flagged.</p>
       <table>
         <tbody>
         <tr><th scope="row">Held-out messages</th><td>5,116 (3,098 phishing, 1,475 ham, 543 spam)</td></tr>
-        <tr><th scope="row">Precision / recall / F1</th><td>0.9594 / 0.9458 / 0.9525</td></tr>
-        <tr><th scope="row">Ham false positives</th><td>1.63% (24 of 1,475)</td></tr>
-        <tr><th scope="row">Cross-corpus F1</th><td>0.6264 one way, 0.2495 the other</td></tr>
+        <tr><th scope="row">Precision / recall / F1</th><td>0.9606 / 0.9438 / 0.9521</td></tr>
+        <tr><th scope="row">Ham false positives</th><td>1.22% (18 of 1,475)</td></tr>
+        <tr><th scope="row">Cross-corpus F1</th><td>0.6128 one way, 0.2456 the other</td></tr>
         </tbody>
       </table>
       <p class="note">What it does not do, in four points:</p>

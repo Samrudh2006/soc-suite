@@ -1,0 +1,27 @@
+name: figures
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  figures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Clone the three tool repositories
+        run: |
+          mkdir -p "$RUNNER_TEMP/repos"
+          for repo in loghawk beaconhunter PhishScope; do
+            git clone --quiet "https://github.com/Samrudh2006/$repo.git" "$RUNNER_TEMP/repos/$repo"
+          done
+      - name: Figures agree with the tool repositories
+        run: python3 scripts/sync_figures.py --check --verify-repos "$RUNNER_TEMP/repos"
+      - name: Tests
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest tests -q

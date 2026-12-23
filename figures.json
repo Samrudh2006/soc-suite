@@ -1,0 +1,187 @@
+{
+  "_comment": "Canonical figures for the hub surfaces. scripts/sync_figures.py --write regenerates the JSON-LD in index.html from this file; --check fails when index.html, facts.html or llms.txt disagree; --verify-repos checks each tool's own generated facts page at the pinned commit.",
+  "tools": {
+    "loghawk": {
+      "source": {
+        "repo": "Samrudh2006/loghawk",
+        "commit": "d66d7ef",
+        "path": "facts.html"
+      },
+      "jsonld": [
+        {
+          "name": "Web requests evaluated",
+          "value": "61,065"
+        },
+        {
+          "name": "Web precision",
+          "value": "1.0000"
+        },
+        {
+          "name": "Web recall",
+          "value": "0.2521"
+        },
+        {
+          "name": "HDFS test blocks",
+          "value": "1,561"
+        },
+        {
+          "name": "HDFS F1",
+          "value": "0.6602"
+        },
+        {
+          "name": "ATT&CK scenarios detected",
+          "value": "12 of 12 evaluable"
+        },
+        {
+          "name": "ATT&CK alerts per 1,000 events",
+          "value": "2.0"
+        },
+        {
+          "name": "Windows benign alerts per 1,000 events",
+          "value": "0.03"
+        }
+      ],
+      "phrases": {
+        "facts.html": [
+          "48 rules",
+          "51 alerts",
+          "2.0 per 1,000 events",
+          "31 in 1,026,289",
+          "0 of 15"
+        ],
+        "llms.txt": [
+          "48 rules",
+          "51 alerts",
+          "2.0 alerts per 1,000 events",
+          "31 alerts",
+          "0 of 15"
+        ]
+      },
+      "probe": [
+        "61,065",
+        "0.6602",
+        "2.0"
+      ]
+    },
+    "beaconhunter": {
+      "source": {
+        "repo": "Samrudh2006/beaconhunter",
+        "commit": "b2b48b4",
+        "path": "docs/facts.html"
+      },
+      "jsonld": [
+        {
+          "name": "Captures evaluated",
+          "value": "18"
+        },
+        {
+          "name": "Packets parsed",
+          "value": "1803589"
+        },
+        {
+          "name": "Flows parsed",
+          "value": "491025"
+        },
+        {
+          "name": "Labelled C2 endpoints found",
+          "value": "18 of 18"
+        },
+        {
+          "name": "Combined precision",
+          "value": "0.857"
+        },
+        {
+          "name": "Combined recall",
+          "value": "1.000"
+        },
+        {
+          "name": "Malware captures detected",
+          "value": "14 of 14"
+        },
+        {
+          "name": "Throughput megabytes per second",
+          "value": "47.7"
+        }
+      ],
+      "phrases": {
+        "facts.html": [
+          "18 of 18",
+          "14 of 14",
+          "0.857",
+          "47.7 MB/s",
+          "3 of 12"
+        ],
+        "llms.txt": [
+          "18 of 18",
+          "14 of 14",
+          "0.857",
+          "47.7",
+          "3 of 12"
+        ]
+      },
+      "probe": [
+        "18 of 18",
+        "0.857",
+        "47.7"
+      ]
+    },
+    "phishscope": {
+      "source": {
+        "repo": "Samrudh2006/PhishScope",
+        "commit": "51dd342",
+        "path": "docs/facts.html"
+      },
+      "jsonld": [
+        {
+          "name": "Held-out test messages",
+          "value": "5116"
+        },
+        {
+          "name": "Precision",
+          "value": "0.9606"
+        },
+        {
+          "name": "Recall",
+          "value": "0.9438"
+        },
+        {
+          "name": "F1",
+          "value": "0.9521"
+        },
+        {
+          "name": "ROC AUC",
+          "value": "0.9851"
+        },
+        {
+          "name": "Ham false positive rate",
+          "value": "0.0122"
+        },
+        {
+          "name": "Deployed cutoff",
+          "value": "47"
+        }
+      ],
+      "phrases": {
+        "facts.html": [
+          "0.9606",
+          "0.9438",
+          "0.9521",
+          "1.22%",
+          "0.6128"
+        ],
+        "llms.txt": [
+          "0.9606",
+          "0.9438",
+          "0.9521",
+          "1.22%",
+          "0.6128"
+        ]
+      },
+      "probe": [
+        "0.961",
+        "1.22%",
+        "54.33"
+      ]
+    }
+  }
+}
