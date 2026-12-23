@@ -37,7 +37,7 @@ SIBLING = os.path.dirname(ROOT)
 PINS = {
     "loghawk": ("loghawk", "79cd680", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "300e454", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "4aa2f2d", [
+    "phishscope": ("PhishScope", "58fda3c", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
         "docs/engine/eml.py", "docs/engine/htmlscan.py", "docs/engine/intel.py",
