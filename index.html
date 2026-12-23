@@ -238,6 +238,19 @@
     margin-top:auto;padding:16px 20px 17px;
     display:flex;align-items:center;gap:9px;flex-wrap:wrap;
   }
+  .route{margin:22px 0 0;border:1px solid #23272f;border-radius:12px;padding:16px 18px;background:#0e1013}
+  .route-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:10px}
+  .route-head b{color:#e9ecf1;font-weight:650}
+  .route-head span{color:#8e98a6;font-size:13px}
+  .route-drop{border:1px dashed #333a45;border-radius:10px;padding:16px;text-align:center;color:#b7bec8}
+  .route-drop.over{border-color:#f0a726;background:#15181c}
+  .route-drop p{margin:0}
+  .route-pick{font:inherit;color:#f0a726;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline}
+  .route-hint{color:#6f7885;font-size:12px;margin-top:8px !important}
+  .route-out{margin-top:10px;font-size:13.5px;line-height:1.6}
+  .route-out.ok{color:#8fbf9a}
+  .route-out.bad{color:#d9a08a}
+  .route-out a{color:#f0a726}
   .tryline{
     margin:20px 0 0;max-width:66ch;font-size:13.5px;line-height:1.6;color:#8e98a6;
   }
@@ -574,6 +587,82 @@
         anything. <b>Try it with a sample</b> opens a console with a real sample file already loaded:
         no install, no account, and the file never leaves the tab.
       </p>
+      <div class="route" id="route">
+        <div class="route-head">
+          <b>One place to start</b>
+          <span>Drop a file here and this sends you to the console that takes it, with the engine running in your tab.</span>
+        </div>
+        <div class="route-drop" id="route-drop" tabindex="0">
+          <p><b>Drop a file</b> or <button type="button" class="route-pick" id="route-pick">choose one</button></p>
+          <input type="file" id="route-file" hidden>
+          <p class="route-hint">.log, .csv or a pasted log &rarr; LogHawk &middot; .eml &rarr; PhishScope &middot; .pcap or .pcapng &rarr; BeaconHunter</p>
+        </div>
+        <div class="route-out" id="route-out" role="status" aria-live="polite"></div>
+      </div>
+      <script>
+      (function () {
+        var routes = {
+          loghawk: {ext: [".log", ".txt", ".csv", ".json"], limit: 6 * 1024 * 1024,
+                    url: "https://samrudh2006.github.io/loghawk/", name: "LogHawk",
+                    what: "log lines"},
+          phishscope: {ext: [".eml", ".msg"], limit: 1 * 1024 * 1024,
+                       url: "https://samrudh2006.github.io/PhishScope/", name: "PhishScope",
+                       what: "an email message"},
+          beaconhunter: {ext: [".pcap", ".pcapng"], limit: 8 * 1024 * 1024,
+                         url: "https://samrudh2006.github.io/beaconhunter/demo/", name: "BeaconHunter",
+                         what: "a packet capture"}
+        };
+        var out = document.getElementById("route-out");
+        var drop = document.getElementById("route-drop");
+        var input = document.getElementById("route-file");
+
+        function pick(file) {
+          var name = (file.name || "").toLowerCase();
+          var tool = null;
+          for (var key in routes) {
+            if (routes[key].ext.some(function (e) { return name.endsWith(e); })) { tool = key; break; }
+          }
+          if (!tool) {
+            out.className = "route-out bad";
+            out.innerHTML = "This page cannot tell what <b>" + escapeHtml(file.name) +
+              "</b> is, and it will not guess. The consoles take a log (.log, .csv), an email (.eml) " +
+              "or a capture (.pcap, .pcapng). You can still open any console and use its " +
+              "<b>stored corpus</b> tab, which is clearly labelled as pre-analysed.";
+            return;
+          }
+          var route = routes[tool];
+          if (file.size > route.limit) {
+            out.className = "route-out bad";
+            out.innerHTML = "<b>" + escapeHtml(file.name) + "</b> is " + mb(file.size) +
+              " MB. " + route.name + " runs in your tab and takes up to " + mb(route.limit) +
+              " MB of " + route.what + ", so it cannot open this one here. Nothing was loaded, and " +
+              "nothing was sent anywhere. If you want to see the tool on real data, its " +
+              "<b>stored corpus</b> tab is labelled as pre-analysed and needs no upload.";
+            return;
+          }
+          out.className = "route-out ok";
+          out.innerHTML = "That is " + route.what + " - <a href=\"" + route.url + "\">open " +
+            route.name + "</a> and drop the file in the box at the top of the page. The engine runs " +
+            "there in your tab: no install, no account, and the file never leaves the browser.";
+        }
+
+        function mb(bytes) { return (bytes / (1024 * 1024)).toFixed(1); }
+        function escapeHtml(text) {
+          return String(text).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+        drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+        drop.addEventListener("drop", function (e) {
+          e.preventDefault(); drop.classList.remove("over");
+          if (e.dataTransfer.files && e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]);
+        });
+        document.getElementById("route-pick").addEventListener("click", function () { input.click(); });
+        input.addEventListener("change", function () { if (input.files[0]) pick(input.files[0]); });
+      })();
+      </script>
       <p class="tryline">
         <b>The workspace</b> is the fourth piece, and it is a service, not a page: a FastAPI app over
         PostgreSQL with row-level security per workspace, an append-only hash-chained audit log, and a
