@@ -63,12 +63,13 @@ def hub_loghawk(text, filename):
     # The explanation is built here, from the same objects the table is built from,
     # so the page cannot show a reason the scorer did not produce.
     explanations = [explain.explain_incident(i) for i in result.incidents[:3]]
+    separator = chr(10) + chr(10)
     return json.dumps({
         "stats": result.stats(),
         "alerts": [a.to_dict() for a in result.alerts],
         "incidents": [i.to_dict() for i in result.incidents],
         "rules": len(rules),
-        "explain": "\n\n".join(explanations),
+        "explain": separator.join(explanations),
     }, default=str)
 `);
   } else if (tool === "beaconhunter") {

@@ -40,7 +40,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # tool -> (repository directory, pinned commit, files to copy)
 PINS = {
     "loghawk": ("loghawk", "5cc3579", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "a25bd4d", ["docs/demo/beaconhunter.zip"]),
+    "beaconhunter": ("beaconhunter", "8c0cd11", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "5e5870a", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
@@ -95,6 +95,54 @@ def build() -> dict:
     return manifest
 
 
+def artefact_problems(tool: str, repo: str, commit: str, copied: bytes) -> list:
+    """Does the artefact inside the pin match the source at that pin?
+
+    A pinned commit can still contain a stale build artefact: BeaconHunter's demo
+    zip was committed before the explainer was fixed, so the console kept printing
+    the arithmetic that contradicted the score even though the package beside it was
+    correct. Comparing the zip's bytes with the pinned commit only proves the pin is
+    honest; this compares what is *inside* the artefact with the source it claims to
+    carry, which is the thing a reader actually runs.
+    """
+    import io
+    import zipfile
+
+    problems = []
+    if tool == "beaconhunter":
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(copied))
+        except zipfile.BadZipFile:
+            return ["%s: the demo zip does not open" % tool]
+        for name in archive.namelist():
+            if not name.endswith(".py"):
+                continue
+            try:
+                pinned = pinned_bytes(repo, commit, name)
+            except SystemExit:
+                problems.append("%s: %s is in the zip but not at %s" % (tool, name, commit))
+                continue
+            if archive.read(name) != pinned:
+                problems.append("%s: %s inside the zip is not the file at %s"
+                                % (tool, name, commit))
+    elif tool == "loghawk":
+        import json as jsonmod
+        try:
+            bundle = jsonmod.loads(copied.decode("utf-8"))
+        except ValueError:
+            return ["%s: the engine bundle does not parse" % tool]
+        for path, text in (bundle.get("files") or {}).items():
+            try:
+                pinned = pinned_bytes(repo, commit, path)
+            except SystemExit:
+                problems.append("%s: %s is in the bundle but not at %s" % (tool, path, commit))
+                continue
+            if pinned.decode("utf-8", "replace") != text:
+                problems.append("%s: %s inside the bundle is not the file at %s"
+                                % (tool, path, commit))
+    return problems
+
+
 def check() -> int:
     problems = []
     missing = [directory for directory, _, _ in PINS.values()
@@ -142,6 +190,8 @@ def check() -> int:
             if have != want:
                 problems.append("%s: %s differs from %s at %s"
                                 % (tool, item["path"], path, commit))
+        for problem in artefact_problems(tool, repo, commit, have):
+            problems.append(problem)
     if problems:
         for problem in problems:
             print("drift: %s" % problem, file=sys.stderr)

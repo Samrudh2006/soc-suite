@@ -61,6 +61,27 @@ class ConsoleAssetTests(unittest.TestCase):
             worker = handle.read()
         self.assertEqual(worker.count("loadPyodide("), 1)
 
+    def test_a_stale_artefact_inside_the_pin_is_caught(self):
+        # The bug this check exists for: BeaconHunter's demo zip was committed before
+        # the explainer was fixed, so the console kept printing arithmetic that
+        # contradicted the score. The pin was honest - the zip at that commit was the
+        # zip - and every hash matched. Comparing the zip's contents with the source
+        # at the same commit is what catches it.
+        import subprocess
+        import sys
+        repo = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
+        bh = os.path.join(repo, "beaconhunter")
+        if not os.path.isdir(bh):
+            self.skipTest("beaconhunter is not cloned here")
+        stale = subprocess.run(["git", "-C", bh, "show", "a25bd4d:docs/demo/beaconhunter.zip"],
+                               capture_output=True).stdout
+        if not stale:
+            self.skipTest("the stale artefact is not in this clone")
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import build_console
+        problems = build_console.artefact_problems("beaconhunter", bh, "a25bd4d", stale)
+        self.assertTrue(any("explain.py" in p for p in problems), problems)
+
 
 if __name__ == "__main__":
     unittest.main()
