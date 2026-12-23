@@ -481,9 +481,12 @@ def test_console_corpus_is_public(system):
     client.cookies.clear()
     index = client.get('/api/index.json')
     assert index.status_code == 200 and len(index.json()['captures']) == 18
+    one = client.get('/api/capture/elastic-dns-tunnel-iodine.json')
+    assert one.status_code == 200
     one = client.get('/api/capture/elastic-dns-tunnel-iodine')
     assert one.status_code == 200 and one.json()['packets_total'] == 438 and one.json()['family'] == 'iodine DNS tunnel'
     assert client.get('/api/capture/..%2f..%2fapp.py').status_code == 404
+    assert client.get('/api/capture/..%2f..%2fapp.py.json').status_code == 404
     assert client.get('/api/capture/nope').status_code == 404
     ev = client.get('/api/eval.json')
     assert ev.status_code == 200 and ev.json()['combined']['tp'] == 18

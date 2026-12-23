@@ -292,6 +292,9 @@ def create_app():
 
     @app.get('/api/capture/{capture_id}', include_in_schema=False)
     def console_corpus_capture(capture_id: str):
+        # The console asks for /api/capture/<id>.json, as the lane's server serves it.
+        if capture_id.endswith('.json'):
+            capture_id = capture_id[:-5]
         if not CAPTURE_ID.fullmatch(capture_id):
             raise HTTPException(404, 'Not found.')
         target = STATIC / 'console' / 'corpus' / 'captures' / f'{capture_id}.json'
