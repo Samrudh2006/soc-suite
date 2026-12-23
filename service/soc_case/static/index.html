@@ -8,7 +8,7 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header><div class="bar"><a class="brand" href="/">SOC SUITE <span>ANALYST WORKSPACE</span></a><span class="accountButtons"><button id="logoutAll" type="button" hidden>Sign out everywhere</button><button id="logout" type="button" hidden>Sign out</button></span></div></header>
+  <header><div class="bar"><a class="brand" href="/">SOC SUITE <span>ANALYST WORKSPACE</span></a><details class="account" id="accountMenu" hidden><summary>Account</summary><div class="accountPanel"><button id="logout" type="button">Sign out</button><button id="logoutAll" type="button">Sign out everywhere</button></div></details></div></header>
   <main>
     <div class="intro"><p class="eyebrow">INCIDENT TRIAGE</p><h1>Case Queue</h1><p>Analyze email, log files and packet captures. Keep the findings and track the investigation.</p></div>
     <p id="notice" role="status" aria-live="polite"></p>

@@ -51,7 +51,7 @@ function signedOut() {
   resetQuery();
   showView('queue');
   for (const id of ['cases', 'caseSummary', 'findings', 'history', 'report', 'workspaceId', 'assignee']) get(id).replaceChildren();
-  get('workspace').hidden = get('caseDetail').hidden = get('logout').hidden = get('logoutAll').hidden = true;
+  get('workspace').hidden = get('caseDetail').hidden = get('accountMenu').hidden = true;
   get('signIn').hidden = get('emptyDetail').hidden = false;
   get('ticket').removeAttribute('href');
 }
@@ -69,9 +69,15 @@ async function request(path, options) {
   return body;
 }
 const json = (method, data) => ({method, headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
+function shortLabel(name) {
+  const base = String(name).replace(/^Workspace for /, '');
+  const at = base.indexOf('@');
+  const label = at > 0 ? base.slice(0, at) : base;
+  return label.length > 32 ? label.slice(0, 31) + '…' : label;
+}
 function options(select, entries) {
   select.replaceChildren(...entries.map(([id, title]) => {
-    const option = element('option', title); option.value = id; return option;
+    const option = element('option', shortLabel(title)); option.value = id; option.title = title; return option;
   }));
 }
 function caseList(rows, append) {
@@ -107,7 +113,7 @@ async function loadWorkspaces() {
   const list = await request('/api/workspaces');
   if (!list.length) { signedOut(); notice('This account is not a member of a case workspace.', true); return; }
   get('signIn').hidden = true;
-  get('workspace').hidden = get('logout').hidden = get('logoutAll').hidden = false;
+  get('workspace').hidden = get('accountMenu').hidden = false;
   options(get('workspaceId'), list.map(row => [row.id, row.name]));
   state.wid = list[0].id;
   await loadQueue();
@@ -267,37 +273,47 @@ function renderSearch(result) {
   output.replaceChildren();
   output.hidden = !rows.length;
   if (!rows.length) return;
-  const table = element('table', '', 'queryTable');
-  table.setAttribute('aria-label', groups ? 'Grouped results' : 'Matching records');
-  const thead = document.createElement('thead');
-  const header = document.createElement('tr');
-  for (const heading of groups ? [result.field, 'Count'] : ['Case', 'Tool / row', 'Status', 'Rule', 'Hosts', 'ATT&CK', 'Finding']) {
-    const th = element('th', heading); th.scope = 'col'; header.append(th);
-  }
-  thead.append(header);
-  table.append(thead);
-  const tbody = document.createElement('tbody');
-  for (const row of rows) {
-    const tr = document.createElement('tr');
-    if (groups) {
-      tr.append(element('td', row.value), element('td', String(row.count), 'numeric'));
-    } else {
-      const cell = document.createElement('td');
-      const link = element('button', row.title, 'openCase'); link.type = 'button';
-      link.addEventListener('click', () => {
-        showView('queue');
-        openCase(row.case_id, true).catch(err => notice(err.message,true));
-      });
-      cell.append(link); tr.append(cell);
-      const kind = row.kind.replaceAll('_',' ');
-      for (const raw of [`${row.tool} / ${kind}`,labels[row.status],row.rule,row.hosts.join(', '),row.techniques.join(', '),row.preview]) {
-        tr.append(element('td', raw || 'Not reported'));
-      }
+  if (groups) {
+    const table = element('table', '', 'queryTable');
+    table.setAttribute('aria-label', 'Grouped results');
+    const thead = document.createElement('thead');
+    const header = document.createElement('tr');
+    for (const heading of [result.field, 'Count']) {
+      const th = element('th', heading); th.scope = 'col'; header.append(th);
     }
-    tbody.append(tr);
+    thead.append(header); table.append(thead);
+    const tbody = document.createElement('tbody');
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      tr.append(element('td', row.value), element('td', String(row.count), 'numeric'));
+      tbody.append(tr);
+    }
+    table.append(tbody); output.append(table);
+    return;
   }
-  table.append(tbody);
-  output.append(table);
+  // One card per record: no wide table, so nothing wraps mid-word on a phone.
+  const list = element('ul', '', 'resultCards');
+  list.setAttribute('aria-label', 'Matching records');
+  for (const row of rows) {
+    const item = document.createElement('li');
+    item.className = 'resultCard';
+    const link = element('button', row.title, 'openCase'); link.type = 'button';
+    link.addEventListener('click', () => {
+      showView('queue');
+      openCase(row.case_id, true).catch(err => notice(err.message,true));
+    });
+    item.append(link);
+    const fields = document.createElement('dl');
+    fields.className = 'resultFields';
+    const kind = row.kind.replaceAll('_',' ');
+    for (const [label, raw] of [['Analyzer', `${row.tool} / ${kind}`], ['Status', labels[row.status]],
+      ['Rule', row.rule], ['Hosts', row.hosts.join(', ')], ['ATT&CK', row.techniques.join(', ')], ['Finding', row.preview]]) {
+      fields.append(element('dt', label), element('dd', raw || 'Not reported'));
+    }
+    item.append(fields);
+    list.append(item);
+  }
+  output.append(list);
 }
 get('queueViewButton').addEventListener('click', () => showView('queue'));
 get('searchViewButton').addEventListener('click', () => showView('search'));
