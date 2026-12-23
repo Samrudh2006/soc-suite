@@ -42,15 +42,15 @@ Accounts are provisioned per workspace, so every case carries who opened it. Wha
 
 Real captures of the running tools, not mockups.
 
-![LogHawk's queue after a run: incidents with priority, ATT&CK technique and risk score](card-loghawk.png)
+![LogHawk's console after running its OpenSSH sample: 300 events, 4 alerts, and the queue with priority, ATT&CK technique and risk score](card-loghawk.png)
 
 LogHawk's queue on a sample capture. Each incident carries the priority, the ATT&CK techniques behind it and a risk score, and opens into a ticket.
 
-![BeaconHunter replaying a NetSupport RAT capture, with the corpus totals in the header](beaconhunter.png)
+![BeaconHunter with a real DNS-tunnel capture loaded: 18/18 endpoints, 14/14 captures and 0.86 precision in the header, and the iodine tunnel scored 76.7 with its queries](beaconhunter.png)
 
 BeaconHunter replaying a NetSupport RAT capture. The header counts the whole corpus, and the console rounds precision to two places, so 0.857 reads as 0.86 there.
 
-![PhishScope's replay queue: scored messages on the left, header and authentication evidence on the right](phishscope.png)
+![PhishScope analysing a real phishing message: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the evidence lines underneath](phishscope.png)
 
 PhishScope's replay queue. Every message is scored, the authentication verdicts sit beside it, and the evidence column shows what moved the score.
 
