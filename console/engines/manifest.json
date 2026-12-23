@@ -1,28 +1,28 @@
 {
   "beaconhunter": {
-    "commit": "a780f9f",
+    "commit": "e1b45c5",
     "files": [
       {
-        "bytes": 997183,
+        "bytes": 998619,
         "path": "beaconhunter/beaconhunter.zip",
-        "sha256": "b767e9949e40235a91612d2b3af6c225418df3e2943c1f9285b1486670b80dad",
+        "sha256": "56133206881401f916a6863a29f411b54c7e09e33e4d3d2535e6126ab010e13f",
         "source": "docs/demo/beaconhunter.zip"
       }
     ]
   },
   "loghawk": {
-    "commit": "4d0a314",
+    "commit": "010a2f6",
     "files": [
       {
-        "bytes": 264821,
+        "bytes": 267295,
         "path": "loghawk/engine-bundle.json",
-        "sha256": "a83381431f70977f15f8904d2e1ae30b780d369f68b7018bcb43de57c3c511eb",
+        "sha256": "0ed3be8d92f36e9f220d6b598237db5305d8eff2745a0093baa455d1cbb54b95",
         "source": "engine-bundle.json"
       }
     ]
   },
   "phishscope": {
-    "commit": "8a6e237",
+    "commit": "fad44fe",
     "files": [
       {
         "bytes": 129,
