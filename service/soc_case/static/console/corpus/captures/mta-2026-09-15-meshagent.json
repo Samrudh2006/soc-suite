@@ -1,0 +1,143 @@
+{
+ "file": "2026-09-15-SmartApeSG-ClickFix-to-unidentified-RAT-to-MeshAgent.pcap",
+ "path": "captures/2026-09-15-SmartApeSG-ClickFix-to-unidentified-RAT-to-MeshAgent.pcap",
+ "sha256": "488b92e4cfa5b9d7a7942c4e875be38a7fac4dd7343be13178ce9d4e67149735",
+ "size_bytes": 20403444,
+ "linktype": 1,
+ "packets_total": 22998,
+ "packets_parsed": 22998,
+ "flows": 13,
+ "start_ts": 1789491661.969,
+ "end_ts": 1789492165.313,
+ "duration_s": 503.3,
+ "elapsed_s": 0.2,
+ "monitored_hosts": [
+  "10.9.15.207"
+ ],
+ "beacons": [],
+ "sessions": [
+  {
+   "client": "10.9.15.207",
+   "server": "144.124.242.171",
+   "server_port": 443,
+   "proto": "TCP",
+   "first_seen": 1789491792.305,
+   "last_seen": 1789492165.313,
+   "duration_s": 373.0,
+   "packets": 1557,
+   "bytes": 1375989,
+   "client_bytes": 1339496,
+   "server_bytes": 36493,
+   "ja3": null,
+   "ja4": null,
+   "ja3s": null,
+   "sni": null,
+   "http_method": null,
+   "http_target": null,
+   "http_host": null,
+   "score": 70.0,
+   "tier": "medium",
+   "reasons": [
+    "port 443 carries a non-TLS protocol",
+    "host almost never talks to this destination",
+    "session held open for 6 min with 1557 packets"
+   ]
+  },
+  {
+   "client": "10.9.15.207",
+   "server": "37.120.237.197",
+   "server_port": 443,
+   "proto": "TCP",
+   "first_seen": 1789491937.623,
+   "last_seen": 1789492127.088,
+   "duration_s": 189.5,
+   "packets": 1157,
+   "bytes": 918510,
+   "client_bytes": 50739,
+   "server_bytes": 867771,
+   "ja3": null,
+   "ja4": null,
+   "ja3s": "15af977ce25de452b96affa2addb1036",
+   "sni": null,
+   "http_method": null,
+   "http_target": null,
+   "http_host": null,
+   "score": 50.0,
+   "tier": "low",
+   "reasons": [
+    "host almost never talks to this destination",
+    "session held open for 3 min with 1157 packets",
+    "server pushes much more data than the client sends",
+    "client packets are small (median 6 bytes)"
+   ]
+  }
+ ],
+ "flagged_sessions": 2,
+ "dns_tunnels": [],
+ "ja3": [],
+ "ja4": [],
+ "ja3s": [
+  {
+   "ja3s": "15af977ce25de452b96affa2addb1036",
+   "version": 771,
+   "cipher": 4866,
+   "count": 5,
+   "servers": [
+    "64.176.223.143",
+    "207.148.25.29",
+    "37.120.237.197"
+   ],
+   "clients": [
+    "10.9.15.207"
+   ]
+  },
+  {
+   "ja3s": "907bf3ecef1c987c889946b737b43de8",
+   "version": 771,
+   "cipher": 4866,
+   "count": 1,
+   "servers": [
+    "8.8.8.8"
+   ],
+   "clients": [
+    "10.9.15.207"
+   ]
+  }
+ ],
+ "quic": {
+  "flows": 0,
+  "initial": 0,
+  "versions": [],
+  "by_server": [],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "10.9.15.207",
+   "flows": 13,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  }
+ ],
+ "dns_queries": 4,
+ "flagged_beacons": 0,
+ "flagged_dns": 0,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "mta-2026-09-15-meshagent",
+ "kind": "malware",
+ "family": "unidentified RAT + MeshAgent",
+ "source": "https://www.malware-traffic-analysis.net/2026/09/15/index.html",
+ "label_source": "post IOC list",
+ "c2": [
+  {
+   "ip": "144.124.242.171",
+   "port": 443
+  }
+ ],
+ "tunnel_domain": null
+}

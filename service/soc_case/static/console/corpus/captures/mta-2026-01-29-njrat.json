@@ -1,0 +1,448 @@
+{
+ "file": "2026-01-29-njRAT-infection-with-MassLogger.pcap",
+ "path": "captures/2026-01-29-njRAT-infection-with-MassLogger.pcap",
+ "sha256": "947fc36ea24d0e753e31d871494db37ebacae7c6a61401cbc235b21df13d5f3b",
+ "size_bytes": 1764315,
+ "linktype": 1,
+ "packets_total": 2621,
+ "packets_parsed": 2621,
+ "flows": 109,
+ "start_ts": 1769655799.422,
+ "end_ts": 1769656248.366,
+ "duration_s": 448.9,
+ "elapsed_s": 0.0,
+ "monitored_hosts": [
+  "10.1.29.101"
+ ],
+ "beacons": [
+  {
+   "client": "10.1.29.101",
+   "server": "104.248.130.195",
+   "server_port": 10042,
+   "proto": "TCP",
+   "method": "reconnect",
+   "sessions": 97,
+   "first_seen": 1769655854.508,
+   "last_seen": 1769655857.527,
+   "packets": 10,
+   "bytes": 460,
+   "ja3": null,
+   "ja3s": null,
+   "quic": false,
+   "sni": null,
+   "alpn": [],
+   "benign_evidence": 0.0,
+   "asn": {
+    "asn": 14061,
+    "org": "DIGITALOCEAN-ASN - DigitalOcean, LLC"
+   },
+   "timeline": [
+    0.0,
+    0.7,
+    1.41,
+    2.12,
+    2.82
+   ],
+   "score": 68.0,
+   "tier": "medium",
+   "interval_median": 4.02,
+   "jitter_pct": 0.4,
+   "events": 97,
+   "span_seconds": 390.9,
+   "beat_coverage": 0.99,
+   "payload_consistency": 0.0,
+   "components": {
+    "regularity": 0.991,
+    "volume": 1.0,
+    "payload": 0.0,
+    "rarity": 0.178,
+    "anomaly": 0.55
+   },
+   "reasons": [
+    "97 events over 7 min, median gap 4.0s",
+    "99% of gaps land on a multiple of the median",
+    "jitter 0.4% of the interval",
+    "non-standard destination port 10042"
+   ],
+   "histogram": [
+    {
+     "beats": 1,
+     "count": 96
+    }
+   ]
+  },
+  {
+   "client": "10.1.29.101",
+   "server": "104.248.130.195",
+   "server_port": 7492,
+   "proto": "TCP",
+   "method": "single-flow",
+   "sessions": 1,
+   "first_seen": 1769655802.297,
+   "last_seen": 1769656244.91,
+   "packets": 1281,
+   "bytes": 1459610,
+   "ja3": null,
+   "ja3s": null,
+   "quic": false,
+   "sni": null,
+   "alpn": [],
+   "benign_evidence": 0.0,
+   "asn": {
+    "asn": 14061,
+    "org": "DIGITALOCEAN-ASN - DigitalOcean, LLC"
+   },
+   "timeline": [
+    0.0,
+    0.2,
+    0.32,
+    0.32,
+    1.48,
+    1.53,
+    6.02,
+    6.4,
+    15.69,
+    15.69,
+    18.74,
+    21.83,
+    21.83,
+    23.22,
+    23.23,
+    24.5,
+    37.9,
+    37.91,
+    40.96,
+    41.55,
+    41.74,
+    41.74,
+    41.74,
+    41.74,
+    41.93,
+    41.93,
+    42.13,
+    42.13,
+    42.13,
+    42.13,
+    42.13,
+    42.32,
+    42.32,
+    42.32,
+    42.32,
+    42.32,
+    42.33,
+    42.33,
+    42.52,
+    42.52,
+    42.56,
+    42.61,
+    42.64,
+    45.0,
+    54.66,
+    60.63,
+    62.72,
+    66.25,
+    69.25,
+    71.13,
+    71.13,
+    71.35,
+    71.55,
+    71.76,
+    72.06,
+    72.25,
+    72.26,
+    72.26,
+    72.35,
+    72.45,
+    72.45,
+    72.45,
+    72.45,
+    72.55,
+    72.64,
+    72.64,
+    72.64,
+    72.74,
+    72.83,
+    72.83,
+    72.83,
+    72.83,
+    72.83,
+    72.93,
+    73.02,
+    73.02,
+    73.13,
+    73.21,
+    73.24,
+    76.24,
+    78.69,
+    80.38,
+    83.37,
+    89.08,
+    89.27,
+    89.28,
+    89.44,
+    92.42,
+    92.49,
+    96.75,
+    114.81,
+    132.92,
+    151.0,
+    169.12,
+    187.19,
+    205.25,
+    223.33,
+    241.41,
+    259.47,
+    277.56,
+    295.59,
+    313.67,
+    331.71,
+    349.78,
+    367.89,
+    385.94,
+    391.93,
+    394.96,
+    397.99,
+    401.05,
+    401.05,
+    403.98,
+    404.07,
+    414.2,
+    417.25,
+    419.93,
+    420.36,
+    422.07,
+    434.42,
+    437.46,
+    438.86,
+    438.86,
+    439.05,
+    439.05,
+    439.24,
+    439.24,
+    439.25,
+    439.44,
+    439.44,
+    439.59,
+    439.63,
+    439.63,
+    439.63,
+    439.63,
+    439.82,
+    439.82,
+    439.82,
+    439.93,
+    440.02,
+    440.02,
+    440.02,
+    440.02,
+    440.12,
+    440.21,
+    440.21,
+    440.21,
+    440.21,
+    440.31,
+    440.4,
+    440.4,
+    440.43,
+    440.5,
+    442.61
+   ],
+   "score": 61.7,
+   "tier": "medium",
+   "interval_median": 1.33,
+   "jitter_pct": 4.8,
+   "events": 153,
+   "span_seconds": 442.6,
+   "beat_coverage": 0.47,
+   "payload_consistency": 0.323,
+   "components": {
+    "regularity": 0.723,
+    "volume": 1.0,
+    "payload": 0.323,
+    "rarity": 0.178,
+    "anomaly": 0.55
+   },
+   "reasons": [
+    "153 events over 7 min, median gap 1.3s",
+    "jitter 4.8% of the interval",
+    "non-standard destination port 7492"
+   ],
+   "histogram": [
+    {
+     "beats": 1,
+     "count": 55
+    },
+    {
+     "beats": 2,
+     "count": 18
+    },
+    {
+     "beats": 3,
+     "count": 3
+    },
+    {
+     "beats": 4,
+     "count": 2
+    },
+    {
+     "beats": 5,
+     "count": 1
+    },
+    {
+     "beats": 6,
+     "count": 21
+    }
+   ]
+  }
+ ],
+ "sessions": [
+  {
+   "client": "10.1.29.101",
+   "server": "104.248.130.195",
+   "server_port": 7492,
+   "proto": "TCP",
+   "first_seen": 1769655802.297,
+   "last_seen": 1769656244.91,
+   "duration_s": 442.6,
+   "packets": 1281,
+   "bytes": 1459610,
+   "client_bytes": 10567,
+   "server_bytes": 1449043,
+   "ja3": null,
+   "ja4": null,
+   "ja3s": null,
+   "sni": null,
+   "http_method": null,
+   "http_target": null,
+   "http_host": null,
+   "score": 50.0,
+   "tier": "low",
+   "reasons": [
+    "non-standard destination port 7492",
+    "session held open for 7 min with 1281 packets",
+    "server pushes much more data than the client sends",
+    "client packets are small (median 14 bytes)"
+   ]
+  }
+ ],
+ "flagged_sessions": 1,
+ "dns_tunnels": [],
+ "ja3": [
+  {
+   "ja3": "68b3ecfaf0034bb9fcbecd518b5ab8d4",
+   "ja4": "t13d201100_2b729b4bf6f3_36bf25f296df",
+   "count": 1,
+   "snis": [
+    "api.telegram.org"
+   ],
+   "clients": [
+    "10.1.29.101"
+   ],
+   "blocklisted": false,
+   "label": null
+  },
+  {
+   "ja3": "8fffe46776bf62f45716b436b6dbc131",
+   "ja4": "t10d060600_4dc025c38c38_950472255fe9",
+   "count": 1,
+   "snis": [
+    "reallyfreegeoip.org"
+   ],
+   "clients": [
+    "10.1.29.101"
+   ],
+   "blocklisted": false,
+   "label": null
+  }
+ ],
+ "ja4": [
+  {
+   "ja4": "t13d201100_2b729b4bf6f3_36bf25f296df",
+   "ja3": "68b3ecfaf0034bb9fcbecd518b5ab8d4",
+   "count": 1,
+   "snis": [
+    "api.telegram.org"
+   ],
+   "clients": [
+    "10.1.29.101"
+   ]
+  },
+  {
+   "ja4": "t10d060600_4dc025c38c38_950472255fe9",
+   "ja3": "8fffe46776bf62f45716b436b6dbc131",
+   "count": 1,
+   "snis": [
+    "reallyfreegeoip.org"
+   ],
+   "clients": [
+    "10.1.29.101"
+   ]
+  }
+ ],
+ "ja3s": [
+  {
+   "ja3s": "15af977ce25de452b96affa2addb1036",
+   "version": 771,
+   "cipher": 4866,
+   "count": 1,
+   "servers": [
+    "149.154.166.110"
+   ],
+   "clients": [
+    "10.1.29.101"
+   ]
+  },
+  {
+   "ja3s": "f8cb7426ea09faef21c6ff723a632f2d",
+   "version": 769,
+   "cipher": 49161,
+   "count": 1,
+   "servers": [
+    "104.21.67.152"
+   ],
+   "clients": [
+    "10.1.29.101"
+   ]
+  }
+ ],
+ "quic": {
+  "flows": 0,
+  "initial": 0,
+  "versions": [],
+  "by_server": [],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "10.1.29.101",
+   "flows": 109,
+   "beacons": 2,
+   "max_score": 68.0,
+   "dns_tunnels": 0
+  }
+ ],
+ "dns_queries": 5,
+ "flagged_beacons": 2,
+ "flagged_dns": 0,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "mta-2026-01-29-njrat",
+ "kind": "malware",
+ "family": "njRAT / MassLogger",
+ "source": "https://www.malware-traffic-analysis.net/2026/01/29/index.html",
+ "label_source": "post IOC list",
+ "c2": [
+  {
+   "ip": "104.248.130.195",
+   "port": 7492
+  },
+  {
+   "ip": "104.248.130.195",
+   "port": 10042
+  }
+ ],
+ "tunnel_domain": null
+}

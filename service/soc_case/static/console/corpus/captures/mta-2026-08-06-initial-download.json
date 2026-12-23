@@ -1,0 +1,122 @@
+{
+ "file": "2026-08-06-example-of-initial-file-download.pcap",
+ "path": "captures/2026-08-06-example-of-initial-file-download.pcap",
+ "sha256": "c64c82c5de7dcfed2e57abc7530544efa3951036485f0b3be5dda965ae3deecc",
+ "size_bytes": 1216167,
+ "linktype": 1,
+ "packets_total": 1022,
+ "packets_parsed": 1022,
+ "flows": 6,
+ "start_ts": 1785983577.949,
+ "end_ts": 1785983580.273,
+ "duration_s": 2.3,
+ "elapsed_s": 0.0,
+ "monitored_hosts": [
+  "10.8.6.101"
+ ],
+ "beacons": [],
+ "sessions": [],
+ "flagged_sessions": 0,
+ "dns_tunnels": [],
+ "ja3": [
+  {
+   "ja3": "3b5074b1b5d032e5620f69f9f700ff0e",
+   "ja4": "t12d210700_76e208dd3e22_2dae41c691ec",
+   "count": 3,
+   "snis": [
+    "accounts.google.com",
+    "motionboxstudio.us",
+    "beeflex.online"
+   ],
+   "clients": [
+    "10.8.6.101"
+   ],
+   "blocklisted": false,
+   "label": null
+  }
+ ],
+ "ja4": [
+  {
+   "ja4": "t12d210700_76e208dd3e22_2dae41c691ec",
+   "ja3": "3b5074b1b5d032e5620f69f9f700ff0e",
+   "count": 3,
+   "snis": [
+    "accounts.google.com",
+    "motionboxstudio.us",
+    "beeflex.online"
+   ],
+   "clients": [
+    "10.8.6.101"
+   ]
+  }
+ ],
+ "ja3s": [
+  {
+   "ja3s": "84aaf6d03fc8c5bfb56d1d188735b268",
+   "version": 771,
+   "cipher": 49195,
+   "count": 1,
+   "servers": [
+    "142.250.113.84"
+   ],
+   "clients": [
+    "10.8.6.101"
+   ]
+  },
+  {
+   "ja3s": "b653c251b0ee54c3088fe7bb997cf59d",
+   "version": 771,
+   "cipher": 49200,
+   "count": 1,
+   "servers": [
+    "45.131.64.6"
+   ],
+   "clients": [
+    "10.8.6.101"
+   ]
+  },
+  {
+   "ja3s": "466556e923186364e82cbdb4cad8df2c",
+   "version": 771,
+   "cipher": 49195,
+   "count": 1,
+   "servers": [
+    "104.21.27.231"
+   ],
+   "clients": [
+    "10.8.6.101"
+   ]
+  }
+ ],
+ "quic": {
+  "flows": 0,
+  "initial": 0,
+  "versions": [],
+  "by_server": [],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "10.8.6.101",
+   "flows": 6,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  }
+ ],
+ "dns_queries": 3,
+ "flagged_beacons": 0,
+ "flagged_dns": 0,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "mta-2026-08-06-initial-download",
+ "kind": "benign",
+ "family": "file download (no C2)",
+ "source": "https://www.malware-traffic-analysis.net/2026/08/06/index.html",
+ "label_source": "post notes (download only, no post-infection traffic)",
+ "c2": [],
+ "tunnel_domain": null
+}

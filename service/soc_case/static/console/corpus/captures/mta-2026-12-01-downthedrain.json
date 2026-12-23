@@ -1,0 +1,412 @@
+{
+ "file": "2026-12-01-DowntheDRAIN-infostealer-from-Macfinger-ClickFix-campaign.pcap",
+ "path": "captures/2026-12-01-DowntheDRAIN-infostealer-from-Macfinger-ClickFix-campaign.pcap",
+ "sha256": "d6d892b8901d1148a023256bc86ad52be02deb5ad59296dadada3b5a80ab55fe",
+ "size_bytes": 47616358,
+ "linktype": 1,
+ "packets_total": 39565,
+ "packets_parsed": 39545,
+ "flows": 120,
+ "start_ts": 1796144040.653,
+ "end_ts": 1796144781.779,
+ "duration_s": 741.1,
+ "elapsed_s": 0.4,
+ "monitored_hosts": [
+  "10.12.1.234"
+ ],
+ "beacons": [
+  {
+   "client": "10.12.1.234",
+   "server": "208.95.112.1",
+   "server_port": 80,
+   "proto": "TCP",
+   "method": "single-flow",
+   "sessions": 1,
+   "first_seen": 1796144194.1,
+   "last_seen": 1796144284.208,
+   "packets": 13,
+   "bytes": 1185,
+   "ja3": null,
+   "ja3s": null,
+   "quic": false,
+   "sni": null,
+   "alpn": [],
+   "benign_evidence": 0.0,
+   "asn": {
+    "asn": 53334,
+    "org": "TUT-AS - Total Uptime Technologies, LLC"
+   },
+   "timeline": [
+    0.0,
+    0.04,
+    0.04,
+    0.07,
+    30.07,
+    60.12,
+    90.07,
+    90.11
+   ],
+   "score": 54.4,
+   "tier": "low",
+   "interval_median": 15.0,
+   "jitter_pct": 0.0,
+   "events": 8,
+   "span_seconds": 90.1,
+   "beat_coverage": 0.5,
+   "payload_consistency": 0.857,
+   "components": {
+    "regularity": 0.55,
+    "volume": 0.601,
+    "payload": 0.857,
+    "rarity": 1.0,
+    "anomaly": 0.0
+   },
+   "reasons": [
+    "8 events over 2 min, median gap 15.0s",
+    "jitter 0.0% of the interval",
+    "client payload sizes are near-constant",
+    "destination is rarely contacted by this host"
+   ],
+   "histogram": [
+    {
+     "beats": 1,
+     "count": 3
+    },
+    {
+     "beats": 2,
+     "count": 3
+    }
+   ]
+  },
+  {
+   "client": "10.12.1.234",
+   "server": "83.141.88.113",
+   "server_port": 8133,
+   "proto": "TCP",
+   "method": "single-flow",
+   "sessions": 1,
+   "first_seen": 1796144197.597,
+   "last_seen": 1796144206.0,
+   "packets": 25,
+   "bytes": 10867,
+   "ja3": null,
+   "ja3s": null,
+   "quic": false,
+   "sni": null,
+   "alpn": [],
+   "benign_evidence": 0.0,
+   "asn": {},
+   "timeline": [
+    0.0,
+    0.17,
+    2.02,
+    2.02,
+    2.02,
+    2.02,
+    2.02,
+    2.02,
+    2.02,
+    2.02,
+    2.23,
+    8.23,
+    8.23
+   ],
+   "score": 45.7,
+   "tier": "low",
+   "interval_median": 1.03,
+   "jitter_pct": 0.0,
+   "events": 13,
+   "span_seconds": 8.2,
+   "beat_coverage": 0.5,
+   "payload_consistency": 0.75,
+   "components": {
+    "regularity": 0.55,
+    "volume": 0.137,
+    "payload": 0.75,
+    "rarity": 0.191,
+    "anomaly": 0.55
+   },
+   "reasons": [
+    "13 events over 8s, median gap 1.0s",
+    "jitter 0.0% of the interval",
+    "non-standard destination port 8133"
+   ],
+   "histogram": [
+    {
+     "beats": 1,
+     "count": 2
+    },
+    {
+     "beats": 2,
+     "count": 1
+    },
+    {
+     "beats": 6,
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "sessions": [
+  {
+   "client": "10.12.1.234",
+   "server": "83.141.88.113",
+   "server_port": 8133,
+   "proto": "TCP",
+   "first_seen": 1796144495.663,
+   "last_seen": 1796144781.779,
+   "duration_s": 286.1,
+   "packets": 97,
+   "bytes": 10499,
+   "client_bytes": 7534,
+   "server_bytes": 2965,
+   "ja3": null,
+   "ja4": null,
+   "ja3s": null,
+   "sni": null,
+   "http_method": "GET",
+   "http_target": "/api/remote-desktop/control",
+   "http_host": "83.141.88.113:8133",
+   "score": 55.0,
+   "tier": "low",
+   "reasons": [
+    "HTTP request addressed to an IP literal (83.141.88.113:8133), not a host name",
+    "client addressed this server by IP literal and sent at least half of the session's bytes",
+    "non-standard destination port 8133",
+    "client packets are small (median 62 bytes)"
+   ]
+  },
+  {
+   "client": "10.12.1.234",
+   "server": "2.56.127.220",
+   "server_port": 80,
+   "proto": "TCP",
+   "first_seen": 1796144180.41,
+   "last_seen": 1796144187.198,
+   "duration_s": 6.8,
+   "packets": 34868,
+   "bytes": 42809990,
+   "client_bytes": 220577,
+   "server_bytes": 42589413,
+   "ja3": null,
+   "ja4": null,
+   "ja3s": null,
+   "sni": null,
+   "http_method": "GET",
+   "http_target": "/4de0614531e839",
+   "http_host": "2.56.127.220",
+   "score": 45.0,
+   "tier": "none",
+   "reasons": [
+    "HTTP request addressed to an IP literal (2.56.127.220), not a host name",
+    "host almost never talks to this destination",
+    "server pushes much more data than the client sends"
+   ]
+  }
+ ],
+ "flagged_sessions": 1,
+ "dns_tunnels": [],
+ "ja3": [
+  {
+   "ja3": "ecdf4f49dd59effc439639da29186671",
+   "ja4": "t13d2013h2_a09f3c656075_7f0f34a4126d",
+   "count": 10,
+   "snis": [
+    "sable-thistle-plaixvio.pro",
+    "www.gstatic.com",
+    "itunes.apple.com",
+    "ocsp2.apple.com",
+    "gsra.apple.com"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ],
+   "blocklisted": false,
+   "label": null
+  },
+  {
+   "ja3": "375c6162a492dfbf2795909110ce8424",
+   "ja4": "t13d4907h2_0d8feac7bc37_7395dae3b2f3",
+   "count": 1,
+   "snis": [
+    "sable-thistle-plaixvio.pro"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ],
+   "blocklisted": false,
+   "label": null
+  }
+ ],
+ "ja4": [
+  {
+   "ja4": "t13d2013h2_a09f3c656075_7f0f34a4126d",
+   "ja3": "ecdf4f49dd59effc439639da29186671",
+   "count": 8,
+   "snis": [
+    "sable-thistle-plaixvio.pro",
+    "www.gstatic.com",
+    "itunes.apple.com",
+    "ocsp2.apple.com",
+    "gsra.apple.com"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  },
+  {
+   "ja4": "t13d2013h1_a09f3c656075_7f0f34a4126d",
+   "ja3": "ecdf4f49dd59effc439639da29186671",
+   "count": 2,
+   "snis": [
+    "gdmf.apple.com"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  },
+  {
+   "ja4": "t13d4907h2_0d8feac7bc37_7395dae3b2f3",
+   "ja3": "375c6162a492dfbf2795909110ce8424",
+   "count": 1,
+   "snis": [
+    "sable-thistle-plaixvio.pro"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  }
+ ],
+ "ja3s": [
+  {
+   "ja3s": "15af977ce25de452b96affa2addb1036",
+   "version": 771,
+   "cipher": 4866,
+   "count": 8,
+   "servers": [
+    "69.163.178.36",
+    "45.83.85.233",
+    "23.60.174.31",
+    "17.171.47.40",
+    "17.111.103.39"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  },
+  {
+   "ja3s": "571a2a4a7055ea71ed4837caf1c0d445",
+   "version": 771,
+   "cipher": 4866,
+   "count": 3,
+   "servers": [
+    "142.251.150.120",
+    "17.253.127.198",
+    "17.253.127.197"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  },
+  {
+   "ja3s": "f4febc55ea12b31ae17cfb7e614afda8",
+   "version": 771,
+   "cipher": 4865,
+   "count": 2,
+   "servers": [
+    "192.0.77.2",
+    "192.0.77.37"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  },
+  {
+   "ja3s": "475c9302dc42b2751db9edcac3b74891",
+   "version": 771,
+   "cipher": 4867,
+   "count": 1,
+   "servers": [
+    "45.83.85.233"
+   ],
+   "clients": [
+    "10.12.1.234"
+   ]
+  }
+ ],
+ "quic": {
+  "flows": 4,
+  "initial": 4,
+  "versions": [
+   "v1"
+  ],
+  "by_server": [
+   {
+    "client": "10.12.1.234",
+    "server": "17.248.195.73",
+    "server_port": 443,
+    "version": "v1",
+    "packet_type": "initial",
+    "dcid": "8b81008cf74b3b5b",
+    "packets": 86
+   },
+   {
+    "client": "10.12.1.234",
+    "server": "17.248.195.56",
+    "server_port": 443,
+    "version": "v1",
+    "packet_type": "initial",
+    "dcid": "8e2157560413956a",
+    "packets": 28
+   },
+   {
+    "client": "10.12.1.234",
+    "server": "17.248.195.64",
+    "server_port": 443,
+    "version": "v1",
+    "packet_type": "initial",
+    "dcid": "4ccc981858eaa0c1",
+    "packets": 58
+   },
+   {
+    "client": "10.12.1.234",
+    "server": "17.248.195.70",
+    "server_port": 443,
+    "version": "v1",
+    "packet_type": "initial",
+    "dcid": "0e5c4a8c1c9f4010",
+    "packets": 52
+   }
+  ],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "10.12.1.234",
+   "flows": 120,
+   "beacons": 2,
+   "max_score": 54.4,
+   "dns_tunnels": 0
+  }
+ ],
+ "dns_queries": 24,
+ "flagged_beacons": 0,
+ "flagged_dns": 0,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "mta-2026-12-01-downthedrain",
+ "kind": "malware",
+ "family": "DowntheDRAIN infostealer",
+ "source": "https://www.malware-traffic-analysis.net/2026/12/01/index.html",
+ "label_source": "post IOC list",
+ "c2": [
+  {
+   "ip": "83.141.88.113",
+   "port": 8133
+  }
+ ],
+ "tunnel_domain": null
+}

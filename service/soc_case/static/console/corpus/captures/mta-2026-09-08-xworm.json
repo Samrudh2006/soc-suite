@@ -1,0 +1,186 @@
+{
+ "file": "2026-09-08-XWorm-post-infection-traffic.pcap",
+ "path": "captures/2026-09-08-XWorm-post-infection-traffic.pcap",
+ "sha256": "b3980aba704350696af90410ca597189a959d2772570721c39866e970cbb45fb",
+ "size_bytes": 13279,
+ "linktype": 1,
+ "packets_total": 146,
+ "packets_parsed": 146,
+ "flows": 1,
+ "start_ts": 1788907642.64,
+ "end_ts": 1788907934.316,
+ "duration_s": 291.7,
+ "elapsed_s": 0.0,
+ "monitored_hosts": [
+  "10.9.8.128"
+ ],
+ "beacons": [
+  {
+   "client": "10.9.8.128",
+   "server": "43.228.157.141",
+   "server_port": 7007,
+   "proto": "TCP",
+   "method": "single-flow",
+   "sessions": 1,
+   "first_seen": 1788907642.64,
+   "last_seen": 1788907934.316,
+   "packets": 146,
+   "bytes": 8875,
+   "ja3": null,
+   "ja3s": null,
+   "quic": false,
+   "sni": null,
+   "alpn": [],
+   "benign_evidence": 0.0,
+   "asn": {
+    "asn": 403005,
+    "org": "BLATANTHOST - Blatant"
+   },
+   "timeline": [
+    0.0,
+    0.17,
+    1.56,
+    9.51,
+    13.46,
+    13.66,
+    25.36,
+    25.63,
+    37.26,
+    37.46,
+    39.5,
+    49.16,
+    49.36,
+    61.07,
+    61.72,
+    69.51,
+    72.96,
+    73.14,
+    84.87,
+    85.05,
+    96.77,
+    97.46,
+    99.6,
+    108.67,
+    108.84,
+    120.57,
+    125.87,
+    129.52,
+    132.47,
+    132.64,
+    144.36,
+    151.19,
+    156.26,
+    156.45,
+    159.62,
+    168.17,
+    168.35,
+    180.06,
+    180.23,
+    189.51,
+    191.96,
+    192.16,
+    203.86,
+    204.62,
+    215.76,
+    215.94,
+    219.53,
+    227.65,
+    227.82,
+    239.55,
+    240.8,
+    249.52,
+    251.45,
+    251.63,
+    263.35,
+    267.93,
+    275.25,
+    278.35,
+    279.63,
+    287.14,
+    289.81,
+    291.68
+   ],
+   "score": 68.0,
+   "tier": "medium",
+   "interval_median": 3.17,
+   "jitter_pct": 9.1,
+   "events": 62,
+   "span_seconds": 291.7,
+   "beat_coverage": 0.492,
+   "payload_consistency": 0.122,
+   "components": {
+    "regularity": 0.672,
+    "volume": 1.0,
+    "payload": 0.122,
+    "rarity": 1.0,
+    "anomaly": 0.55
+   },
+   "reasons": [
+    "62 events over 5 min, median gap 3.2s",
+    "jitter 9.1% of the interval",
+    "destination is rarely contacted by this host",
+    "non-standard destination port 7007"
+   ],
+   "histogram": [
+    {
+     "beats": 1,
+     "count": 36
+    },
+    {
+     "beats": 2,
+     "count": 6
+    },
+    {
+     "beats": 3,
+     "count": 7
+    },
+    {
+     "beats": 4,
+     "count": 12
+    }
+   ]
+  }
+ ],
+ "sessions": [],
+ "flagged_sessions": 0,
+ "dns_tunnels": [],
+ "ja3": [],
+ "ja4": [],
+ "ja3s": [],
+ "quic": {
+  "flows": 0,
+  "initial": 0,
+  "versions": [],
+  "by_server": [],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "10.9.8.128",
+   "flows": 1,
+   "beacons": 1,
+   "max_score": 68.0,
+   "dns_tunnels": 0
+  }
+ ],
+ "dns_queries": 0,
+ "flagged_beacons": 1,
+ "flagged_dns": 0,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "mta-2026-09-08-xworm",
+ "kind": "malware",
+ "family": "XWorm",
+ "source": "https://www.malware-traffic-analysis.net/2026/09/08/index.html",
+ "label_source": "post notes",
+ "c2": [
+  {
+   "ip": "43.228.157.141",
+   "port": 7007
+  }
+ ],
+ "tunnel_domain": null
+}

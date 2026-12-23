@@ -186,4 +186,16 @@ The console's five states and the service's three statuses meet in `soc_case/con
 
 Reading back, a case's console state comes from its status plus the newest marker, so an escalation does not quietly become an ordinary triage and a benign dismissal does not become an ordinary close. An unknown state is a 422 with the console's own vocabulary in the message, and the same console key never opens a second case.
 
+### The console's capture corpus
+
+The console's left rail lists 18 public captures and fetches each analysis. The service serves that corpus from its own origin, without an account, because the rail is public data and a visitor who has not signed in must still be able to load the sample:
+
+| route | serves |
+| --- | --- |
+| `GET /api/index.json` | the capture index (18 entries: id, family, packets, scores) |
+| `GET /api/capture/{id}` | one pre-analysed capture, `[a-z0-9][a-z0-9.-]{0,80}` only |
+| `GET /console/captures/dns-tunnel-iodine.pcap` | the sample the "Load sample capture" button parses in the tab |
+
+These are the same files the standalone static build ships, copied unchanged from the BeaconHunter lane's `results/` at `b94096c`; `soc_case/static/console/corpus/PROVENANCE.txt` records each publisher and licence (17 malware-traffic-analysis.net captures, 1 Elastic capture under Apache 2.0). Nothing from a workspace is ever served here, and the case API on the same origin stays behind the session cookie: `/api/index.json` is public, `/api/cases` is 401 without one.
+
 `install()` is deliberately not exposed here: writing a detector into a repository needs a repo write credential, and this service has none and should not get one.

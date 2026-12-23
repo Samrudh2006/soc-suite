@@ -1,0 +1,460 @@
+{
+ "file": "2026-12-04-seven-days-of-scans-and-probes-and-traffic-hitting-my-web-server.pcap",
+ "path": "captures/2026-12-04-seven-days-of-scans-and-probes-and-traffic-hitting-my-web-server.pcap",
+ "sha256": "4c35ef6294118683ff0a08d8ae199a777a72c662dd76546d00e6ce52ea7a40f7",
+ "size_bytes": 59589792,
+ "linktype": 1,
+ "packets_total": 628761,
+ "packets_parsed": 556051,
+ "flows": 223183,
+ "start_ts": 1795814800.831,
+ "end_ts": 1796428794.472,
+ "duration_s": 613993.6,
+ "elapsed_s": 4.6,
+ "monitored_hosts": [
+  "195.3.223.177",
+  "203.161.44.208",
+  "212.103.118.144"
+ ],
+ "beacons": [],
+ "sessions": [],
+ "flagged_sessions": 0,
+ "dns_tunnels": [
+  {
+   "client": "216.180.246.110",
+   "domain": "version.bind",
+   "queries": 16,
+   "unique_names": 1,
+   "mean_subdomain_len": 0.0,
+   "max_subdomain_len": 0,
+   "mean_entropy": 0.0,
+   "max_qname_len": 12,
+   "txt_share": 1.0,
+   "queries_per_minute": 26.3,
+   "response_bytes": 0,
+   "first_seen": 1796399564.331,
+   "last_seen": 1796399600.814,
+   "score": 25.4,
+   "tier": "none",
+   "reasons": [
+    "16 queries for 1 unique names in 36s",
+    "100% TXT/NULL/CNAME queries"
+   ],
+   "sample_names": [
+    "version.bind",
+    "version.bind",
+    "version.bind"
+   ]
+  },
+  {
+   "client": "216.180.246.209",
+   "domain": "version.bind",
+   "queries": 16,
+   "unique_names": 1,
+   "mean_subdomain_len": 0.0,
+   "max_subdomain_len": 0,
+   "mean_entropy": 0.0,
+   "max_qname_len": 12,
+   "txt_share": 1.0,
+   "queries_per_minute": 9.4,
+   "response_bytes": 0,
+   "first_seen": 1796139772.398,
+   "last_seen": 1796139874.654,
+   "score": 18.0,
+   "tier": "none",
+   "reasons": [
+    "16 queries for 1 unique names in 102s",
+    "100% TXT/NULL/CNAME queries"
+   ],
+   "sample_names": [
+    "version.bind",
+    "version.bind",
+    "version.bind"
+   ]
+  },
+  {
+   "client": "216.180.246.122",
+   "domain": "version.bind",
+   "queries": 16,
+   "unique_names": 1,
+   "mean_subdomain_len": 0.0,
+   "max_subdomain_len": 0,
+   "mean_entropy": 0.0,
+   "max_qname_len": 12,
+   "txt_share": 1.0,
+   "queries_per_minute": 8.5,
+   "response_bytes": 0,
+   "first_seen": 1795883130.675,
+   "last_seen": 1795883243.693,
+   "score": 17.3,
+   "tier": "none",
+   "reasons": [
+    "16 queries for 1 unique names in 113s",
+    "100% TXT/NULL/CNAME queries"
+   ],
+   "sample_names": [
+    "version.bind",
+    "version.bind",
+    "version.bind"
+   ]
+  },
+  {
+   "client": "45.135.193.115",
+   "domain": "dhitc.com",
+   "queries": 8,
+   "unique_names": 1,
+   "mean_subdomain_len": 0.0,
+   "max_subdomain_len": 0,
+   "mean_entropy": 0.0,
+   "max_qname_len": 9,
+   "txt_share": 1.0,
+   "queries_per_minute": 0.0,
+   "response_bytes": 0,
+   "first_seen": 1795828947.923,
+   "last_seen": 1796400314.435,
+   "score": 7.6,
+   "tier": "none",
+   "reasons": [
+    "8 queries for 1 unique names in 158.7 h",
+    "100% TXT/NULL/CNAME queries"
+   ],
+   "sample_names": [
+    "dhitc.com",
+    "dhitc.com",
+    "dhitc.com"
+   ]
+  },
+  {
+   "client": "141.76.94.44",
+   "domain": "nawrocki.berlin",
+   "queries": 8,
+   "unique_names": 1,
+   "mean_subdomain_len": 18,
+   "max_subdomain_len": 18,
+   "mean_entropy": 2.81,
+   "max_qname_len": 34,
+   "txt_share": 0.0,
+   "queries_per_minute": 0.0,
+   "response_bytes": 0,
+   "first_seen": 1795844451.102,
+   "last_seen": 1796361922.879,
+   "score": 4.5,
+   "tier": "none",
+   "reasons": [
+    "8 queries for 1 unique names in 143.7 h"
+   ],
+   "sample_names": [
+    "rr-mirror.research.nawrocki.berlin",
+    "rr-mirror.research.nawrocki.berlin",
+    "rr-mirror.research.nawrocki.berlin"
+   ]
+  }
+ ],
+ "ja3": [],
+ "ja4": [],
+ "ja3s": [],
+ "quic": {
+  "flows": 0,
+  "initial": 0,
+  "versions": [],
+  "by_server": [],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "203.161.44.208",
+   "flows": 12,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.39",
+   "flows": 1839,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "45.43.62.37",
+   "flows": 26,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.54",
+   "flows": 1687,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "31.14.32.7",
+   "flows": 2312,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "31.14.32.8",
+   "flows": 2809,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "52.248.43.163",
+   "flows": 2,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.72",
+   "flows": 735,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.50",
+   "flows": 467,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "204.76.203.44",
+   "flows": 749,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.58",
+   "flows": 714,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "45.148.10.61",
+   "flows": 99,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "205.210.31.90",
+   "flows": 10,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "173.255.221.189",
+   "flows": 80,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "193.163.125.136",
+   "flows": 35,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.38",
+   "flows": 417,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "195.184.76.21",
+   "flows": 102,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.62",
+   "flows": 711,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.2",
+   "flows": 1389,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "91.231.89.156",
+   "flows": 86,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "31.14.32.6",
+   "flows": 2468,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.35",
+   "flows": 1542,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "169.212.6.104",
+   "flows": 421,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "195.178.110.204",
+   "flows": 94,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "35.203.211.88",
+   "flows": 6,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.13",
+   "flows": 417,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.52",
+   "flows": 505,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.0",
+   "flows": 1390,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "193.47.62.187",
+   "flows": 161,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.47",
+   "flows": 1896,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "79.124.58.102",
+   "flows": 77,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.10",
+   "flows": 1815,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "31.14.254.109",
+   "flows": 5,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.67",
+   "flows": 824,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.37",
+   "flows": 1916,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.21",
+   "flows": 538,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "20.84.81.78",
+   "flows": 7,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "79.124.56.138",
+   "flows": 45,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.149.70",
+   "flows": 891,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  },
+  {
+   "host": "85.217.140.17",
+   "flows": 1680,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 0
+  }
+ ],
+ "dns_queries": 200,
+ "flagged_beacons": 0,
+ "flagged_dns": 0,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "mta-2026-12-04-web-server",
+ "kind": "benign",
+ "family": "web server scans and probes",
+ "source": "https://www.malware-traffic-analysis.net/2026/12/04/index.html",
+ "label_source": "post notes (no malware infection)",
+ "c2": [],
+ "tunnel_domain": null
+}

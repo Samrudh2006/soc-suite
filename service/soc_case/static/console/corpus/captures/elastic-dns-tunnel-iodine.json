@@ -1,0 +1,84 @@
+{
+ "file": "dns-tunnel-iodine.pcap",
+ "path": "captures/dns-tunnel-iodine.pcap",
+ "sha256": "91fd221e07107507c8327a9d9487cd7f7531a1fd87cf543b1a76160ff0609b7b",
+ "size_bytes": 77524,
+ "linktype": 1,
+ "packets_total": 438,
+ "packets_parsed": 434,
+ "flows": 1,
+ "start_ts": 1282356640.051,
+ "end_ts": 1282356664.538,
+ "duration_s": 24.5,
+ "elapsed_s": 0.0,
+ "monitored_hosts": [
+  "10.0.2.30"
+ ],
+ "beacons": [],
+ "sessions": [],
+ "flagged_sessions": 0,
+ "dns_tunnels": [
+  {
+   "client": "10.0.2.30",
+   "domain": "pirate.sea",
+   "queries": 222,
+   "unique_names": 222,
+   "mean_subdomain_len": 35.8,
+   "max_subdomain_len": 241,
+   "mean_entropy": 2.98,
+   "max_qname_len": 252,
+   "txt_share": 1.0,
+   "queries_per_minute": 544.0,
+   "response_bytes": 0,
+   "first_seen": 1282356640.051,
+   "last_seen": 1282356664.538,
+   "score": 76.7,
+   "tier": "high",
+   "reasons": [
+    "222 queries for 222 unique names in 24s",
+    "100% of queries use a fresh subdomain",
+    "mean subdomain length 36 characters",
+    "100% TXT/NULL/CNAME queries"
+   ],
+   "sample_names": [
+    "vaaaakardli.pirate.sea",
+    "laegpumiplhhpz12ynd1efljwlkjcgwy.pirate.sea",
+    "yrbi02.pirate.sea"
+   ]
+  }
+ ],
+ "ja3": [],
+ "ja4": [],
+ "ja3s": [],
+ "quic": {
+  "flows": 0,
+  "initial": 0,
+  "versions": [],
+  "by_server": [],
+  "unparsed_udp": 0,
+  "note": "QUIC headers are parsed; the handshake inside an Initial packet is encrypted with keys derived from the connection ID, so QUIC flows are scored on timing and packet sizes, not on a TLS fingerprint."
+ },
+ "hosts": [
+  {
+   "host": "10.0.2.30",
+   "flows": 1,
+   "beacons": 0,
+   "max_score": 0.0,
+   "dns_tunnels": 1
+  }
+ ],
+ "dns_queries": 222,
+ "flagged_beacons": 0,
+ "flagged_dns": 1,
+ "linktypes": [
+  1
+ ],
+ "capture_warnings": [],
+ "id": "elastic-dns-tunnel-iodine",
+ "kind": "dnstunnel",
+ "family": "iodine DNS tunnel",
+ "source": "https://github.com/elastic/examples/blob/master/Security%20Analytics/dns_tunnel_detection/dns-tunnel-iodine.pcap",
+ "label_source": "example capture description",
+ "c2": [],
+ "tunnel_domain": "pirate.sea"
+}

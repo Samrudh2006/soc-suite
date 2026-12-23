@@ -1,0 +1,24 @@
+Corpus provenance
+=================
+
+These are the same 18 public captures the standalone static console build ships,
+copied unchanged from the BeaconHunter lane's results/ (index.json plus
+captures/<id>.json). Each capture JSON carries its own "source" URL:
+
+  17 x malware-traffic-analysis.net (Brad Duncan), one per dated post.
+    Published for network-analysis training and detection work; the post URL
+    in "source" is the attribution for each capture.
+  1 x Elastic "dns-tunnel-iodine" example capture, Apache License 2.0.
+    https://github.com/elastic/examples/blob/master/Security%20Analytics/dns_tunnel_detection/dns-tunnel-iodine.pcap
+
+The console's own side-foot states "Public captures, labelled by their publisher",
+and the sample sentence in the UI names Elastic (Apache 2.0). Nothing else is
+served from this directory, and no workspace capture ever is.
+
+The sample capture the "Load sample capture" button fetches
+(console/captures/dns-tunnel-iodine.pcap, 77,524 bytes,
+sha256 91fd221e07107507c8327a9d9487cd7f7531a1fd87cf543b1a76160ff0609b7b) is the
+same Elastic file.
+
+Served unauthenticated by GET /api/index.json and GET /api/capture/{id}; the
+sample .pcap is served by GET /console/captures/dns-tunnel-iodine.pcap.

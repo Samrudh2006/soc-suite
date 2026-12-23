@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import time
 from collections import deque
 from contextlib import asynccontextmanager
@@ -30,6 +31,7 @@ from .store import Cases, SignupRejected
 
 STATIC = Path(__file__).parent / 'static'
 COOKIE = '__Host-soc_session'
+CAPTURE_ID = re.compile(r'[a-z0-9][a-z0-9.-]{0,80}')
 
 
 class Login(BaseModel):
@@ -269,12 +271,29 @@ def create_app():
     def console_index():
         return FileResponse(STATIC / 'console' / 'index.html')
 
-    @app.get('/console/{asset}', include_in_schema=False)
+    @app.get('/console/{asset:path}', include_in_schema=False)
     def console_asset(asset: str):
-        target = (STATIC / 'console' / asset).resolve()
-        if not str(target).startswith(str((STATIC / 'console').resolve())) or not target.is_file():
+        root = (STATIC / 'console').resolve()
+        target = (root / asset).resolve()
+        if not str(target).startswith(str(root) + os.sep) or not target.is_file():
             raise HTTPException(404, 'Not found.')
         return FileResponse(target)
+
+    # The console's own corpus: public captures, labelled by their publisher,
+    # served without an account so the sample loads for a visitor who has not
+    # signed in. Nothing here comes from a workspace.
+    @app.get('/api/index.json', include_in_schema=False)
+    def console_corpus_index():
+        return FileResponse(STATIC / 'console' / 'corpus' / 'index.json', media_type='application/json')
+
+    @app.get('/api/capture/{capture_id}', include_in_schema=False)
+    def console_corpus_capture(capture_id: str):
+        if not CAPTURE_ID.fullmatch(capture_id):
+            raise HTTPException(404, 'Not found.')
+        target = STATIC / 'console' / 'corpus' / 'captures' / f'{capture_id}.json'
+        if not target.is_file():
+            raise HTTPException(404, 'Not found.')
+        return FileResponse(target, media_type='application/json')
 
     def primary_workspace(uid):
         rows = db.workspaces(uid)

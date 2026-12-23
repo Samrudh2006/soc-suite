@@ -474,3 +474,19 @@ def test_console_case_api_maps_states(system):
     assert page.status_code == 200 and b'BeaconHunter' in page.content
     assert client.get('/console/app.js').status_code == 200
     assert client.get('/console/../app.py').status_code == 404
+
+
+def test_console_corpus_is_public(system):
+    client, *_ = system
+    client.cookies.clear()
+    index = client.get('/api/index.json')
+    assert index.status_code == 200 and len(index.json()['captures']) == 18
+    one = client.get('/api/capture/elastic-dns-tunnel-iodine')
+    assert one.status_code == 200 and one.json()['packets_total'] == 438 and one.json()['family'] == 'iodine DNS tunnel'
+    assert client.get('/api/capture/..%2f..%2fapp.py').status_code == 404
+    assert client.get('/api/capture/nope').status_code == 404
+    sample = client.get('/console/captures/dns-tunnel-iodine.pcap')
+    assert sample.status_code == 200 and len(sample.content) == 77524
+    assert client.get('/console/../soc_case/app.py').status_code == 404
+    # The corpus is public, but the case store is not: same origin, different rule.
+    assert client.get('/api/cases').status_code == 401

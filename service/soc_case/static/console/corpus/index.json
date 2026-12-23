@@ -1,0 +1,296 @@
+{
+ "captures": [
+  {
+   "id": "mta-2026-01-22-remcos",
+   "file": "2026-01-22-SmartApeSG-ClickFix-pushes-Remcos-RAT.pcap",
+   "kind": "malware",
+   "family": "Remcos RAT",
+   "duration_s": 236.8,
+   "flows": 172,
+   "packets": 35152,
+   "flagged_beacons": 0,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 34.7,
+   "monitored_hosts": [
+    "10.1.22.101"
+   ]
+  },
+  {
+   "id": "mta-2026-01-29-njrat",
+   "file": "2026-01-29-njRAT-infection-with-MassLogger.pcap",
+   "kind": "malware",
+   "family": "njRAT / MassLogger",
+   "duration_s": 448.9,
+   "flows": 109,
+   "packets": 2621,
+   "flagged_beacons": 2,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 68.0,
+   "monitored_hosts": [
+    "10.1.29.101"
+   ]
+  },
+  {
+   "id": "mta-2026-02-02-ghostweaver",
+   "file": "2026-02-02-KongTuke-activity-for-MintsLoader-and-GhostWeaver-RAT.pcap",
+   "kind": "malware",
+   "family": "GhostWeaver RAT / MintsLoader",
+   "duration_s": 314.0,
+   "flows": 124,
+   "packets": 25841,
+   "flagged_beacons": 0,
+   "flagged_sessions": 2,
+   "flagged_dns": 0,
+   "top_score": 45.2,
+   "monitored_hosts": [
+    "10.2.2.37"
+   ]
+  },
+  {
+   "id": "mta-2026-03-12-remcos",
+   "file": "2026-03-12-SmartApeSG-ClickFix-activity-for-Remcos-RAT.pcap",
+   "kind": "malware",
+   "family": "Remcos RAT",
+   "duration_s": 232.9,
+   "flows": 44,
+   "packets": 70237,
+   "flagged_beacons": 1,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 58.6,
+   "monitored_hosts": [
+    "10.3.12.101"
+   ]
+  },
+  {
+   "id": "mta-2026-05-22-netsupport",
+   "file": "2026-05-22-SmartApeSG-activity.pcap",
+   "kind": "malware",
+   "family": "NetSupport RAT + unidentified RAT",
+   "duration_s": 1473.7,
+   "flows": 190,
+   "packets": 51200,
+   "flagged_beacons": 2,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 74.2,
+   "monitored_hosts": [
+    "10.5.22.101"
+   ]
+  },
+  {
+   "id": "mta-2026-05-27-netsupport",
+   "file": "2026-05-27-part-02-post-infection-traffic-for-unidentified-RAT-and-NetSupport-RAT.pcap",
+   "kind": "malware",
+   "family": "NetSupport RAT + unidentified RAT",
+   "duration_s": 4465.5,
+   "flows": 245,
+   "packets": 45281,
+   "flagged_beacons": 1,
+   "flagged_sessions": 2,
+   "flagged_dns": 0,
+   "top_score": 73.3,
+   "monitored_hosts": [
+    "10.5.27.101"
+   ]
+  },
+  {
+   "id": "mta-2026-08-06-remcos",
+   "file": "2026-08-06-example-of-Remcos-RAT-post-infection-traffic.pcap",
+   "kind": "malware",
+   "family": "Remcos RAT",
+   "duration_s": 1849.4,
+   "flows": 3,
+   "packets": 619,
+   "flagged_beacons": 1,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 85.1,
+   "monitored_hosts": [
+    "10.8.6.101"
+   ]
+  },
+  {
+   "id": "mta-2026-08-12-two-rats",
+   "file": "2026-08-12-SmartApeSG-and-traffic-from-two-different-RATs.pcap",
+   "kind": "malware",
+   "family": "unidentified RAT + follow-up RAT",
+   "duration_s": 607.8,
+   "flows": 70,
+   "packets": 41041,
+   "flagged_beacons": 0,
+   "flagged_sessions": 3,
+   "flagged_dns": 0,
+   "top_score": 19.0,
+   "monitored_hosts": [
+    "10.8.12.152"
+   ]
+  },
+  {
+   "id": "mta-2026-09-08-xworm",
+   "file": "2026-09-08-XWorm-post-infection-traffic.pcap",
+   "kind": "malware",
+   "family": "XWorm",
+   "duration_s": 291.7,
+   "flows": 1,
+   "packets": 146,
+   "flagged_beacons": 1,
+   "flagged_sessions": 0,
+   "flagged_dns": 0,
+   "top_score": 68.0,
+   "monitored_hosts": [
+    "10.9.8.128"
+   ]
+  },
+  {
+   "id": "mta-2026-09-15-meshagent",
+   "file": "2026-09-15-SmartApeSG-ClickFix-to-unidentified-RAT-to-MeshAgent.pcap",
+   "kind": "malware",
+   "family": "unidentified RAT + MeshAgent",
+   "duration_s": 503.3,
+   "flows": 13,
+   "packets": 22998,
+   "flagged_beacons": 0,
+   "flagged_sessions": 2,
+   "flagged_dns": 0,
+   "top_score": 0,
+   "monitored_hosts": [
+    "10.9.15.207"
+   ]
+  },
+  {
+   "id": "mta-2026-09-30-cncmachinerms",
+   "file": "2026-09-30-SmartApeSG-ClickFix-pushes-CNCmachineRMS-RAT.pcap",
+   "kind": "malware",
+   "family": "CNCmachineRMS RAT",
+   "duration_s": 1329.2,
+   "flows": 13,
+   "packets": 32140,
+   "flagged_beacons": 0,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 0,
+   "monitored_hosts": [
+    "10.9.30.101"
+   ]
+  },
+  {
+   "id": "mta-2026-11-12-cncmachinerms",
+   "file": "2026-11-12-SmartApeSG-ClickFix-pushes-CNCmachineRMS-RAT.pcap",
+   "kind": "malware",
+   "family": "CNCmachineRMS RAT",
+   "duration_s": 3002.4,
+   "flows": 165,
+   "packets": 116982,
+   "flagged_beacons": 0,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 51.5,
+   "monitored_hosts": [
+    "10.11.12.57"
+   ]
+  },
+  {
+   "id": "mta-2026-11-16-netsupport",
+   "file": "2026-11-16-Unidentified-ClickFix-pushes-NetSupport-RAT.pcap",
+   "kind": "malware",
+   "family": "NetSupport RAT",
+   "duration_s": 19131.7,
+   "flows": 272,
+   "packets": 30269,
+   "flagged_beacons": 2,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 91.6,
+   "monitored_hosts": [
+    "10.11.16.128"
+   ]
+  },
+  {
+   "id": "mta-2026-12-01-downthedrain",
+   "file": "2026-12-01-DowntheDRAIN-infostealer-from-Macfinger-ClickFix-campaign.pcap",
+   "kind": "malware",
+   "family": "DowntheDRAIN infostealer",
+   "duration_s": 741.1,
+   "flows": 120,
+   "packets": 39565,
+   "flagged_beacons": 0,
+   "flagged_sessions": 1,
+   "flagged_dns": 0,
+   "top_score": 54.4,
+   "monitored_hosts": [
+    "10.12.1.234"
+   ]
+  },
+  {
+   "id": "mta-2026-08-06-initial-download",
+   "file": "2026-08-06-example-of-initial-file-download.pcap",
+   "kind": "benign",
+   "family": "file download (no C2)",
+   "duration_s": 2.3,
+   "flows": 6,
+   "packets": 1022,
+   "flagged_beacons": 0,
+   "flagged_sessions": 0,
+   "flagged_dns": 0,
+   "top_score": 0,
+   "monitored_hosts": [
+    "10.8.6.101"
+   ]
+  },
+  {
+   "id": "mta-2026-11-25-web-server",
+   "file": "2026-11-25-seven-days-of-scans-and-probes-and-traffic-hitting-my-web-server.pcap",
+   "kind": "benign",
+   "family": "web server scans and probes",
+   "duration_s": 604798.8,
+   "flows": 266294,
+   "packets": 659276,
+   "flagged_beacons": 0,
+   "flagged_sessions": 0,
+   "flagged_dns": 0,
+   "top_score": 19.2,
+   "monitored_hosts": [
+    "141.98.83.48",
+    "203.161.44.208",
+    "212.103.118.144"
+   ]
+  },
+  {
+   "id": "mta-2026-12-04-web-server",
+   "file": "2026-12-04-seven-days-of-scans-and-probes-and-traffic-hitting-my-web-server.pcap",
+   "kind": "benign",
+   "family": "web server scans and probes",
+   "duration_s": 613993.6,
+   "flows": 223183,
+   "packets": 628761,
+   "flagged_beacons": 0,
+   "flagged_sessions": 0,
+   "flagged_dns": 0,
+   "top_score": 0,
+   "monitored_hosts": [
+    "195.3.223.177",
+    "203.161.44.208",
+    "212.103.118.144"
+   ]
+  },
+  {
+   "id": "elastic-dns-tunnel-iodine",
+   "file": "dns-tunnel-iodine.pcap",
+   "kind": "dnstunnel",
+   "family": "iodine DNS tunnel",
+   "duration_s": 24.5,
+   "flows": 1,
+   "packets": 438,
+   "flagged_beacons": 0,
+   "flagged_sessions": 0,
+   "flagged_dns": 1,
+   "top_score": 0,
+   "monitored_hosts": [
+    "10.0.2.30"
+   ]
+  }
+ ]
+}
