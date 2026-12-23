@@ -8,11 +8,17 @@ the page a recruiter opens on GitHub cannot drift apart.
     python3 scripts/sync_figures.py --write           # regenerate the JSON-LD
     python3 scripts/sync_figures.py --check           # fail on any disagreement
     python3 scripts/sync_figures.py --check --verify-repos DIR
+    python3 scripts/sync_figures.py --check --verify-live
 
 `--verify-repos DIR` also checks each tool's own generated facts page at the
 pinned commit, from a checkout under DIR (DIR/loghawk, DIR/beaconhunter,
 DIR/PhishScope). That is the check CI runs; without it the other surfaces are
 only checked against figures.json.
+
+`--verify-live` fetches the pages as a reader gets them - the hub, the hub facts
+page and each tool's facts page on github.io - and fails when a published number
+disagrees with figures.json. Checking the source tree cannot see a deploy that
+never ran or a cached page still serving last week's figures; this can.
 """
 
 from __future__ import annotations
@@ -126,11 +132,64 @@ def check_repos(tools, repos_dir, problems):
                     f"{src['repo']} facts page at {src['commit']} does not show {value!r} ({tool})")
 
 
+LIVE_BASE = "https://samrudh2006.github.io"
+LIVE_HUB = ("/soc-suite/", "/soc-suite/facts.html")
+
+
+def live_url(repo: str, path: str) -> str:
+    """The URL a facts page is served from: docs/ is the Pages root, not a path."""
+    name = repo.split("/")[1]
+    if path.startswith("docs/"):
+        path = path[len("docs/"):]
+    return f"{LIVE_BASE}/{name}/{path}"
+
+
+def fetch(url: str, cache_buster: str) -> str:
+    import urllib.error
+    import urllib.request
+
+    request = urllib.request.Request(
+        url + ("&" if "?" in url else "?") + "v=" + cache_buster,
+        headers={"User-Agent": "soc-suite-figures-check"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return response.read().decode("utf-8", "replace")
+    except urllib.error.URLError as exc:
+        raise SystemExit(f"cannot fetch {url}: {exc}")
+
+
+def check_live(tools, problems):
+    import time
+
+    stamp = str(int(time.time()))
+    for tool, spec in tools.items():
+        name = NAMES[tool]
+        page = fetch(live_url(spec["source"]["repo"], spec["source"]["path"]), stamp)
+        for value in spec["probe"]:
+            if value not in page:
+                problems.append(
+                    f"the published {name} facts page does not show {value!r} ({tool})")
+    hub_facts = fetch(LIVE_BASE + LIVE_HUB[1], stamp)
+    for tool, spec in tools.items():
+        for phrase in spec["phrases"].get("facts.html", []):
+            if phrase not in hub_facts:
+                problems.append(
+                    f"the published hub facts page does not show {phrase!r} ({tool})")
+    hub_index = fetch(LIVE_BASE + LIVE_HUB[0], stamp)
+    for tool, spec in tools.items():
+        for prop in spec["jsonld"]:
+            if prop["value"] not in hub_index:
+                problems.append(
+                    f"the published hub page does not carry {NAMES[tool]} "
+                    f"{prop['name']!r} = {prop['value']!r}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--verify-repos")
+    parser.add_argument("--verify-live", action="store_true")
     args = parser.parse_args()
     if not (args.write or args.check):
         parser.error("pass --write or --check")
@@ -147,13 +206,16 @@ def main():
         check_local(tools, problems)
         if args.verify_repos:
             check_repos(tools, args.verify_repos, problems)
+        if args.verify_live:
+            check_live(tools, problems)
         if problems:
             print("figure drift:")
             for p in problems:
                 print("  -", p)
             return 1
         print("figures agree across index.html, facts.html, llms.txt, README.md"
-              + (" and the tool repositories" if args.verify_repos else ""))
+              + (" and the tool repositories" if args.verify_repos else "")
+              + (" and the published pages" if args.verify_live else ""))
     return 0
 
 
