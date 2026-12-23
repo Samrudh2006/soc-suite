@@ -196,6 +196,7 @@ The console's left rail lists 18 public captures and fetches each analysis. The 
 | `GET /api/eval.json` | the measured detection numbers the console's stats strip shows |
 | `GET /api/capture/{id}` | one pre-analysed capture, `[a-z0-9][a-z0-9.-]{0,80}` only |
 | `GET /console/captures/dns-tunnel-iodine.pcap` | the sample the "Load sample capture" button parses in the tab |
+| `GET /console/beaconhunter.zip` | the engine bundle the in-tab worker unpacks into Pyodide |
 
 The stats strip and the rail both come from these two JSON routes: the vendored `app.js` reads `eval.combined` before it draws the rail, so a 404 JSON error body there stops the rail from rendering. That is why `eval.json` ships with the corpus.
 

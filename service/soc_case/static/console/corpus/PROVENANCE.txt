@@ -22,3 +22,11 @@ same Elastic file.
 
 Served unauthenticated by GET /api/index.json and GET /api/capture/{id}; the
 sample .pcap is served by GET /console/captures/dns-tunnel-iodine.pcap.
+
+The in-tab engine
+=================
+console/beaconhunter.zip is the lane's own engine bundle, built by
+beaconhunter/scripts/build_static.py at b94096c (the same file the static build
+ships). The console's worker unpacks it into Pyodide, which it downloads from
+cdn.jsdelivr.net, so the engine path needs that CDN to be reachable from the
+visitor's browser; the page and the capture bytes still never leave the tab.
