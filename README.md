@@ -28,6 +28,8 @@ Measured: precision **0.9606**, recall **0.9438**, F1 **0.9521** on 5,116 held-o
 
 The three consoles each run one engine on one file, in the tab, with nothing uploaded. The workspace keeps the investigation.
 
+**Where its code lives:** on the [`soc-case-service`](https://github.com/Samrudh2006/soc-suite/tree/soc-case-service) branch, not on this one, because this branch publishes the hub you are reading. That branch holds the FastAPI service, the PostgreSQL schema and its row-level security policies, the append-only hash-chained audit log, the revision-checked case writes and the SSRF-guarded fetcher, with its own tests.
+
 - **One queue for all three.** Pick PhishScope, LogHawk or BeaconHunter, upload an `.eml`, a log file or a packet capture, and the same engine runs on the server.
 - **Every run becomes a case.** The report, the findings, a status (open, in review, closed), an assignee, and the history of who changed what.
 - **A query console over the saved cases.** `field:value`, quoted phrases, `AND`/`OR`/`NOT`, and `| stats count by rule`, `host` or `technique`, so "which rule fires most in this workspace" is one line.

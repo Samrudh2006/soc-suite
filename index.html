@@ -574,6 +574,13 @@
         anything. <b>Try it with a sample</b> opens a console with a real sample file already loaded:
         no install, no account, and the file never leaves the tab.
       </p>
+      <p class="tryline">
+        <b>The workspace</b> is the fourth piece, and it is a service, not a page: a FastAPI app over
+        PostgreSQL with row-level security per workspace, an append-only hash-chained audit log, and a
+        fetcher that refuses anything outside the allowlist. Its source is on the
+        <a href="https://github.com/Samrudh2006/soc-suite/tree/soc-case-service">soc-case-service branch</a>,
+        because this branch publishes the hub you are reading.
+      </p>
 
       <figure class="hero-figure">
         <picture>
