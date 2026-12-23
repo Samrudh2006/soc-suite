@@ -269,12 +269,14 @@ def create_app():
     @app.post('/api/sign-out-all')
     async def logout_all(request: Request, response: Response):
         token = request.cookies.get(COOKIE, '')
+        revoked = False
         if token:
             # Supabase Auth revokes every refresh token for this user.
-            await auth_request('POST', 'logout', params={'scope': 'global'},
-                               headers={'Authorization': f'Bearer {token}'})
+            result = await auth_request('POST', 'logout', params={'scope': 'global'},
+                                        headers={'Authorization': f'Bearer {token}'})
+            revoked = result.status_code < 400
         response.delete_cookie(COOKIE, httponly=True, secure=True, samesite='strict', path='/')
-        return {'signed_in': False, 'sessions_revoked': True}
+        return {'signed_in': False, 'sessions_revoked': revoked}
 
     @app.post('/api/sign-in')
     async def login(request: Request, response: Response):
