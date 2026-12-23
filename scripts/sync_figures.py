@@ -1,9 +1,9 @@
 """Keep the hub's figures in one place.
 
 `figures.json` is the only place a number is written down. The JSON-LD block in
-`index.html` is generated from it, and `facts.html` and `llms.txt` are checked
-against it, so the page a person reads and the structured data a machine reads
-cannot drift apart.
+`index.html` is generated from it, and `facts.html`, `llms.txt` and `README.md`
+are checked against it, so the page a person reads, the page a machine reads and
+the page a recruiter opens on GitHub cannot drift apart.
 
     python3 scripts/sync_figures.py --write           # regenerate the JSON-LD
     python3 scripts/sync_figures.py --check           # fail on any disagreement
@@ -30,6 +30,7 @@ FIGURES = os.path.join(ROOT, "figures.json")
 INDEX = os.path.join(ROOT, "index.html")
 FACTS = os.path.join(ROOT, "facts.html")
 LLMS = os.path.join(ROOT, "llms.txt")
+README = os.path.join(ROOT, "README.md")
 
 BLOCK = re.compile(r'(<script[^>]*application/ld\+json[^>]*>)(.*?)(</script>)', re.S)
 NAMES = {"loghawk": "LogHawk", "beaconhunter": "BeaconHunter", "phishscope": "PhishScope"}
@@ -82,6 +83,7 @@ def check_local(tools, problems):
     index = read(INDEX)
     facts = read(FACTS)
     llms = read(LLMS)
+    readme = read(README)
     props = jsonld_props(index)
     for tool, spec in tools.items():
         name = NAMES[tool]
@@ -97,8 +99,8 @@ def check_local(tools, problems):
                     if v1 != v2:
                         problems.append(
                             f"{name} JSON-LD {n1!r}: index says {v1!r}, figures.json says {v2!r}")
-        for path, text in (("facts.html", facts), ("llms.txt", llms)):
-            for phrase in spec["phrases"][path]:
+        for path, text in (("facts.html", facts), ("llms.txt", llms), ("README.md", readme)):
+            for phrase in spec["phrases"].get(path, []):
                 if phrase not in text:
                     problems.append(f"{path} does not contain {phrase!r} ({name})")
 
@@ -150,7 +152,7 @@ def main():
             for p in problems:
                 print("  -", p)
             return 1
-        print("figures agree across index.html, facts.html, llms.txt"
+        print("figures agree across index.html, facts.html, llms.txt, README.md"
               + (" and the tool repositories" if args.verify_repos else ""))
     return 0
 

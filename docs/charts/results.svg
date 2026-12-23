@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 372" width="940" height="372" role="img" aria-label="Measured results on tuned and unseen data, per tool" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<rect x="0.5" y="0.5" width="939" height="371" rx="16" fill="#0b0c0e" stroke="#22262c"/>
+<text x="40" y="46" font-size="17.5" fill="#e9ecf1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">The same tool, on its own corpus and on data from outside it</text>
+<text x="40" y="68" font-size="12" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">Each pair is the number a reader quotes first, and the number that keeps it honest.</text>
+<text x="40" y="86" font-size="12" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">Values, and the file each one is read from, are in figures.json.</text>
+<rect x="40" y="106" width="272" height="214" rx="12" fill="#111316" stroke="#22262c"/>
+<text x="56" y="132" font-size="15" fill="#f0a726" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">LogHawk</text>
+<text x="56" y="152" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">ATT&amp;CK technique coverage</text>
+<text x="56" y="172" font-size="10.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">rules written on these captures</text>
+<text x="296" y="172" font-size="11.5" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">12 of 12</text>
+<rect x="56" y="179" width="196" height="12" rx="3" fill="#181b20"/>
+<rect x="56" y="179" width="196.0" height="12" rx="3" fill="#f0a726" opacity="0.9"/>
+<text x="56" y="224" font-size="10.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">techniques with no rule written</text>
+<text x="296" y="224" font-size="11.5" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0 of 15</text>
+<rect x="56" y="231" width="196" height="12" rx="3" fill="#181b20"/>
+<rect x="56" y="231" width="2" height="12" rx="3" fill="#f0a726" opacity="0.9"/>
+<text x="56" y="292" font-size="10" fill="#98a1ad" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">eval/results.json suites[2], suites[3]</text>
+<rect x="334" y="106" width="272" height="214" rx="12" fill="#111316" stroke="#22262c"/>
+<text x="350" y="132" font-size="15" fill="#2dd4bf" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">BeaconHunter</text>
+<text x="350" y="152" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">labelled C2 endpoints found</text>
+<text x="350" y="172" font-size="10.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">corpus the cutoffs were tuned on</text>
+<text x="590" y="172" font-size="11.5" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">18 of 18</text>
+<rect x="350" y="179" width="196" height="12" rx="3" fill="#181b20"/>
+<rect x="350" y="179" width="196.0" height="12" rx="3" fill="#2dd4bf" opacity="0.9"/>
+<text x="350" y="224" font-size="10.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">three external captures</text>
+<text x="590" y="224" font-size="11.5" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">3 of 12</text>
+<rect x="350" y="231" width="196" height="12" rx="3" fill="#181b20"/>
+<rect x="350" y="231" width="49.0" height="12" rx="3" fill="#2dd4bf" opacity="0.9"/>
+<text x="350" y="292" font-size="10" fill="#98a1ad" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">results/eval.json, data/external.json</text>
+<rect x="628" y="106" width="272" height="214" rx="12" fill="#111316" stroke="#22262c"/>
+<text x="644" y="132" font-size="15" fill="#e9e2d2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">PhishScope</text>
+<text x="644" y="152" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">F1 on real mail</text>
+<text x="644" y="172" font-size="10.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">held-out test, same corpora</text>
+<text x="884" y="172" font-size="11.5" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.9521</text>
+<rect x="644" y="179" width="196" height="12" rx="3" fill="#181b20"/>
+<rect x="644" y="179" width="186.6" height="12" rx="3" fill="#e9e2d2" opacity="0.9"/>
+<text x="644" y="224" font-size="10.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">cross-corpus transfer</text>
+<text x="884" y="224" font-size="11.5" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.6128</text>
+<rect x="644" y="231" width="196" height="12" rx="3" fill="#181b20"/>
+<rect x="644" y="231" width="120.1" height="12" rx="3" fill="#e9e2d2" opacity="0.9"/>
+<text x="644" y="292" font-size="10" fill="#98a1ad" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">eval/results/metrics.json</text>
+<text x="644" y="307" font-size="10" fill="#98a1ad" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">eval/results/cross_corpus.json</text>
+<text x="40" y="348" font-size="11" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">Bars are scaled to the largest value in each pair. A bar at zero is a measured miss, not missing data.</text>
+</svg>

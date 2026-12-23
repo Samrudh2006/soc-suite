@@ -1,5 +1,5 @@
 {
-  "_comment": "Canonical figures for the hub surfaces. scripts/sync_figures.py --write regenerates the JSON-LD in index.html from this file; --check fails when index.html, facts.html or llms.txt disagree; --verify-repos checks each tool's own generated facts page at the pinned commit.",
+  "_comment": "Canonical figures for the hub surfaces. scripts/sync_figures.py --write regenerates the JSON-LD in index.html from this file; --check fails when index.html, facts.html, llms.txt or README.md disagree; --verify-repos checks each tool's own generated facts page at the pinned commit. The contrast block feeds scripts/build_readme_assets.py, which draws the README's results chart.",
   "tools": {
     "loghawk": {
       "source": {
@@ -55,6 +55,15 @@
           "2.0 alerts per 1,000 events",
           "31 alerts",
           "0 of 15"
+        ],
+        "README.md": [
+          "1.0000",
+          "0.2521",
+          "0.6602",
+          "2.0 alerts per 1,000 events",
+          "0 of 15",
+          "0.03 alerts per 1,000 events",
+          "48 rules"
         ]
       },
       "probe": [
@@ -117,6 +126,13 @@
           "0.857",
           "47.7",
           "3 of 12"
+        ],
+        "README.md": [
+          "18 of 18",
+          "0.857",
+          "14 of 14",
+          "47.7 MB/s",
+          "3 of 12"
         ]
       },
       "probe": [
@@ -175,6 +191,15 @@
           "0.9521",
           "1.22%",
           "0.6128"
+        ],
+        "README.md": [
+          "0.9606",
+          "0.9438",
+          "0.9521",
+          "1.22%",
+          "54.3%",
+          "0.6128",
+          "0.2456"
         ]
       },
       "probe": [
@@ -183,5 +208,61 @@
         "54.33"
       ]
     }
-  }
+  },
+  "contrast": [
+    {
+      "id": "loghawk",
+      "name": "LogHawk",
+      "measure": "ATT&CK technique coverage",
+      "bars": [
+        {
+          "label": "rules written on these captures",
+          "value": 100,
+          "display": "12 of 12"
+        },
+        {
+          "label": "techniques with no rule written",
+          "value": 0,
+          "display": "0 of 15"
+        }
+      ],
+      "source": "eval/results.json suites[2], suites[3]"
+    },
+    {
+      "id": "beaconhunter",
+      "name": "BeaconHunter",
+      "measure": "labelled C2 endpoints found",
+      "bars": [
+        {
+          "label": "corpus the cutoffs were tuned on",
+          "value": 100,
+          "display": "18 of 18"
+        },
+        {
+          "label": "three external captures",
+          "value": 25,
+          "display": "3 of 12"
+        }
+      ],
+      "source": "results/eval.json, data/external.json"
+    },
+    {
+      "id": "phishscope",
+      "name": "PhishScope",
+      "measure": "F1 on real mail",
+      "bars": [
+        {
+          "label": "held-out test, same corpora",
+          "value": 95.21,
+          "display": "0.9521"
+        },
+        {
+          "label": "cross-corpus transfer",
+          "value": 61.28,
+          "display": "0.6128"
+        }
+      ],
+      "source": "eval/results/metrics.json\neval/results/cross_corpus.json"
+    }
+  ]
 }

@@ -21,6 +21,8 @@ jobs:
           done
       - name: Figures agree with the tool repositories
         run: python3 scripts/sync_figures.py --check --verify-repos "$RUNNER_TEMP/repos"
+      - name: README charts match figures.json
+        run: python3 scripts/build_readme_assets.py --check
       - name: Tests
         run: |
           python3 -m pip install --quiet pytest

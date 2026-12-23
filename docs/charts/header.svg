@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 236" width="940" height="236" role="img" aria-label="SOC Analyst Suite: LogHawk, BeaconHunter and PhishScope" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<rect x="0.5" y="0.5" width="939" height="235" rx="16" fill="#0b0c0e" stroke="#22262c"/>
+<rect x="40" y="34" width="64" height="64" rx="15" fill="#111316" stroke="#22262c"/>
+<rect x="54" y="58" width="8" height="26" rx="4" fill="#f0a726"/>
+<rect x="68" y="50" width="8" height="34" rx="4" fill="#2dd4bf"/>
+<rect x="82" y="62" width="8" height="22" rx="4" fill="#e9e2d2"/>
+<text x="126" y="72" font-size="38" fill="#e9ecf1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">SOC Analyst Suite</text>
+<text x="128" y="95" font-size="13" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">three SOC tools, one live workspace, every number measured on public data</text>
+<line x1="40" y1="122" x2="900" y2="122" stroke="#22262c" stroke-width="1"/>
+<defs><clipPath id="typing"><rect x="44" y="148" width="799.5" height="30"><animate attributeName="width" values="0;8.8;17.5;26.2;35.0;43.8;52.5;61.2;70.0;78.8;87.5;96.2;105.0;113.8;122.5;131.2;140.0;148.8;157.5;166.2;175.0;183.8;192.5;201.2;210.0;218.8;227.5;236.2;245.0;253.8;262.5;271.2;280.0;288.8;297.5;306.2;315.0;323.8;332.5;341.2;350.0;358.8;367.5;376.2;385.0;393.8;402.5;411.2;420.0;428.8;437.5;446.2;455.0;463.8;472.5;481.2;490.0;498.8;507.5;516.2;525.0;533.8;542.5;551.2;560.0;568.8;577.5;586.2;595.0;603.8;612.5;621.2;630.0;638.8;647.5;656.2;665.0;673.8;682.5;691.2;700.0;708.8;717.5;726.2;735.0;743.8;752.5;761.2;770.0;778.8;787.5;799.5" keyTimes="0;0.0110;0.0220;0.0330;0.0440;0.0549;0.0659;0.0769;0.0879;0.0989;0.1099;0.1209;0.1319;0.1429;0.1538;0.1648;0.1758;0.1868;0.1978;0.2088;0.2198;0.2308;0.2418;0.2527;0.2637;0.2747;0.2857;0.2967;0.3077;0.3187;0.3297;0.3407;0.3516;0.3626;0.3736;0.3846;0.3956;0.4066;0.4176;0.4286;0.4396;0.4505;0.4615;0.4725;0.4835;0.4945;0.5055;0.5165;0.5275;0.5385;0.5495;0.5604;0.5714;0.5824;0.5934;0.6044;0.6154;0.6264;0.6374;0.6484;0.6593;0.6703;0.6813;0.6923;0.7033;0.7143;0.7253;0.7363;0.7473;0.7582;0.7692;0.7802;0.7912;0.8022;0.8132;0.8242;0.8352;0.8462;0.8571;0.8681;0.8791;0.8901;0.9011;0.9121;0.9231;0.9341;0.9451;0.9560;0.9670;0.9780;0.9890;1" calcMode="discrete" dur="7.00s" begin="1.20s" repeatCount="indefinite"/></rect></clipPath></defs>
+<text x="44" y="168" font-size="14.5" fill="#f0a726" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">$</text>
+<g clip-path="url(#typing)"><text x="62" y="168" font-size="14.5" fill="#d7dde6" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace">loghawk triage auth.log  ·  beaconhunter analyze capture.pcap  ·  phishscope scan mail.eml</text></g>
+<rect x="852.5" y="156" width="8" height="15" rx="1" fill="#f0a726" opacity="0.85"/>
+<line x1="40" y1="190" x2="900" y2="190" stroke="#22262c" stroke-width="1"/>
+<rect x="44" y="203" width="7" height="7" rx="2" fill="#f0a726"/>
+<text x="58" y="211" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">LogHawk · log triage</text>
+<rect x="226" y="203" width="7" height="7" rx="2" fill="#2dd4bf"/>
+<text x="240" y="211" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">BeaconHunter · network</text>
+<rect x="428" y="203" width="7" height="7" rx="2" fill="#e9e2d2"/>
+<text x="442" y="211" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">PhishScope · mail</text>
+<text x="900" y="211" font-size="11.5" fill="#98a1ad" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" text-anchor="end">MIT · Python 3.9+ · no third-party runtime dependencies</text>
+</svg>
