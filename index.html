@@ -6,7 +6,9 @@
 <title>SOC Analyst Suite — LogHawk, BeaconHunter, PhishScope</title>
 <meta name="description" content="One SOC analyst suite: LogHawk for log triage, BeaconHunter for C2 detection in packet captures, PhishScope for phishing triage. Every figure is measured by the tool's own evaluation on public data.">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Crect x='7' y='9' width='18' height='3' rx='1.5' fill='%23f0a726'/%3E%3Crect x='7' y='14.5' width='18' height='3' rx='1.5' fill='%232dd4bf'/%3E%3Crect x='7' y='20' width='18' height='3' rx='1.5' fill='%23e9ecf1'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="./suite-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./suite-favicon-32.png">
+<link rel="apple-touch-icon" href="./suite-favicon-180.png">
 <style>
   :root{
     --bg:#0b0c0e;
@@ -123,6 +125,25 @@
   }
   .facts div + div{border-left:1px solid var(--line);padding-left:20px}
   .facts em{font-style:normal;color:var(--text)}
+
+  /* ---------- the console, in the hero ---------- */
+  .hero-figure{
+    margin:34px 0 0;
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    background:var(--panel);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  .hero-figure picture{display:block}
+  .hero-figure img{display:block;width:100%;height:auto}
+  .hero-cap{
+    display:flex;gap:10px;align-items:baseline;
+    padding:12px 16px;border-top:1px solid var(--line);
+    font-size:12.5px;line-height:1.55;color:var(--muted);
+  }
+  .hero-cap b{color:var(--text);font-weight:600}
+  .hero-cap .dot{width:6px;height:6px;border-radius:50%;background:#63c184;flex:none;align-self:center}
 
   /* ---------- cards ---------- */
   .suite{padding:8px 0 0}
@@ -269,6 +290,8 @@
     .facts div + div{border-left:0;border-top:1px solid var(--line);padding-left:0}
     .foot-grid{grid-template-columns:1fr;gap:26px}
     .hero{padding:48px 0 34px}
+    .hero-figure{margin-top:26px}
+    .hero-cap{font-size:11.5px;padding:10px 12px}
   }
   @media (max-width:620px){
     .wrap{padding:0 18px}
@@ -506,11 +529,13 @@
 <header class="site-head">
   <div class="wrap">
     <a class="brand" href="./">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#15181c" stroke="#2f353d"/>
-        <rect x="7" y="9" width="18" height="3" rx="1.5" fill="#f0a726"/>
-        <rect x="7" y="14.5" width="18" height="3" rx="1.5" fill="#2dd4bf"/>
-        <rect x="7" y="20" width="18" height="3" rx="1.5" fill="#e9ecf1"/>
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><clipPath id="hub-shield"><path d="M32 5 L57 14 V32 C57 47 45 57 32 61 C19 57 7 47 7 32 V14 Z"/></clipPath></defs>
+        <g clip-path="url(#hub-shield)">
+          <rect x="7" y="0" width="16.7" height="64" fill="#f0a726"/>
+          <rect x="23.7" y="0" width="16.7" height="64" fill="#2dd4bf"/>
+          <rect x="40.4" y="0" width="17" height="64" fill="#8fa0b5"/>
+        </g>
       </svg>
       <span class="brand-name">SOC analyst suite <span>/ Samrudh Dwivedula</span></span>
     </a>
@@ -540,6 +565,15 @@
         <div><em>Python</em>, standard library only</div>
         <div>Every figure from <em>the tool's own eval</em></div>
       </div>
+
+      <figure class="hero-figure">
+        <picture>
+          <source media="(max-width:700px)" srcset="./hero-loghawk-phone.png">
+          <img src="./hero-loghawk-wide.png" width="1600" height="479"
+               alt="LogHawk console after a sample run: 300 events parsed, 4 alerts, 2 incidents, and a triage queue listing each incident with its ATT&amp;CK technique and risk score.">
+        </picture>
+        <figcaption class="hero-cap"><span class="dot"></span><span><b>This is the console, not a mock-up.</b> A 300-line auth log just went through it: 300 events parsed, 4 alerts, 2 incidents, each with its ATT&amp;CK technique and risk score.</span></figcaption>
+      </figure>
     </div>
   </section>
 

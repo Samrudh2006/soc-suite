@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 168" width="440" height="168" role="img" aria-label="SOC Analyst Suite: LogHawk, BeaconHunter and PhishScope" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <rect x="0.5" y="0.5" width="439" height="167" rx="16" fill="#0b0c0e" stroke="#22262c"/>
-<g transform="translate(26,26) scale(0.7188)"><rect x="7" y="26" width="12" height="31" rx="6" fill="#f0a726"/><rect x="26" y="13" width="12" height="44" rx="6" fill="#2dd4bf"/><rect x="45" y="32" width="12" height="25" rx="6" fill="#93a4b8"/></g>
+<g transform="translate(26,26) scale(0.7188)"><defs><clipPath id="m2626"><path d="M32 5 L57 14 V32 C57 47 45 57 32 61 C19 57 7 47 7 32 V14 Z"/></clipPath></defs><g clip-path="url(#m2626)"><rect x="7" y="0" width="16.7" height="64" fill="#f0a726"/><rect x="23.7" y="0" width="16.7" height="64" fill="#2dd4bf"/><rect x="40.4" y="0" width="17" height="64" fill="#8fa0b5"/></g></g>
 <text x="88" y="56" font-size="28" fill="#e9ecf1" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">SOC Analyst Suite</text>
 <text x="89" y="80" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">three SOC tools, one workspace, measured</text>
 <line x1="26" y1="104" x2="414" y2="104" stroke="#22262c" stroke-width="1"/>

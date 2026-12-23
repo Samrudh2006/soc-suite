@@ -89,16 +89,6 @@ def svg(width, height, label, body):
             f'font-family="{FONT}">\n' + "\n".join(body) + "\n</svg>\n")
 
 
-def bars_mark(x, y, size):
-    """The mark the suite already uses: three tools, one baseline."""
-    s = size / 64.0
-    return (f'<g transform="translate({x},{y}) scale({s:.4f})">'
-            f'<rect x="7" y="26" width="12" height="31" rx="6" fill="{LH}"/>'
-            f'<rect x="26" y="13" width="12" height="44" rx="6" fill="{BH}"/>'
-            f'<rect x="45" y="32" width="12" height="25" rx="6" fill="#93a4b8"/>'
-            f'</g>')
-
-
 def shield_mark(x, y, size):
     """The suite mark: one shield, three tools, in the tools' own colours."""
     s = size / 64.0
@@ -116,7 +106,7 @@ def header():
     h = 168
     body = [
         rect(0.5, 0.5, W - 1, h - 1, BG, LINE, 16),
-        bars_mark(26, 26, 46),
+        shield_mark(26, 26, 46),
         text(88, 56, "SOC Analyst Suite", 28, TEXT, "700"),
         text(89, 80, "three SOC tools, one workspace, measured", 16, MUTED),
         line(26, 104, W - 26, 104),
