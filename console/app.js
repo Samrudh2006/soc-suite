@@ -80,7 +80,9 @@
     } else if (tool === "beaconhunter") {
       const flagged = ["beacons", "sessions", "dns_tunnels"].flatMap((key) =>
         (payload[key] || []).filter((row) => Number(row.score) >= 45).map((row) => [key, row]));
-      headline = `${payload.packets ?? "?"} packets · ${flagged.length} finding(s) above the ranking floor`;
+      const packets = payload.packets_total ?? payload.packets ?? payload.packets_parsed;
+      const flows = payload.flows;
+      headline = `${packets ?? "?"} packets · ${flows ?? "?"} flows · ${flagged.length} finding(s) above the ranking floor`;
       body = flagged.length
         ? table(["Kind", "Score", "Client", "Server", "Port", "Why"], flagged.slice(0, 12).map(([kind, row]) => [
             escape(kind), escape(Number(row.score).toFixed(1)), `<span class="mono">${escape(row.client)}</span>`,
