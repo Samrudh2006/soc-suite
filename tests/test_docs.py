@@ -28,6 +28,17 @@ class DocsPageTests(unittest.TestCase):
                              env=dict(os.environ, SOCSUITE_REPOS=REPOS))
         self.assertEqual(run.returncode, 0, run.stderr)
 
+    def test_the_page_carries_the_hub_install_line(self):
+        # The hub's own README is read from this repository. Reading it from a
+        # sibling directory called "hub" worked locally and dropped the row in CI,
+        # where the clones live somewhere else - the page was then stale there and
+        # this check failed on a page that was right. This is that regression.
+        if not HAVE_ALL:
+            self.skipTest("the three repositories are not cloned here")
+        page, record = build_docs.build()
+        self.assertIn("pip install socsuite", page)
+        self.assertIn("hub", record)
+
     def test_it_refuses_to_build_without_its_sources(self):
         # A missing clone must be exit 2, not a page with the sections quietly
         # dropped: an empty section reads as "this tool documents nothing".

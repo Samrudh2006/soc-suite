@@ -1,5 +1,10 @@
 {
  "generated_by": "scripts/build_docs.py",
+ "hub": {
+  "bytes": 2238,
+  "path": "README-socsuite.md",
+  "sha256": "e74ccf6e71d5d70646c912c479d02d9a119797a7b435cf77dc20b90487458269"
+ },
  "tools": {
   "PhishScope": {
    "commit": "74687dc",

@@ -392,7 +392,17 @@ def build() -> tuple[str, dict]:
         else:
             body = '<span class="no">no install command found in the README</span>'
         install.append(f"<tr><td>{label}</td><td>{body}</td></tr>")
-    socsuite = install_lines(read_pinned("hub", "HEAD", "README-socsuite.md") or "")
+    # The hub's own file is read from this repository, not from a sibling clone:
+    # in CI the hub is the checkout and there is no directory called "hub" under
+    # SOCSUITE_REPOS, so reading it there silently dropped the socsuite row and
+    # made the page differ from the committed one.
+    own = os.path.join(ROOT, "README-socsuite.md")
+    own_text = open(own, encoding="utf-8").read() if os.path.exists(own) else None
+    if own_text is None:
+        raise FileNotFoundError("cannot read %s: the page carries its install line." % own)
+    record["hub"] = {"path": "README-socsuite.md", "sha256": sha(own_text),
+                     "bytes": len(own_text.encode("utf-8"))}
+    socsuite = install_lines(own_text)
     if socsuite:
         install.append("<tr><td>All three</td><td>"
                        + "<br>".join(f"<code>{html.escape(line)}</code>" for line in socsuite)
