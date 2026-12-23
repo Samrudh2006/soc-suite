@@ -1,4 +1,4 @@
-<img src="docs/charts/header.svg" alt="SOC Analyst Suite: LogHawk, BeaconHunter and PhishScope" width="940">
+<p align="center"><img src="docs/charts/header.svg" alt="SOC Analyst Suite: LogHawk, BeaconHunter and PhishScope" width="440"></p>
 
 **Three SOC analyst tools that run on your own file, one workspace that keeps the cases, and an evaluation published for every number.**
 
@@ -22,7 +22,7 @@ Measured: **18 of 18** labelled C2 endpoints, precision **0.857**, recall **1.00
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict.
 Measured: precision **0.9606**, recall **0.9438**, F1 **0.9521** on 5,116 held-out messages, and **1.22%** of legitimate mail flagged.
 
-<img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="940">
+<p align="center"><img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="440"></p>
 
 ## The workspace
 
@@ -148,7 +148,7 @@ The same work is written up for a general reader: [LogHawk](https://dev.to/dwive
 
 ## Architecture
 
-<img src="docs/charts/architecture.svg" alt="Inputs, engines and the three ways to run them" width="940">
+<p align="center"><img src="docs/charts/architecture.svg" alt="Your file, the engine, where it runs, and the published numbers" width="440"></p>
 
 1. **One engine per tool, Python standard library only.** LogHawk parses six log formats and scores 48 JSON rules. BeaconHunter reads pcap and pcapng itself and scores flows. PhishScope parses `.eml`, recomputes the body hash, and scores 45 features.
 2. **The same code runs three ways.** From a command line, in the browser tab through Pyodide and a JS port, and on the workspace server. The console's copy of the engine is checked byte for byte in PhishScope's CI and rebuilt as one bundle in LogHawk's.
