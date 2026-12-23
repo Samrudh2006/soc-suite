@@ -469,7 +469,8 @@ def test_console_case_api_maps_states(system):
         actions = [r[0].decode() if isinstance(r[0], bytes) else r[0] for r in conn.execute(
             "select action from soc.audit_chain where workspace_id=%s and action like 'case.%%' order by seq", (wid,)).fetchall()]
     assert 'case.escalated' in actions and 'case.benign' in actions
-    page = client.get('/console')
+    assert client.get('/console', follow_redirects=False).status_code == 308
+    page = client.get('/console/')
     assert page.status_code == 200 and b'BeaconHunter' in page.content
     assert client.get('/console/app.js').status_code == 200
     assert client.get('/console/../app.py').status_code == 404

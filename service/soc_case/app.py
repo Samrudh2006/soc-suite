@@ -16,7 +16,7 @@ from uuid import UUID
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, ValidationError
 from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
@@ -261,6 +261,10 @@ def create_app():
         return FileResponse(STATIC / 'app.css', media_type='text/css')
 
     @app.get('/console', include_in_schema=False)
+    def console_redirect():
+        # The console's own links are relative, so the trailing slash matters.
+        return RedirectResponse('/console/', status_code=308)
+
     @app.get('/console/', include_in_schema=False)
     def console_index():
         return FileResponse(STATIC / 'console' / 'index.html')
