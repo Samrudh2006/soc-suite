@@ -356,7 +356,7 @@
   "keyhawk": {
    "source": {
     "repo": "Samrudh2006/keyhawk",
-    "commit": "d4c5649",
+    "commit": "7c3e915",
     "path": "bench/results/public.json"
    },
    "jsonld": [
@@ -365,12 +365,20 @@
      "value": "17 on 11,428 files across six repositories at recorded HEADs"
     },
     {
-     "name": "Known real among them",
-     "value": "8, the committed keys and certs the corpus is known for"
+     "name": "Real credentials among them",
+     "value": "10, each judged by opening the file"
     },
     {
-     "name": "Unlabelled",
-     "value": "9, named by path and line"
+     "name": "Findings that are not secrets",
+     "value": "6: a public certificate, three documentation examples, a doctest and a docstring"
+    },
+    {
+     "name": "False positives",
+     "value": "1: django/db/models/base.py:1601, errors.setdefault(key, [])"
+    },
+    {
+     "name": "Precision on this corpus",
+     "value": "10 of 17, with all seven non-hits named"
     }
    ],
    "phrases": {}
