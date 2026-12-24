@@ -45,7 +45,7 @@ table is proved against the real PyPI packages in CI, not against fakes.
 ## ATT&CK coverage across the three tools
 
 [`coverage.html`](https://samrudh2006.github.io/soc-suite/coverage.html) reads the three
-repositories' own generated matrices and draws them together: 37 techniques covered by
+repositories' own generated matrices and draws them together: 40 techniques covered by
 LogHawk with 12 deliberately held out, 3 covered and 4 partial by BeaconHunter with 7
 gaps, 2 covered and 2 partial by PhishScope with 6 gaps. Every "not covered" cell is a
 technique that tool says it does not handle, and each matrix says what it would take.

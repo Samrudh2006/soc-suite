@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "59c4886",
+        "commit": "ddbde84",
         "path": "facts.html"
       },
       "jsonld": [
