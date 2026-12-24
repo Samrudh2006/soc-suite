@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "0c87bdd",
+        "commit": "a120af6",
         "path": "facts.html"
       },
       "jsonld": [
@@ -80,7 +80,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "b94096c",
+        "commit": "90beaa3",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -102,7 +102,7 @@
         },
         {
           "name": "Combined precision",
-          "value": "0.857"
+          "value": "0.947"
         },
         {
           "name": "Combined recall",
@@ -125,7 +125,7 @@
         "facts.html": [
           "18 of 18",
           "14 of 14",
-          "0.857",
+          "0.947",
           "47.7 MB/s",
           "3 of 12",
           "7 of 16"
@@ -133,14 +133,14 @@
         "llms.txt": [
           "18 of 18",
           "14 of 14",
-          "0.857",
+          "0.947",
           "47.7",
           "3 of 12",
           "7 of 16"
         ],
         "README.md": [
           "18 of 18",
-          "0.857",
+          "0.947",
           "14 of 14",
           "47.7 MB/s",
           "3 of 12",
@@ -149,14 +149,14 @@
       },
       "probe": [
         "18 of 18",
-        "0.857",
+        "0.947",
         "491,025"
       ]
     },
     "phishscope": {
       "source": {
         "repo": "Samrudh2006/PhishScope",
-        "commit": "0548cce",
+        "commit": "b812bd3",
         "path": "docs/facts.html"
       },
       "jsonld": [
