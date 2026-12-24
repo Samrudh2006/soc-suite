@@ -41,22 +41,22 @@ Links:
 
 ## BeaconHunter
 
-C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 18 public captures, 1,803,589 packets and 491,025 flows: 18 of 18 labelled endpoints, precision 0.947, recall 1.000.
+C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 19 public captures, 1,803,589 packets and 491,025 flows: 18 of 19 labelled endpoints, precision 0.857, recall 0.947. The one miss is a labelled Google Cloud C2 that the tool's own telemetry discount scores under the cutoff.
 
 Measured results:
 
 - Corpus (18 public captures: 14 malware, 3 controls, 1 DNS tunnel; 1,803,589 packets, 491,025 flows): the corpus the cutoffs were tuned on.
-- Combined detectors at cutoffs beacon 55 / session 50 (18 labelled C2 endpoints across the 18 captures): 18 of 18 endpoints, 14 of 14 malware captures, precision 0.947, recall 1.000 (18 TP, 1 FP, 0 FN).
+- Combined detectors at cutoffs beacon 55 / session 50 (20 labelled C2 endpoints across the 19 captures): 18 of 19 endpoints, 14 of 15 malware captures, precision 0.857, recall 0.947 (18 TP, 3 FP, 1 FN).
 - Each detector alone (Same corpus): beacon: 9 TP, 1 FP, precision 0.900, recall 0.444; session: 16 TP, 2 FP, precision 0.889, recall 0.889.
 - Leave-one-capture-out (18 folds; the threshold is chosen on the other 17 captures and applied once): beacon 8 TP, 1 FP, 10 FN (0.889 / 0.444); session 16 TP, 2 FP, 2 FN (0.889 / 0.889); cutoff 55 and 50 chosen in all 18 folds.
 - RITA v5 scoring port on the same corpus (Same labelled endpoints, different units and filtering): 2 of 18 endpoints, 232 unmatched flags, precision 0.009, recall 0.111.
 - External captures, not in the corpus (3 Malware Traffic Analysis captures measured 2026-12-23, 12 published C2 names): 3 of 12 names found: a quarter. The nine misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
 - DNS tunnelling (The one labelled domain in the corpus, cutoff 50): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
 - Throughput (668.7 MB, 1,803,589 packets, one CPU, Python 3.10): 14.02 s total, 47.7 MB/s, median capture 0.317 s, peak memory 400.3 MB.
-- Per-host baselining (18 captures, each destination scored against its own host's history): 10 TP, 0 FP, precision 1.000, recall 0.389.
+- Per-host baselining (19 captures, each destination scored against its own host's history): 10 TP, 0 FP, precision 1.000, recall 0.389.
 - Streaming path against the batch path (16 captures the streaming engine can finish): the same endpoint set on 7 of 16; 26 extra streaming findings, mostly on two week-long scan captures; one attempt to close the gap was measured, reverted, and took parity from 7 to 6.
 - Flow-record scale (7 CTU-13 scenarios, 2,156,659 Argus records, 12.5 hours): 25 of 2,078 labelled botnet destinations flagged (1.2%), 0 host evictions with --monitored, 9,216 records/s, 84.0 MB peak.
-- Anomaly family, published as a negative (18 captures, per-host model alone at threshold 60): 3 TP, 4 FP, precision 0.429, recall 0.167; the union with the shipped pair drops precision from 0.947 to 0.720.
+- Anomaly family, published as a negative (19 captures, per-host model alone at threshold 60): 3 TP, 4 FP, precision 0.429, recall 0.167; the union with the shipped pair drops precision from 0.857 to 0.720.
 
 Limits:
 

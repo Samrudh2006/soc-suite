@@ -80,13 +80,13 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "3daa94c",
+        "commit": "df1d9bd",
         "path": "docs/facts.html"
       },
       "jsonld": [
         {
           "name": "Captures evaluated",
-          "value": "18"
+          "value": "19"
         },
         {
           "name": "Packets parsed",
@@ -98,19 +98,19 @@
         },
         {
           "name": "Labelled C2 endpoints found",
-          "value": "18 of 18"
+          "value": "18 of 19"
         },
         {
           "name": "Combined precision",
-          "value": "1.000 (telemetry discount fitted on the same 18 captures)"
+          "value": "0.857 (telemetry discount fitted on the same corpus)"
         },
         {
           "name": "Combined recall",
-          "value": "1.000"
+          "value": "0.947"
         },
         {
           "name": "Malware captures detected",
-          "value": "14 of 14"
+          "value": "14 of 15"
         },
         {
           "name": "Throughput megabytes per second",
@@ -123,33 +123,33 @@
       ],
       "phrases": {
         "facts.html": [
-          "18 of 18",
-          "14 of 14",
-          "1.000",
+          "18 of 19",
+          "14 of 15",
+          "0.947",
           "47.7 MB/s",
           "3 of 12",
           "7 of 16"
         ],
         "llms.txt": [
-          "18 of 18",
-          "14 of 14",
-          "1.000",
+          "18 of 19",
+          "14 of 15",
+          "0.947",
           "47.7",
           "3 of 12",
           "7 of 16"
         ],
         "README.md": [
-          "18 of 18",
-          "1.000",
-          "14 of 14",
+          "18 of 19",
+          "0.947",
+          "14 of 15",
           "47.7 MB/s",
           "3 of 12",
           "7 of 16"
         ]
       },
       "probe": [
-        "18 of 18",
-        "1.000",
+        "18 of 19",
+        "0.947",
         "491,025"
       ]
     },
@@ -248,7 +248,7 @@
         {
           "label": "corpus the cutoffs were tuned on",
           "value": 100,
-          "display": "18 of 18"
+          "display": "18 of 19"
         },
         {
           "label": "three external captures",

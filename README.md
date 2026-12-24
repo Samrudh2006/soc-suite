@@ -16,7 +16,7 @@ Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web reque
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
-Measured: **18 of 18** labelled C2 endpoints, precision **0.947**, recall **1.000** on 18 public captures, and **3 of 12** published C2 names on three external captures.
+Measured: **18 of 19** labelled C2 endpoints, precision **0.857**, recall **0.947** on 19 public captures, and **3 of 12** published C2 names on three external captures. The miss is a labelled Google Cloud C2 that the tool's own telemetry discount scores under the cutoff, published rather than hidden.
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
@@ -98,7 +98,7 @@ LogHawk's queue on a sample capture. Each incident carries the priority, the ATT
 
 ![BeaconHunter with a real DNS-tunnel capture loaded: 18/18 endpoints, 14/14 captures and 0.86 precision in the header, and the iodine tunnel scored 76.7 with its queries](beaconhunter.png)
 
-BeaconHunter replaying a published DNS-tunnel capture. The header counts the whole corpus, and the console rounds precision to two places, so 0.947 reads as 0.86 there.
+BeaconHunter replaying a published DNS-tunnel capture. The header counts the whole corpus, and the console rounds precision to two places, so 0.857 reads as 0.86 there.
 
 ![PhishScope analysing a real phishing message live in the tab: score 100, MALICIOUS, SPF, DKIM and DMARC all none, with the weighted evidence lines underneath](phishscope.png)
 
@@ -134,7 +134,7 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Labelled capture corpus | 18 public captures, 1,803,589 packets, 491,025 flows | **18 of 18** endpoints, **14 of 14** malware captures, precision **0.947**, recall **1.000** (18 TP, 1 FP, 0 FN) | `results/eval.json` → `combined` |
+| Labelled capture corpus | 19 public captures, 1,803,589 packets, 491,025 flows | **18 of 19** endpoints, **14 of 15** malware captures, precision **0.857**, recall **0.947** (18 TP, 3 FP, 1 FN) | `results/eval.json` → `combined` |
 | Leave-one-capture-out | 18 folds, the cutoff chosen on the other 17 | beacon 8 TP, 1 FP, 10 FN; session 16 TP, 2 FP, 2 FN; the same cutoffs chosen in all 18 folds | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **3 of 12** names found | `data/external.json` |
 | Throughput | 668.7 MB, 1,803,589 packets, one CPU | **47.7 MB/s**, 14.02 s total, median capture 0.317 s, peak memory 400.3 MB | `results/bench.json` |
