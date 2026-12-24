@@ -4,7 +4,7 @@
   "loghawk": {
    "source": {
     "repo": "Samrudh2006/loghawk",
-    "commit": "d358cc6",
+    "commit": "45ed03a",
     "path": "facts.html"
    },
    "jsonld": [
@@ -18,7 +18,7 @@
     },
     {
      "name": "Web recall",
-     "value": "0.2521"
+     "value": "0.2804"
     },
     {
      "name": "HDFS test blocks",
@@ -43,32 +43,27 @@
     {
      "name": "Streaming events per second",
      "value": "157597"
+    },
+    {
+     "name": "CSIC payload-bearing recall",
+     "value": "0.6202 of the 4,890 attacks that carry a payload"
     }
    ],
    "phrases": {
     "facts.html": [
-     "55 rules",
-     "64 alerts",
-     "1.6 per 1,000 events",
-     "34 alerts",
-     "0 of 12"
+     "0.2804",
+     "1.0000",
+     "1.6",
+     "0.03"
     ],
     "llms.txt": [
-     "55 rules",
-     "64 alerts",
-     "1.6 alerts per 1,000 events",
-     "34 alerts",
-     "0 of 12"
+     "0.2804",
+     "1.6"
     ],
     "README.md": [
-     "1.0000",
-     "0.2521",
-     "0.6602",
-     "1.6 alerts per 1,000 events",
-     "0 of 12",
-     "0.03 alerts per 1,000 events",
-     "55 JSON rules",
-     "157,597 events per second"
+     "0.2804",
+     "1.6",
+     "0.03"
     ]
    },
    "probe": [

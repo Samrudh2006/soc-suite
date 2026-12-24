@@ -7,11 +7,11 @@ Measured facts for all three: https://samrudh2006.github.io/soc-suite/facts.html
 
 ## LogHawk
 
-Log triage: 55 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets, on a file or on a live log with bounded state. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 39,327 ATT&CK events, 153,834 held-out events and 1,026,289 benign Windows events.
+Log triage: 57 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets, on a file or on a live log with bounded state. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 39,327 ATT&CK events, 153,834 held-out events and 1,026,289 benign Windows events.
 
 Measured results:
 
-- CSIC 2010 web requests (61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
+- CSIC 2010 web requests (61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.2804, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
 - HDFS 100k block baseline (7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous): precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
 - MITRE ATT&CK captures, internal (16 scenarios, 15 evaluable, 39,327 events; rules were written against these captures): 15 of 15 evaluable scenarios detected, 64 alerts, 1.6 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
 - Held-out ATT&CK techniques, external (12 techniques frozen with no rule written for them, 153,834 events, fetched from splunk/attack_data on 2026-12-23): 0 of 12 techniques detected; 32 alerts raised, 0.24 per 1,000 events.
@@ -26,7 +26,7 @@ Limits:
 - The ATT&CK rules were written while reading those captures, so 15 of 15 is not a blind test. The held-out suite is the counterweight: 0 of 12.
 - The streaming bound costs detections: when the live table is full the least recently seen host-and-rule group is evicted with its window.
 - Live collection is a follower, not a collector: it tails text files and reads stdin, does not speak syslog or OTLP, and does not read the EVTX binary while Windows writes it.
-- Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
+- Web recall is low by design: 0.2804 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
 - The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
 - The per-host baseline family is measured and not shipped: 0 alerts on 11,158 benign Windows events, fires on 2 of 13 attack captures, adds no coverage the match rules do not already have.
 - No threat-intel enrichment: rules fire on behaviour, not on a reputation feed.

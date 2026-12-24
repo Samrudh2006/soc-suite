@@ -16,7 +16,7 @@ def test_surfaces_match_figures_json():
     assert not problems, "figure drift:\n" + "\n".join(problems)
 
 
-def test_jsonld_block_parses_and_carries_all_three_tools():
+def test_jsonld_block_parses_and_carries_every_tool():
     import json
     import re
     html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
@@ -24,5 +24,7 @@ def test_jsonld_block_parses_and_carries_all_three_tools():
     assert block, "index.html has no JSON-LD block"
     data = json.loads(block.group(1))
     names = {node.get("name") for node in data.get("@graph")}
+    figures = json.load(open(os.path.join(ROOT, "figures.json"), encoding="utf-8"))["tools"]
     assert {"LogHawk", "BeaconHunter", "PhishScope"} <= names
-    assert len(jsonld_props(html)) == 3
+    # figures.json covers all twelve tools; the page carries one node each.
+    assert len(jsonld_props(html)) == len(figures)

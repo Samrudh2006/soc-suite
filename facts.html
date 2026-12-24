@@ -93,7 +93,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     {
      "@type": "PropertyValue",
      "name": "Web recall",
-     "value": "0.2521"
+     "value": "0.2804"
     },
     {
      "@type": "PropertyValue",
@@ -253,10 +253,10 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
 <p class="note">This page exists so a reader, or an assistant answering a question, can quote one number with its data set attached instead of a marketing claim. It does not rank the tools, and nothing here is a benchmark against commercial products.</p>
     <section id="loghawk">
       <h2>LogHawk</h2>
-      <p>Log triage: 55 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets, on a file or on a live log. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events, 153,834 events of held-out techniques and 1,026,289 benign Windows events.</p>
+      <p>Log triage: 57 rules over six log formats, ATT&amp;CK-mapped alerts, correlated incidents and tickets, on a file or on a live log. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&amp;CK events, 153,834 events of held-out techniques and 1,026,289 benign Windows events.</p>
       <table>
         <tbody>
-        <tr><th scope="row">Web precision / recall</th><td>1.0000 / 0.2521 on 61,065 CSIC requests</td></tr>
+        <tr><th scope="row">Web precision / recall</th><td>1.0000 / 0.2804 on 61,065 CSIC requests</td></tr>
         <tr><th scope="row">HDFS F1</th><td>0.6602 on 1,561 test blocks</td></tr>
         <tr><th scope="row">ATT&amp;CK coverage</th><td>15 of 15 evaluable scenarios, 64 alerts, 1.6 per 1,000 events</td></tr>
         <tr><th scope="row">Held-out techniques</th><td>0 of 12, with 32 alerts over 153,834 events</td></tr>
@@ -269,7 +269,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
         <li>Windows precision is not measured. The ATT&amp;CK captures contain attacks only, so 15 of 15 is technique coverage, not precision, and the benign run measures alert burden, not precision.</li>
         <li>The ATT&amp;CK rules were written while reading those captures, so 15 of 15 is not a blind test. The held-out suite is the counterweight: 0 of 12.</li>
         <li>The streaming bound has a detection cost: when the live table is full the least recently seen group is evicted with its window, so a slow attack on an evicted host restarts from nothing.</li>
-        <li>Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.</li>
+        <li>Web recall is low by design: 0.2804 at precision 1.0000 on a 2010 corpus that predates modern application traffic.</li>
         <li>The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.</li>
       </ul>
       <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/loghawk/facts.html">https://samrudh2006.github.io/loghawk/facts.html</a> &middot; <a href="https://samrudh2006.github.io/loghawk/llms.txt">llms.txt</a></p>

@@ -12,7 +12,7 @@ LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads re
 
 **LogHawk** · log triage · [console](https://samrudh2006.github.io/loghawk/) · [source](https://github.com/Samrudh2006/loghawk)<br>
 Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, maps findings to ATT&CK, correlates alerts into incidents and writes a ticket. It also follows a live log file: bounded per-host state, several sensors through one engine, and a stated memory ceiling. A rule leaves as Sigma or as a STIX bundle.
-Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, **15 of 15** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
+Measured: precision **1.0000** at recall **0.2804** on 61,065 labelled web requests, HDFS F1 **0.6602**, **15 of 15** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
@@ -58,7 +58,7 @@ named on the page rather than shown as an empty column.
 
 [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) is a guided tour of the one console with
 four screenshots taken in a real browser: an empty console, LogHawk on 300 lines of
-sshd (300 events, 4 alerts, 2 incidents, 55 rules in 0.3s), BeaconHunter on a DNS
+sshd (300 events, 4 alerts, 2 incidents, 57 rules in 0.3s), BeaconHunter on a DNS
 tunnel capture (438 packets, one finding at 76.7 on `pirate.sea`) and PhishScope on a
 bank phish (malicious 100.0 with eight signals). It also records the load cost the
 page states up front - about 11 MB on the first run, under a second after that.
@@ -118,7 +118,7 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision **1.0000**, recall **0.2521**, F1 0.4026, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
+| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision **1.0000**, recall **0.2804**, F1 0.4026, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 1,561 held-out blocks, 69 of them anomalous | precision 1.0000, recall 0.4928, F1 **0.6602** | `eval/results.json` → `suites[1]` |
 | MITRE ATT&CK captures | 16 scenarios, 15 evaluable, 39,327 events | coverage **15 of 15**, 64 alerts, **1.6 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
 | Held-out ATT&CK techniques | 12 techniques frozen with no rule written for any of them, 153,834 events | coverage **0 of 12**, 32 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
@@ -304,7 +304,7 @@ built, and no page here should imply otherwise.
 
 - **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the twelve techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
 - **It is not a SIEM.** LogHawk reads files and follows text logs. It does not speak syslog or OTLP, does not read the EVTX binary while Windows is writing it, and carries no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
-- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 55 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, and 11 of the 34 fired at least once. That is a trade-off rather than a clean pass.
+- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 57 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, and 11 of the 34 fired at least once. That is a trade-off rather than a clean pass.
 - **The streaming bound has a detection cost.** When LogHawk's live table is full the least recently seen host-and-rule group is evicted with its window, so a slow attack on an evicted host restarts from nothing. In the ten-million-event run that happened 9,995,904 times, which is what 200,000 hosts against 4,096 slots looks like.
 - **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 3 of 12 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
 - **BeaconHunter's live path is not its batch path, and it says so.** 7 of 16 captures produce the same endpoint set. What a stream cannot have is the future: the batch rarity term counts every flow in the capture, so a stream scores destinations higher and finds more, including on two week-long scan captures.
