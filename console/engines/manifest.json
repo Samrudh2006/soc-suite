@@ -1,6 +1,6 @@
 {
   "beaconhunter": {
-    "commit": "0c0c436",
+    "commit": "90beaa3",
     "files": [
       {
         "bytes": 999463,
@@ -11,7 +11,7 @@
     ]
   },
   "loghawk": {
-    "commit": "a78ce5a",
+    "commit": "a120af6",
     "files": [
       {
         "bytes": 268473,
@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "74687dc",
+    "commit": "afe2faa",
     "files": [
       {
         "bytes": 129,
@@ -91,9 +91,9 @@
         "source": "docs/engine/report.py"
       },
       {
-        "bytes": 9925,
+        "bytes": 11463,
         "path": "phishscope/scoring.py",
-        "sha256": "47fb31158d4ffeac91f7914dffa01715300bd2dcc8c4224cfa2e50a6b260aac2",
+        "sha256": "339a14854837522dfd374f36292241918a7513c8b83c294c65a4b2f6dc38c6d1",
         "source": "docs/engine/scoring.py"
       },
       {

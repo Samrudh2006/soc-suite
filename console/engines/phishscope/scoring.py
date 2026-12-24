@@ -99,6 +99,35 @@ ANCHOR_CODES = {
 }
 
 
+# Advance-fee fraud (419) is language and nothing else: no link, no spoofed
+# header, no attachment. The score already escalates a lot of it - 14.4% of a
+# 3,332-message corpus reaches the engine's own malicious line - and also
+# escalates 6.16% of ordinary 2008 list mail, so what is missing is not reach but
+# a name. Measured on 3,332 419 messages against 17,312 legitimate messages and
+# 251 modern list messages (docs/EXTERNAL.md, eval/results/fraud_separation.json):
+# two of the four markers is 45% of the fraud corpus at 0.35% of the legitimate
+# mail, precision 0.961 on the half the rule was not fitted on.
+FRAUD_MARKERS = {
+    "reward_language", "urgency_language", "generic_greeting", "subject_caps",
+}
+
+
+def _name_fraud(findings: list) -> list:
+    """Add a zero-point finding that says what the message is.
+
+    Zero points on purpose: the verdict is unchanged, because the score is not
+    what was wrong. An analyst reading a 41 needs to know it is advance-fee fraud
+    and not a security newsletter, and this is the finding that says so.
+    """
+    present = {finding.code for finding in findings}
+    markers = FRAUD_MARKERS & present
+    if len(markers) < 2:
+        return findings
+    note = ("advance-fee fraud pattern: %d of 4 language markers (%s) and no link "
+            "or header evidence required" % (len(markers), ", ".join(sorted(markers))))
+    return list(findings) + [Finding("advance_fee_fraud", note, 0.0, "content")]
+
+
 def finalize_score(codes: set[str], z: float, model: dict | None) -> int:
     score = score_from_logit(z)
     # Only bulk/marketing mail is capped: a newsletter can carry risk-looking
@@ -224,6 +253,7 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
                 continue
             contributions[code] = weight * points
             z += weight * points
+        findings = _name_fraud(findings)
         score = finalize_score({f.code for f in findings}, z, model)
         ceiling = evidence_ceiling(findings, model)
         if ceiling is not None:
@@ -236,6 +266,7 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
                      categories={k: round(v, 2) for k, v in contributions.items()},
                      findings=findings, model="fitted")
 
+    findings = _name_fraud(findings)
     categories: dict[str, float] = {}
     for finding in findings:
         categories[finding.category] = categories.get(finding.category, 0) + finding.points
