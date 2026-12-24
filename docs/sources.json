@@ -7,11 +7,11 @@
  },
  "tools": {
   "PhishScope": {
-   "commit": "8281cbe",
+   "commit": "839c073",
    "files": {
     "README.md": {
-     "bytes": 49076,
-     "sha256": "b78cad0bef97f9d18b60a6e53399f75d7f0a923e9763d1f3bf46f820fd5e601d"
+     "bytes": 51210,
+     "sha256": "65c6b82cb0c2049bc41f7678f2c14227878781c231f4d887bcc666932e69eb89"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 4239,
@@ -25,11 +25,11 @@
    "label": "PhishScope"
   },
   "beaconhunter": {
-   "commit": "d11af06",
+   "commit": "a0a0e1f",
    "files": {
     "README.md": {
-     "bytes": 72241,
-     "sha256": "01c4bbe144bf9542684b9adcfb86d7d2f22069cc72fd3ea833e93d9d0deee243"
+     "bytes": 74948,
+     "sha256": "911d461d952b7df429747ffe56c0cdfb915d8adbb0e5a443fd7ef4a45c2fb5eb"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 6218,
@@ -47,11 +47,11 @@
    "label": "BeaconHunter"
   },
   "loghawk": {
-   "commit": "143c6cb",
+   "commit": "be380c1",
    "files": {
     "README.md": {
-     "bytes": 34384,
-     "sha256": "6c45c5951e3dff7c6d322a0a406e7f60da92320aea73d0589452564332ccf2a6"
+     "bytes": 37457,
+     "sha256": "fd901a0cdaf628b3da1473ec78b522b1750418d681a071f0c9252166c375d6af"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 10449,

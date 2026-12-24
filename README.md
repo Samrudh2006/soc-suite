@@ -277,6 +277,29 @@ Each repository's own README carries the full command list: datasets, evaluation
 | `PhishScope` | 229 tests on Python 3.10, 3.11 and 3.12, and a check that the console's engine files are byte-identical to the package; nightly, the 300-message gate pack scored against a committed baseline |
 | `soc-suite` | figures agree across `index.html`, `facts.html`, `llms.txt` and `README.md` and with each tool's facts page at the pinned commit, the charts match `figures.json`, and the hub's own tests |
 
+## The twelve tool names, and where each one lives
+
+This suite is one of several projects. These twelve names come up when the set is
+described as a whole, and this is the honest map of which of them exists:
+
+| Name | Where it lives | State |
+| --- | --- | --- |
+| pcap analyzer | [sakshi](https://github.com/Samrudh2006/sakshi), with BeaconHunter for C2 scoring | built, measured on committed ground truth |
+| log correlator | [LogHawk](https://github.com/Samrudh2006/loghawk) | built, measured on four suites |
+| IOC enrichment | [ioctrace](https://github.com/Samrudh2006/ioctrace) | built, verdict replays offline from the saved case |
+| YARA runner | [overmatch](https://github.com/Samrudh2006/overmatch) | built, measured with a benign corpus |
+| subdomain takeover | [dangle](https://github.com/Samrudh2006/dangle) | built, measured on 388 hosts and a labelled positive set |
+| secret scanner | [keyhawk](https://github.com/Samrudh2006/keyhawk) | built, measured against CredData |
+| phishing kit analyzer | [chainfish](https://github.com/Samrudh2006/chainfish) | built, measured on 29 real kits and 41 real login pages |
+| evidence packer | [chainfish](https://github.com/Samrudh2006/chainfish) | built into chainfish as its hash-chained custody ledger, not a separate tool |
+| hash/AV lookup | - | not built, by decision: every keyless AV API was either rate-limited to uselessness or needed a key, and a keyed verdict is not reproducible |
+| TLS auditor | - | not built, by decision |
+| DNS rebinding | - | not built, by decision |
+| malware triage | - | not built, by decision |
+
+The last four are not debt and not a roadmap. They were candidates, they were not
+built, and no page here should imply otherwise.
+
 ## What the suite does not do
 
 - **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the twelve techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
