@@ -80,7 +80,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "a0a0e1f",
+        "commit": "3daa94c",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -102,7 +102,7 @@
         },
         {
           "name": "Combined precision",
-          "value": "0.947"
+          "value": "1.000"
         },
         {
           "name": "Combined recall",
@@ -125,7 +125,7 @@
         "facts.html": [
           "18 of 18",
           "14 of 14",
-          "0.947",
+          "1.000",
           "47.7 MB/s",
           "3 of 12",
           "7 of 16"
@@ -133,14 +133,14 @@
         "llms.txt": [
           "18 of 18",
           "14 of 14",
-          "0.947",
+          "1.000",
           "47.7",
           "3 of 12",
           "7 of 16"
         ],
         "README.md": [
           "18 of 18",
-          "0.947",
+          "1.000",
           "14 of 14",
           "47.7 MB/s",
           "3 of 12",
@@ -149,7 +149,7 @@
       },
       "probe": [
         "18 of 18",
-        "0.947",
+        "1.000",
         "491,025"
       ]
     },
