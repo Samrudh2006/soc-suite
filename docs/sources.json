@@ -7,7 +7,7 @@
  },
  "tools": {
   "PhishScope": {
-   "commit": "9df1526",
+   "commit": "839c073",
    "files": {
     "README.md": {
      "bytes": 51210,
@@ -47,7 +47,7 @@
    "label": "BeaconHunter"
   },
   "loghawk": {
-   "commit": "b15042a",
+   "commit": "d358cc6",
    "files": {
     "README.md": {
      "bytes": 37957,

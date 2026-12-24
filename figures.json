@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "b15042a",
+        "commit": "d358cc6",
         "path": "facts.html"
       },
       "jsonld": [
@@ -80,7 +80,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "1cf2300",
+        "commit": "587d7e3",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -102,7 +102,7 @@
         },
         {
           "name": "Combined precision",
-          "value": "0.900 (telemetry discount fitted on the same corpus)"
+          "value": "0.310 (40 false positives on benign traffic, telemetry discount fitted on the same corpus)"
         },
         {
           "name": "Combined recall",
