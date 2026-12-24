@@ -39,7 +39,20 @@ LLMS = os.path.join(ROOT, "llms.txt")
 README = os.path.join(ROOT, "README.md")
 
 BLOCK = re.compile(r'(<script[^>]*application/ld\+json[^>]*>)(.*?)(</script>)', re.S)
-NAMES = {"loghawk": "LogHawk", "beaconhunter": "BeaconHunter", "phishscope": "PhishScope"}
+NAMES = {
+    "loghawk": "LogHawk",
+    "beaconhunter": "BeaconHunter",
+    "phishscope": "PhishScope",
+    "sakshi": "Sakshi",
+    "ioctrace": "IOCTrace",
+    "anveshana": "Anveshana",
+    "chainfish": "Chainfish",
+    "overmatch": "Overmatch",
+    "keyhawk": "Keyhawk",
+    "vajra": "Vajra",
+    "shruti": "Shruti",
+    "dangle": "Dangle",
+}
 
 
 def load():
