@@ -12,7 +12,7 @@ LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads re
 
 **LogHawk** · log triage · [console](https://samrudh2006.github.io/loghawk/) · [source](https://github.com/Samrudh2006/loghawk)<br>
 Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, maps findings to ATT&CK, correlates alerts into incidents and writes a ticket. It also follows a live log file: bounded per-host state, several sensors through one engine, and a stated memory ceiling. A rule leaves as Sigma or as a STIX bundle.
-Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, **12 of 12** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
+Measured: precision **1.0000** at recall **0.2521** on 61,065 labelled web requests, HDFS F1 **0.6602**, **15 of 15** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
@@ -58,7 +58,7 @@ named on the page rather than shown as an empty column.
 
 [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) is a guided tour of the one console with
 four screenshots taken in a real browser: an empty console, LogHawk on 300 lines of
-sshd (300 events, 4 alerts, 2 incidents, 52 rules in 0.3s), BeaconHunter on a DNS
+sshd (300 events, 4 alerts, 2 incidents, 55 rules in 0.3s), BeaconHunter on a DNS
 tunnel capture (438 packets, one finding at 76.7 on `pirate.sea`) and PhishScope on a
 bank phish (malicious 100.0 with eight signals). It also records the load cost the
 page states up front - about 11 MB on the first run, under a second after that.
@@ -120,8 +120,8 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision **1.0000**, recall **0.2521**, F1 0.4026, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 1,561 held-out blocks, 69 of them anomalous | precision 1.0000, recall 0.4928, F1 **0.6602** | `eval/results.json` → `suites[1]` |
-| MITRE ATT&CK captures | 13 scenarios, 12 evaluable, 25,921 events | coverage **12 of 12**, 51 alerts, **2.0 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
-| Held-out ATT&CK techniques | 12 techniques frozen with no rule written for any of them, 151,671 events | coverage **0 of 12**, 37 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
+| MITRE ATT&CK captures | 16 scenarios, 15 evaluable, 39,327 events | coverage **15 of 15**, 64 alerts, **1.6 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
+| Held-out ATT&CK techniques | 12 techniques frozen with no rule written for any of them, 153,834 events | coverage **0 of 12**, 32 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 31 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
 | Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **157,597 events per second**, 7.0 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
@@ -159,7 +159,7 @@ The per-source table, the ablation against a TF-IDF baseline and the calibration
 
 Four things worth knowing before quoting any of it:
 
-- **LogHawk's 12 of 12 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques were frozen with no rule written for them, and on 151,671 events the engine raised 37 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score.
+- **LogHawk's 15 of 15 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques were frozen with no rule written for them, and on 153,834 events the engine raised 32 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score.
 - **BeaconHunter's corpus number is tuned on the corpus.** Both cutoffs were chosen by looking at the same 18 captures. The leave-one-capture-out folds and the three external captures are the counterweight, and they say 3 of 12. Its live path is not the batch path: the batch rarity term counts flows a stream has not seen yet, so a stream scores destinations higher, and the two agree on 7 of 16 captures.
 - **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.999 on the rows that exclude the 2024-2026 list mail, and calls 78% of real modern list mail phishing, against PhishScope's 4.1%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.613 and 0.246.
 - **The new detection families are negatives, and they stay published.** LogHawk's per-host baseline family raised 0 alerts on 11,158 benign Windows events, fired on 2 of 13 attack captures, and added no coverage the match rules did not already have, so it is written, tested and not shipped in `rules/`. BeaconHunter's anomaly family costs four false positives and finds no endpoint the other two miss.
@@ -219,7 +219,7 @@ The same work is written up for a general reader: [LogHawk](https://dev.to/dwive
 
 <p align="center"><img src="docs/charts/architecture.svg" alt="Your file, the engine, where it runs, and the published numbers" width="440"></p>
 
-1. **One engine per tool, Python standard library only.** LogHawk parses six log formats and scores 52 JSON rules, including baseline rules that judge a host against its own history. BeaconHunter reads pcap and pcapng itself, scores flows with two detectors, and validates analyst-written detectors as JSON. PhishScope parses `.eml`, recomputes the body hash, and scores 45 features.
+1. **One engine per tool, Python standard library only.** LogHawk parses six log formats and scores 55 JSON rules, including baseline rules that judge a host against its own history. BeaconHunter reads pcap and pcapng itself, scores flows with two detectors, and validates analyst-written detectors as JSON. PhishScope parses `.eml`, recomputes the body hash, and scores 45 features.
 2. **The same code runs three ways.** From a command line, in the browser tab through Pyodide and a JS port, and on the workspace server. The console's copy of the engine is checked byte for byte in PhishScope's CI and rebuilt as one bundle in LogHawk's.
 3. **It runs on a stream as well as a file.** LogHawk's streaming engine caps its state and reports what it evicted; BeaconHunter's live path reads an interface, Zeek or replayed pcap; PhishScope's queue keeps per-domain history and suppressions on disk.
 4. **A finding can leave the tool.** Sigma and STIX 2.1 exports from all three, each read back and validated against the finding that produced it.
@@ -281,7 +281,7 @@ Each repository's own README carries the full command list: datasets, evaluation
 
 - **Only LogHawk speaks ATT&CK.** BeaconHunter and PhishScope carry no technique mapping, on purpose: their output is detector families and finding codes, and a T-number on those would be a claim the code cannot back. The coverage matrix, including the twelve techniques deliberately not covered, lives in [LogHawk](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md).
 - **It is not a SIEM.** LogHawk reads files and follows text logs. It does not speak syslog or OTLP, does not read the EVTX binary while Windows is writing it, and carries no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
-- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 52 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, and 11 of the 31 fired at least once. That is a trade-off rather than a clean pass.
+- **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 55 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, and 11 of the 34 fired at least once. That is a trade-off rather than a clean pass.
 - **The streaming bound has a detection cost.** When LogHawk's live table is full the least recently seen host-and-rule group is evicted with its window, so a slow attack on an evicted host restarts from nothing. In the ten-million-event run that happened 9,995,904 times, which is what 200,000 hosts against 4,096 slots looks like.
 - **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 3 of 12 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
 - **BeaconHunter's live path is not its batch path, and it says so.** 7 of 16 captures produce the same endpoint set. What a stream cannot have is the future: the batch rarity term counts every flow in the capture, so a stream scores destinations higher and finds more, including on two week-long scan captures.

@@ -7,14 +7,14 @@ Measured facts for all three: https://samrudh2006.github.io/soc-suite/facts.html
 
 ## LogHawk
 
-Log triage: 52 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets, on a file or on a live log with bounded state. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 25,921 ATT&CK events, 151,671 held-out events and 1,026,289 benign Windows events.
+Log triage: 55 rules over six log formats, ATT&CK-mapped alerts, correlated incidents and tickets, on a file or on a live log with bounded state. Measured on 61,065 CSIC web requests, 1,561 HDFS blocks, 39,327 ATT&CK events, 153,834 held-out events and 1,026,289 benign Windows events.
 
 Measured results:
 
 - CSIC 2010 web requests (61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
 - HDFS 100k block baseline (7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous): precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
-- MITRE ATT&CK captures, internal (13 scenarios, 12 evaluable, 25,921 events; rules were written against these captures): 12 of 12 evaluable scenarios detected, 51 alerts, 2.0 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
-- Held-out ATT&CK techniques, external (12 techniques frozen with no rule written for them, 151,671 events, fetched from splunk/attack_data on 2026-12-23): 0 of 12 techniques detected; 37 alerts raised, 0.24 per 1,000 events.
+- MITRE ATT&CK captures, internal (16 scenarios, 15 evaluable, 39,327 events; rules were written against these captures): 15 of 15 evaluable scenarios detected, 64 alerts, 1.6 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
+- Held-out ATT&CK techniques, external (12 techniques frozen with no rule written for them, 153,834 events, fetched from splunk/attack_data on 2026-12-23): 0 of 12 techniques detected; 32 alerts raised, 0.24 per 1,000 events.
 - Windows benign corpus (Nextron evtx-baseline) (1,026,289 events in 682 files of ordinary Windows activity): 34 alerts, 0.03 alerts per 1,000 events; 11 of the 31 Windows rules fired at least once.
 - A public corpus it was never written against (1,000,000 NASA Kennedy HTTP requests, no labels): 46 alerts, 0.046 alerts per 1,000 events.
 - Streaming core at volume (10,000,000 generated events, 200,000 hosts, one core): 157,597 events per second, 63.45 s, 7.0 MB resident growth against a stated 31.3 MB bound, 9,995,904 group evictions.
@@ -22,8 +22,8 @@ Measured results:
 
 Limits:
 
-- Windows precision is not measured. The ATT&CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.
-- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 12.
+- Windows precision is not measured. The ATT&CK captures contain attacks only, so 15 of 15 is technique coverage, not precision, and the benign run measures alert burden, not precision.
+- The ATT&CK rules were written while reading those captures, so 15 of 15 is not a blind test. The held-out suite is the counterweight: 0 of 12.
 - The streaming bound costs detections: when the live table is full the least recently seen host-and-rule group is evicted with its window.
 - Live collection is a follower, not a collector: it tails text files and reads stdin, does not speak syslog or OTLP, and does not read the EVTX binary while Windows writes it.
 - Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.

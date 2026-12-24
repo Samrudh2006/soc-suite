@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "a120af6",
+        "commit": "59c4886",
         "path": "facts.html"
       },
       "jsonld": [
@@ -30,11 +30,11 @@
         },
         {
           "name": "ATT&CK scenarios detected",
-          "value": "12 of 12 evaluable"
+          "value": "15 of 15 evaluable"
         },
         {
           "name": "ATT&CK alerts per 1,000 events",
-          "value": "2.0"
+          "value": "1.6"
         },
         {
           "name": "Windows benign alerts per 1,000 events",
@@ -47,16 +47,16 @@
       ],
       "phrases": {
         "facts.html": [
-          "52 rules",
-          "51 alerts",
-          "2.0 per 1,000 events",
+          "55 rules",
+          "64 alerts",
+          "1.6 per 1,000 events",
           "34 alerts",
           "0 of 12"
         ],
         "llms.txt": [
-          "52 rules",
-          "51 alerts",
-          "2.0 alerts per 1,000 events",
+          "55 rules",
+          "64 alerts",
+          "1.6 alerts per 1,000 events",
           "34 alerts",
           "0 of 12"
         ],
@@ -64,23 +64,23 @@
           "1.0000",
           "0.2521",
           "0.6602",
-          "2.0 alerts per 1,000 events",
+          "1.6 alerts per 1,000 events",
           "0 of 12",
           "0.03 alerts per 1,000 events",
-          "52 JSON rules",
+          "55 JSON rules",
           "157,597 events per second"
         ]
       },
       "probe": [
         "61,065",
         "0.6602",
-        "2.0"
+        "1.6"
       ]
     },
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "90beaa3",
+        "commit": "83be171",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -156,7 +156,7 @@
     "phishscope": {
       "source": {
         "repo": "Samrudh2006/PhishScope",
-        "commit": "afe2faa",
+        "commit": "8281cbe",
         "path": "docs/facts.html"
       },
       "jsonld": [
