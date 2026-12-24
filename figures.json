@@ -323,7 +323,7 @@
   "overmatch": {
    "source": {
     "repo": "Samrudh2006/overmatch",
-    "commit": "d6175ff",
+    "commit": "d38d129",
     "path": "results/measurement.json"
    },
    "jsonld": [
@@ -336,6 +336,18 @@
      "value": "71"
     },
     {
+     "name": "Ordinary files scanned",
+     "value": "700"
+    },
+    {
+     "name": "Rules that match an ordinary file",
+     "value": "87 of 18,537 (0.5%), a count with its denominator, not a rate"
+    },
+    {
+     "name": "High-or-severe rules that match an ordinary file",
+     "value": "9 of 833"
+    },
+    {
      "name": "Flagged generic literals found in ordinary files",
      "value": "24 of 38 (63.2%)"
     },
@@ -344,8 +356,8 @@
      "value": "14 of 150 (9.3%)"
     },
     {
-     "name": "Rules matching an ordinary file",
-     "value": "27 of 18,537 - a floor, 150 rule files unscanned"
+     "name": "Superseded figure",
+     "value": "27 of 18,537, measured while a rule chunk was being skipped; the chunk held ldpreload (24 matches) and three debugger rules"
     }
    ],
    "phrases": {}
