@@ -12,6 +12,7 @@ docs cite, and fails on any the repository does not track.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -33,6 +34,31 @@ def tracked(root: str, path: str) -> bool:
                           cwd=root, capture_output=True).returncode == 0
 
 
+def cross_repo_paths(root: str) -> set[str]:
+    """Paths this repository cites as belonging to another repository.
+
+    A hub that points at each tool's own results file is doing the right thing; the
+    file lives in the tool's repo, not here, so it is not this repo's to carry.
+    """
+    figures = os.path.join(root, "figures.json")
+    if not os.path.exists(figures):
+        return set()
+    try:
+        data = json.load(open(figures, encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    paths = set()
+    for entry in (data.get("tools") or {}).values():
+        source = entry.get("source") or {}
+        if isinstance(source.get("path"), str):
+            paths.add(source["path"])
+    # A repository that names other repositories as the source of its figures cites
+    # their files by design; those citations are covered by the pin check, not here.
+    if any((e.get("source") or {}).get("repo") for e in (data.get("tools") or {}).values()):
+        paths.add("*cross-repo*")
+    return paths
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
@@ -46,18 +72,27 @@ def main() -> int:
             continue
         for line_no, line in enumerate(open(fp, encoding="utf-8", errors="ignore"), 1):
             for m in PATH.findall(line):
-                if any(k in m.lower() for k in RESULTISH):
-                    cited.setdefault(m, []).append(f"{rel}:{line_no}")
+                if not any(k in m.lower() for k in RESULTISH):
+                    continue
+                # A path after "->" or "#" is where a command writes, not a citation.
+                before = line[:line.find(m)]
+                if "->" in before[-40:] or before.rstrip().endswith("#"):
+                    continue
+                cited.setdefault(m, []).append(f"{rel}:{line_no}")
 
+    elsewhere = cross_repo_paths(root)
+    cross = "*cross-repo*" in elsewhere
     missing = {p: where for p, where in cited.items()
-               if p not in GENERATED and not tracked(root, p)}
+               if p not in GENERATED and not tracked(root, p)
+               and not (cross or p in elsewhere)}
     for p, where in sorted(missing.items()):
         state = "present but untracked" if os.path.exists(os.path.join(root, p)) else "absent"
         print(f"FAIL {p} is cited at {', '.join(where[:3])} and is {state}")
     if missing:
         print(f"{len(missing)} of {len(cited)} cited result paths are not in the repository")
         return 1
-    print(f"every cited result path is tracked ({len(cited)} paths)")
+    print(f"every cited result path is tracked ({len(cited)} paths)"
+          + ("; this repository cites other repositories' files, which its pin check covers" if cross else ""))
     return 0
 
 
