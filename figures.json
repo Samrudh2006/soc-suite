@@ -80,7 +80,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "83be171",
+        "commit": "d11af06",
         "path": "docs/facts.html"
       },
       "jsonld": [
