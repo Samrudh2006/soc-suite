@@ -80,7 +80,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "a04fcf8",
+        "commit": "70589dd",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -102,7 +102,7 @@
         },
         {
           "name": "Combined precision",
-          "value": "0.419 (25 false positives on benign traffic, 1M-row popularity list, telemetry discount fitted on the same corpus)"
+          "value": "0.581 (13 false positives, 1M-row popularity list, counted browser-stack exclusion, telemetry discount fitted on the same corpus)"
         },
         {
           "name": "Combined recall",
