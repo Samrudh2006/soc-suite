@@ -336,15 +336,11 @@
      "value": "71"
     },
     {
-     "name": "Ordinary files scanned",
-     "value": "700"
+     "name": "Rules matching an ordinary file",
+     "value": "87 of 18,537 (0.5%) across 700 ordinary files - a count with its denominator, not a rate"
     },
     {
-     "name": "Rules that match an ordinary file",
-     "value": "87 of 18,537 (0.5%), a count with its denominator, not a rate"
-    },
-    {
-     "name": "High-or-severe rules that match an ordinary file",
+     "name": "High-or-severe rules matching an ordinary file",
      "value": "9 of 833"
     },
     {
@@ -357,7 +353,7 @@
     },
     {
      "name": "Superseded figure",
-     "value": "27 of 18,537, measured while a rule chunk was being skipped; the chunk held ldpreload (24 matches) and three debugger rules"
+     "value": "27 of 18,537, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules"
     }
    ],
    "phrases": {}
