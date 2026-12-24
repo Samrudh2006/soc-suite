@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "d358cc6",
+        "commit": "b15042a",
         "path": "facts.html"
       },
       "jsonld": [
@@ -156,7 +156,7 @@
     "phishscope": {
       "source": {
         "repo": "Samrudh2006/PhishScope",
-        "commit": "839c073",
+        "commit": "9df1526",
         "path": "docs/facts.html"
       },
       "jsonld": [
