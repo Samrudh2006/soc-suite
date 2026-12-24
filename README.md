@@ -134,10 +134,10 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Labelled capture corpus | 19 public captures, 1,803,589 packets, 491,025 flows | **18 of 19** endpoints, **14 of 15** malware captures, precision **0.581**, recall **0.947** (18 TP, 13 FP, 1 FN) | `results/eval.json` → `combined` |
+| Labelled capture corpus | 22 public captures, 2,461,385 packets, 504,539 flows | **18 of 19** endpoints, **14 of 15** malware captures, precision **0.581**, recall **0.947** (18 TP, 13 FP, 1 FN) | `results/eval.json` → `combined` |
 | Leave-one-capture-out | 18 folds, the cutoff chosen on the other 17 | beacon 8 TP, 1 FP, 10 FN; session 16 TP, 2 FP, 2 FN; the same cutoffs chosen in all 18 folds | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **3 of 12** names found | `data/external.json` |
-| Throughput | 668.7 MB, 1,803,589 packets, one CPU | **47.7 MB/s**, 14.02 s total, median capture 0.317 s, peak memory 400.3 MB | `results/bench.json` |
+| Throughput | 1,336 MB, 2,461,385 packets, one CPU | **92 MB/s**, 14.61 s total, peak memory 401 MB | `results/bench.json` |
 | Per-host baselining | 18 captures scored against each host's own history | 10 TP, 0 FP, precision **1.000**, recall 0.389 | `results/baseline.json` |
 | Streaming path against the batch path | 16 captures it can finish | the same endpoint set on **7 of 16** | `results/live.json` |
 | Flow records, seven botnet scenarios | 2,156,659 Argus records, 12.5 hours | 25 of 2,078 labelled destinations (1.2%), 0 host evictions with `--monitored`, 9,216 records/s, 84.0 MB peak | `results/scale.json` |
