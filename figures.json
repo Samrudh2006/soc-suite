@@ -102,7 +102,7 @@
         },
         {
           "name": "Combined precision",
-          "value": "1.000"
+          "value": "1.000 (telemetry discount fitted on the same 18 captures)"
         },
         {
           "name": "Combined recall",
