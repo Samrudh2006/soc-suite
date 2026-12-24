@@ -41,13 +41,13 @@ Links:
 
 ## BeaconHunter
 
-C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 22 public captures and 504,539 flows: 18 of 19 labelled endpoints, precision 0.310, recall 0.947. The one miss is a labelled Google Cloud C2 that the tool's own telemetry discount scores under the cutoff.
+C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 22 public captures and 504,539 flows: 18 of 19 labelled endpoints, precision 0.419, recall 0.947. The one miss is a labelled Google Cloud C2 that the tool's own telemetry discount scores under the cutoff.
 
 Measured results:
 
 - Corpus (18 public captures: 14 malware, 3 controls, 1 DNS tunnel; 1,803,589 packets, 491,025 flows): the corpus the cutoffs were tuned on.
-- Combined detectors at cutoffs beacon 55 / session 50 (20 labelled C2 endpoints across the 19 captures): 18 of 19 endpoints, 14 of 15 malware captures, precision 0.310, recall 0.947 (18 TP, 40 FP, 1 FN).
-- Each detector alone (Same corpus): beacon: 9 TP, 1 FP, precision 0.310, recall 0.444; session: 16 TP, 2 FP, precision 0.889, recall 0.889.
+- Combined detectors at cutoffs beacon 55 / session 50 (20 labelled C2 endpoints across the 19 captures): 18 of 19 endpoints, 14 of 15 malware captures, precision 0.419, recall 0.947 (18 TP, 25 FP, 1 FN).
+- Each detector alone (Same corpus): beacon: 9 TP, 1 FP, precision 0.419, recall 0.444; session: 16 TP, 2 FP, precision 0.889, recall 0.889.
 - Leave-one-capture-out (18 folds; the threshold is chosen on the other 17 captures and applied once): beacon 8 TP, 1 FP, 10 FN (0.889 / 0.444); session 16 TP, 2 FP, 2 FN (0.889 / 0.889); cutoff 55 and 50 chosen in all 18 folds.
 - RITA v5 scoring port on the same corpus (Same labelled endpoints, different units and filtering): 2 of 18 endpoints, 232 unmatched flags, precision 0.009, recall 0.111.
 - External captures, not in the corpus (3 Malware Traffic Analysis captures measured 2026-12-23, 12 published C2 names): 3 of 12 names found: a quarter. The nine misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
