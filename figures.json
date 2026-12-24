@@ -356,21 +356,21 @@
   "keyhawk": {
    "source": {
     "repo": "Samrudh2006/keyhawk",
-    "commit": "aa9557b",
-    "path": "docs/SCORES.md"
+    "commit": "d4c5649",
+    "path": "bench/results/public.json"
    },
    "jsonld": [
     {
-     "name": "Precision on real findings",
-     "value": "8 of 8"
+     "name": "Findings on public application code",
+     "value": "17 on 11,428 files across six repositories at recorded HEADs"
     },
     {
-     "name": "Findings across eight public repos",
-     "value": "8"
+     "name": "Known real among them",
+     "value": "8, the committed keys and certs the corpus is known for"
     },
     {
-     "name": "gitleaks precision on the same repos",
-     "value": "4 of 11"
+     "name": "Unlabelled",
+     "value": "9, named by path and line"
     }
    ],
    "phrases": {}
