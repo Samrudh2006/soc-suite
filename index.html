@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOC Analyst Suite — LogHawk, BeaconHunter, PhishScope</title>
+<title>SOC Analyst Suite - twelve tools, each with its measured error rate</title>
 <meta name="description" content="One SOC analyst suite: LogHawk for log triage, BeaconHunter for C2 detection in packet captures, PhishScope for phishing triage. Every figure is measured by the tool's own evaluation on public data.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/svg+xml" href="./suite-mark.svg">
@@ -11,13 +11,13 @@
 <link rel="apple-touch-icon" href="./suite-favicon-180.png">
 <style>
   :root{
-    --bg:#0b0c0e;
-    --panel:#111316;
-    --line:#22262c;
-    --line-2:#2f353d;
-    --text:#e9ecf1;
-    --muted:#98a1ad;
-    --muted-2:#6f7884;
+    --bg:#dde4ea;
+    --panel:#eef3f6;
+    --line:rgba(20,26,32,.16);
+    --line-2:rgba(20,26,32,.30);
+    --text:#141a20;
+    --muted:rgba(20,26,32,.72);
+    --muted-2:rgba(20,26,32,.58);
 
     --lh-bg:#171410;
     --lh-panel:#1c1813;
@@ -254,7 +254,7 @@
   .tryline{
     margin:20px 0 0;max-width:66ch;font-size:13.5px;line-height:1.6;color:#8e98a6;
   }
-  .tryline b{color:#b7bec8;font-weight:600}
+  .tryline b{color:#141a20;font-weight:600}
   .btn{
     display:inline-flex;align-items:center;gap:7px;
     font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-decoration:none;
@@ -283,7 +283,7 @@
     font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2);
   }
   .foot-statement{
-    margin:12px 0 0;font-size:15px;line-height:1.6;color:#c3c9d2;max-width:56ch;
+    margin:12px 0 0;font-size:15px;line-height:1.6;color:#2a333c;max-width:56ch;
   }
   .foot-statement strong{color:var(--text);font-weight:600}
   .foot-links{display:flex;flex-direction:column;gap:9px;margin-top:12px}
@@ -323,6 +323,20 @@
     *{transition:none !important}
     .card:hover{transform:none}
   }
+.hub{width:100%;border-collapse:collapse;margin-top:8px}
+.hub th{text-align:left;font:500 10px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line-2)}
+.hub td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px;line-height:1.55}
+.hub td.nm{white-space:nowrap}.hub td.lk{white-space:nowrap;font-size:13px}
+.hub tr.grp th{background:none;border-bottom:1px solid var(--line-2);padding:22px 12px 8px;font:600 13px/1.5 var(--sans);letter-spacing:0;text-transform:none;color:var(--text)}
+.hub .gk{font:500 10px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#1f4a5e;margin-right:10px}
+@media(max-width:820px){.hub thead{display:none}.hub tr,.hub td{display:block;width:100%}.hub td{border:none;padding:2px 12px}.hub tr{border-bottom:1px solid var(--line);padding:12px 0}}
+
+/* light-ground overrides: later rules win at equal specificity */
+.lead{color:#2a333c}
+.tryline,.tryline b{color:#2a333c}
+.foot-statement{color:#2a333c}
+.hub td{color:#141a20}
+.hub td.lk a{color:#1f4a5e}
 </style>
 <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
 <script type="application/ld+json">
@@ -550,6 +564,7 @@
  ]
 }
 </script>
+<link rel="canonical" href="https://samrudh2006.github.io/soc-suite/">
 </head>
 <body>
 
@@ -583,17 +598,12 @@
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow"><i></i>log triage <span>·</span> <i></i>network <span>·</span> <i></i>mail</p>
-      <h1>Three tools for the first hour of a SOC shift.</h1>
-      <p class="lead">
-        <b>LogHawk</b> reads log files and writes incident tickets. <b>BeaconHunter</b> finds
-        command-and-control in packet captures. <b>PhishScope</b> triages reported mail. Each one runs
-        its own evaluation on public data and publishes the result, including the parts that are
-        unflattering.
-      </p>
+      <h1>Twelve tools for one shift, each publishing its own error rate.</h1>
+      <p class="lead">Twelve tools for a SOC shift: log triage, C2 detection, phishing triage, pcap accounting, IOC enrichment, OSINT, chain of custody, YARA review, secret scanning, prompt-injection probes, speech and subdomain takeover. Each one runs its own evaluation on public data and publishes the result, including the parts that are unflattering.</p>
       <div class="facts">
-        <div><em>Three tools</em>, all live</div>
-        <div><em>Python</em>, standard library only</div>
-        <div>Every figure from <em>the tool's own eval</em></div>
+        <div><em>Twelve tools</em>, all live</div>
+        <div>Every number from a <em>committed results file</em></div>
+        <div>Each page says <em>what it cannot do</em></div>
       </div>
       <p class="tryline">
         Each console runs its own engine in the browser, so you can watch it work before you install
@@ -695,160 +705,16 @@
     </div>
   </section>
 
-  <section class="suite" aria-label="The three tools">
-    <div class="wrap">
-      <div class="cards">
-
-        <article class="card lh" id="loghawk">
-          <div class="shot">
-            <img src="./card-loghawk.png" alt="LogHawk console after its OpenSSH sample: 300 events, 4 alerts, the triage queue with ATT&amp;CK technique and risk, beside coverage, timeline and priority panels and the measured results." width="1280" height="958">
-          </div>
-          <div class="card-body">
-            <div class="card-top">
-              <h2 class="card-name">LogHawk</h2>
-              <span class="chip">Log triage</span>
-            </div>
-            <p class="card-desc">
-              Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, scores what it finds,
-              correlates alerts into incidents and writes a ticket for each one.
-            </p>
-            <div class="stats">
-              <div class="stat">
-                <div class="v">1.000</div>
-                <div class="k">precision on 61,065 labelled web requests</div>
-              </div>
-              <div class="stat">
-                <div class="v">0.660</div>
-                <div class="k">F1 on 1,561 HDFS test blocks</div>
-              </div>
-              <div class="stat">
-                <div class="v">12/12</div>
-                <div class="k">evaluable ATT&amp;CK scenarios detected (13 total)</div>
-              </div>
-            </div>
-            <p class="card-note">
-              55 rules, 6 parsers. CSIC recall 0.252, F1 0.403, payload-only recall 0.512; 0 false positives on 36,000 normal requests. HDFS test: 1,561 blocks, 69 anomalous (precision 1.000, recall 0.493, F1 0.660; 34 TP, 0 FP, 35 FN). ATT&amp;CK, tuned set: 16 scenarios, 15 evaluable, 39,327 events, 64 alerts (1.6 per 1,000). Held-out set, no rule written for them: 0 of 12 techniques on 153,834 events. Windows benign run: 34 alerts on 1,026,289 parsed events (0.03 per 1,000). Streaming: 157,597 events per second over 10,000,000 events, 7.0 MB growth against a 31.3 MB bound.
-            </p>
-            <p class="card-note limit">
-              <span class="tagline">Limit</span>Windows precision is unmeasured: the ATT&amp;CK
-              captures contain attacks only.
-            </p>
-            <p class="card-note"><strong>Technical report:</strong> Log triage design, Windows false alerts, and where the rules missed.</p>
-          </div>
-          <div class="card-actions">
-            <a class="btn primary" href="https://samrudh2006.github.io/loghawk/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
-            <a class="btn ghost" href="https://samrudh2006.github.io/loghawk/?sample=openssh" target="_blank" rel="noreferrer noopener">Try it: 300-line auth log <span class="arw">↗</span></a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/loghawk" target="_blank" rel="noreferrer noopener">Repository</a>
-            <a class="btn ghost" href="./docs/reports/loghawk-technical-report.pdf" aria-label="LogHawk technical report (PDF)">Technical report (PDF)</a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md" target="_blank" rel="noreferrer noopener">ATT&amp;CK coverage matrix</a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/loghawk/blob/main/docs/RULE-FALSE-POSITIVES.md" target="_blank" rel="noreferrer noopener">False positives per rule</a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/loghawk/blob/main/docs/UNSEEN.md" target="_blank" rel="noreferrer noopener">On unseen data</a>
-          </div>
-        </article>
-
-        <article class="card bh" id="beaconhunter">
-          <div class="shot">
-            <img src="./beaconhunter.png" alt="BeaconHunter console: the capture list on the left, and the iodine DNS tunnel scored 76.7 with its query evidence and case actions on the right." width="1280" height="830">
-          </div>
-          <div class="card-body">
-            <div class="card-top">
-              <h2 class="card-name">BeaconHunter</h2>
-              <span class="chip">Network</span>
-            </div>
-            <p class="card-desc">
-              Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS
-              tunnelling and JA3 fingerprints, and ranks the flows that behave like C2.
-            </p>
-            <div class="stats">
-              <div class="stat">
-                <div class="v">0.947</div>
-                <div class="k">precision, both detectors</div>
-              </div>
-              <div class="stat">
-                <div class="v">1.000</div>
-                <div class="k">recall per C2 endpoint</div>
-              </div>
-              <div class="stat">
-                <div class="v">18/18</div>
-                <div class="k">labelled C2 endpoints flagged</div>
-              </div>
-            </div>
-            <p class="card-note">
-              18 captures, 1.80 M packets, 491 k flows. 18 TP, 3 FP, 0 FN across 18 labelled endpoints; 14 of 14 malware captures detected. That corpus is the one the cutoffs were tuned on: on 3 external captures it finds 3 of 12 published C2 names.
-            </p>
-            <p class="card-note limit">
-              <span class="tagline">Limit</span>JA3 is fragile: Chrome permutes extension order, so a
-              missing blocklist match proves nothing.
-            </p>
-            <p class="card-note"><strong>Technical report:</strong> Packet-capture detection, held-out results, and why endpoint counting matters.</p>
-          </div>
-          <div class="card-actions">
-            <a class="btn primary" href="https://samrudh2006.github.io/beaconhunter/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
-            <a class="btn ghost" href="https://samrudh2006.github.io/beaconhunter/demo/?sample=1" target="_blank" rel="noreferrer noopener">Try it: real DNS-tunnel pcap <span class="arw">↗</span></a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/beaconhunter" target="_blank" rel="noreferrer noopener">Repository</a>
-            <a class="btn ghost" href="./docs/reports/beaconhunter-technical-report.pdf" aria-label="BeaconHunter technical report (PDF)">Technical report (PDF)</a>
-          </div>
-        </article>
-
-        <article class="card ps" id="phishscope">
-          <div class="shot">
-            <img src="./phishscope.png" alt="PhishScope live scan: a real phishing message scored 100 MALICIOUS, with SPF, DKIM and DMARC all none and every point of the score attached to a named piece of evidence." width="1000" height="800">
-          </div>
-          <div class="card-body">
-            <div class="card-top">
-              <h2 class="card-name">PhishScope</h2>
-              <span class="chip">Mail</span>
-            </div>
-            <p class="card-desc">
-              Checks SPF, DKIM and DMARC, pulls the links and attachments apart, scores the message and
-              writes the analyst verdict: malicious, suspicious or benign.
-            </p>
-            <div class="stats">
-              <div class="stat">
-                <div class="v">0.961</div>
-                <div class="k">precision on 5,116 held-out test messages</div>
-              </div>
-              <div class="stat">
-                <div class="v">0.944</div>
-                <div class="k">recall</div>
-              </div>
-              <div class="stat">
-                <div class="v">0.953</div>
-                <div class="k">F1</div>
-              </div>
-            </div>
-            <p class="card-note">
-              ROC AUC 0.985, ham false-positive rate 1.22% (18 of 1,475), hard-ham 8.57%, modern list mail 2.09% (4 of 191). On a live URL feed, 54.3% of 300 phishing URLs caught at a 1.0% benign flag rate. Refit on 11,670 dev rows; 5,116 held-out messages across five source groups, grouped by sender domain and subject prefix, which reduces overlap but is not a campaign split.
-            </p>
-            <p class="card-note limit">
-              <span class="tagline">Limit</span>
-               Cross-corpus it drops: F1 0.613 phishing_pot to Nazario, 0.246 the other way. The weights are tuned for modern mail.
-            </p>
-            <p class="card-note"><strong>Technical report:</strong> Email triage, false positives, and the cutoff the tool actually uses.</p>
-          </div>
-          <div class="card-actions">
-            <a class="btn primary" href="https://samrudh2006.github.io/PhishScope/" target="_blank" rel="noreferrer noopener">Live console <span class="arw">↗</span></a>
-            <a class="btn ghost" href="https://samrudh2006.github.io/PhishScope/?sample=1" target="_blank" rel="noreferrer noopener">Try it: real phishing .eml <span class="arw">↗</span></a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/PhishScope" target="_blank" rel="noreferrer noopener">Repository</a>
-            <a class="btn ghost" href="https://github.com/Samrudh2006/PhishScope/blob/main/docs/FALSE-POSITIVES.md" target="_blank" rel="noreferrer noopener">False positives per flag</a>
-            <a class="btn ghost" href="./docs/reports/phishscope-technical-report.pdf" aria-label="PhishScope technical report (PDF)">Technical report (PDF)</a>
-          </div>
-        </article>
-
-      </div>
-    </div>
-  </section>
-</main>
-
+  <section class="suite" aria-label="The twelve tools"><div class="wrap"><h2 style="font-size:28px;margin:34px 0 6px">Grouped by what the tool does, not by name.</h2><p style="color:var(--muted);max-width:70ch;margin:0 0 18px">A console link exists only where the tool runs in the tab. Where it does not, the tool's own page says why rather than offering a button that pretends.</p><table class="hub"><thead><tr><th>tool</th><th>what it does</th><th>where</th></tr></thead><tbody><tr class="grp"><th colspan="3"><span class="gk">detection</span> What reads a feed and tells you something is wrong.</th></tr><tr><td class="nm"><b>LogHawk</b></td><td>Reads real logs - sshd, syslog, web access, Windows Security XML, auditd, HDFS - into ATT&amp;CK-mapped alerts, and publishes each rule's false-positive count on 1,026,289 benign events.</td><td class="lk"><a href="https://samrudh2006.github.io/loghawk/">page</a> &middot; <a href="https://samrudh2006.github.io/loghawk/console.html">console</a> &middot; <a href="https://github.com/Samrudh2006/LogHawk">repo</a></td></tr><tr><td class="nm"><b>BeaconHunter</b></td><td>Reads pcap and pcapng, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like command and control.</td><td class="lk"><a href="https://samrudh2006.github.io/beaconhunter/">page</a> &middot; <a href="https://samrudh2006.github.io/beaconhunter/demo/">console</a> &middot; <a href="https://github.com/Samrudh2006/BeaconHunter">repo</a></td></tr><tr><td class="nm"><b>PhishScope</b></td><td>Reads a .eml and returns SPF, DKIM and DMARC, every link and attachment with its risk, a 0-100 score, and the analysis steps behind the verdict.</td><td class="lk"><a href="https://samrudh2006.github.io/PhishScope/">page</a> &middot; <a href="https://samrudh2006.github.io/PhishScope/console.html">console</a> &middot; <a href="https://github.com/Samrudh2006/PhishScope">repo</a></td></tr><tr class="grp"><th colspan="3"><span class="gk">analysis</span> What takes an artefact apart and accounts for all of it.</th></tr><tr><td class="nm"><b>sakshi</b></td><td>Packet-capture forensics: classifies every byte of a pcap and prints what it could not read as a delta, so a 40% unread capture cannot look like a clean one.</td><td class="lk"><a href="https://samrudh2006.github.io/sakshi/">page</a> &middot; <a href="https://github.com/Samrudh2006/sakshi">repo</a></td></tr><tr><td class="nm"><b>ioctrace</b></td><td>IOC enrichment with an audit trail: fetches and time-stamps every field, and stores a refusal as refused rather than dropping it.</td><td class="lk"><a href="https://samrudh2006.github.io/ioctrace/">page</a> &middot; <a href="https://samrudh2006.github.io/ioctrace/console.html">console</a> &middot; <a href="https://github.com/Samrudh2006/ioctrace">repo</a></td></tr><tr><td class="nm"><b>anveshana</b></td><td>OSINT workspace over public records: six modules, every finding carrying its source URL and fetch time, and a claim validator before export.</td><td class="lk"><a href="https://samrudh2006.github.io/anveshana/">page</a> &middot; <a href="https://samrudh2006.github.io/anveshana/app.html">console</a> &middot; <a href="https://github.com/Samrudh2006/anveshana">repo</a></td></tr><tr><td class="nm"><b>chainfish</b></td><td>Phishing-kit and .eml custody: hashes each artefact, seals the set into a hash-chained ledger, and re-derives every excerpt from the stored bytes.</td><td class="lk"><a href="https://samrudh2006.github.io/chainfish/">page</a> &middot; <a href="https://github.com/Samrudh2006/chainfish">repo</a></td></tr><tr class="grp"><th colspan="3"><span class="gk">rules and linting</span> What checks the rule rather than the traffic.</th></tr><tr><td class="nm"><b>overmatch</b></td><td>YARA rule review: runs a rule a reviewer would write and reports which literals in it will match files that are not malware.</td><td class="lk"><a href="https://samrudh2006.github.io/overmatch/">page</a> &middot; <a href="https://github.com/Samrudh2006/overmatch">repo</a></td></tr><tr><td class="nm"><b>keyhawk</b></td><td>Secret scanning that publishes its own error rate: every finding carries a confidence score, and the page shows the false positives by name.</td><td class="lk"><a href="https://samrudh2006.github.io/keyhawk/">page</a> &middot; <a href="https://github.com/Samrudh2006/keyhawk">repo</a></td></tr><tr class="grp"><th colspan="3"><span class="gk">utility</span> What measures something the rest depend on.</th></tr><tr><td class="nm"><b>vajra</b></td><td>Prompt-injection probe: 50 attacks against an LLM application, a deterministic oracle, and a replay command that re-runs any finding.</td><td class="lk"><a href="https://samrudh2006.github.io/vajra/">page</a> &middot; <a href="https://github.com/Samrudh2006/vajra">repo</a></td></tr><tr><td class="nm"><b>shruti</b></td><td>Speech in, text out: reports word error rate on code-mixed Telugu-English, including the numbers the transcription is bad at.</td><td class="lk"><a href="https://samrudh2006.github.io/shruti/">page</a> &middot; <a href="https://github.com/Samrudh2006/shruti">repo</a></td></tr><tr><td class="nm"><b>dangle</b></td><td>Subdomain takeover checker: follows the CNAME chain, checks the claim state, and shows why it decided a host is dangling.</td><td class="lk"><a href="https://samrudh2006.github.io/dangle/">page</a> &middot; <a href="https://github.com/Samrudh2006/dangle">repo</a></td></tr></tbody></table></div></section>
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-grid">
       <div>
         <p class="foot-label">The suite</p>
         <p class="foot-statement">
-          LogHawk, BeaconHunter and PhishScope are <strong>one SOC analyst suite</strong>: log triage,
-          network detection and mail triage built to the same shape and the same standard.
-          Built by <strong>Samrudh Dwivedula</strong>.
+          Twelve tools for one shift: detection, analysis, rule checks and measurement, each with
+          its own repo, its own page and its own published error rate. Built by
+          <strong>Samrudh Dwivedula</strong>.
         </p>
       </div>
       <div>
@@ -857,14 +723,14 @@
           <a href="https://github.com/Samrudh2006/loghawk" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006/loghawk</a>
           <a href="https://github.com/Samrudh2006/beaconhunter" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006/beaconhunter</a>
           <a href="https://github.com/Samrudh2006/PhishScope" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006/PhishScope</a>
-          <a href="https://github.com/Samrudh2006" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006</a>
+          <a href="https://github.com/Samrudh2006" target="_blank" rel="noreferrer noopener">github.com/Samrudh2006 &mdash; all twelve repos</a>
         </div>
       </div>
     </div>
     <p class="foot-bottom">
-      Python 3.9+ and the standard library, with Pyodide for the in-browser consoles. Every figure on
-      this page comes from the tool's own repository, from its README or its published evaluation
-      output. Where a measurement is missing, the card says so instead of estimating it.
+      Each tool's own page states what it needs to run. Every figure on this page comes from that
+      tool's repository, from its README or its published evaluation output. Where a measurement is
+      missing, the row says so instead of estimating it.
     </p>
   </div>
 </footer>
