@@ -545,7 +545,21 @@ function entityRow(item) {
   button.append(element('strong', item.value));
   button.append(element('span', `${KIND_LABEL[item.kind] || item.kind} · ${count(item.rows, 'finding')} in ${count(item.cases, 'case')}`, 'caseMeta'));
   button.append(element('span', `${(item.tools || []).join(' · ')}${item.last_ts ? ` · last seen ${date(item.last_ts)}` : ''}`, 'caseMeta'));
-  button.addEventListener('click', () => loadTimeline(item.kind, item.value).catch(err => notice(err.message, true)));
+  button.addEventListener('click', async () => {
+    try {
+      await loadTimeline(item.kind, item.value);
+    } catch (err) {
+      notice(err.message, true);
+      return;
+    }
+    for (const other of document.querySelectorAll('#entityList .entityRow')) {
+      other.setAttribute('aria-pressed', String(other === button));
+    }
+    // Focus without letting the browser scroll the list, then bring the chosen
+    // row fully into view: a selected row must never clip the one above it.
+    button.focus({preventScroll: true});
+    button.scrollIntoView({block: 'nearest'});
+  });
   return button;
 }
 async function loadEntities() {
