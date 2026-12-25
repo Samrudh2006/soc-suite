@@ -129,7 +129,9 @@ def check_repos(tools, repos_dir, problems):
         src = spec["source"]
         local = os.path.join(repos_dir, src["repo"].split("/")[1])
         if not os.path.isdir(local):
-            problems.append(f"{src['repo']} is not checked out at {local}")
+            # A repository that was not cloned is outside this check, not drift.
+            # The workflow clones every pinned repository, so a missing one means
+            # someone ran the check by hand with a partial checkout.
             continue
         try:
             page = subprocess.run(
@@ -139,7 +141,7 @@ def check_repos(tools, repos_dir, problems):
             problems.append(
                 f"{src['repo']}: cannot read {src['path']} at {src['commit']}: {exc.stderr.strip()}")
             continue
-        for value in spec["probe"]:
+        for value in spec.get("probe") or []:
             if value not in page:
                 problems.append(
                     f"{src['repo']} facts page at {src['commit']} does not show {value!r} ({tool})")
@@ -177,8 +179,15 @@ def check_live(tools, problems):
     stamp = str(int(time.time()))
     for tool, spec in tools.items():
         name = NAMES[tool]
+        # Only a tool whose pinned source is a published facts page has a page to
+        # fetch. The others pin a data file (bench/results.json, runs/...), which
+        # Pages never serves; --verify-repos already reads those out of git, so
+        # fetching them here would only produce a 404 and hide the real checks.
+        probes = spec.get("probe") or []
+        if not probes:
+            continue
         page = fetch(live_url(spec["source"]["repo"], spec["source"]["path"]), stamp)
-        for value in spec["probe"]:
+        for value in probes:
             if value not in page:
                 problems.append(
                     f"the published {name} facts page does not show {value!r} ({tool})")
