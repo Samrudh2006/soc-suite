@@ -21,7 +21,11 @@ def describe(action, payload):
     """A sentence a reviewer can read, and the detail that belongs beside it."""
     payload = payload or {}
     if action == 'case.created':
-        return {'summary': 'opened the case', 'detail': None}
+        # How the case arrived belongs to the record: an ingested alert was not typed in,
+        # and the entry should not read as though someone uploaded it.
+        return {'summary': 'opened the case' + (' from an ingested alert'
+                                                if payload.get('source') == 'ingest' else ''),
+                'detail': None}
     if action == 'case.closed':
         verdict = DISPOSITION.get(payload.get('disposition'), payload.get('disposition') or 'no disposition')
         open_steps = payload.get('open_steps') or []

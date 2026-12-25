@@ -38,6 +38,14 @@
           <label id="uploadLabel" for="emailFile">Analyze an email</label><div class="actionRow"><input type="file" id="emailFile" accept=".eml,message/rfc822" required><button class="primary" type="submit">Analyze &amp; save</button></div>
         </form>
         <p id="uploadHelp" class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
+        <details class="ingestPanel" id="ingestPanel">
+          <summary>Ingest from an engine</summary>
+          <p class="help">Any of the three engines can post an alert here instead of you uploading a file: one POST to <code id="ingestEndpoint">/api/ingest</code> with a workspace token, the engine's own alert id, its revision and the report it produced. The same alert id from the same engine is one case, so a retried post does not open a second one.</p>
+          <form id="ingestForm"><div class="actionRow"><label class="sr" for="ingestLabel">Token label</label><input id="ingestLabel" maxlength="60" placeholder="which engine or host will post" required><button type="submit">Create token</button></div></form>
+          <p class="help" id="ingestSecretNote" hidden>Copy this token now and put it in the engine. It is shown once: the service keeps only a hash, so it cannot be shown again, and it is removed from this panel when you close it.</p>
+          <p class="ingestSecret" id="ingestSecret" hidden></p>
+          <ul class="ingestList" id="ingestTokens"></ul>
+        </details>
       </section>
       <section class="panel firstRun" id="firstRun" aria-labelledby="firstRunHeading" hidden>
         <h2 id="firstRunHeading">Start here</h2>

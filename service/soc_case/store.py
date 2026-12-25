@@ -70,7 +70,7 @@ class Cases:
                 return None
             members = db.execute('select user_id,name from soc.members where workspace_id=%s order by name,user_id',
                                  (workspace,)).fetchall()
-            q = """select id,title,tool,status,assignee_id,created_at,updated_at,revision,
+            q = """select id,title,tool,status,assignee_id,created_at,updated_at,revision,source,
                            findings->>'verdict' as verdict, findings->>'score' as score,
                            coalesce((findings ? 'sample'), false) as sample,
                            case tool when 'loghawk' then jsonb_build_object(
@@ -136,6 +136,39 @@ class Cases:
                                    where workspace_id=%s and findings->>'sample' = 'true'
                                    order by created_at limit 1""", (workspace,)).fetchone()
 
+    def create_ingest_token(self, actor, workspace, label):
+        """Mint a workspace token. The plaintext is in this response and nowhere else."""
+        with self.transaction(actor) as db:
+            return db.execute('select token, id, created_at from soc.create_ingest_token(%s,%s)',
+                              (workspace, label)).fetchone()
+
+    def ingest_tokens(self, actor, workspace):
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            # The hash is not in this select and the runtime role has no grant for it,
+            # so a stored token cannot be read back by the application at all.
+            return db.execute("""select k.id, k.label, k.created_at, k.last_used_at, k.revoked_at,
+                                        (select count(*) from soc.ingest_receipts r
+                                          where r.token_id = k.id) as alerts
+                                   from soc.ingest_tokens k where k.workspace_id = %s
+                                  order by k.created_at desc""", (workspace,)).fetchall()
+
+    def revoke_ingest_token(self, actor, workspace, token_id):
+        with self.transaction(actor) as db:
+            row = db.execute('select soc.revoke_ingest_token(%s,%s) as at',
+                             (workspace, token_id)).fetchone()
+        return row['at'] if row else None
+
+    def ingest_alert(self, token, tool, alert_id, revision, title, findings, per_minute):
+        """One alert in, one case out, authenticated by the token rather than a session."""
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute('set local statement_timeout = 8000')
+            return conn.execute('select case_id, duplicate, received_at from soc.ingest_alert'
+                                '(%s,%s,%s,%s,%s,%s,%s)',
+                                (token, tool, alert_id, revision, title, Jsonb(findings),
+                                 per_minute)).fetchone()
+
     def detail(self, actor, case_id):
         with self.transaction(actor) as db:
             case = db.execute('select *, ' + RISK_SQL + ' as risk from soc.cases where id=%s',
@@ -154,8 +187,15 @@ class Cases:
                 on m.workspace_id = a.workspace_id and m.user_id = a.actor
               where a.workspace_id = %s and a.payload->>'case' = %s
               order by a.seq desc limit 501""", (case['workspace_id'], str(case_id))).fetchall()
+            # A case that arrived by ingest says so on its own page: which engine's alert
+            # id it came from, when, and which token carried it. The token is named, never
+            # shown - the table keeps only its hash.
+            receipt = db.execute("""select r.alert_id, r.tool, r.received_at, k.label
+                                     from soc.ingest_receipts r join soc.ingest_tokens k on k.id = r.token_id
+                                    where r.case_id = %s""", (case_id,)).fetchone()
             # The audit trail remains in Postgres even when the response is capped.
-            return {'case': case, 'history': history[:500], 'more_history': len(history) > 500}
+            return {'case': case, 'history': history[:500], 'more_history': len(history) > 500,
+                    'ingest': receipt}
 
     def update(self, actor, case_id, change):
         with self.transaction(actor) as db:

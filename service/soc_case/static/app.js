@@ -7,6 +7,7 @@ const verdicts = { true_positive: 'a true positive', false_positive: 'a false po
 // The queue chip carries the qualifier the case page gives the same number: it is the
 // highest alert or candidate risk inside the report, not a risk the case itself was given.
 const riskQualifier = { loghawk: 'highest alert', beaconhunter: 'highest candidate', phishscope: 'report score' };
+const engines = { phishscope: 'PhishScope', loghawk: 'LogHawk', beaconhunter: 'BeaconHunter' };
 const DOT = '·';
 const scanners = {
   phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
@@ -252,6 +253,7 @@ function caseList(rows, append) {
     const chips = element('span', '', 'chips');
     chips.append(element('span', row.tool, 'chip tool'));
     if (row.sample) chips.append(element('span', 'sample', 'chip sample'));
+    if (row.source === 'ingest') chips.append(element('span', 'ingested', 'chip source'));
     const risk = row.risk === null || row.risk === undefined ? null : Math.round(Number(row.risk));
     if (risk !== null && !Number.isNaN(risk)) {
       const level = risk >= 80 ? 'high' : risk >= 50 ? 'medium' : 'low';
@@ -412,6 +414,13 @@ async function openCase(id, focus = false) {
   if (row.findings && row.findings.sample) {
     summary.unshift(element('p', 'Sample case · real PhishScope output from a bundled email, loaded to show the workflow. Not one of your cases.',
       'sampleBanner'));
+  }
+  if (data.ingest) {
+    // A case that arrived by ingest says so, with the engine's own alert id: nobody typed
+    // this one in, and the page should not let a reader think somebody did.
+    summary.push(element('p', `Received from ${engines[data.ingest.tool] || data.ingest.tool} alert `
+      + `${data.ingest.alert_id} at ${date(data.ingest.received_at)}, posted with the token `
+      + `"${data.ingest.label}".`, 'ingestLine'));
   }
   const engine = engineSays(row);
   if (engine) summary.push(engine);
@@ -1197,6 +1206,71 @@ async function runIntel(refresh = false) {
     button.disabled = false;
   }
 }
+async function loadIngestTokens() {
+  const list = get('ingestTokens');
+  if (!state.wid) { list.replaceChildren(); return; }
+  const data = await request(`/api/workspaces/${state.wid}/ingest-tokens`);
+  list.replaceChildren();
+  if (!data.tokens.length) {
+    list.append(element('li', 'No token yet. An engine cannot post an alert until one exists.', 'help'));
+    return;
+  }
+  for (const token of data.tokens) {
+    const row = document.createElement('li');
+    row.className = 'ingestRow';
+    const when = token.revoked_at ? `revoked ${date(token.revoked_at)}`
+      : token.last_used_at ? `last used ${date(token.last_used_at)}` : 'never used';
+    row.append(element('strong', token.label), element('span', `${count(token.alerts, 'alert')} ${DOT} ${when}`, 'caseMeta'));
+    if (!token.revoked_at) {
+      const button = element('button', 'Revoke', 'link');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        button.disabled = true;
+        request(`/api/workspaces/${state.wid}/ingest-tokens/${token.id}/revoke`, {method: 'POST'})
+          .then(() => { notice(`Revoked the token "${token.label}". An engine holding it is refused from now on.`); return loadIngestTokens(); })
+          .catch(err => { button.disabled = false; notice(err.message, true); });
+      });
+      row.append(button);
+    }
+    list.append(row);
+  }
+}
+function showIngestSecret(data) {
+  // The only place a token is ever shown. It is in this response and nowhere else: the
+  // service stores a hash, and no page, case, audit entry or log carries the token.
+  const box = get('ingestSecret');
+  const code = element('code', data.token);
+  const copy = element('button', 'Copy', 'link');
+  copy.type = 'button';
+  copy.addEventListener('click', () => {
+    if (!navigator.clipboard) { notice('Copy is not available here. Select the token and copy it.', true); return; }
+    navigator.clipboard.writeText(data.token).then(() => notice('Token copied.'), () => notice('Copy failed. Select the token and copy it.', true));
+  });
+  box.replaceChildren(code, copy);
+  box.hidden = false;
+  get('ingestSecretNote').hidden = false;
+}
+get('ingestForm').addEventListener('submit', event => {
+  event.preventDefault();
+  submit(event.currentTarget, async () => {
+    if (!state.wid) return;
+    const label = get('ingestLabel').value.trim();
+    const data = await request(`/api/workspaces/${state.wid}/ingest-tokens`, json('POST', {label}));
+    get('ingestLabel').value = '';
+    showIngestSecret(data);
+    await loadIngestTokens();
+  });
+});
+get('ingestPanel').addEventListener('toggle', event => {
+  if (!event.target.open) {
+    get('ingestSecret').replaceChildren();
+    get('ingestSecret').hidden = true;
+    get('ingestSecretNote').hidden = true;
+    return;
+  }
+  get('ingestEndpoint').textContent = `${location.origin}/api/ingest`;
+  loadIngestTokens().catch(err => notice(err.message, true));
+});
 get('intelRun').addEventListener('click', () => runIntel().catch(err => notice(err.message, true)));
 get('intelAgain').addEventListener('click', () => runIntel(true).catch(err => notice(err.message, true)));
 for (const button of document.querySelectorAll('[data-query]')) {

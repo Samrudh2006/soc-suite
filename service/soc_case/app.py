@@ -34,6 +34,11 @@ COOKIE = '__Host-soc_session'
 CACHE_SECONDS = 24 * 60 * 60
 CAPTURE_ID = re.compile(r'[a-z0-9][a-z0-9.-]{0,80}')
 CONSOLE_PUBLIC_API = {'/api/index.json', '/api/eval.json'}
+# The one route an engine posts to. It is authorised by a workspace token, not a cookie,
+# and an engine is not a browser, so it sends no Origin header. The origin check stays on
+# every route that a session cookie can authorise.
+INGEST_PATH = '/api/ingest'
+MAX_INGEST = 1024 * 1024
 
 
 class Login(BaseModel):
@@ -49,6 +54,68 @@ class Signup(BaseModel):
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=72)
     display_name: str = Field(default='', max_length=80)
+
+
+def clean_text(value, limit):
+    """Text from a request, kept printable and bounded, with the NUL bytes dropped."""
+    text = ''.join(char for char in (value or '') if char.isprintable() or char == ' ').strip()
+    return text[:limit]
+
+
+def bearer(request: Request) -> str:
+    header = request.headers.get('authorization', '')
+    if not header.startswith('Bearer '):
+        raise HTTPException(401, 'Send the workspace token as a Bearer credential.')
+    token = header[7:].strip()
+    if not 20 <= len(token) <= 200 or not token.isascii() or any(char.isspace() for char in token):
+        raise HTTPException(401, 'That ingest token is not valid.')
+    return token
+
+
+def _number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def check_report(tool, report):
+    """What a report has to carry for the case pages to be able to print it.
+
+    Each requirement is a number or a list the case queue and the case page already read,
+    so a report missing one is refused here with the field named, instead of opening a case
+    whose own page cannot say what it holds.
+    """
+    if tool == 'loghawk':
+        if not isinstance(report.get('alerts'), list):
+            raise HTTPException(422, "A LogHawk alert needs the report's alerts list.")
+        stats = report.get('stats')
+        if not isinstance(stats, dict) or not all(_number(stats.get(key))
+                                                  for key in ('alerts', 'incidents', 'events')):
+            raise HTTPException(422, 'A LogHawk alert needs stats.alerts, stats.incidents and stats.events, '
+                                     'which is what the case list counts.')
+    elif tool == 'beaconhunter':
+        if not any(isinstance(report.get(key), list) for key in ('beacons', 'sessions', 'dns_tunnels')):
+            raise HTTPException(422, 'A BeaconHunter alert needs beacons, sessions or dns_tunnels.')
+        if not all(_number(report.get(key)) for key in
+                   ('packets_parsed', 'flagged_beacons', 'flagged_sessions', 'flagged_dns')):
+            raise HTTPException(422, 'A BeaconHunter alert needs packets_parsed, flagged_beacons, '
+                                     'flagged_sessions and flagged_dns, which is what the case list counts.')
+    else:
+        if not _number(report.get('score')) or not report.get('verdict'):
+            raise HTTPException(422, 'A PhishScope alert needs a score and a verdict.')
+        if not isinstance(report.get('findings'), list):
+            raise HTTPException(422, "A PhishScope alert needs the report's findings list, "
+                                     'which is what its score is explained from.')
+
+
+def ingest_title(tool, report, alert_id):
+    """The case's title, from the report the engine sent."""
+    if tool == 'phishscope':
+        return ((report.get('email') or {}).get('subject') or '').strip() or f'PhishScope alert {alert_id}'
+    if tool == 'loghawk':
+        alerts = [item for item in (report.get('alerts') or []) if isinstance(item, dict)]
+        top = max(alerts, key=lambda item: float(item.get('risk') or 0), default={})
+        return (top.get('title') or '').strip() or f'LogHawk alert {alert_id}'
+    name = (report.get('file') or '').strip()
+    return f'BeaconHunter capture: {name}' if name else f'BeaconHunter alert {alert_id}'
 
 
 class Bucket:
@@ -71,7 +138,8 @@ class RateLimits:
     """Per-instance limits. A restart or a second instance resets them."""
 
     RULES = {'sign-in': (10, 60), 'sign-up': (3, 600), 'search': (40, 60), 'upload': (8, 60),
-             'step': (60, 60), 'linkcheck': (10, 60), 'read': (240, 60)}
+             'step': (60, 60), 'linkcheck': (10, 60), 'read': (240, 60), 'ingest': (120, 60),
+             'token': (10, 60)}
     MAX_CLIENTS = 4000
 
     def __init__(self, rules=None):
@@ -97,6 +165,10 @@ class RateLimits:
 
 
 def route_kind(method, path):
+    if path == INGEST_PATH:
+        return 'ingest'
+    if '/ingest-tokens' in path:
+        return 'token'
     if path == '/api/sign-in':
         return 'sign-in'
     if path == '/api/sign-up':
@@ -152,6 +224,19 @@ class DetectorSpec(BaseModel):
     spec: dict
 
 
+class IngestAlert(BaseModel):
+    """What an engine posts: its own alert id, its revision, and the report it produced."""
+    engine: str = Field(min_length=1, max_length=20)
+    alert_id: str = Field(min_length=1, max_length=200)
+    revision: str = Field(min_length=40, max_length=40, pattern=r'^[0-9a-f]{40}$')
+    title: str | None = Field(default=None, max_length=200)
+    report: dict
+
+
+class IngestToken(BaseModel):
+    label: str = Field(min_length=1, max_length=60)
+
+
 class ConsoleOpen(BaseModel):
     id: str = Field(min_length=1, max_length=120)
     sensor: str = Field(default='', max_length=80)
@@ -204,6 +289,9 @@ def create_app():
             raise ValueError('Expected canonical HTTPS origins')
     db = Cases(os.environ['SOC_DATABASE_DSN'], password=os.environ.get('SOC_DATABASE_PASSWORD'))
     scan_slots = asyncio.Semaphore(1)
+    # How many alerts one token may create a minute. The count is kept in the database,
+    # so a restart or a second instance does not hand the token a fresh budget.
+    ingest_per_minute = int(os.environ.get('SOC_INGEST_PER_MINUTE', '60'))
     popular_path = str(Path(os.environ.get('SOC_BEACON_POPULAR_PATH', '/app/assets/popular-domains-top100k.csv')).resolve())
 
     @asynccontextmanager
@@ -234,7 +322,8 @@ def create_app():
         if not limits.allow(client, route_kind(request.method, request.url.path), time.monotonic()):
             response = JSONResponse({'detail': 'Too many requests. Try again shortly.'}, status_code=429,
                                     headers={'Retry-After': '60'})
-        elif request.method in {'POST', 'PATCH', 'DELETE', 'PUT'} and request.headers.get('origin') != origin:
+        elif (request.method in {'POST', 'PATCH', 'DELETE', 'PUT'} and request.headers.get('origin') != origin
+              and request.url.path != INGEST_PATH):
             response = JSONResponse({'detail': 'Request origin is not allowed.'}, status_code=403)
         else:
             response = await next_handler(request)
@@ -596,6 +685,81 @@ def create_app():
         if row is None:
             raise HTTPException(404, 'Workspace not found.')
         return row
+
+    @app.get('/api/workspaces/{workspace}/ingest-tokens')
+    def ingest_tokens(workspace: UUID, uid: UUID = Depends(actor)):
+        rows = db.ingest_tokens(uid, workspace)
+        if rows is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return {'tokens': rows}
+
+    @app.post('/api/workspaces/{workspace}/ingest-tokens', status_code=201)
+    async def ingest_token(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
+        """Mint a token an engine can post alerts with.
+
+        The plaintext is in this response and nowhere else: the table keeps its SHA-256,
+        the runtime role has no grant to read that column, and nothing writes a token to a
+        case, an audit entry, an error message or a log. It is shown once, in the panel
+        that asked for it, and the analyst copies it into the engine there.
+        """
+        form = await parse_json(request, IngestToken)
+        label = clean_text(form.label, 60)
+        if not label:
+            raise HTTPException(422, 'Give the token a label, so the list says which engine holds it.')
+        try:
+            row = await run_in_threadpool(db.create_ingest_token, uid, workspace, label)
+        except PostgresError as exc:
+            state = getattr(exc, 'sqlstate', '') or ''
+            if state == '53400':
+                raise HTTPException(429, 'This workspace has ten live ingest tokens. Revoke one first.') from exc
+            raise refused(exc) from exc
+        if row is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return {'id': row['id'], 'label': label, 'token': row['token'], 'created_at': row['created_at']}
+
+    @app.post('/api/workspaces/{workspace}/ingest-tokens/{token_id}/revoke')
+    async def ingest_token_revoke(workspace: UUID, token_id: UUID, uid: UUID = Depends(actor)):
+        at = await run_in_threadpool(db.revoke_ingest_token, uid, workspace, token_id)
+        if at is None:
+            raise HTTPException(404, 'No live token with that id.')
+        return {'revoked_at': at}
+
+    @app.post(INGEST_PATH)
+    async def ingest(request: Request):
+        """One alert from one engine, authenticated by a workspace token.
+
+        The same alert id from the same engine is one case: a retried post returns the case
+        it already made, with duplicate set, instead of opening a second one.
+        """
+        token = bearer(request)
+        payload = await limited_body(request, MAX_INGEST)
+        try:
+            form = IngestAlert.model_validate_json(payload)
+        except ValidationError as exc:
+            raise HTTPException(422, 'Send engine, alert_id, revision (40 hex characters) and report.') from exc
+        if form.engine not in SCANNERS:
+            raise HTTPException(422, 'engine must be phishscope, loghawk or beaconhunter.')
+        alert_id = clean_text(form.alert_id, 200)
+        if not alert_id:
+            raise HTTPException(422, "An alert needs the engine's own id for it.")
+        check_report(form.engine, form.report)
+        title = clean_text(form.title or ingest_title(form.engine, form.report, alert_id), 200)
+        try:
+            row = await run_in_threadpool(db.ingest_alert, token, form.engine, alert_id,
+                                          form.revision, title, form.report, ingest_per_minute)
+        except PostgresError as exc:
+            state = getattr(exc, 'sqlstate', '') or ''
+            if state == '28000':
+                raise HTTPException(401, 'That ingest token is not valid or has been revoked.') from exc
+            if state == '53400':
+                raise HTTPException(429, 'This token has sent too many alerts in the last minute.',
+                                    headers={'Retry-After': '60'}) from exc
+            if state == '54000':
+                raise HTTPException(409, 'This workspace has reached its 150-case limit.') from exc
+            raise
+        body = {'case_id': row['case_id'], 'engine': form.engine, 'alert_id': alert_id,
+                'duplicate': row['duplicate'], 'received_at': row['received_at']}
+        return JSONResponse(jsonable_encoder(body), status_code=200 if row['duplicate'] else 201)
 
     @app.get('/api/cases/{case_id}')
     def detail(case_id: UUID, uid: UUID = Depends(actor)):
