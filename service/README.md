@@ -222,6 +222,8 @@ is the only thing that carries their name.
 | `SOC_DATABASE_PASSWORD` | Restricted `soc_app` password, stored as a secret |
 | `APP_ORIGIN` | Optional exact HTTPS origin, required off Render or when using a custom domain instead of `RENDER_EXTERNAL_URL` |
 
+This deployment: project ref `huexxbryssclumhdthad`, region `ap-northeast-1`, session pooler host `aws-1-ap-northeast-1.pooler.supabase.com` port 5432; the owner connects as `postgres.<project ref>` and the service as `soc_app.<project ref>`.
+
 `certs/supabase-prod-ca-2021.crt` is the public Supabase database CA linked in Database Settings. If the database CA rotates, replace it with the current official download and verify the connection with `sslmode=verify-full`. Do not disable certificate verification.
 
 ## Provision analysts
