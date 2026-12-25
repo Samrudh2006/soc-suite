@@ -13,6 +13,8 @@
   const samples = {
     loghawk: { path: "console/samples/loghawk-sample.log", name: "loghawk-sample.log",
                what: "a real OpenSSH log" },
+    phishscope: { path: "console/samples/phishscope-sample.eml", name: "phishscope-sample.eml",
+                  what: "a real phishing message" },
   };
 
   const expected = {
