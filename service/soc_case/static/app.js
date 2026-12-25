@@ -595,6 +595,41 @@ async function loadTimeline(kind, value) {
     item.append(head, summary, raw, open);
     list.append(item);
   }
+  // The entity's own cases, so the column carries the next question a reader has.
+  const byCase = new Map();
+  for (const row of data.rows) {
+    const entry = byCase.get(row.case_id) || {case_id: row.case_id, title: row.title, status: row.status, count: 0};
+    entry.count += 1;
+    byCase.set(row.case_id, entry);
+  }
+  const cases = [...byCase.values()].sort((a, b) => b.count - a.count);
+  const caseList = get('entityCaseList');
+  caseList.replaceChildren();
+  for (const entry of cases) {
+    const item = document.createElement('li');
+    item.className = 'entityCase';
+    const open = element('button', '', 'entityCaseOpen');
+    open.type = 'button';
+    open.append(element('strong', entry.title));
+    open.append(element('span', `${labels[entry.status]} · ${count(entry.count, 'finding')} naming this entity`, 'caseMeta'));
+    open.addEventListener('click', () => openCase(entry.case_id, true).catch(err => notice(err.message, true)));
+    item.append(open);
+    caseList.append(item);
+  }
+  get('entityCases').hidden = cases.length === 0;
+  const relatedBox = get('entityRelated');
+  const relatedList = get('entityRelatedList');
+  relatedList.replaceChildren();
+  for (const item of data.related || []) {
+    const node = document.createElement('li');
+    const button = element('button', `${item.value}`, 'entityRelatedButton');
+    button.type = 'button';
+    button.append(element('span', ` ${KIND_LABEL[item.kind] || item.kind} · shares ${count(item.shared, 'finding')}`, 'caseMeta'));
+    button.addEventListener('click', () => loadTimeline(item.kind, item.value).catch(err => notice(err.message, true)));
+    node.append(button);
+    relatedList.append(node);
+  }
+  relatedBox.hidden = !(data.related || []).length;
 }
 function findingIndex(row) {
   // The findings list is drawn in a fixed order per analyzer, so the engine's own

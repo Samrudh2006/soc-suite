@@ -84,7 +84,9 @@
         </form>
         <div class="entityGrid">
           <div><h3>Entities</h3><ul id="entityList" class="entityList"></ul><p id="entityNote" class="help" hidden></p></div>
-          <div><h3 id="timelineHeading">Timeline</h3><p id="timelineScope" class="help">Pick an entity to see its timeline.</p><ol id="timeline" class="timeline"></ol></div>
+          <div><h3 id="timelineHeading">Timeline</h3><p id="timelineScope" class="help">Pick an entity to see its timeline.</p><ol id="timeline" class="timeline"></ol>
+            <div id="entityRelated" hidden><h3>Seen in the same findings</h3><ul id="entityRelatedList" class="relatedList"></ul></div>
+            <div id="entityCases" hidden><h3>Cases naming this entity</h3><ul id="entityCaseList" class="entityCaseList"></ul></div></div>
         </div>
       </section>
       <section class="panel queryView" id="queryView" aria-labelledby="queryHeading" hidden>

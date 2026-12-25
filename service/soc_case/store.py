@@ -215,7 +215,18 @@ class Cases:
                 from soc.entity_events
                 where workspace_id = %s and kind = %s and lower(value) = lower(%s)""",
                               (workspace, workspace, kind, value)).fetchone()
-        return {'rows': rows, 'meta': meta}
+            related = db.execute("""
+                select e2.kind, e2.value, count(*) as shared
+                from soc.entity_events e1
+                join soc.entity_events e2
+                  on e2.case_id = e1.case_id and e2.finding_ref = e1.finding_ref
+                 and e2.ordinal <> e1.ordinal
+                where e1.workspace_id = %s and e1.kind = %s and lower(e1.value) = lower(%s)
+                  and not (e2.kind = %s and lower(e2.value) = lower(%s))
+                group by e2.kind, e2.value
+                order by count(*) desc, e2.value
+                limit 8""", (workspace, kind, value, kind, value)).fetchall()
+        return {'rows': rows, 'meta': meta, 'related': related}
 
     def idem(self, workspace, key, actor, method, path, body_hash):
         with self.pool.connection() as conn, conn.transaction():
