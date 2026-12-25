@@ -40,7 +40,20 @@
         <p id="uploadHelp" class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
       </section>
       <div class="grid" id="caseQueue">
-        <section class="panel queue" aria-labelledby="queueHeading"><h2 id="queueHeading">Cases</h2><div id="cases"></div><button type="button" id="older" hidden>Load older cases</button></section>
+        <section class="panel queue" aria-labelledby="queueHeading">
+          <div class="queueHead"><h2 id="queueHeading">Cases</h2><p id="queueCount" class="queueCount">No cases yet</p></div>
+          <div class="queueStats" id="queueStats"></div>
+          <div class="queueFilters" id="queueFilters" role="group" aria-label="Filter the case list">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="open" aria-pressed="false">Open</button>
+            <button type="button" data-filter="in_review" aria-pressed="false">In review</button>
+            <button type="button" data-filter="closed" aria-pressed="false">Closed</button>
+            <label class="sr" for="analyzerFilter">Analyzer</label>
+            <select id="analyzerFilter"><option value="all">All analyzers</option><option value="loghawk">LogHawk</option><option value="phishscope">PhishScope</option><option value="beaconhunter">BeaconHunter</option></select>
+          </div>
+          <div id="cases" class="queueList"></div>
+          <button type="button" id="older" hidden>Load older cases</button>
+        </section>
         <section class="panel detail" aria-labelledby="caseHeading"><h2 id="caseHeading" tabindex="-1">Case detail</h2><p id="emptyDetail">Select a case to see its findings and history.</p>
           <div id="caseDetail" hidden><div id="caseSummary"></div>
             <form id="editCase"><div><label for="status">Status</label><select id="status"><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></div>

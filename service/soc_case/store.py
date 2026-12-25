@@ -46,7 +46,20 @@ class Cases:
                              'events',findings#>'{stats,events}')
                            when 'beaconhunter' then jsonb_build_object('packets',findings->'packets_parsed',
                              'beacons',findings->'flagged_beacons','sessions',findings->'flagged_sessions',
-                             'dns',findings->'flagged_dns') end as tool_counts
+                             'dns',findings->'flagged_dns') end as tool_counts,
+                           case tool
+                           when 'loghawk' then (select max((a->>'risk')::numeric)
+                                                from jsonb_array_elements(
+                                                  case when jsonb_typeof(findings->'alerts')='array'
+                                                       then findings->'alerts' else '[]'::jsonb end) a)
+                           when 'beaconhunter' then greatest(
+                             coalesce((select max((d->>'score')::numeric) from jsonb_array_elements(
+                               case when jsonb_typeof(findings->'dns_tunnels')='array'
+                                    then findings->'dns_tunnels' else '[]'::jsonb end) d), 0),
+                             coalesce((select max((b->>'score')::numeric) from jsonb_array_elements(
+                               case when jsonb_typeof(findings->'beacons')='array'
+                                    then findings->'beacons' else '[]'::jsonb end) b), 0))
+                           else (findings->>'score')::numeric end as risk
                       from soc.cases where workspace_id = %s"""
             args = [workspace]
             if cursor:

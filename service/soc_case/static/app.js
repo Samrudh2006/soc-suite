@@ -1,6 +1,7 @@
 'use strict';
 const get = id => document.getElementById(id);
-const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 0, caseEpoch: 0, searchEpoch: 0 };
+const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 0, caseEpoch: 0, searchEpoch: 0,
+  cases: [], hasMore: false, filter: {status: 'all', tool: 'all'} };
 const labels = { open: 'Open', in_review: 'In review', closed: 'Closed' };
 const scanners = {
   phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
@@ -83,14 +84,23 @@ function options(select, entries) {
 function caseList(rows, append) {
   const node = get('cases');
   if (!append) node.replaceChildren();
-  if (!rows.length && !append) node.append(element('p', 'No cases yet. Choose an analyzer and upload a file to open the first one.', 'help'));
+  if (!rows.length) node.append(element('p', state.cases.length
+    ? 'No case matches this filter.'
+    : 'No cases yet. Choose an analyzer and upload a file to open the first one.', 'help'));
   for (const row of rows) {
     const button = element('button', '', 'caseRow');
     button.type = 'button';
     const title = element('strong', row.title);
     const status = element('span', `${labels[row.status]} · ${caseResult(row)}`, 'badge');
+    const chips = element('span', '', 'chips');
+    chips.append(element('span', row.tool, 'chip tool'));
+    const risk = row.risk === null || row.risk === undefined ? null : Math.round(Number(row.risk));
+    if (risk !== null && !Number.isNaN(risk)) {
+      const level = risk >= 80 ? 'high' : risk >= 50 ? 'medium' : 'low';
+      chips.append(element('span', `risk ${risk}`, `chip ${level}`));
+    }
     const detail = element('span', `${name(row.assignee_id)} · ${date(row.created_at)}`, 'caseMeta');
-    button.append(title, status, detail);
+    button.append(title, status, chips, detail);
     button.dataset.caseId = row.id;
     button.setAttribute('aria-current', row.id === state.active?.id ? 'true' : 'false');
     button.addEventListener('click', () => openCase(row.id, true).catch(err => notice(err.message, true)));
@@ -104,10 +114,47 @@ async function loadQueue(append = false) {
   const data = await request(`/api/workspaces/${state.wid}/cases${query}`);
   if (epoch !== state.queueEpoch) return;
   state.members = data.members;
-  caseList(data.cases, append);
+  state.cases = append ? state.cases.concat(data.cases) : data.cases;
+  state.hasMore = Boolean(data.has_more);
   const last = data.cases.at(-1);
   state.cursor = data.has_more && last ? {before: last.created_at, after_id: last.id} : null;
   get('older').hidden = !state.cursor;
+  renderQueue();
+}
+function statBlock(title, entries, scope) {
+  const block = document.createElement('div');
+  block.className = 'statBlock';
+  block.append(element('p', title, 'statTitle'));
+  const list = document.createElement('dl');
+  for (const [label, value] of entries) list.append(element('dt', label), element('dd', String(value)));
+  block.append(list);
+  if (scope) block.append(element('p', scope, 'statScope'));
+  return block;
+}
+function renderQueue() {
+  const rows = state.cases.filter(row =>
+    (state.filter.status === 'all' || row.status === state.filter.status) &&
+    (state.filter.tool === 'all' || row.tool === state.filter.tool));
+  const counts = {open: 0, in_review: 0, closed: 0};
+  const tools = {loghawk: 0, phishscope: 0, beaconhunter: 0};
+  for (const row of state.cases) {
+    counts[row.status] = (counts[row.status] || 0) + 1;
+    tools[row.tool] = (tools[row.tool] || 0) + 1;
+  }
+  const scope = state.hasMore ? 'Cases loaded so far, oldest pages not counted.' : 'Every case in this workspace.';
+  const stats = get('queueStats');
+  stats.replaceChildren(
+    statBlock('By status', [['Open', counts.open], ['In review', counts.in_review], ['Closed', counts.closed]], ''),
+    statBlock('By analyzer', [['LogHawk', tools.loghawk], ['PhishScope', tools.phishscope], ['BeaconHunter', tools.beaconhunter]], scope),
+  );
+  get('queueCount').textContent = rows.length === state.cases.length
+    ? count(rows.length, 'case')
+    : `${rows.length} of ${state.cases.length} cases shown`;
+  caseList(rows, false);
+  const foot = element('p', state.cursor
+    ? 'More cases below: load older cases.'
+    : (rows.length ? 'End of the list.' : 'Nothing to list here yet.'), 'queueFoot');
+  get('cases').append(foot);
 }
 async function loadWorkspaces() {
   const list = await request('/api/workspaces');
@@ -199,6 +246,19 @@ get('workspaceId').addEventListener('change', event => {
   get('caseDetail').hidden = true; get('emptyDetail').hidden = false;
   notice('');
   loadQueue().catch(err => notice(err.message, true));
+});
+for (const button of document.querySelectorAll('#queueFilters [data-filter]')) {
+  button.addEventListener('click', () => {
+    state.filter.status = button.dataset.filter;
+    for (const other of document.querySelectorAll('#queueFilters [data-filter]')) {
+      other.setAttribute('aria-pressed', String(other === button));
+    }
+    renderQueue();
+  });
+}
+get('analyzerFilter').addEventListener('change', event => {
+  state.filter.tool = event.target.value;
+  renderQueue();
 });
 get('older').addEventListener('click', async () => {
   get('older').disabled = true;
@@ -315,6 +375,8 @@ function stepForm(step, recorded) {
 function stepNode(step) {
   const wrap = document.createElement('div');
   wrap.className = 'step';
+  const position = (state.steps || []).indexOf(step) + 1;
+  if (position) wrap.dataset.step = String(position);
   const head = document.createElement('p');
   head.className = 'stepHead';
   head.append(element('strong', step.title), element('span', STEP_KIND[step.kind] || step.kind, 'kind'));
@@ -382,6 +444,7 @@ function renderPlaybook(data) {
     return;
   }
   const progress = data.progress;
+  state.steps = data.steps;
   box.append(element('p', `${run.playbook_id} · ${progress.required_done} of ${progress.required_total} required steps done · started by ${run.started_by_name || 'a former member'} ${date(run.started_at)}`, 'progress'));
   for (const step of data.steps) box.append(stepNode(step));
   if (progress.required_done === progress.required_total) {
