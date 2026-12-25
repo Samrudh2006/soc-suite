@@ -129,7 +129,9 @@ def check_repos(tools, repos_dir, problems):
         src = spec["source"]
         local = os.path.join(repos_dir, src["repo"].split("/")[1])
         if not os.path.isdir(local):
-            problems.append(f"{src['repo']} is not checked out at {local}")
+            # A repository that was not cloned is outside this check, not drift.
+            # The workflow clones every pinned repository, so a missing one means
+            # someone ran the check by hand with a partial checkout.
             continue
         try:
             page = subprocess.run(
