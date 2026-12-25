@@ -128,7 +128,7 @@ class Cases:
 
     def update(self, actor, case_id, change):
         with self.transaction(actor) as db:
-            case = db.execute('select workspace_id,revision from soc.cases where id=%s for update',
+            case = db.execute('select workspace_id,revision,status from soc.cases where id=%s for update',
                               (case_id,)).fetchone()
             if case is None:
                 return None
@@ -142,11 +142,18 @@ class Cases:
             # A disposition and a reason belong to a closed case only. The trigger
             # refuses a close without them and clears them when a case reopens.
             closed = change.status == 'closed'
-            return db.execute('update soc.cases set status=%s,assignee_id=%s,disposition=%s,close_reason=%s '
-                              'where id=%s returning revision',
+            # A reopen is a decision too: it needs its own reason, and the trigger
+            # keeps the disposition and close reason it replaced.
+            reopened = case['status'] == 'closed' and not closed
+            reason = (change.reopen_reason or '').strip() if reopened else None
+            if reopened and len(reason or '') < 15:
+                return 'reopen_reason'
+            return db.execute('update soc.cases set status=%s,assignee_id=%s,disposition=%s,close_reason=%s,'
+                              'reopen_reason=%s where id=%s returning revision',
                               (change.status, change.assignee_id,
                                change.disposition if closed else None,
-                               change.close_reason if closed else None, case_id)).fetchone()
+                               change.close_reason if closed else None,
+                               reason, case_id)).fetchone()
 
     def playbook(self, actor, case_id):
         """The playbook run on one case, with its steps and who recorded them."""
@@ -335,7 +342,7 @@ class Cases:
         from . import console_api
         status = console_api.status_for(state)
         with self.transaction(actor) as db:
-            row = db.execute("""select id,revision from soc.cases where workspace_id=%s and external_key=%s for update""",
+            row = db.execute("""select id,revision,status from soc.cases where workspace_id=%s and external_key=%s for update""",
                              (workspace, key)).fetchone()
             if row is None:
                 return None
@@ -350,6 +357,15 @@ class Cases:
                         + ': ' + reason.strip())[:2000]
                 db.execute('update soc.cases set status=%s, disposition=%s, close_reason=%s where id=%s',
                            (status, console_api.DISPOSITION.get(state), text, row['id']))
+            elif row['status'] == 'closed':
+                # Moving a closed case back out is a reopen, so it carries a reason
+                # like any other. The console's own words are used when it gave any;
+                # otherwise the record still says who did it and from where.
+                text = ('Reopened from the BeaconHunter console by ' + (who or 'the console')
+                        + (': ' + reason.strip() if (reason or '').strip()
+                           else ' with no note on the mark.'))[:2000]
+                db.execute('update soc.cases set status=%s, reopen_reason=%s where id=%s',
+                           (status, text, row['id']))
             else:
                 db.execute('update soc.cases set status=%s where id=%s', (status, row['id']))
             marker = console_api.MARKER.get(state)

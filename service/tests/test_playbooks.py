@@ -180,9 +180,18 @@ def test_close_needs_a_disposition_and_a_reason(system, sample):
                          json={'revision': 1, 'status': 'closed', 'disposition': 'true_positive',
                                'close_reason': 'Sender domain and link both point at the same spoof kit.'})
     assert early.status_code == 200, early.text
+    # A reopen needs a reason of its own, and the close it replaced stays on the record.
+    refused = client.patch(f'/api/cases/{case_id}', headers=origin,
+                           json={'revision': early.json()['revision'], 'status': 'open'})
+    assert refused.status_code == 422 and 'needs a written reason' in refused.json()['detail']
     reopened = client.patch(f'/api/cases/{case_id}', headers=origin,
-                            json={'revision': early.json()['revision'], 'status': 'open'})
+                            json={'revision': early.json()['revision'], 'status': 'open',
+                                  'reopen_reason': 'The sender turned out to be a real vendor on a new domain.'})
     assert reopened.status_code == 200, reopened.text
+    kept = client.get(f'/api/cases/{case_id}').json()['case']
+    assert kept['disposition'] is None and kept['close_reason'] is None
+    assert kept['previous_disposition'] == 'true_positive'
+    assert kept['previous_close_reason'].startswith('Sender domain')
 
     notes = {'sender': 'From domain b.example, Return-Path on a different domain.',
              'authentication': 'SPF none, DKIM fail, DMARC none on the From domain.',
@@ -231,7 +240,8 @@ def test_close_needs_a_disposition_and_a_reason(system, sample):
 
     # Reopening clears the closing record instead of leaving a stale one.
     reopened = client.patch(f'/api/cases/{case_id}', headers=origin,
-                            json={'revision': closed.json()['revision'], 'status': 'in_review'})
+                            json={'revision': closed.json()['revision'], 'status': 'in_review',
+                                  'reopen_reason': 'A second report names the same host, so it is not settled.'})
     assert reopened.status_code == 200
     detail = client.get(f'/api/cases/{case_id}').json()['case']
     assert detail['disposition'] is None and detail['close_reason'] is None

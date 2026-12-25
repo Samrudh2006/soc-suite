@@ -3,6 +3,7 @@ const get = id => document.getElementById(id);
 const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 0, caseEpoch: 0, searchEpoch: 0,
   cases: [], hasMore: false, filter: {status: 'all', tool: 'all'} };
 const labels = { open: 'Open', in_review: 'In review', closed: 'Closed' };
+const verdicts = { true_positive: 'a true positive', false_positive: 'a false positive', benign: 'benign' };
 const scanners = {
   phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
     help: 'Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.'},
@@ -243,6 +244,11 @@ async function openCase(id, focus = false) {
   get('caseSummary').replaceChildren(...summary);
   get('status').value = row.status;
   get('closeFields').hidden = row.status !== 'closed';
+  get('reopenFields').hidden = true;
+  get('reopenReason').value = '';
+  get('reopenHelp').textContent = row.previous_disposition
+    ? `Reopening keeps the disposition and the reason this case closed with, as the decision it replaced. Last time it was closed as ${verdicts[row.previous_disposition] || row.previous_disposition}. Say what changed.`
+    : 'Reopening keeps the disposition and the reason this case closed with, as the decision it replaced. Say what changed.';
   get('disposition').value = row.disposition || '';
   get('closeReason').value = row.close_reason || '';
   options(get('assignee'), [['', 'Unassigned'], ...state.members.map(person => [person.user_id, person.name])]);
@@ -365,6 +371,9 @@ get('editCase').addEventListener('submit', event => {
       data.disposition = get('disposition').value || null;
       data.close_reason = get('closeReason').value.trim() || null;
     }
+    if (row.status === 'closed' && data.status !== 'closed') {
+      data.reopen_reason = get('reopenReason').value.trim() || null;
+    }
     await request(`/api/cases/${row.id}`, json('PATCH', data));
     notice('Case changes saved.');
     if (row.workspace_id === state.wid) {
@@ -374,7 +383,11 @@ get('editCase').addEventListener('submit', event => {
   });
 });
 get('status').addEventListener('change', () => {
-  get('closeFields').hidden = get('status').value !== 'closed';
+  const next = get('status').value;
+  const wasClosed = state.active?.status === 'closed';
+  get('closeFields').hidden = next !== 'closed';
+  get('reopenFields').hidden = !(wasClosed && next !== 'closed');
+  if (!get('reopenFields').hidden) get('reopenReason').focus();
 });
 const STEP_KIND = {check: 'Check', decision: 'Decision', action: 'Action'};
 async function loadPlaybook(id) {

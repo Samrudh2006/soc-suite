@@ -39,8 +39,11 @@ def describe(action, payload):
             changes.append('assignee changed')
         if payload.get('reopen_reason'):
             changes.append(f'reopened because {payload["reopen_reason"]}')
+        # A reopen keeps the decision it replaced, so the sentence says what that was.
+        replaced = DISPOSITION.get(payload.get('previous_disposition'))
         return {'summary': 'changed the case' + (f': {"; ".join(changes)}' if changes else ''),
-                'detail': payload.get('reopen_reason') or None}
+                'detail': (f'the close it replaced was {replaced}' if replaced
+                           else payload.get('reopen_reason') or None)}
     if action == 'case.escalated':
         return {'summary': 'escalated the case', 'detail': payload.get('reason')}
     if action == 'case.benign':

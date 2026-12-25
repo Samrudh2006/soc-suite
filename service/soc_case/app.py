@@ -118,6 +118,9 @@ class Change(BaseModel):
     assignee_id: UUID | None = None
     disposition: Literal['true_positive', 'false_positive', 'benign'] | None = None
     close_reason: str | None = Field(default=None, max_length=2000)
+    # A reopen is a decision too. The reason is checked here as well as in the
+    # database (migration 011) so the panel can say what is missing before a write.
+    reopen_reason: str | None = Field(default=None, max_length=2000)
 
 
 class CancelRun(BaseModel):
@@ -597,6 +600,9 @@ def create_app():
             raise HTTPException(409, 'This case changed. Reopen it to see the latest version before saving.')
         if result == 'assignee':
             raise HTTPException(422, 'Select a member of this workspace.')
+        if result == 'reopen_reason':
+            raise HTTPException(422, 'Reopening a closed case needs a written reason of at least 15 characters: '
+                                     'it is the record of why the decision changed.')
         if key:
             await run_in_threadpool(db.idem_finish, UUID(workspace), key, 200, jsonable_encoder(result))
         return result

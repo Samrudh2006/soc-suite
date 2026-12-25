@@ -375,7 +375,8 @@ def test_rbac_matrix(system, sample):
         assert conn.execute('select soc.can_write(%s), soc.can_admin(%s)', (wid, wid)).fetchone() == (True, False)
         conn.execute("select set_config('soc.actor_id',%s,false)", (str(viewer),))
         assert conn.execute('select soc.can_write(%s), soc.can_admin(%s)', (wid, wid)).fetchone() == (False, False)
-    assert client.patch(f'/api/cases/{case_id}', headers={**edit_headers}, json={'revision':2,'status':'open','assignee_id':None}).status_code == 200
+    assert client.patch(f'/api/cases/{case_id}', headers={**edit_headers}, json={'revision':2,'status':'open',
+        'assignee_id':None, 'reopen_reason':'The newsletter domain was later used for a spoof, so it is back open.'}).status_code == 200
 
 
 def test_ssrf_guard_classes():
