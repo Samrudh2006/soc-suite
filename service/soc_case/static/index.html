@@ -40,6 +40,7 @@
         <p id="uploadHelp" class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
       </section>
       <div class="grid" id="caseQueue">
+        <div class="rail">
         <section class="panel queue" aria-labelledby="queueHeading">
           <div class="queueHead"><h2 id="queueHeading">Cases</h2><p id="queueCount" class="queueCount">No cases yet</p></div>
           <div class="queueStats" id="queueStats"></div>
@@ -54,6 +55,8 @@
           <div id="cases" class="queueList"></div>
           <button type="button" id="older" hidden>Load older cases</button>
         </section>
+          <section class="panel activity" aria-labelledby="activityHeading"><div class="queueHead"><h2 id="activityHeading">Recent activity</h2><p id="activityCount" class="queueCount"></p></div><p class="help activityIntro">Every case write appends to this workspace's audit chain. The last entries are below, newest first.</p><ol id="activity" class="activityList"></ol><p id="activityNote" class="queueFoot" hidden></p></section>
+        </div>
         <section class="panel detail" aria-labelledby="caseHeading"><h2 id="caseHeading" tabindex="-1">Case detail</h2><p id="emptyDetail">Select a case to see its findings and history.</p>
           <div id="caseDetail" hidden><div id="caseSummary"></div>
             <form id="editCase"><div><label for="status">Status</label><select id="status"><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></div>

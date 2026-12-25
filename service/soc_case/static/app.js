@@ -114,12 +114,70 @@ async function loadQueue(append = false) {
   const data = await request(`/api/workspaces/${state.wid}/cases${query}`);
   if (epoch !== state.queueEpoch) return;
   state.members = data.members;
+  loadActivity().catch(() => {});
   state.cases = append ? state.cases.concat(data.cases) : data.cases;
   state.hasMore = Boolean(data.has_more);
   const last = data.cases.at(-1);
   state.cursor = data.has_more && last ? {before: last.created_at, after_id: last.id} : null;
   get('older').hidden = !state.cursor;
   renderQueue();
+}
+const ACTION_LABEL = {
+  'case.created': 'opened a case',
+  'case.updated': 'changed a case',
+  'case.closed': 'closed a case',
+  'case.escalated': 'escalated a case',
+  'case.benign': 'marked a case benign',
+  'playbook.started': 'started a playbook',
+  'playbook.step': 'recorded a playbook step',
+};
+async function loadActivity() {
+  if (!state.wid) return;
+  const data = await request(`/api/workspaces/${state.wid}/audit`);
+  const entries = (data.entries || []).slice(0, 20);
+  const list = get('activity');
+  list.replaceChildren();
+  get('activityCount').textContent = data.entries && data.entries.length > entries.length
+    ? `last ${entries.length} of ${data.entries.length}` : count(entries.length, 'entry', 'entries');
+  for (const entry of entries) {
+    const item = document.createElement('li');
+    item.className = 'activityItem';
+    const line = document.createElement('p');
+    line.className = 'activityLine';
+    const who = state.members.find(person => person.user_id === entry.actor)?.name || 'A former member';
+    line.append(element('strong', who), document.createTextNode(` ${ACTION_LABEL[entry.action] || entry.action}`));
+    const payload = entry.payload || {};
+    const caseId = payload.case;
+    if (caseId) {
+      const open = element('button', 'open', 'link');
+      open.type = 'button';
+      open.addEventListener('click', () => openCase(caseId, true).catch(err => notice(err.message, true)));
+      line.append(document.createTextNode(' · '), open);
+    }
+    item.append(line, element('p', date(entry.happened_at), 'activityTime'));
+    if (entry.action === 'case.closed' && payload.reason) {
+      item.append(element('p', payload.reason, 'activityReason'));
+    }
+    list.append(item);
+  }
+  get('activityNote').hidden = true;
+  balanceRail();
+}
+function balanceRail() {
+  // The activity feed takes the height the case detail leaves, so the two
+  // columns end together, and scrolls when the workspace has more history.
+  const rail = document.querySelector('.rail');
+  const detail = document.querySelector('#caseQueue .detail');
+  const list = get('activity');
+  if (!rail || !detail || !list) return;
+  list.style.maxHeight = 'none';
+  const spare = detail.getBoundingClientRect().height - rail.getBoundingClientRect().height;
+  const target = list.getBoundingClientRect().height + spare;
+  list.style.maxHeight = `${Math.max(240, Math.min(1600, target))}px`;
+}
+if (typeof ResizeObserver !== 'undefined') {
+  const detailColumn = document.querySelector('#caseQueue .detail');
+  if (detailColumn) new ResizeObserver(() => balanceRail()).observe(detailColumn);
 }
 function statBlock(title, entries, scope) {
   const block = document.createElement('div');
@@ -199,6 +257,7 @@ async function openCase(id, focus = false) {
   get('findingNote').textContent = 'Showing the first 25 items. See the full engine report for the rest.';
   get('report').textContent = JSON.stringify(row.findings, null, 2);
   loadPlaybook(id).catch(err => notice(err.message, true));
+  balanceRail();
   get('history').replaceChildren(...data.history.map(event => element('li', `${date(event.happened_at)} · ${changeText(event)}`)));
   get('moreHistory').hidden = !data.more_history;
   if (focus) get('caseHeading').focus();
@@ -387,13 +446,20 @@ function stepNode(step) {
     return wrap;
   }
   const verb = recorded.outcome === 'done' ? 'Recorded' : 'Skipped';
-  wrap.append(element('p', `${verb} by ${recorded.actor || 'a former member'} · ${date(recorded.happened_at)}`, 'stepDone'));
-  if (recorded.choice) wrap.append(element('p', `Answer: ${recorded.choice}`, 'stepChoice'));
-  wrap.append(element('p', recorded.note, 'stepNote'));
+  const line = element('p', '', 'stepDone');
+  line.append(element('strong', recorded.actor || 'A former member'),
+              document.createTextNode(` ${verb.toLowerCase()} this step · ${date(recorded.happened_at)}`));
+  if (recorded.choice) line.append(element('span', recorded.choice, 'chip answer'));
+  wrap.append(line);
+  const detail = document.createElement('details');
+  detail.className = 'stepDetail';
+  detail.append(element('summary', 'Note and evidence'));
+  detail.append(element('p', recorded.note, 'stepNote'));
   const evidence = document.createElement('dl');
   evidence.className = 'evidence';
   showEvidence(evidence, recorded.evidence);
-  if (evidence.children.length) wrap.append(evidence);
+  if (evidence.children.length) detail.append(evidence);
+  wrap.append(detail);
   const change = element('button', 'Change this step', 'link');
   change.type = 'button';
   change.addEventListener('click', () => {
