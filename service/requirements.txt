@@ -2,6 +2,6 @@ fastapi==0.162.5
 uvicorn==0.54.0
 httpx==0.28.1
 psycopg[binary,pool]==3.3.10
-phishscope @ git+https://github.com/Samrudh2006/PhishScope.git@25ae9a857d483b6e48a030ad24a5289fbe94f36c
+phishscope @ git+https://github.com/Samrudh2006/PhishScope.git@13f2bcf1e7b32e56d61de0ae264c6b3ec55a9878
 loghawk @ git+https://github.com/Samrudh2006/loghawk.git@3fd0c11d00c96aa4dc2797988ee5a6820f05fd02
 beaconhunter @ git+https://github.com/Samrudh2006/beaconhunter.git@3f6cd0b6cba68e63461749ccfc20247682ffc841

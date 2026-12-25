@@ -106,6 +106,14 @@ function scoreTrace(row) {
     ));
     // The model's raw points are its intercept plus the contributions, and the report now
     // carries all three, so the arithmetic is on the page rather than implied.
+    // Which model produced this, and under what DNS state: two reports that disagree on a
+    // contribution are usually two weights files, and a report that cannot say which model
+    // and which DNS state made it cannot be compared with another one.
+    const digest = detail.model_digest;
+    const dnsOff = findings.every(item => !String(item.code || '').startsWith('dns_'));
+    box.append(element('p', `Model ${digest ? digest : 'not named by this report'} ${DOT} DNS lookups off: this service `
+      + 'runs the analyzer offline, so DNS-derived findings (dns_no_spf, dns_no_dmarc, dns_no_mx) are not in this '
+      + `report${dnsOff ? '' : ' - yet it carries one, which the engine should not do with DNS off'}.`, 'help'));
     const raw = Number(detail.raw_points);
     const intercept = Number(detail.intercept);
     const total = Number(detail.contributions_total);

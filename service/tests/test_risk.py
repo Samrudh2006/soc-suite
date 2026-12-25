@@ -77,6 +77,11 @@ def test_the_phishscope_score_is_the_sum_of_what_the_page_lists(system):
     assert abs(sum(contributions) - float(detail['contributions_total'])) <= 0.02
     assert abs((float(detail['intercept']) + float(detail['contributions_total']))
                - float(detail['raw_points'])) <= 0.02
+    # The page prints the model digest and says DNS is off, so both have to be true of the report.
+    import re
+    assert re.fullmatch(r'[0-9a-f]{12}', str(detail.get('model_digest'))), detail.get('model_digest')
+    assert not [item for item in report['findings'] if str(item.get('code', '')).startswith('dns_')], (
+        'this service runs PhishScope offline, so a dns_* finding would mean DNS ran when it should not have')
 
     # And the queue shows the same number the case page explains.
     listed = {r['id']: r for r in client.get(f'/api/workspaces/{wid}/cases').json()['cases']}

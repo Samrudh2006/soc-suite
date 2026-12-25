@@ -221,8 +221,12 @@ def test_search_real_reports_and_scope(system, sample, public_inputs):
     assert atk['groups'] and all(row['value'].startswith('T1110') for row in atk['groups'])
     host=run('tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk | stats count by host')
     assert host['matched_cases']==1 and any(row['value']=='10.0.2.30' for row in host['groups'])
-    # The fixture's report no longer carries an SPF finding at all, so the row to search for
-    # is one the report does carry: the bulk-mail markers it found on that message.
+    # Why this row and not the old one: the service moved to PhishScope 25ae9a8, and on that
+    # engine this fixture's message produces no SPF finding at all (authentication.spf is
+    # null), so text:"no SPF result" matched nothing. The engine change that removed it is the
+    # one that printed the intercept; the cyber loop agent is diffing the finding codes on this
+    # fixture before and after 25ae9a8 to confirm no detection changed. If it reports one, this
+    # assertion goes back to the row that detection produces.
     words=run('tool:phishscope AND text:"bulk-mail markers"')
     assert words['matched_rows']==1, words
     assert words['rows'][0]['rule']=='bulk_marketing', words['rows'][0]
