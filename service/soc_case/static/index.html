@@ -39,6 +39,22 @@
         </form>
         <p id="uploadHelp" class="help">Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.</p>
       </section>
+      <section class="panel firstRun" id="firstRun" aria-labelledby="firstRunHeading" hidden>
+        <h2 id="firstRunHeading">Start here</h2>
+        <p class="help firstRunIntro" id="firstRunIntro">This workspace has no cases yet. Three analyzers feed it, and each one turns a file into a case: findings from the engine, a playbook to work through, and a record that says who decided what and why.</p>
+        <div class="firstRunCards">
+          <div class="firstRunCard"><h3>PhishScope</h3><p>Takes one <code>.eml</code> email. Returns a verdict with a score out of 100, the SPF, DKIM and DMARC results, and the hosts its links point at.</p></div>
+          <div class="firstRunCard"><h3>LogHawk</h3><p>Takes one text log or XML export. Returns alerts and the incidents they roll up into, with the evidence lines behind each one.</p></div>
+          <div class="firstRunCard"><h3>BeaconHunter</h3><p>Takes one uncompressed <code>.pcap</code> or <code>.pcapng</code>. Returns beacon and DNS-tunnel candidates, flagged sessions, and the packets it parsed.</p></div>
+        </div>
+        <h3 class="firstRunStepsHead">The first case, in three steps</h3>
+        <ol class="firstRunSteps">
+          <li>Choose an analyzer above and upload the file it takes. The case saves with the engine's own report attached.</li>
+          <li>Open the case, start its playbook, and record what each step found. The engine's suggestion is labelled as the engine's, and your response is recorded separately.</li>
+          <li>Close the case with a disposition and a reason. If the decision turns out wrong, reopen it with a reason and the close it replaced stays on the record.</li>
+        </ol>
+        <div class="actionRow firstRunActions"><button class="primary" id="loadSample" type="button">Load a sample case</button><p class="help" id="sampleNote">Runs one bundled email through PhishScope and saves it as a case marked sample, so you can walk the workflow before finding a file of your own. It is real engine output, and every place it appears says it is a sample.</p></div>
+      </section>
       <div class="grid" id="caseQueue">
         <div class="rail">
         <section class="panel queue" aria-labelledby="queueHeading">

@@ -564,6 +564,39 @@ def create_app():
                 await run_in_threadpool(db.idem_finish, workspace, key, 201, jsonable_encoder(row))
             return row
 
+    @app.post('/api/workspaces/{workspace}/demo-case', status_code=201)
+    async def demo_case(workspace: UUID, uid: UUID = Depends(actor)):
+        """One sample case, run through the real analyzer, marked as a sample.
+
+        A first-run page can say what the workflow is; a case is what shows it. This runs
+        the bundled email through the same PhishScope path an upload takes, so the numbers
+        on the case are the engine's own, and marks the report as a sample so every place
+        that shows it can say so.
+        """
+        if not any(w['id'] == workspace for w in await run_in_threadpool(db.workspaces, uid)):
+            raise HTTPException(404, 'Workspace not found.')
+        existing = await run_in_threadpool(db.sample_case, uid, workspace)
+        if existing:
+            return JSONResponse(jsonable_encoder(existing), status_code=200)
+        payload = (Path(__file__).parent / 'samples' / 'phishscope-sample.eml').read_bytes()
+        if scan_slots.locked():
+            raise HTTPException(429, 'The scanner is busy. Try again in a moment.')
+        async with scan_slots:
+            try:
+                result = await run_in_threadpool(run_scan, 'phishscope', payload, 'auto', popular_path)
+            except BadScan as exc:
+                raise HTTPException(503, 'The bundled sample could not be analyzed.') from exc
+            except (OSError, RuntimeError) as exc:
+                raise HTTPException(503, 'The scanner is temporarily unavailable.') from exc
+            result['sample'] = True
+            subject = (result.get('email', {}).get('subject') or '(No subject)').replace('\x00', '').strip()
+            title = ('Sample: ' + (subject or 'PhishScope analysis'))[:200]
+            row = await run_in_threadpool(db.add, uid, workspace, 'phishscope',
+                                          SCANNERS['phishscope'].revision, title, result)
+        if row is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return row
+
     @app.get('/api/cases/{case_id}')
     def detail(case_id: UUID, uid: UUID = Depends(actor)):
         result = db.detail(uid, case_id)

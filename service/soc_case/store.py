@@ -41,6 +41,7 @@ class Cases:
                                  (workspace,)).fetchall()
             q = """select id,title,tool,status,assignee_id,created_at,updated_at,revision,
                            findings->>'verdict' as verdict, findings->>'score' as score,
+                           coalesce((findings ? 'sample'), false) as sample,
                            case tool when 'loghawk' then jsonb_build_object(
                              'alerts',findings#>'{stats,alerts}', 'incidents',findings#>'{stats,incidents}',
                              'events',findings#>'{stats,events}')
@@ -108,6 +109,13 @@ class Cases:
             return db.execute("""insert into soc.cases(workspace_id,created_by,tool,engine_revision,title,findings)
                                   values (%s,%s,%s,%s,%s,%s) returning id""",
                               (workspace, actor, tool, revision, title, Jsonb(findings))).fetchone()
+
+    def sample_case(self, actor, workspace):
+        """The sample case already in this workspace, if one was loaded."""
+        with self.transaction(actor) as db:
+            return db.execute("""select id from soc.cases
+                                   where workspace_id=%s and findings->>'sample' = 'true'
+                                   order by created_at limit 1""", (workspace,)).fetchone()
 
     def detail(self, actor, case_id):
         with self.transaction(actor) as db:

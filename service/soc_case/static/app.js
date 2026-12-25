@@ -26,6 +26,32 @@ function caseResult(row) {
   const f = row.findings || row;
   return `${f.verdict} · ${f.score}/100`;
 }
+function engineSays(row) {
+  // The engine's suggested response is never the case's conclusion. It gets its own block,
+  // its own label, and a line saying whose words these are; the analyst's response is
+  // recorded in the playbook and shown separately below it.
+  const action = row.tool === 'phishscope' ? (row.findings || {}).action : null;
+  if (!action) return null;
+  const box = element('div', '', 'engineSays');
+  box.append(
+    element('p', 'PhishScope suggests', 'engineLabel'),
+    element('p', action, 'engineAction'),
+    element('p', "The analyzer's suggestion, not the analyst's decision. What the analyst decided is recorded in the playbook.", 'help'),
+  );
+  return box;
+}
+function showAnalystResponse(data) {
+  const line = get('analystResponse');
+  if (!line) return;
+  const steps = data.steps || [];
+  const answered = steps.find(step => step.id === 'response' && step.recorded && step.recorded.choice)
+    || steps.filter(step => step.recorded && step.recorded.choice).pop();
+  line.hidden = false;
+  line.textContent = answered
+    ? `Analyst recorded: ${answered.recorded.choice}${answered.recorded.actor ? ` · ${answered.recorded.actor}` : ''}`
+    : 'Analyst response: not recorded yet.';
+  line.classList.toggle('recorded', Boolean(answered));
+}
 function describeFindings(row) {
   const report = row.findings;
   if (row.tool === 'loghawk') return [
@@ -95,6 +121,7 @@ function caseList(rows, append) {
     const status = element('span', `${labels[row.status]} · ${caseResult(row)}`, 'badge');
     const chips = element('span', '', 'chips');
     chips.append(element('span', row.tool, 'chip tool'));
+    if (row.sample) chips.append(element('span', 'sample', 'chip sample'));
     const risk = row.risk === null || row.risk === undefined ? null : Math.round(Number(row.risk));
     if (risk !== null && !Number.isNaN(risk)) {
       const level = risk >= 80 ? 'high' : risk >= 50 ? 'medium' : 'low';
@@ -155,6 +182,8 @@ async function loadActivity() {
       open.addEventListener('click', () => openCase(caseId, true).catch(err => notice(err.message, true)));
       line.append(document.createTextNode(' · '), open);
     }
+    const known = caseId ? state.cases.find(row => row.id === caseId) : null;
+    if (known && known.sample) line.append(element('span', 'sample', 'chip sample'));
     item.append(line, element('p', date(entry.happened_at), 'activityTime'));
     if (entry.detail) item.append(element('p', entry.detail, 'activityReason'));
     list.append(item);
@@ -171,8 +200,11 @@ function balanceRail() {
   if (!rail || !detail || !list) return;
   list.style.maxHeight = 'none';
   const spare = detail.getBoundingClientRect().height - rail.getBoundingClientRect().height;
-  const target = list.getBoundingClientRect().height + spare;
-  list.style.maxHeight = `${Math.max(240, Math.min(1600, target))}px`;
+  const target = Math.max(240, list.getBoundingClientRect().height + spare);
+  list.style.maxHeight = `${target}px`;
+  // A short feed leaves the rail ending above the detail, which reads as an empty band.
+  // Give the list the height the column has room for, so both columns end together.
+  list.style.minHeight = `${target}px`;
 }
 if (typeof ResizeObserver !== 'undefined') {
   const detailColumn = document.querySelector('#caseQueue .detail');
@@ -189,6 +221,10 @@ function statBlock(title, entries, scope) {
   return block;
 }
 function renderQueue() {
+  // A workspace with no cases at all gets the first-run page instead of two empty columns.
+  const firstRun = state.cases.length === 0 && !state.hasMore;
+  get('firstRun').hidden = !firstRun;
+  get('caseQueue').hidden = firstRun;
   const rows = state.cases.filter(row =>
     (state.filter.status === 'all' || row.status === state.filter.status) &&
     (state.filter.tool === 'all' || row.tool === state.filter.tool));
@@ -239,8 +275,19 @@ async function openCase(id, focus = false) {
   for (const button of document.querySelectorAll('[data-case-id]')) button.setAttribute('aria-current', button.dataset.caseId === id ? 'true' : 'false');
   get('emptyDetail').hidden = true;
   get('caseDetail').hidden = false;
-  const summary = row.tool === 'phishscope' ? [element('p', `${row.title} · ${row.findings.verdict} (${row.findings.score}/100)`, 'summary'),
-    element('p', row.findings.action, 'help')] : [element('p', row.title, 'summary'), element('p', caseResult(row), 'badge')];
+  const summary = row.tool === 'phishscope'
+    ? [element('p', `${row.title} · ${row.findings.verdict} (${row.findings.score}/100)`, 'summary')]
+    : [element('p', row.title, 'summary'), element('p', caseResult(row), 'badge')];
+  if (row.findings && row.findings.sample) {
+    summary.unshift(element('p', 'Sample case · real PhishScope output from a bundled email, loaded to show the workflow. Not one of your cases.',
+      'sampleBanner'));
+  }
+  const engine = engineSays(row);
+  if (engine) summary.push(engine);
+  const analyst = element('p', '', 'analystLine');
+  analyst.id = 'analystResponse';
+  analyst.hidden = true;
+  if (engine) summary.push(analyst);
   get('caseSummary').replaceChildren(...summary);
   get('status').value = row.status;
   get('closeFields').hidden = row.status !== 'closed';
@@ -361,6 +408,21 @@ get('upload').addEventListener('submit', event => {
     notice('Case saved.');
     if (wid === state.wid) { await loadQueue(); await openCase(row.id, true); }
   });
+});
+get('loadSample').addEventListener('click', async () => {
+  const button = get('loadSample');
+  button.disabled = true;
+  notice('Running the bundled sample through PhishScope…');
+  try {
+    const row = await request(`/api/workspaces/${state.wid}/demo-case`, {method: 'POST'});
+    notice('Sample case loaded. It is marked as a sample everywhere it appears.');
+    await loadQueue();
+    await openCase(row.id, true);
+  } catch (err) {
+    notice(err.message, true);
+  } finally {
+    button.disabled = false;
+  }
 });
 get('editCase').addEventListener('submit', event => {
   event.preventDefault();
@@ -512,6 +574,7 @@ function cancelRun(run) {
 function renderPlaybook(data) {
   const box = get('playbookBody');
   box.replaceChildren();
+  showAnalystResponse(data);
   get('playbook').hidden = false;
   const run = data.run;
   if (!run) {
