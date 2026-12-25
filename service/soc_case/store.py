@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from contextlib import contextmanager
 from uuid import UUID
 
@@ -120,8 +121,50 @@ class Cases:
                 (case['workspace_id'], change.assignee_id),
             ).fetchone():
                 return 'assignee'
-            return db.execute('update soc.cases set status=%s,assignee_id=%s where id=%s returning revision',
-                              (change.status, change.assignee_id, case_id)).fetchone()
+            # A disposition and a reason belong to a closed case only. The trigger
+            # refuses a close without them and clears them when a case reopens.
+            closed = change.status == 'closed'
+            return db.execute('update soc.cases set status=%s,assignee_id=%s,disposition=%s,close_reason=%s '
+                              'where id=%s returning revision',
+                              (change.status, change.assignee_id,
+                               change.disposition if closed else None,
+                               change.close_reason if closed else None, case_id)).fetchone()
+
+    def playbook(self, actor, case_id):
+        """The playbook run on one case, with its steps and who recorded them."""
+        with self.transaction(actor) as db:
+            run = db.execute("""select r.id, r.workspace_id, r.playbook_id, r.playbook_version, r.steps,
+                                      r.started_at, r.started_by, m.name as started_by_name
+                               from soc.playbook_runs r
+                               left join soc.members m
+                                 on m.workspace_id = r.workspace_id and m.user_id = r.started_by
+                               where r.case_id = %s""", (case_id,)).fetchone()
+            if run is None:
+                return None
+            run['steps'] = run['steps'] if isinstance(run['steps'], list) else json.loads(run['steps'])
+            rows = db.execute("""select p.step_id, p.actor_id, m.name as actor, p.outcome, p.choice,
+                                        p.note, p.evidence, p.happened_at
+                                 from soc.playbook_steps p
+                                 left join soc.members m
+                                   on m.workspace_id = %s and m.user_id = p.actor_id
+                                 where p.run_id = %s order by p.happened_at, p.step_id""",
+                              (run['workspace_id'], run['id'])).fetchall()
+        for row in rows:
+            if isinstance(row.get('evidence'), str):
+                row['evidence'] = json.loads(row['evidence'])
+        return {'run': run, 'steps': rows}
+
+    def start_playbook(self, actor, case_id, playbook_id, version, steps):
+        with self.transaction(actor) as db:
+            row = db.execute('select soc.start_playbook(%s,%s,%s,%s) as id',
+                             (case_id, playbook_id, version, Jsonb(steps))).fetchone()
+        return row['id'] if row else None
+
+    def record_step(self, actor, run_id, step_id, outcome, choice, note, evidence):
+        with self.transaction(actor) as db:
+            row = db.execute('select soc.record_playbook_step(%s,%s,%s,%s,%s,%s) as at',
+                             (run_id, step_id, outcome, choice, note, Jsonb(evidence))).fetchone()
+        return row['at'] if row else None
 
     def idem(self, workspace, key, actor, method, path, body_hash):
         with self.pool.connection() as conn, conn.transaction():
@@ -202,7 +245,19 @@ class Cases:
                              (workspace, key)).fetchone()
             if row is None:
                 return None
-            db.execute('update soc.cases set status=%s where id=%s', (status, row['id']))
+            if status == 'closed':
+                # The console's benign and closed marks end a case, so they obey
+                # the same rule as the case queue: a disposition and a written
+                # reason. The console's own words are kept, with where they came
+                # from, so the record says who closed it and how.
+                if not (reason or '').strip():
+                    raise ValueError('A closing mark needs a reason.')
+                text = ("Closed from the BeaconHunter console by " + (who or 'the console')
+                        + ': ' + reason.strip())[:2000]
+                db.execute('update soc.cases set status=%s, disposition=%s, close_reason=%s where id=%s',
+                           (status, console_api.DISPOSITION.get(state), text, row['id']))
+            else:
+                db.execute('update soc.cases set status=%s where id=%s', (status, row['id']))
             marker = console_api.MARKER.get(state)
             if marker:
                 db.execute("select soc.audit_append(%s,%s,%s,%s)",

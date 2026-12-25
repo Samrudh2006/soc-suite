@@ -139,6 +139,9 @@ async function openCase(id, focus = false) {
     element('p', row.findings.action, 'help')] : [element('p', row.title, 'summary'), element('p', caseResult(row), 'badge')];
   get('caseSummary').replaceChildren(...summary);
   get('status').value = row.status;
+  get('closeFields').hidden = row.status !== 'closed';
+  get('disposition').value = row.disposition || '';
+  get('closeReason').value = row.close_reason || '';
   options(get('assignee'), [['', 'Unassigned'], ...state.members.map(person => [person.user_id, person.name])]);
   get('assignee').value = row.assignee_id || '';
   get('ticket').href = `/api/cases/${id}/ticket`;
@@ -148,6 +151,7 @@ async function openCase(id, focus = false) {
   get('findingNote').hidden = items.length <= shown.length;
   get('findingNote').textContent = 'Showing the first 25 items. See the full engine report for the rest.';
   get('report').textContent = JSON.stringify(row.findings, null, 2);
+  loadPlaybook(id).catch(err => notice(err.message, true));
   get('history').replaceChildren(...data.history.map(event => element('li', `${date(event.happened_at)} · ${changeText(event)}`)));
   get('moreHistory').hidden = !data.more_history;
   if (focus) get('caseHeading').focus();
@@ -235,6 +239,10 @@ get('editCase').addEventListener('submit', event => {
   submit(event.currentTarget, async () => {
     const row = state.active;
     const data = {revision: row.revision, status: get('status').value, assignee_id: get('assignee').value || null};
+    if (data.status === 'closed') {
+      data.disposition = get('disposition').value || null;
+      data.close_reason = get('closeReason').value.trim() || null;
+    }
     await request(`/api/cases/${row.id}`, json('PATCH', data));
     notice('Case changes saved.');
     if (row.workspace_id === state.wid) {
@@ -243,6 +251,143 @@ get('editCase').addEventListener('submit', event => {
     }
   });
 });
+get('status').addEventListener('change', () => {
+  get('closeFields').hidden = get('status').value !== 'closed';
+});
+const STEP_KIND = {check: 'Check', decision: 'Decision', action: 'Action'};
+async function loadPlaybook(id) {
+  const epoch = state.caseEpoch;
+  const data = await request(`/api/cases/${id}/playbook`);
+  if (epoch !== state.caseEpoch || state.active?.id !== id) return;
+  renderPlaybook(data);
+}
+function showEvidence(dl, evidence) {
+  for (const [label, value] of Object.entries(evidence || {})) {
+    let text;
+    if (value === null || value === undefined) text = 'not reported by this analyzer';
+    else if (Array.isArray(value)) text = value.length ? value.join(' · ') : 'none';
+    else text = String(value);
+    dl.append(element('dt', label), element('dd', text));
+  }
+}
+function stepForm(step, recorded) {
+  const form = document.createElement('form');
+  form.className = 'stepForm';
+  let select = null;
+  if ((step.options || []).length) {
+    const label = element('label', step.kind === 'decision' ? 'Your decision' : 'The response you would take');
+    label.htmlFor = `choice-${step.id}`;
+    select = document.createElement('select');
+    select.id = `choice-${step.id}`;
+    if (step.kind !== 'decision') select.append(element('option', 'No response recorded'));
+    for (const option of step.options) {
+      const node = element('option', option);
+      node.value = option;
+      select.append(node);
+    }
+    if (recorded && recorded.choice) select.value = recorded.choice;
+    form.append(label, select);
+  }
+  const noteLabel = element('label', 'What you found, and why');
+  noteLabel.htmlFor = `note-${step.id}`;
+  const note = document.createElement('textarea');
+  note.id = `note-${step.id}`;
+  note.rows = 2;
+  note.maxLength = 2000;
+  note.required = true;
+  note.placeholder = 'At least 15 characters. This is what a reviewer reads.';
+  note.value = recorded ? recorded.note : '';
+  const button = element('button', 'Record step', 'primary');
+  button.type = 'submit';
+  form.append(noteLabel, note, button);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submit(form, async () => {
+      const body = {step_id: step.id, outcome: 'done', note: note.value.trim()};
+      if (select && select.value) body.choice = select.value;
+      const data = await request(`/api/cases/${state.active.id}/playbook/steps`, json('POST', body));
+      renderPlaybook(data);
+      notice('Step recorded.');
+    });
+  });
+  return form;
+}
+function stepNode(step) {
+  const wrap = document.createElement('div');
+  wrap.className = 'step';
+  const head = document.createElement('p');
+  head.className = 'stepHead';
+  head.append(element('strong', step.title), element('span', STEP_KIND[step.kind] || step.kind, 'kind'));
+  wrap.append(head, element('p', step.prompt, 'help'));
+  const recorded = step.recorded;
+  if (!recorded) {
+    wrap.append(stepForm(step, null));
+    return wrap;
+  }
+  const verb = recorded.outcome === 'done' ? 'Recorded' : 'Skipped';
+  wrap.append(element('p', `${verb} by ${recorded.actor || 'a former member'} · ${date(recorded.happened_at)}`, 'stepDone'));
+  if (recorded.choice) wrap.append(element('p', `Answer: ${recorded.choice}`, 'stepChoice'));
+  wrap.append(element('p', recorded.note, 'stepNote'));
+  const evidence = document.createElement('dl');
+  evidence.className = 'evidence';
+  showEvidence(evidence, recorded.evidence);
+  if (evidence.children.length) wrap.append(evidence);
+  const change = element('button', 'Change this step', 'link');
+  change.type = 'button';
+  change.addEventListener('click', () => {
+    wrap.replaceChildren(head, element('p', step.prompt, 'help'), stepForm(step, recorded));
+  });
+  wrap.append(change);
+  return wrap;
+}
+function renderPlaybook(data) {
+  const box = get('playbookBody');
+  box.replaceChildren();
+  get('playbook').hidden = false;
+  const run = data.run;
+  if (!run) {
+    if (!data.available.length) {
+      box.append(element('p', 'No playbook is defined for this analyzer yet.', 'help'));
+      return;
+    }
+    const form = document.createElement('form');
+    form.id = 'startPlaybook';
+    form.className = 'stepForm';
+    const label = element('label', 'Choose a playbook');
+    label.htmlFor = 'playbookChoice';
+    const select = document.createElement('select');
+    select.id = 'playbookChoice';
+    for (const book of data.available) {
+      const option = element('option', `${book.name} · ${book.step_count} steps`);
+      option.value = book.id;
+      select.append(option);
+    }
+    const purpose = element('p', data.available[0].purpose, 'help');
+    select.addEventListener('change', () => {
+      const picked = data.available.find(book => book.id === select.value);
+      purpose.textContent = picked ? picked.purpose : '';
+    });
+    const button = element('button', 'Start playbook', 'primary');
+    button.type = 'submit';
+    form.append(label, select, purpose, button);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      submit(form, async () => {
+        const state_ = await request(`/api/cases/${state.active.id}/playbook`, json('POST', {playbook_id: select.value}));
+        renderPlaybook(state_);
+        notice('Playbook started. Each step keeps the evidence you were shown.');
+      });
+    });
+    box.append(form);
+    return;
+  }
+  const progress = data.progress;
+  box.append(element('p', `${run.playbook_id} · ${progress.required_done} of ${progress.required_total} required steps done · started by ${run.started_by_name || 'a former member'} ${date(run.started_at)}`, 'progress'));
+  for (const step of data.steps) box.append(stepNode(step));
+  if (progress.required_done === progress.required_total) {
+    box.append(element('p', 'Every required step is recorded. Closing this case needs a disposition and a reason.', 'help'));
+  }
+}
 function resetQuery() {
   state.searchEpoch++;
   get('queryText').value = '';

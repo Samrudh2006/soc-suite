@@ -23,7 +23,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from . import console_api, detectors
+from . import console_api, detectors, playbooks
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
@@ -70,7 +70,7 @@ class RateLimits:
     """Per-instance limits. A restart or a second instance resets them."""
 
     RULES = {'sign-in': (10, 60), 'sign-up': (3, 600), 'search': (40, 60), 'upload': (8, 60),
-             'linkcheck': (10, 60), 'read': (240, 60)}
+             'step': (60, 60), 'linkcheck': (10, 60), 'read': (240, 60)}
     MAX_CLIENTS = 4000
 
     def __init__(self, rules=None):
@@ -102,6 +102,8 @@ def route_kind(method, path):
         return 'sign-up'
     if path.endswith('/search'):
         return 'search'
+    if method == 'POST' and (path.endswith('/playbook') or path.endswith('/playbook/steps')):
+        return 'step'
     if method == 'POST' and '/cases/' in path:
         return 'upload'
     if path.endswith('/linkcheck'):
@@ -113,6 +115,19 @@ class Change(BaseModel):
     revision: int = Field(ge=1)
     status: Literal['open', 'in_review', 'closed']
     assignee_id: UUID | None = None
+    disposition: Literal['true_positive', 'false_positive', 'benign'] | None = None
+    close_reason: str | None = Field(default=None, max_length=2000)
+
+
+class PlaybookStart(BaseModel):
+    playbook_id: str = Field(min_length=3, max_length=60)
+
+
+class StepRecord(BaseModel):
+    step_id: str = Field(min_length=2, max_length=40)
+    outcome: Literal['done', 'skipped'] = 'done'
+    choice: str | None = Field(default=None, max_length=60)
+    note: str = Field(min_length=15, max_length=2000)
 
 
 class LinkCheck(BaseModel):
@@ -357,8 +372,13 @@ def create_app():
             console_api.status_for(form.state)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
-        case_id = await run_in_threadpool(db.console_mark, uid, workspace, form.id.strip()[:120],
-                                          form.state, form.reason, form.by)
+        try:
+            case_id = await run_in_threadpool(db.console_mark, uid, workspace, form.id.strip()[:120],
+                                              form.state, form.reason, form.by)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except PostgresError as exc:
+            raise refused(exc) from exc
         if case_id is None:
             raise HTTPException(404, 'No such case.')
         return JSONResponse(await run_in_threadpool(console_state, uid, workspace, form.id.strip()[:120]), status_code=200)
@@ -553,7 +573,10 @@ def create_app():
                 raise HTTPException(409, 'That idempotency key was used for a different request.')
             if state['state'] == 'in_progress':
                 raise HTTPException(409, 'A request with that idempotency key is still in progress.')
-        result = await run_in_threadpool(db.update, uid, case_id, form)
+        try:
+            result = await run_in_threadpool(db.update, uid, case_id, form)
+        except PostgresError as exc:
+            raise refused(exc) from exc
         if result is None:
             raise HTTPException(404, 'Case not found.')
         if result == 'conflict':
@@ -625,5 +648,80 @@ def create_app():
         return Response(json.dumps(jsonable_encoder(payload), ensure_ascii=True, indent=2),
                         media_type='application/json',
                         headers={'Content-Disposition': f'attachment; filename="soc-case-{case_id}.json"'})
+
+    def refused(exc):
+        """A database refusal a person can act on, rather than a 503."""
+        state = getattr(exc, 'sqlstate', '') or ''
+        message = (exc.diag.message_primary if exc.diag else '') or 'That change was refused.'
+        if state == '42501':
+            return HTTPException(403, 'Your role does not allow that in this workspace.')
+        if state in {'22023', '23505'}:
+            return HTTPException(422, message)
+        return exc
+
+    def playbook_payload(uid, case_id, tool):
+        """The run, its steps with what was recorded, and what could be started."""
+        state = db.playbook(uid, case_id)
+        available = playbooks.for_tool(tool)
+        if state is None:
+            return {'run': None, 'steps': [], 'progress': None, 'available': available}
+        recorded = {row['step_id']: row for row in state['steps']}
+        steps = [{**step, 'recorded': recorded.get(step['id'])} for step in state['run']['steps']]
+        run = state['run']
+        return {'run': {key: run[key] for key in ('id', 'playbook_id', 'playbook_version',
+                                                  'started_at', 'started_by_name')},
+                'steps': steps,
+                'progress': playbooks.progress(run['steps'], state['steps']),
+                'available': available}
+
+    @app.get('/api/playbooks')
+    def playbook_catalog(uid: UUID = Depends(actor)):
+        return {'playbooks': [playbooks.get(book) for book in playbooks.PLAYBOOKS]}
+
+    @app.get('/api/cases/{case_id}/playbook')
+    def playbook_state(case_id: UUID, uid: UUID = Depends(actor)):
+        row = db.findings(uid, case_id)
+        if row is None:
+            raise HTTPException(404, 'Case not found.')
+        return playbook_payload(uid, case_id, row['tool'])
+
+    @app.post('/api/cases/{case_id}/playbook', status_code=201)
+    async def playbook_start(case_id: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, PlaybookStart)
+        row = db.findings(uid, case_id)
+        if row is None:
+            raise HTTPException(404, 'Case not found.')
+        book = playbooks.get(form.playbook_id)
+        if book is None:
+            raise HTTPException(422, 'That playbook does not exist.')
+        if book['tool'] != row['tool']:
+            raise HTTPException(422, f"That playbook is for {book['tool']} cases, and this case is "
+                                     f"{row['tool']}.")
+        try:
+            await run_in_threadpool(db.start_playbook, uid, case_id, book['id'],
+                                    book['version'], book['steps'])
+        except PostgresError as exc:
+            raise refused(exc) from exc
+        return playbook_payload(uid, case_id, row['tool'])
+
+    @app.post('/api/cases/{case_id}/playbook/steps')
+    async def playbook_step(case_id: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, StepRecord)
+        row = db.findings(uid, case_id)
+        if row is None:
+            raise HTTPException(404, 'Case not found.')
+        state = await run_in_threadpool(db.playbook, uid, case_id)
+        if state is None:
+            raise HTTPException(409, 'Start a playbook on this case before recording a step.')
+        spec = next((step for step in state['run']['steps'] if step['id'] == form.step_id), None)
+        if spec is None:
+            raise HTTPException(422, 'No such step in this playbook run.')
+        evidence = playbooks.collect(row['findings'], spec)
+        try:
+            await run_in_threadpool(db.record_step, uid, state['run']['id'], form.step_id,
+                                    form.outcome, form.choice, form.note, evidence)
+        except PostgresError as exc:
+            raise refused(exc) from exc
+        return playbook_payload(uid, case_id, row['tool'])
 
     return app

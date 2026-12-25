@@ -30,6 +30,41 @@ Queries are parsed into a bounded tree and compiled into fixed SQL templates. Ev
 
 Limits: the projection holds one case row plus at most 500 finding rows per case and records how many were left out; results return at most 100 rows or 100 groups with exact matched row and case counts. There is no raw-evidence search, time range, numeric comparison, arbitrary SQL, field extraction or multi-stage pipeline. Search reflects the current status and assignee of a case, not the values at upload time.
 
+## Playbooks and closing a case
+
+A case is not closed by setting its status. Closing it needs a disposition, a written reason of at least
+40 characters, and every required step of its playbook recorded. The rule lives in the database
+(`soc.case_close_guard`, migration `006_playbooks.sql`), so it holds for the console, for the API and for
+anything that writes to `soc.cases` directly. The close and its reason are appended to the audit chain as
+`case.closed`, beside `playbook.started` and one `playbook.step` per step.
+
+Three playbooks ship as data in `soc_case/playbooks.py`, one per analyzer, built from the rules and finding
+codes the engines actually emit:
+
+| Playbook | Analyzer | Steps | Ends with |
+| --- | --- | --- | --- |
+| `phishing-triage` | PhishScope | sender, authentication, links, content, verdict, response | a decision and the response you would take |
+| `beacon-triage` | BeaconHunter | scope, detector reasons, destination, verdict, response | a decision and the containment you would request |
+| `brute-force-triage` | LogHawk | volume, whether anything succeeded, whether the source is expected, verdict, response | a decision and the response you would take |
+
+Each step shows the analyst evidence taken from the stored engine report (never a re-parse of the upload),
+and records what they wrote: a note of at least 15 characters, plus one of the offered answers on a decision
+step. Starting a run copies the step list into `soc.playbook_runs`, so editing a playbook never rewrites a
+case someone already worked. A required step cannot be skipped, a step another analyst recorded can only be
+changed by them or a workspace owner, and a case carries one run.
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/playbooks` | the three definitions |
+| `GET /api/cases/{id}/playbook` | the run, each step with what was recorded, progress, and what could be started |
+| `POST /api/cases/{id}/playbook` | start a run; 422 if the playbook belongs to another analyzer or the case already has one |
+| `POST /api/cases/{id}/playbook/steps` | record one step; the evidence is collected server-side |
+| `PATCH /api/cases/{id}` | now also takes `disposition` (`true_positive`, `false_positive`, `benign`) and `close_reason` |
+
+The BeaconHunter console's `benign` and `closed` marks end a case, so they carry a disposition too
+(`benign` and `true_positive`, in `soc_case/console_api.py`) and keep the console's own reason, prefixed with
+where it came from. A closing mark with no reason is refused.
+
 ## Deploy on free tiers
 
 1. In a dedicated Supabase Free project, turn off the database Data API and self-serve Auth signups. Keep Auth email/password sign-in enabled for administrator-provisioned accounts. Apply `sql/001_case_queue.sql`, then `sql/002_query_console.sql`, once each as database owner, in that order. The second migration is additive: it creates the projection table and its trigger, backfills existing cases, and leaves the queue, history and exports unchanged. A case that was stored before the migration is indexed by the backfill; later cases are indexed by the trigger in the same transaction that creates them.

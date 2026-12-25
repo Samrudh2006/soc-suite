@@ -27,6 +27,12 @@ TO_STATUS = {'new': 'open', 'triaged': 'in_review', 'escalated': 'in_review',
 
 MARKER = {'escalated': 'case.escalated', 'benign': 'case.benign'}
 
+# The two console marks that end a case also carry the disposition the case
+# queue requires. "benign" is the console's suppression, so it is benign; a
+# console "closed" is a case the analyst worked and closed, so it is a true
+# positive. The console's own reason is kept in full, with its origin.
+DISPOSITION = {'benign': 'benign', 'closed': 'true_positive'}
+
 MARKER_STATE = {value: key for key, value in MARKER.items()}
 
 

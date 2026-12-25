@@ -44,8 +44,12 @@
         <section class="panel detail" aria-labelledby="caseHeading"><h2 id="caseHeading" tabindex="-1">Case detail</h2><p id="emptyDetail">Select a case to see its findings and history.</p>
           <div id="caseDetail" hidden><div id="caseSummary"></div>
             <form id="editCase"><div><label for="status">Status</label><select id="status"><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></div>
-              <div><label for="assignee">Assignee</label><select id="assignee"></select></div><button class="primary" type="submit">Save changes</button></form>
+              <div><label for="assignee">Assignee</label><select id="assignee"></select></div>
+              <div id="closeFields" hidden><div><label for="disposition">Disposition</label><select id="disposition"><option value="">Choose one</option><option value="true_positive">True positive</option><option value="false_positive">False positive</option><option value="benign">Benign</option></select></div>
+                <div><label for="closeReason">Why it closed</label><textarea id="closeReason" rows="3" maxlength="2000" placeholder="What the evidence showed and why the case ends here (at least 40 characters)."></textarea></div></div>
+              <button class="primary" type="submit">Save changes</button></form>
             <a id="ticket" class="download" download>Download ticket (JSON)</a>
+            <section class="playbook" id="playbook" aria-labelledby="playbookHeading" hidden><h3 id="playbookHeading">Playbook</h3><div id="playbookBody"></div></section>
             <h3>Findings</h3><ul id="findings"></ul><p id="findingNote" class="help" hidden></p><details><summary>Full engine report</summary><pre id="report"></pre></details>
             <h3>History</h3><ul id="history"></ul><p id="moreHistory" class="help" hidden>Showing the latest 500 changes.</p>
           </div>

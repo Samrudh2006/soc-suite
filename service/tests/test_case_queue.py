@@ -324,7 +324,10 @@ def test_audit_chain_detects_tampering(system, sample):
     made = client.post(f'/api/workspaces/{wid}/cases/phishscope', headers={**origin,'Content-Type':'message/rfc822'}, content=hostile)
     assert made.status_code == 201
     case_id = made.json()['id']
-    client.patch(f'/api/cases/{case_id}', headers=origin, json={'revision':1,'status':'closed','assignee_id':None})
+    closed = client.patch(f'/api/cases/{case_id}', headers=origin, json={
+        'revision':1,'status':'closed','assignee_id':None,'disposition':'true_positive',
+        'close_reason':'Confirmed phishing: sender domain and link both point at the spoof kit.'})
+    assert closed.status_code == 200, closed.text
     good = client.get(f'/api/workspaces/{wid}/audit/verify', headers=origin)
     assert good.status_code == 200 and good.json()['ok'] is True and good.json()['checked'] >= 2
     entries = client.get(f'/api/workspaces/{wid}/audit', headers=origin).json()['entries']
@@ -363,7 +366,9 @@ def test_rbac_matrix(system, sample):
     case_id = created.json()['id']
     # A viewer cannot see the row for update at all, so the database answers 404 or 403; both mean refused.
     assert client.patch(f'/api/cases/{case_id}', headers=view_headers, json={'revision':1,'status':'closed','assignee_id':None}).status_code in (403, 404)
-    assert client.patch(f'/api/cases/{case_id}', headers=edit_headers, json={'revision':1,'status':'closed','assignee_id':None}).status_code == 200
+    assert client.patch(f'/api/cases/{case_id}', headers=edit_headers, json={
+        'revision':1,'status':'closed','assignee_id':None,'disposition':'false_positive',
+        'close_reason':'Legitimate newsletter: the sender domain matches the listed brand.'}).status_code == 200
     assert client.get(f'/api/workspaces/{wid}/cases', headers=view_headers).status_code == 200
     with psycopg.connect(os.environ['SOC_TEST_OWNER_DSN']) as conn:
         conn.execute("select set_config('soc.actor_id',%s,false)", (str(analyst),))
