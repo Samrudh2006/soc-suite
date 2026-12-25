@@ -120,10 +120,10 @@ Every answer carries its own state, so a reader can tell "nothing found" from "n
 | `no_key` | no credential is configured; `body.variable` names the environment variable | never |
 | `not_applicable` | this source does not answer for this kind of value | never |
 | `rate_limited` | the account's quota refused this request; `body.reason` says which quota | never |
-| `error` | the source did not answer; `body.reason` says what happened, including a timeout | yes, 24h |
+| `error` | the source did not answer, or answered something unusable; `body.reason` says what happened | never |
 
-The last three are statements about this service or this account rather than about the value, so none of them is
-cached: the answer would change the moment the credential arrived or the account's minute rolled over, and a
+Those four are statements about this service, this account or the moment rather than about the value, so none of
+them is cached: the answer would change the moment the credential arrived or the account's minute rolled over, and a
 cached copy would keep saying the wrong thing for a day. A `no_key` row reads *not asked: no key* rather than
 *asked just now*, because nothing was asked.
 

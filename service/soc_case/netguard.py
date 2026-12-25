@@ -87,7 +87,12 @@ def validate(url: str, resolver=resolve) -> Target:
         reason = _forbidden(address)
         if reason:
             raise Blocked(f'That address is a {reason}, so it is not fetched.')
-    return Target(parts.geturl(), parts.scheme.lower(), host, port, parts.path or '/', tuple(addresses))
+    # The query string is part of the request: an API asks its question there, and
+    # dropping it turned "check this address" into "check nothing" (a 422 from AbuseIPDB).
+    path = parts.path or '/'
+    if parts.query:
+        path = f'{path}?{parts.query}'
+    return Target(parts.geturl(), parts.scheme.lower(), host, port, path, tuple(addresses))
 
 
 def _request(target: Target, headers: dict | None = None, timeout: float = TIMEOUT,

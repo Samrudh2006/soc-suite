@@ -12,6 +12,7 @@ because the answer would change the moment the account or the value's kind chang
     no_key          no credential is configured
     not_applicable  this source does not answer for this kind of value
     rate_limited    the account's quota refused this request
+    error           the source did not answer, or answered something unusable
 
 Every request goes through the same SSRF guard the link checker uses, so a value cannot
 be pointed at an internal address.
@@ -36,8 +37,9 @@ VENDORS = {
 }
 SOURCES = ('rdap', 'dns', 'virustotal', 'abuseipdb', 'urlhaus')
 KINDS = ('domain', 'ip', 'url')
-# Answers about this service or this account, not about the value: never cached.
-UNCACHED_STATES = ('no_key', 'not_applicable', 'rate_limited')
+# Answers about this service, this account or the moment, not about the value: never
+# cached, because the next attempt could honestly say something else.
+UNCACHED_STATES = ('no_key', 'not_applicable', 'rate_limited', 'error')
 
 # A registration belongs to the registered name, not to the subdomain an analyst is
 # looking at, so a subdomain is asked about its parent. These are the multi-label

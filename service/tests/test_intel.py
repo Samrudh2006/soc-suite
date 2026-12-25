@@ -39,6 +39,13 @@ def test_a_vendor_with_a_key_is_not_reported_as_missing(monkeypatch):
     assert answer['body']['link'] == 'https://www.virustotal.com/gui/domains/example.test'
 
 
+def test_the_query_string_reaches_the_request_it_belongs_to():
+    from soc_case.netguard import validate
+
+    target = validate('https://api.abuseipdb.com/api/v2/check?ipAddress=5.188.10.180&maxAgeInDays=90')
+    assert target.path == '/api/v2/check?ipAddress=5.188.10.180&maxAgeInDays=90'
+
+
 def test_rdap_reads_the_registration_date_and_its_age():
     body = {'ldhName': 'EXAMPLE.TEST', 'handle': 'X1',
             'events': [{'eventAction': 'registration', 'eventDate': '2026-12-01T00:00:00Z'},
@@ -303,7 +310,8 @@ def test_the_route_caches_the_answer_and_never_invents_one(system, monkeypatch):
     with psycopg.connect(owner) as conn:
         cached_states = {row[0] for row in conn.execute(
             'select distinct state from soc.intel_cache where workspace_id=%s', (wid,)).fetchall()}
-    assert 'no_key' not in cached_states, 'a no_key answer must never be cached'
+    assert not cached_states & {'no_key', 'not_applicable', 'rate_limited', 'error'}, (
+        'only an answer about the value itself may be cached')
 
     # The moment a key exists the next lookup answers, with no code change and no wait.
     monkeypatch.setenv('VT_API_KEY', 'test-key')
