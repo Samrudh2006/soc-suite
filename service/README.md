@@ -133,6 +133,28 @@ and each redirect hop is re-checked. A value cannot point this service at an int
 get a 15-second budget rather than the link checker's five, because RDAP is two hops (rdap.org, then the
 registry it redirects to) and a cold TLS handshake on each was enough to time out under load.
 
+Two things about the registration lookup are worth knowing, because both were found by running it rather
+than by reading about it.
+
+A registration belongs to the registered name, not to the subdomain an analyst happens to be looking at. RDAP
+answers `404` for `contentdelivery.mashreqbank.com`, because no one registered that name; `mashreqbank.com` is
+what exists. The lookup therefore asks the parent name and the page says which name it asked (`registration of
+mashreqbank.com`), so the reader sees whose registration they are reading. It will not slide one level too far:
+a multi-label public suffix is never treated as a registered name, so a lookup for `xyz.co.in` answers with
+`xyz.co.in` or with nothing, and never with the registration of `co.in`, which is a different party and would be
+a wrong answer that reads like a right one. The list of multi-label suffixes lives in `soc_case/intel.py` beside
+the rule.
+
+RDAP is two hops: `rdap.org`, then the registry it redirects to. On the link checker's five-second budget that
+was enough to time out under load, and a timeout there reads like a dead source rather than a slow one. Intel
+lookups get 15 seconds, and a timeout says `did not answer within 15s` instead of the link checker's `could not
+be fetched`.
+
+A `no_key` answer is a statement about this service's configuration, not about the value, so it is never written
+to the cache and never read from it: the moment an operator sets the variable, the next lookup goes and asks. The
+page also has **Ask again**, which ignores the cache for one lookup, because a 24-hour-old reputation answer is
+worth re-asking on purpose.
+
 The service does not turn an outside answer into a verdict. Nothing is scored, nothing is closed and no field on
 a case is written from a lookup: the analyst reads the answer and records their own conclusion in the case, which
 is the only thing that carries their name.

@@ -796,14 +796,14 @@ function intelLine(item) {
   }
   return `answered, HTTP ${body.status || '?'}`;
 }
-async function runIntel() {
+async function runIntel(refresh = false) {
   if (!state.wid || !state.entity) return;
   const button = get('intelRun');
   button.disabled = true;
-  notice('Asking the outside sources…');
+  notice(refresh ? 'Asking the outside sources again, not the cache…' : 'Asking the outside sources…');
   try {
     const data = await request(`/api/workspaces/${state.wid}/intel`,
-      json('POST', {kind: state.entity.kind, value: state.entity.value}));
+      json('POST', {kind: state.entity.kind, value: state.entity.value, refresh}));
     const list = get('intelResults');
     list.replaceChildren();
     for (const item of data.results) {
@@ -811,10 +811,11 @@ async function runIntel() {
       row.className = `intelRow ${item.state}`;
       const head = document.createElement('p');
       head.className = 'intelHead';
+      const when = item.state === 'no_key' ? 'not asked: no key'
+        : item.cached ? `cached, ${Math.round((item.age_seconds || 0) / 60)} min old` : 'asked just now';
       head.append(element('strong', INTEL_LABEL[item.source] || item.source),
                   element('span', item.state === 'ok' ? 'answered' : item.state.replace('_', ' '), 'chip'),
-                  element('span', item.cached ? `cached, ${Math.round((item.age_seconds || 0) / 60)} min old`
-                                              : 'asked just now', 'caseMeta'));
+                  element('span', when, 'caseMeta'));
       row.append(head, element('p', intelLine(item), 'intelBody'));
       list.append(row);
     }
@@ -826,6 +827,7 @@ async function runIntel() {
   }
 }
 get('intelRun').addEventListener('click', () => runIntel().catch(err => notice(err.message, true)));
+get('intelAgain').addEventListener('click', () => runIntel(true).catch(err => notice(err.message, true)));
 for (const button of document.querySelectorAll('[data-query]')) {
   button.addEventListener('click', () => { get('queryText').value = button.dataset.query; get('queryText').focus(); });
 }

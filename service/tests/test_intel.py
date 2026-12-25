@@ -187,12 +187,43 @@ def test_the_route_caches_the_answer_and_never_invents_one(system, monkeypatch):
     second = client.post(f'/api/workspaces/{wid}/intel', headers=origin,
                          json={'kind': 'domain', 'value': 'example.test'})
     assert second.status_code == 200
-    assert all(item['cached'] for item in second.json()['results']), 'the second read must come from the cache'
-    assert len(calls) == 1, 'a cached read must not call an outside source again'
+    again = {item['source']: item for item in second.json()['results']}
+    assert again['rdap']['cached'] and again['dns']['cached'], 'a real answer is reused'
+    assert all(not again[name]['cached'] for name in ('virustotal', 'abuseipdb', 'urlhaus'))
+    assert calls[-1] == ['virustotal', 'abuseipdb', 'urlhaus'], (
+        'a no_key answer is a statement about configuration, so it is asked again rather than replayed')
+    with psycopg.connect(owner) as conn:
+        cached_states = {row[0] for row in conn.execute(
+            'select distinct state from soc.intel_cache where workspace_id=%s', (wid,)).fetchall()}
+    assert 'no_key' not in cached_states, 'a no_key answer must never be cached'
 
+    # The moment a key exists the next lookup answers, with no code change and no wait.
+    monkeypatch.setenv('VT_API_KEY', 'test-key')
+
+    def with_key(kind, value, sources=None, requester=None, resolver=None):
+        calls.append(list(sources or []))
+        answers = []
+        for name in sources or []:
+            if name in ('virustotal', 'rdap', 'dns'):
+                answers.append({'source': name, 'kind': kind, 'state': 'ok', 'body': {'status': 200}})
+            else:
+                answers.append(intel.vendor(name, kind, value))
+        return answers
+
+    monkeypatch.setattr(intel, 'lookup', with_key)
+    third = client.post(f'/api/workspaces/{wid}/intel', headers=origin,
+                        json={'kind': 'domain', 'value': 'example.test'})
+    assert third.status_code == 200
+    flipped = {item['source']: item for item in third.json()['results']}
+    assert flipped['virustotal']['state'] == 'ok' and flipped['virustotal']['cached'] is False
+    assert flipped['abuseipdb']['state'] == 'no_key'
+    monkeypatch.delenv('VT_API_KEY', raising=False)
+
+    before = len(calls)
     refreshed = client.post(f'/api/workspaces/{wid}/intel', headers=origin,
                             json={'kind': 'domain', 'value': 'example.test', 'refresh': True})
-    assert refreshed.status_code == 200 and len(calls) == 2
+    assert refreshed.status_code == 200 and len(calls) == before + 1
+    assert all(not item['cached'] for item in refreshed.json()['results'])
 
     with psycopg.connect(owner) as conn:
         actions = [row[0] for row in conn.execute(

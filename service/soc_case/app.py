@@ -691,7 +691,10 @@ def create_app():
         cached = await run_in_threadpool(db.intel_cached, uid, workspace, form.kind, form.value)
         if cached is None:
             raise HTTPException(404, 'Workspace not found.')
-        fresh = {row['source']: row for row in cached}
+        # A no_key answer is a statement about this service's configuration, not about
+        # the value, so it is never cached: the moment the operator sets the variable the
+        # next lookup must go and ask, not replay a day-old "needs a key".
+        fresh = {row['source']: row for row in cached if row['state'] != 'no_key'}
         results, asked = [], []
         for source in intel.SOURCES:
             row = fresh.get(source)
@@ -704,8 +707,10 @@ def create_app():
         if asked:
             answers = await run_in_threadpool(intel.lookup, form.kind, form.value, asked)
             for answer in answers:
-                stamp = await run_in_threadpool(db.record_intel, uid, workspace, answer['source'],
-                                                form.kind, form.value, answer['state'], answer['body'])
+                stamp = None
+                if answer['state'] != 'no_key':
+                    stamp = await run_in_threadpool(db.record_intel, uid, workspace, answer['source'],
+                                                    form.kind, form.value, answer['state'], answer['body'])
                 results.append({'source': answer['source'], 'kind': answer['kind'], 'state': answer['state'],
                                 'body': answer['body'], 'fetched_at': stamp, 'age_seconds': 0,
                                 'cached': False})
