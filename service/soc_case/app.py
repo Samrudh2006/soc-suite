@@ -23,7 +23,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from . import console_api, detectors, intel, playbooks
+from . import audit_text, console_api, detectors, intel, playbooks
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
@@ -566,6 +566,9 @@ def create_app():
         result = db.detail(uid, case_id)
         if result is None:
             raise HTTPException(404, 'Case not found.')
+        # The case History and the workspace activity feed describe an event the same
+        # way, because both descriptions come from audit_text.describe().
+        result['history'] = [audit_text.entry(row) for row in result['history']]
         return result
 
     @app.patch('/api/cases/{case_id}')
@@ -603,7 +606,7 @@ def create_app():
         rows = db.audit_entries(uid, workspace)
         if rows is None:
             raise HTTPException(404, 'Workspace not found.')
-        return {'entries': rows}
+        return {'entries': [audit_text.entry(row) for row in rows]}
 
     @app.get('/api/workspaces/{workspace}/audit/verify')
     def audit_verify(workspace: UUID, uid: UUID = Depends(actor)):

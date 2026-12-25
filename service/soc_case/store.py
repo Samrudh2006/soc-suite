@@ -114,10 +114,15 @@ class Cases:
             case = db.execute('select * from soc.cases where id=%s', (case_id,)).fetchone()
             if case is None:
                 return None
-            history = db.execute("""select e.id,e.actor_id,m.name as actor,e.kind,e.changes,e.happened_at
-              from soc.case_events e left join soc.members m
-              on m.workspace_id=%s and m.user_id=e.actor_id
-              where e.case_id=%s order by e.id desc limit 501""", (case['workspace_id'], case_id)).fetchall()
+            # One source for both views: the audit chain, filtered to this case. The case
+            # History and the workspace activity feed then cannot drift apart, because
+            # there is nothing left for them to read separately.
+            history = db.execute("""select a.seq, a.actor, m.name as actor_name, a.action,
+                                             a.payload, a.happened_at
+              from soc.audit_chain a left join soc.members m
+                on m.workspace_id = a.workspace_id and m.user_id = a.actor
+              where a.workspace_id = %s and a.payload->>'case' = %s
+              order by a.seq desc limit 501""", (case['workspace_id'], str(case_id))).fetchall()
             # The audit trail remains in Postgres even when the response is capped.
             return {'case': case, 'history': history[:500], 'more_history': len(history) > 500}
 

@@ -145,7 +145,7 @@ async function loadActivity() {
     const line = document.createElement('p');
     line.className = 'activityLine';
     const who = state.members.find(person => person.user_id === entry.actor)?.name || 'A former member';
-    line.append(element('strong', who), document.createTextNode(` ${ACTION_LABEL[entry.action] || entry.action}`));
+    line.append(element('strong', who), document.createTextNode(` ${entry.summary || ACTION_LABEL[entry.action] || entry.action}`));
     const payload = entry.payload || {};
     const caseId = payload.case;
     if (caseId) {
@@ -155,9 +155,7 @@ async function loadActivity() {
       line.append(document.createTextNode(' · '), open);
     }
     item.append(line, element('p', date(entry.happened_at), 'activityTime'));
-    if (entry.action === 'case.closed' && payload.reason) {
-      item.append(element('p', payload.reason, 'activityReason'));
-    }
+    if (entry.detail) item.append(element('p', entry.detail, 'activityReason'));
     list.append(item);
   }
   get('activityNote').hidden = true;
@@ -258,7 +256,12 @@ async function openCase(id, focus = false) {
   get('report').textContent = JSON.stringify(row.findings, null, 2);
   loadPlaybook(id).catch(err => notice(err.message, true));
   balanceRail();
-  get('history').replaceChildren(...data.history.map(event => element('li', `${date(event.happened_at)} · ${changeText(event)}`)));
+  get('history').replaceChildren(...data.history.map(event => {
+    const who = event.actor_name || 'Former member';
+    const li = element('li', `${date(event.happened_at)} · ${who} ${event.summary || changeText(event)}`);
+    if (event.detail) li.append(element('p', event.detail, 'activityReason'));
+    return li;
+  }));
   get('moreHistory').hidden = !data.more_history;
   if (focus) get('caseHeading').focus();
 }

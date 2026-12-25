@@ -151,3 +151,36 @@ def test_a_stranger_cannot_cancel_a_run_in_a_workspace_they_are_not_in(system, s
     client.headers['Authorization'] = 'Bearer qa-outsider'
     assert client.post(f'/api/cases/{case_id}/playbook/cancel', headers=ORIGIN,
                        json={'note': 'Not my workspace, not my run.'}).status_code == 404
+
+
+def test_both_views_of_one_close_say_the_same_words(system, sample):
+    """The case History and the workspace activity feed must not be able to disagree.
+
+    They read the same audit chain and describe it with the same function, and this test
+    reads the event back from both endpoints to prove it.
+    """
+    client, wid, other, actor, owner = system
+    case_id = make_case(client, wid, sample)
+    client.post(f'/api/cases/{case_id}/playbook/cancel', headers=ORIGIN,
+                json={'note': 'Cancelled so the close below is the only decision on record.'})
+    closed = client.patch(f'/api/cases/{case_id}', headers=ORIGIN,
+                          json={'revision': 1, 'status': 'closed', 'disposition': 'true_positive',
+                                'close_reason': REASON})
+    assert closed.status_code == 200, closed.text
+
+    case_history = client.get(f'/api/cases/{case_id}').json()['history']
+    activity = client.get(f'/api/workspaces/{wid}/audit').json()['entries']
+    from_case = next(entry for entry in case_history if entry['action'] == 'case.closed')
+    from_activity = next(entry for entry in activity
+                         if entry['action'] == 'case.closed' and entry['payload']['case'] == case_id)
+
+    assert from_case['summary'] == from_activity['summary']
+    assert from_case['detail'] == from_activity['detail'] == REASON
+    assert 'true positive' in from_case['summary']
+    assert 'cancelled' in from_case['summary'], 'the close names the cancelled run'
+    assert from_case['payload']['open_steps'] == from_activity['payload']['open_steps']
+
+    feed = {entry['seq']: entry for entry in activity}
+    for entry in case_history:
+        assert entry['seq'] in feed, entry['seq']
+        assert entry['summary'] == feed[entry['seq']]['summary']

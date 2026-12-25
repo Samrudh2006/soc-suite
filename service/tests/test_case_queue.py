@@ -96,7 +96,7 @@ def test_case_workflow_and_isolation(system, sample):
     detail = client.get(case).json()
     assert detail['case']['engine_revision'] == PHISHSCOPE_REVISION
     assert detail['case']['findings']['verdict'] == run_phishscope(sample)['verdict']
-    assert [e['kind'] for e in detail['history']] == ['created']
+    assert [e['action'] for e in detail['history']] == ['case.created']
     assert client.patch(case,headers=origin,json={'revision':1,'status':'in_review','assignee_id':str(unrelated)}).status_code == 422
     assert client.patch(case,headers=origin,json={'revision':1,'status':'in_review','assignee_id':str(b)}).json() == {'revision':2}
     assert client.patch(case,headers=origin,json={'revision':1,'status':'closed','assignee_id':None}).status_code == 409
@@ -104,7 +104,7 @@ def test_case_workflow_and_isolation(system, sample):
     download = client.get(case+'/ticket')
     assert download.headers['Content-Disposition'].startswith('attachment;')
     assert download.json()['format'] == 'soc-ticket-v1'
-    assert [e['kind'] for e in download.json()['history']] == ['updated','created']
+    assert [e['action'] for e in download.json()['history']] == ['case.updated','case.created']
     other_auth = {'Authorization':'Bearer qa-valid-other'}
     assert client.get(case,headers=other_auth).status_code == 404
     assert client.get(case+'/ticket',headers=other_auth).status_code == 404
@@ -168,7 +168,7 @@ def test_log_and_capture_queue_and_tickets(system, public_inputs):
         assert ticket['case']['tool'] == tool and ticket['case']['engine_revision'] == revision
         assert ticket['case']['status'] == 'in_review' and ticket['case']['assignee_id'] == str(b)
         assert ticket['case']['title'].endswith(': test input')
-        assert [event['kind'] for event in ticket['history']] == ['updated','created']
+        assert [event['action'] for event in ticket['history']] == ['case.updated','case.created']
     queue = client.get(root).json()['cases']
     assert {case['tool'] for case in queue} == {'loghawk','beaconhunter'}
     assert all(case['tool_counts'] for case in queue)
