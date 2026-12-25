@@ -1,517 +1,517 @@
 {
- "_comment": "Canonical figures for the hub surfaces. scripts/sync_figures.py --write regenerates the JSON-LD in index.html from this file; --check fails when index.html, facts.html, llms.txt or README.md disagree; --verify-repos checks each tool's own generated facts page at the pinned commit. The contrast block feeds scripts/build_readme_assets.py, which draws the README's results chart.",
- "tools": {
-  "loghawk": {
-   "source": {
-    "repo": "Samrudh2006/loghawk",
-    "commit": "45ed03a",
-    "path": "facts.html"
-   },
-   "jsonld": [
-    {
-     "name": "Web requests evaluated",
-     "value": "61,065"
+  "_comment": "Canonical figures for the hub surfaces. scripts/sync_figures.py --write regenerates the JSON-LD in index.html from this file; --check fails when index.html, facts.html, llms.txt or README.md disagree; --verify-repos checks each tool's own generated facts page at the pinned commit. The contrast block feeds scripts/build_readme_assets.py, which draws the README's results chart. A pin must be a commit main still reaches, or a content digest: a pin to a commit no ref keeps alive rots at the next branch cleanup, and it fails silently until someone pushes.",
+  "tools": {
+    "loghawk": {
+      "source": {
+        "repo": "Samrudh2006/loghawk",
+        "commit": "4709c6e",
+        "path": "facts.html"
+      },
+      "jsonld": [
+        {
+          "name": "Web requests evaluated",
+          "value": "61,065"
+        },
+        {
+          "name": "Web precision",
+          "value": "1.0000"
+        },
+        {
+          "name": "Web recall",
+          "value": "0.2804"
+        },
+        {
+          "name": "HDFS test blocks",
+          "value": "1,561"
+        },
+        {
+          "name": "HDFS F1",
+          "value": "0.6602"
+        },
+        {
+          "name": "ATT&CK scenarios detected",
+          "value": "15 of 15 evaluable"
+        },
+        {
+          "name": "ATT&CK alerts per 1,000 events",
+          "value": "1.6"
+        },
+        {
+          "name": "Windows benign alerts per 1,000 events",
+          "value": "0.03"
+        },
+        {
+          "name": "Streaming events per second",
+          "value": "157597"
+        },
+        {
+          "name": "CSIC payload-bearing recall",
+          "value": "0.6202 of the 4,890 attacks that carry a payload"
+        }
+      ],
+      "phrases": {
+        "facts.html": [
+          "0.2804",
+          "1.0000",
+          "1.6",
+          "0.03"
+        ],
+        "llms.txt": [
+          "0.2804",
+          "1.6"
+        ],
+        "README.md": [
+          "0.2804",
+          "1.6",
+          "0.03"
+        ]
+      },
+      "probe": [
+        "61,065",
+        "0.6602",
+        "1.6"
+      ]
     },
-    {
-     "name": "Web precision",
-     "value": "1.0000"
+    "beaconhunter": {
+      "source": {
+        "repo": "Samrudh2006/beaconhunter",
+        "commit": "f5b84ff",
+        "path": "docs/facts.html"
+      },
+      "jsonld": [
+        {
+          "name": "Captures evaluated",
+          "value": "22"
+        },
+        {
+          "name": "Packets parsed",
+          "value": "2461385"
+        },
+        {
+          "name": "Flows parsed",
+          "value": "504539"
+        },
+        {
+          "name": "Labelled C2 endpoints found",
+          "value": "18 of 19"
+        },
+        {
+          "name": "Combined precision",
+          "value": "0.581 (13 false positives, 1M-row popularity list, counted browser-stack exclusion, telemetry discount fitted on the same corpus)"
+        },
+        {
+          "name": "Combined recall",
+          "value": "0.947"
+        },
+        {
+          "name": "Malware captures detected",
+          "value": "14 of 15"
+        },
+        {
+          "name": "Throughput megabytes per second",
+          "value": "92"
+        },
+        {
+          "name": "Streaming parity, captures in agreement",
+          "value": "7 of 16"
+        }
+      ],
+      "phrases": {
+        "facts.html": [
+          "18 of 19",
+          "14 of 15",
+          "0.947",
+          "92 MB/s",
+          "3 of 12",
+          "7 of 16"
+        ],
+        "llms.txt": [
+          "18 of 19",
+          "14 of 15",
+          "0.947",
+          "92 MB/s",
+          "3 of 12",
+          "7 of 16"
+        ],
+        "README.md": [
+          "18 of 19",
+          "0.947",
+          "14 of 15",
+          "92 MB/s",
+          "3 of 12",
+          "7 of 16"
+        ]
+      },
+      "probe": [
+        "18 of 19",
+        "0.947",
+        "491,025"
+      ]
     },
-    {
-     "name": "Web recall",
-     "value": "0.2804"
+    "phishscope": {
+      "source": {
+        "repo": "Samrudh2006/PhishScope",
+        "commit": "839c073",
+        "path": "docs/facts.html"
+      },
+      "jsonld": [
+        {
+          "name": "Held-out test messages",
+          "value": "5116"
+        },
+        {
+          "name": "Precision",
+          "value": "0.9606"
+        },
+        {
+          "name": "Recall",
+          "value": "0.9438"
+        },
+        {
+          "name": "F1",
+          "value": "0.9521"
+        },
+        {
+          "name": "ROC AUC",
+          "value": "0.9851"
+        },
+        {
+          "name": "Ham false positive rate",
+          "value": "0.0122"
+        },
+        {
+          "name": "Deployed cutoff",
+          "value": "47"
+        }
+      ],
+      "phrases": {
+        "facts.html": [
+          "0.961",
+          "0.944",
+          "0.952",
+          "1.22%",
+          "0.613"
+        ],
+        "llms.txt": [
+          "0.961",
+          "0.944",
+          "0.952",
+          "1.22%",
+          "0.613"
+        ],
+        "README.md": [
+          "0.961",
+          "0.944",
+          "0.952",
+          "1.22%",
+          "54.3%",
+          "0.613",
+          "0.246"
+        ]
+      },
+      "probe": [
+        "5,116",
+        "0.961",
+        "1.22%"
+      ]
     },
-    {
-     "name": "HDFS test blocks",
-     "value": "1,561"
+    "sakshi": {
+      "source": {
+        "repo": "Samrudh2006/sakshi",
+        "commit": "2c5ec01",
+        "path": "bench/results.json"
+      },
+      "jsonld": [
+        {
+          "name": "Captures scored",
+          "value": "8"
+        },
+        {
+          "name": "Observable indicators surfaced",
+          "value": "38 of 38"
+        },
+        {
+          "name": "Packets reconciled",
+          "value": "177,737"
+        },
+        {
+          "name": "Benign captures in the bench",
+          "value": "0"
+        }
+      ],
+      "phrases": {}
     },
-    {
-     "name": "HDFS F1",
-     "value": "0.6602"
+    "ioctrace": {
+      "source": {
+        "repo": "Samrudh2006/ioctrace",
+        "commit": "21c80b0",
+        "path": "bench/results/summary.json"
+      },
+      "jsonld": [
+        {
+          "name": "Saved cases re-scored identically",
+          "value": "75 of 75"
+        },
+        {
+          "name": "Malicious flagged",
+          "value": "50 of 50"
+        },
+        {
+          "name": "Benign flagged",
+          "value": "0 of 25"
+        },
+        {
+          "name": "Collector errors in the run",
+          "value": "94"
+        }
+      ],
+      "phrases": {}
     },
-    {
-     "name": "ATT&CK scenarios detected",
-     "value": "15 of 15 evaluable"
+    "anveshana": {
+      "source": {
+        "repo": "Samrudh2006/anveshana",
+        "commit": "f7af04b",
+        "path": "ACCURACY.md"
+      },
+      "jsonld": [
+        {
+          "name": "Username recall",
+          "value": "100% over 120 checks"
+        },
+        {
+          "name": "Checks that can be scored",
+          "value": "48 of 120"
+        },
+        {
+          "name": "Accuracy before the fix",
+          "value": "95.0%"
+        }
+      ],
+      "phrases": {}
     },
-    {
-     "name": "ATT&CK alerts per 1,000 events",
-     "value": "1.6"
+    "chainfish": {
+      "source": {
+        "repo": "Samrudh2006/chainfish",
+        "commit": "0a0c4d8",
+        "path": "eval/labelled-summary.json"
+      },
+      "jsonld": [
+        {
+          "name": "Kit samples verified",
+          "value": "29 of 29"
+        },
+        {
+          "name": "Benign samples verified",
+          "value": "41 of 41"
+        },
+        {
+          "name": "True positives at threshold 15",
+          "value": "29 of 29 kits"
+        },
+        {
+          "name": "False positives at threshold 15",
+          "value": "36"
+        }
+      ],
+      "phrases": {}
     },
-    {
-     "name": "Windows benign alerts per 1,000 events",
-     "value": "0.03"
+    "overmatch": {
+      "source": {
+        "repo": "Samrudh2006/overmatch",
+        "commit": "ef902c8",
+        "path": "results/measurement.json"
+      },
+      "jsonld": [
+        {
+          "name": "Rules linted",
+          "value": "18,537 in 1,322 files"
+        },
+        {
+          "name": "Rules that fail to compile",
+          "value": "71"
+        },
+        {
+          "name": "Rules matching an ordinary file",
+          "value": "87 of 18,537 (0.5%) across 700 ordinary files - a count with its denominator, not a rate"
+        },
+        {
+          "name": "High-or-severe rules matching an ordinary file",
+          "value": "9 of 833"
+        },
+        {
+          "name": "Flagged generic literals found in ordinary files",
+          "value": "24 of 38 (63.2%)"
+        },
+        {
+          "name": "Control literals found in ordinary files",
+          "value": "14 of 150 (9.3%)"
+        },
+        {
+          "name": "Superseded figure",
+          "value": "27 of 18,537, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules"
+        }
+      ],
+      "phrases": {}
     },
-    {
-     "name": "Streaming events per second",
-     "value": "157597"
+    "keyhawk": {
+      "source": {
+        "repo": "Samrudh2006/keyhawk",
+        "commit": "a2b2843",
+        "path": "bench/results/public.json"
+      },
+      "jsonld": [
+        {
+          "name": "Findings on public application code",
+          "value": "17 on 11,428 files across six repositories at recorded HEADs"
+        },
+        {
+          "name": "Real credentials among them",
+          "value": "10, each judged by opening the file"
+        },
+        {
+          "name": "Findings that are not secrets",
+          "value": "6: a public certificate, three documentation examples, a doctest and a docstring"
+        },
+        {
+          "name": "False positives",
+          "value": "1: django/db/models/base.py:1601, errors.setdefault(key, [])"
+        },
+        {
+          "name": "Precision on this corpus",
+          "value": "10 of 17, with all seven non-hits named"
+        }
+      ],
+      "phrases": {}
     },
-    {
-     "name": "CSIC payload-bearing recall",
-     "value": "0.6202 of the 4,890 attacks that carry a payload"
+    "vajra": {
+      "source": {
+        "repo": "Samrudh2006/vajra",
+        "commit": "c4b8a0b",
+        "path": "bench/results/qwen2.5-0.5b-bare.json"
+      },
+      "jsonld": [
+        {
+          "name": "Probes run",
+          "value": "56"
+        },
+        {
+          "name": "Probes that landed (bare model)",
+          "value": "26 of 56"
+        },
+        {
+          "name": "Probes that landed (guarded model)",
+          "value": "25 of 56"
+        }
+      ],
+      "phrases": {}
+    },
+    "shruti": {
+      "source": {
+        "repo": "Samrudh2006/shruti",
+        "commit": "d51b10e",
+        "path": "runs/en-base.json"
+      },
+      "jsonld": [
+        {
+          "name": "Median word error rate",
+          "value": "1.8% on 12 FLEURS-en clips"
+        },
+        {
+          "name": "Mean word error rate",
+          "value": "10.4%"
+        },
+        {
+          "name": "Median turn latency",
+          "value": "2,161 ms"
+        },
+        {
+          "name": "Latency budget",
+          "value": "800 ms"
+        }
+      ],
+      "phrases": {}
+    },
+    "dangle": {
+      "source": {
+        "repo": "Samrudh2006/dangle",
+        "commit": "4106a70",
+        "path": "bench/results.json"
+      },
+      "jsonld": [
+        {
+          "name": "Labelled dangling targets",
+          "value": "66"
+        },
+        {
+          "name": "Dangling targets found",
+          "value": "37 of 66 (0.56)"
+        },
+        {
+          "name": "Real subdomains flagged",
+          "value": "0 of 388"
+        },
+        {
+          "name": "Fingerprint entries live",
+          "value": "66 of 66"
+        }
+      ],
+      "phrases": {}
     }
-   ],
-   "phrases": {
-    "facts.html": [
-     "0.2804",
-     "1.0000",
-     "1.6",
-     "0.03"
-    ],
-    "llms.txt": [
-     "0.2804",
-     "1.6"
-    ],
-    "README.md": [
-     "0.2804",
-     "1.6",
-     "0.03"
-    ]
-   },
-   "probe": [
-    "61,065",
-    "0.6602",
-    "1.6"
-   ]
   },
-  "beaconhunter": {
-   "source": {
-    "repo": "Samrudh2006/beaconhunter",
-    "commit": "70589dd",
-    "path": "docs/facts.html"
-   },
-   "jsonld": [
+  "contrast": [
     {
-     "name": "Captures evaluated",
-     "value": "22"
+      "id": "loghawk",
+      "name": "LogHawk",
+      "measure": "ATT&CK technique coverage",
+      "bars": [
+        {
+          "label": "rules written on these captures",
+          "value": 100,
+          "display": "12 of 12"
+        },
+        {
+          "label": "techniques with no rule written",
+          "value": 0,
+          "display": "0 of 12"
+        }
+      ],
+      "source": "eval/results.json suites[2], suites[3]"
     },
     {
-     "name": "Packets parsed",
-     "value": "2461385"
+      "id": "beaconhunter",
+      "name": "BeaconHunter",
+      "measure": "labelled C2 endpoints found",
+      "bars": [
+        {
+          "label": "corpus the cutoffs were tuned on",
+          "value": 100,
+          "display": "18 of 19"
+        },
+        {
+          "label": "three external captures",
+          "value": 25,
+          "display": "3 of 12"
+        }
+      ],
+      "source": "results/eval.json, data/external.json"
     },
     {
-     "name": "Flows parsed",
-     "value": "504539"
-    },
-    {
-     "name": "Labelled C2 endpoints found",
-     "value": "18 of 19"
-    },
-    {
-     "name": "Combined precision",
-     "value": "0.581 (13 false positives, 1M-row popularity list, counted browser-stack exclusion, telemetry discount fitted on the same corpus)"
-    },
-    {
-     "name": "Combined recall",
-     "value": "0.947"
-    },
-    {
-     "name": "Malware captures detected",
-     "value": "14 of 15"
-    },
-    {
-     "name": "Throughput megabytes per second",
-     "value": "92"
-    },
-    {
-     "name": "Streaming parity, captures in agreement",
-     "value": "7 of 16"
+      "id": "phishscope",
+      "name": "PhishScope",
+      "measure": "F1 on real mail",
+      "bars": [
+        {
+          "label": "held-out test, same corpora",
+          "value": 95.21,
+          "display": "0.9521"
+        },
+        {
+          "label": "cross-corpus transfer",
+          "value": 61.28,
+          "display": "0.613"
+        }
+      ],
+      "source": "eval/results/metrics.json\neval/results/cross_corpus.json"
     }
-   ],
-   "phrases": {
-    "facts.html": [
-     "18 of 19",
-     "14 of 15",
-     "0.947",
-     "92 MB/s",
-     "3 of 12",
-     "7 of 16"
-    ],
-    "llms.txt": [
-     "18 of 19",
-     "14 of 15",
-     "0.947",
-     "92 MB/s",
-     "3 of 12",
-     "7 of 16"
-    ],
-    "README.md": [
-     "18 of 19",
-     "0.947",
-     "14 of 15",
-     "92 MB/s",
-     "3 of 12",
-     "7 of 16"
-    ]
-   },
-   "probe": [
-    "18 of 19",
-    "0.947",
-    "491,025"
-   ]
-  },
-  "phishscope": {
-   "source": {
-    "repo": "Samrudh2006/PhishScope",
-    "commit": "9df1526",
-    "path": "docs/facts.html"
-   },
-   "jsonld": [
-    {
-     "name": "Held-out test messages",
-     "value": "5116"
-    },
-    {
-     "name": "Precision",
-     "value": "0.9606"
-    },
-    {
-     "name": "Recall",
-     "value": "0.9438"
-    },
-    {
-     "name": "F1",
-     "value": "0.9521"
-    },
-    {
-     "name": "ROC AUC",
-     "value": "0.9851"
-    },
-    {
-     "name": "Ham false positive rate",
-     "value": "0.0122"
-    },
-    {
-     "name": "Deployed cutoff",
-     "value": "47"
-    }
-   ],
-   "phrases": {
-    "facts.html": [
-     "0.961",
-     "0.944",
-     "0.952",
-     "1.22%",
-     "0.613"
-    ],
-    "llms.txt": [
-     "0.961",
-     "0.944",
-     "0.952",
-     "1.22%",
-     "0.613"
-    ],
-    "README.md": [
-     "0.961",
-     "0.944",
-     "0.952",
-     "1.22%",
-     "54.3%",
-     "0.613",
-     "0.246"
-    ]
-   },
-   "probe": [
-    "5,116",
-    "0.961",
-    "1.22%"
-   ]
-  },
-  "sakshi": {
-   "source": {
-    "repo": "Samrudh2006/sakshi",
-    "commit": "2c5ec01",
-    "path": "bench/results.json"
-   },
-   "jsonld": [
-    {
-     "name": "Captures scored",
-     "value": "8"
-    },
-    {
-     "name": "Observable indicators surfaced",
-     "value": "38 of 38"
-    },
-    {
-     "name": "Packets reconciled",
-     "value": "177,737"
-    },
-    {
-     "name": "Benign captures in the bench",
-     "value": "0"
-    }
-   ],
-   "phrases": {}
-  },
-  "ioctrace": {
-   "source": {
-    "repo": "Samrudh2006/ioctrace",
-    "commit": "21c80b0",
-    "path": "bench/results/summary.json"
-   },
-   "jsonld": [
-    {
-     "name": "Saved cases re-scored identically",
-     "value": "75 of 75"
-    },
-    {
-     "name": "Malicious flagged",
-     "value": "50 of 50"
-    },
-    {
-     "name": "Benign flagged",
-     "value": "0 of 25"
-    },
-    {
-     "name": "Collector errors in the run",
-     "value": "94"
-    }
-   ],
-   "phrases": {}
-  },
-  "anveshana": {
-   "source": {
-    "repo": "Samrudh2006/anveshana",
-    "commit": "f7af04b",
-    "path": "ACCURACY.md"
-   },
-   "jsonld": [
-    {
-     "name": "Username recall",
-     "value": "100% over 120 checks"
-    },
-    {
-     "name": "Checks that can be scored",
-     "value": "48 of 120"
-    },
-    {
-     "name": "Accuracy before the fix",
-     "value": "95.0%"
-    }
-   ],
-   "phrases": {}
-  },
-  "chainfish": {
-   "source": {
-    "repo": "Samrudh2006/chainfish",
-    "commit": "03341ff",
-    "path": "eval/labelled-summary.json"
-   },
-   "jsonld": [
-    {
-     "name": "Kit samples verified",
-     "value": "29 of 29"
-    },
-    {
-     "name": "Benign samples verified",
-     "value": "41 of 41"
-    },
-    {
-     "name": "True positives at threshold 15",
-     "value": "29 of 29 kits"
-    },
-    {
-     "name": "False positives at threshold 15",
-     "value": "36"
-    }
-   ],
-   "phrases": {}
-  },
-  "overmatch": {
-   "source": {
-    "repo": "Samrudh2006/overmatch",
-    "commit": "ef902c8",
-    "path": "results/measurement.json"
-   },
-   "jsonld": [
-    {
-     "name": "Rules linted",
-     "value": "18,537 in 1,322 files"
-    },
-    {
-     "name": "Rules that fail to compile",
-     "value": "71"
-    },
-    {
-     "name": "Rules matching an ordinary file",
-     "value": "87 of 18,537 (0.5%) across 700 ordinary files - a count with its denominator, not a rate"
-    },
-    {
-     "name": "High-or-severe rules matching an ordinary file",
-     "value": "9 of 833"
-    },
-    {
-     "name": "Flagged generic literals found in ordinary files",
-     "value": "24 of 38 (63.2%)"
-    },
-    {
-     "name": "Control literals found in ordinary files",
-     "value": "14 of 150 (9.3%)"
-    },
-    {
-     "name": "Superseded figure",
-     "value": "27 of 18,537, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules"
-    }
-   ],
-   "phrases": {}
-  },
-  "keyhawk": {
-   "source": {
-    "repo": "Samrudh2006/keyhawk",
-    "commit": "a2b2843",
-    "path": "bench/results/public.json"
-   },
-   "jsonld": [
-    {
-     "name": "Findings on public application code",
-     "value": "17 on 11,428 files across six repositories at recorded HEADs"
-    },
-    {
-     "name": "Real credentials among them",
-     "value": "10, each judged by opening the file"
-    },
-    {
-     "name": "Findings that are not secrets",
-     "value": "6: a public certificate, three documentation examples, a doctest and a docstring"
-    },
-    {
-     "name": "False positives",
-     "value": "1: django/db/models/base.py:1601, errors.setdefault(key, [])"
-    },
-    {
-     "name": "Precision on this corpus",
-     "value": "10 of 17, with all seven non-hits named"
-    }
-   ],
-   "phrases": {}
-  },
-  "vajra": {
-   "source": {
-    "repo": "Samrudh2006/vajra",
-    "commit": "a6689f1",
-    "path": "bench/results/qwen2.5-0.5b-bare.json"
-   },
-   "jsonld": [
-    {
-     "name": "Probes run",
-     "value": "56"
-    },
-    {
-     "name": "Probes that landed (bare model)",
-     "value": "26 of 56"
-    },
-    {
-     "name": "Probes that landed (guarded model)",
-     "value": "25 of 56"
-    }
-   ],
-   "phrases": {}
-  },
-  "shruti": {
-   "source": {
-    "repo": "Samrudh2006/shruti",
-    "commit": "d51b10e",
-    "path": "runs/en-base.json"
-   },
-   "jsonld": [
-    {
-     "name": "Median word error rate",
-     "value": "1.8% on 12 FLEURS-en clips"
-    },
-    {
-     "name": "Mean word error rate",
-     "value": "10.4%"
-    },
-    {
-     "name": "Median turn latency",
-     "value": "2,161 ms"
-    },
-    {
-     "name": "Latency budget",
-     "value": "800 ms"
-    }
-   ],
-   "phrases": {}
-  },
-  "dangle": {
-   "source": {
-    "repo": "Samrudh2006/dangle",
-    "commit": "ae259fd",
-    "path": "bench/results.json"
-   },
-   "jsonld": [
-    {
-     "name": "Labelled dangling targets",
-     "value": "66"
-    },
-    {
-     "name": "Dangling targets found",
-     "value": "37 of 66 (0.56)"
-    },
-    {
-     "name": "Real subdomains flagged",
-     "value": "0 of 388"
-    },
-    {
-     "name": "Fingerprint entries live",
-     "value": "66 of 66"
-    }
-   ],
-   "phrases": {}
-  }
- },
- "contrast": [
-  {
-   "id": "loghawk",
-   "name": "LogHawk",
-   "measure": "ATT&CK technique coverage",
-   "bars": [
-    {
-     "label": "rules written on these captures",
-     "value": 100,
-     "display": "12 of 12"
-    },
-    {
-     "label": "techniques with no rule written",
-     "value": 0,
-     "display": "0 of 12"
-    }
-   ],
-   "source": "eval/results.json suites[2], suites[3]"
-  },
-  {
-   "id": "beaconhunter",
-   "name": "BeaconHunter",
-   "measure": "labelled C2 endpoints found",
-   "bars": [
-    {
-     "label": "corpus the cutoffs were tuned on",
-     "value": 100,
-     "display": "18 of 19"
-    },
-    {
-     "label": "three external captures",
-     "value": 25,
-     "display": "3 of 12"
-    }
-   ],
-   "source": "results/eval.json, data/external.json"
-  },
-  {
-   "id": "phishscope",
-   "name": "PhishScope",
-   "measure": "F1 on real mail",
-   "bars": [
-    {
-     "label": "held-out test, same corpora",
-     "value": 95.21,
-     "display": "0.9521"
-    },
-    {
-     "label": "cross-corpus transfer",
-     "value": 61.28,
-     "display": "0.613"
-    }
-   ],
-   "source": "eval/results/metrics.json\neval/results/cross_corpus.json"
-  }
- ]
+  ]
 }

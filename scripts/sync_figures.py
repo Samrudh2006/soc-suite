@@ -138,8 +138,17 @@ def check_repos(tools, repos_dir, problems):
                 ["git", "-C", local, "show", f"{src['commit']}:{src['path']}"],
                 capture_output=True, text=True, check=True).stdout
         except subprocess.CalledProcessError as exc:
-            problems.append(
-                f"{src['repo']}: cannot read {src['path']} at {src['commit']}: {exc.stderr.strip()}")
+            exists = subprocess.run(
+                ["git", "-C", local, "cat-file", "-e", f"{src['commit']}^{{commit}}"],
+                capture_output=True, text=True).returncode == 0
+            if not exists:
+                problems.append(
+                    f"{src['repo']}: the pinned commit {src['commit']} is not reachable from any "
+                    f"ref, so a clone cannot read {src['path']} there. Pin a commit main still "
+                    f"reaches, or a content digest, and re-run.")
+            else:
+                problems.append(
+                    f"{src['repo']}: cannot read {src['path']} at {src['commit']}: {exc.stderr.strip()}")
             continue
         for value in spec.get("probe") or []:
             if value not in page:
