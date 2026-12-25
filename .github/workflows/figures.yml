@@ -21,7 +21,10 @@ jobs:
       - name: Clone the three tool repositories
         run: |
           mkdir -p "$RUNNER_TEMP/repos"
-          for repo in loghawk beaconhunter PhishScope; do
+          # Every repository figures.json pins, not only the three with facts
+          # pages: a pin that no longer resolves is drift wherever it lives.
+          for repo in loghawk beaconhunter PhishScope sakshi ioctrace anveshana \
+                      chainfish overmatch keyhawk vajra shruti dangle; do
             git clone --quiet "https://github.com/Samrudh2006/$repo.git" "$RUNNER_TEMP/repos/$repo"
           done
       - name: Figures agree with the tool repositories
