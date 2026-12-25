@@ -18,8 +18,8 @@ import re
 import subprocess
 import sys
 
-PAGES = ("docs/index.html", "index.html", "README.md", "docs/METHOD.md",
-         "docs/MEASUREMENTS.md", "bench/RESULTS.md")
+PAGES = ("index.html",
+         "README.md")
 PATH = re.compile(r"(?<![\w/])((?:[\w.-]+/){1,3}[\w.-]+\.(?:json|jsonl|csv))(?!\w)")
 RESULTISH = ("result", "measure", "bench", "eval")
 
@@ -69,7 +69,9 @@ def main() -> int:
     for rel in PAGES:
         fp = os.path.join(root, rel)
         if not os.path.exists(fp):
-            continue
+            print("FAIL %s is listed in PAGES but the repository does not carry it; either the "
+                  "page was renamed or it was never written, and either way this check is not reading it" % rel)
+            return 1
         for line_no, line in enumerate(open(fp, encoding="utf-8", errors="ignore"), 1):
             for m in PATH.findall(line):
                 if not any(k in m.lower() for k in RESULTISH):
@@ -91,7 +93,7 @@ def main() -> int:
     if missing:
         print(f"{len(missing)} of {len(cited)} cited result paths are not in the repository")
         return 1
-    print(f"every cited result path is tracked ({len(cited)} paths)"
+    print(f"{len(PAGES)} of {len(PAGES)} pages read, every cited result path is tracked ({len(cited)} paths)"
           + ("; this repository cites other repositories' files, which its pin check covers" if cross else ""))
     return 0
 

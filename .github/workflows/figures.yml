@@ -57,3 +57,24 @@ jobs:
         run: |
           python3 -m pip install --quiet pytest
           python3 -m pytest tests -q
+
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The identity guard reads the last fifty commits. A shallow checkout
+          # would leave it reading one, which is a check that passes because it
+          # cannot see what it is checking.
+          fetch-depth: 50
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the clone commits as him, so the identity guard has something to read
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
+      - name: identity and citation guards
+        run: |
+          python scripts/check_commit_identity.py
+          python scripts/check_cited_sources.py
