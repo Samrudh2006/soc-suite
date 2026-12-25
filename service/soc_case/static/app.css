@@ -47,3 +47,4 @@
 @media(max-width:680px){#entityForm .actionRow{flex-wrap:wrap}#entityKind{flex:1 1 100%}}
 #entityCases{margin-top:22px;border-top:1px solid var(--edge-soft);padding-top:12px}#entityCaseList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.entityCaseOpen{display:grid;justify-items:start;gap:2px;text-align:left;width:100%;overflow-wrap:anywhere}
 #entityRelated{margin-top:22px;border-top:1px solid var(--edge-soft);padding-top:12px}.relatedList{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.entityRelatedButton{display:inline-flex;align-items:baseline;gap:6px;font-size:.85rem;padding:5px 10px}
+#entityNote{padding-top:6px;margin-top:6px}

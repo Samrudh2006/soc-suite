@@ -655,9 +655,18 @@ function balanceEntityColumns() {
   const right = document.querySelector('.entityGrid > div:last-child');
   if (!list || !index || !right) return;
   list.style.maxHeight = 'none';
-  const offset = list.getBoundingClientRect().top - index.getBoundingClientRect().top;
+  const listTop = list.getBoundingClientRect().top;
+  const offset = listTop - index.getBoundingClientRect().top;
   const target = Math.max(240, right.getBoundingClientRect().height - offset);
-  list.style.maxHeight = `${Math.round(target)}px`;
+  // Snap to whole rows so the list ends on a clean edge instead of cutting a
+  // row in half behind the footer.
+  let fits = 0;
+  for (const row of list.querySelectorAll('.entityRow')) {
+    const box = row.getBoundingClientRect();
+    if (box.bottom - listTop <= target) fits = box.bottom - listTop;
+    else break;
+  }
+  list.style.maxHeight = `${Math.round(Math.max(120, fits || target))}px`;
 }
 if (typeof ResizeObserver !== 'undefined') {
   const rightColumn = document.querySelector('.entityGrid > div:last-child');
