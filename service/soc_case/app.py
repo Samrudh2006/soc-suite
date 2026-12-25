@@ -120,6 +120,10 @@ class Change(BaseModel):
     close_reason: str | None = Field(default=None, max_length=2000)
 
 
+class CancelRun(BaseModel):
+    note: str = Field(min_length=15, max_length=2000)
+
+
 class PlaybookStart(BaseModel):
     playbook_id: str = Field(min_length=3, max_length=60)
 
@@ -676,7 +680,9 @@ def create_app():
         steps = [{**step, 'recorded': recorded.get(step['id'])} for step in state['run']['steps']]
         run = state['run']
         return {'run': {key: run[key] for key in ('id', 'playbook_id', 'playbook_version',
-                                                  'started_at', 'started_by_name')},
+                                                  'started_at', 'started_by_name',
+                                                  'canceled_at', 'canceled_at_step',
+                                                  'cancel_note', 'canceled_by_name')},
                 'steps': steps,
                 'progress': playbooks.progress(run['steps'], state['steps']),
                 'available': available}
@@ -744,6 +750,17 @@ def create_app():
         if result['meta']['rows'] == 0:
             raise HTTPException(404, 'No finding in this workspace names that entity.')
         return result
+
+    @app.post('/api/cases/{case_id}/playbook/cancel')
+    async def playbook_cancel(case_id: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, CancelRun)
+        if db.playbook(uid, case_id) is None:
+            raise HTTPException(404, 'Case not found.')
+        try:
+            stamp = await run_in_threadpool(db.cancel_playbook, uid, case_id, form.note)
+        except PostgresError as exc:
+            raise refused(exc) from exc
+        return {'canceled_at': stamp, 'stopped_at': db.playbook(uid, case_id)['run']['canceled_at_step']}
 
     @app.get('/api/cases/{case_id}/playbook')
     def playbook_state(case_id: UUID, uid: UUID = Depends(actor)):

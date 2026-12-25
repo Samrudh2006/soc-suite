@@ -173,11 +173,16 @@ def test_close_needs_a_disposition_and_a_reason(system, sample):
                             json={'step_id': 'verdict', 'note': 'Read the sender and the links above.'})
     assert no_choice.status_code == 422 and 'Choose one of the answers' in no_choice.json()['detail']
 
-    # Closing with a required step open is refused by the database.
+    # Closing with required steps still open is allowed, because a case must never be
+    # closable only by writing notes the analyst does not mean. The open steps become
+    # part of the close record instead.
     early = client.patch(f'/api/cases/{case_id}', headers=origin,
                          json={'revision': 1, 'status': 'closed', 'disposition': 'true_positive',
                                'close_reason': 'Sender domain and link both point at the same spoof kit.'})
-    assert early.status_code == 422 and 'required step' in early.json()['detail']
+    assert early.status_code == 200, early.text
+    reopened = client.patch(f'/api/cases/{case_id}', headers=origin,
+                            json={'revision': early.json()['revision'], 'status': 'open'})
+    assert reopened.status_code == 200, reopened.text
 
     notes = {'sender': 'From domain b.example, Return-Path on a different domain.',
              'authentication': 'SPF none, DKIM fail, DMARC none on the From domain.',
@@ -200,15 +205,16 @@ def test_close_needs_a_disposition_and_a_reason(system, sample):
     assert sender['recorded']['actor'] == 'QA One'
 
     # A close without a disposition, then with a reason that says nothing.
+    revision = client.get(f'/api/cases/{case_id}').json()['case']['revision']
     assert client.patch(f'/api/cases/{case_id}', headers=origin,
-                        json={'revision': 1, 'status': 'closed',
+                        json={'revision': revision, 'status': 'closed',
                               'close_reason': 'Confirmed phishing from the sender and the link.'}).status_code == 422
     assert client.patch(f'/api/cases/{case_id}', headers=origin,
-                        json={'revision': 1, 'status': 'closed', 'disposition': 'true_positive',
+                        json={'revision': revision, 'status': 'closed', 'disposition': 'true_positive',
                               'close_reason': 'too short'}).status_code == 422
 
     closed = client.patch(f'/api/cases/{case_id}', headers=origin,
-                          json={'revision': 1, 'status': 'closed', 'disposition': 'true_positive',
+                          json={'revision': revision, 'status': 'closed', 'disposition': 'true_positive',
                                 'close_reason': 'Sender domain and link both point at the same spoof kit.'})
     assert closed.status_code == 200, closed.text
     detail = client.get(f'/api/cases/{case_id}').json()['case']
@@ -225,7 +231,7 @@ def test_close_needs_a_disposition_and_a_reason(system, sample):
 
     # Reopening clears the closing record instead of leaving a stale one.
     reopened = client.patch(f'/api/cases/{case_id}', headers=origin,
-                            json={'revision': 2, 'status': 'in_review'})
+                            json={'revision': closed.json()['revision'], 'status': 'in_review'})
     assert reopened.status_code == 200
     detail = client.get(f'/api/cases/{case_id}').json()['case']
     assert detail['disposition'] is None and detail['close_reason'] is None

@@ -468,6 +468,31 @@ function stepNode(step) {
   wrap.append(change);
   return wrap;
 }
+function cancelRun(run) {
+  const form = document.createElement('form');
+  form.className = 'stepForm';
+  const label = element('label', 'Why are you dropping this run?');
+  label.htmlFor = 'cancelNote';
+  const note = document.createElement('textarea');
+  note.id = 'cancelNote';
+  note.rows = 2;
+  note.maxLength = 2000;
+  note.required = true;
+  note.placeholder = 'At least 15 characters. It stays on the record with your name and the step it stopped at.';
+  const button = element('button', 'Cancel this run');
+  button.type = 'submit';
+  form.append(label, note, button);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submit(form, async () => {
+      const data = await request(`/api/cases/${state.active.id}/playbook/cancel`, json('POST', {note: note.value}));
+      const fresh = await request(`/api/cases/${state.active.id}/playbook`);
+      renderPlaybook(fresh);
+      notice(`Run cancelled${data.stopped_at ? ` at ${data.stopped_at}` : ''}. The case can be closed with a reason.`);
+    });
+  });
+  return form;
+}
 function renderPlaybook(data) {
   const box = get('playbookBody');
   box.replaceChildren();
@@ -497,15 +522,33 @@ function renderPlaybook(data) {
     });
     const button = element('button', 'Start playbook', 'primary');
     button.type = 'submit';
-    form.append(label, select, purpose, button);
+    const confirm = element('p', '', 'help');
+    const yes = element('button', 'Start the run', 'primary');
+    yes.type = 'button';
+    const no = element('button', 'Not now');
+    no.type = 'button';
+    const ask = element('p', '', 'actionRow');
+    ask.hidden = true;
+    ask.append(yes, no);
+    form.append(label, select, purpose, button, ask, confirm);
     form.addEventListener('submit', event => {
       event.preventDefault();
-      submit(form, async () => {
-        const state_ = await request(`/api/cases/${state.active.id}/playbook`, json('POST', {playbook_id: select.value}));
-        renderPlaybook(state_);
-        notice('Playbook started. Each step keeps the evidence you were shown.');
-      });
+      const book = data.available.find(entry => entry.id === select.value) || data.available[0];
+      confirm.textContent = `Starting ${book.name} commits this case to ${book.step_count} steps. `
+        + 'You can cancel the run later with a note, and the case can still be closed with a reason.';
+      ask.hidden = false;
+      button.disabled = true;
     });
+    no.addEventListener('click', () => {
+      ask.hidden = true;
+      confirm.textContent = '';
+      button.disabled = false;
+    });
+    yes.addEventListener('click', () => submit(form, async () => {
+      const state_ = await request(`/api/cases/${state.active.id}/playbook`, json('POST', {playbook_id: select.value}));
+      renderPlaybook(state_);
+      notice('Playbook started. Each step keeps the evidence you were shown.');
+    }));
     box.append(form);
     return;
   }
@@ -513,8 +556,19 @@ function renderPlaybook(data) {
   state.steps = data.steps;
   box.append(element('p', `${run.playbook_id} · ${progress.required_done} of ${progress.required_total} required steps done · started by ${run.started_by_name || 'a former member'} ${date(run.started_at)}`, 'progress'));
   for (const step of data.steps) box.append(stepNode(step));
-  if (progress.required_done === progress.required_total) {
+  if (run.canceled_at) {
+    box.append(element('p', `Run cancelled by ${run.canceled_by_name || 'a former member'} ${date(run.canceled_at)}`
+      + (run.canceled_at_step ? `, stopped at ${run.canceled_at_step}` : '')
+      + `. ${run.cancel_note || ''}`, 'help'));
+    box.append(element('p', 'This case can be closed with a disposition and a reason; the steps left open are recorded with the close.', 'help'));
+    return;
+  }
+  const open = progress.required_total - progress.required_done;
+  if (open === 0) {
     box.append(element('p', 'Every required step is recorded. Closing this case needs a disposition and a reason.', 'help'));
+  } else {
+    box.append(element('p', `${open} required step(s) still open. You can close the case anyway with a reason, and the open steps are recorded with the close, or cancel this run with a note saying why.`, 'help'));
+    box.append(cancelRun(run));
   }
 }
 function resetQuery() {

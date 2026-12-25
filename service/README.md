@@ -65,6 +65,29 @@ The BeaconHunter console's `benign` and `closed` marks end a case, so they carry
 (`benign` and `true_positive`, in `soc_case/console_api.py`) and keep the console's own reason, prefixed with
 where it came from. A closing mark with no reason is refused.
 
+## Dropping a run, and closing without pretending
+
+Starting a playbook asks first, because a run is a commitment the case then carries: the panel names the playbook,
+its step count, and the two ways out (close with a reason, or cancel the run).
+
+A run can be cancelled. Cancelling needs a note of at least 15 characters, records who did it and when, names the
+first required step that had nothing recorded against it, and appends `playbook.canceled` to the audit chain. The
+run row stays: nothing is deleted, so a reader sees that a playbook was started and dropped rather than being
+shown a case that looks untouched.
+
+Closing no longer requires every required step to be done. It requires what it always required - a disposition and
+a reason of at least 40 characters - and the close entry now carries the state of the work at that moment:
+
+| Field | What it holds |
+| --- | --- |
+| `open_steps` | the required steps with nothing recorded against them at close time |
+| `playbook_canceled` | whether the run had been cancelled |
+
+The rule behind that: a case must never be closable only by writing notes the analyst does not mean. An unfinished
+run is information for the close record, not a wall in front of it, and a dropped run is a fact about the work
+rather than a hole in it. The database still refuses a close with no disposition, a close with a reason shorter
+than 40 characters, and a second cancellation of the same run.
+
 ## Entities and the timeline
 
 Every case indexes the entities its report names: hosts, users, IP addresses, domains and mailboxes.

@@ -147,10 +147,14 @@ class Cases:
         """The playbook run on one case, with its steps and who recorded them."""
         with self.transaction(actor) as db:
             run = db.execute("""select r.id, r.workspace_id, r.playbook_id, r.playbook_version, r.steps,
-                                      r.started_at, r.started_by, m.name as started_by_name
+                                      r.started_at, r.started_by, m.name as started_by_name,
+                                      r.canceled_at, r.canceled_at_step, r.cancel_note,
+                                      c.name as canceled_by_name
                                from soc.playbook_runs r
                                left join soc.members m
                                  on m.workspace_id = r.workspace_id and m.user_id = r.started_by
+                               left join soc.members c
+                                 on c.workspace_id = r.workspace_id and c.user_id = r.canceled_by
                                where r.case_id = %s""", (case_id,)).fetchone()
             if run is None:
                 return None
@@ -172,6 +176,11 @@ class Cases:
             row = db.execute('select soc.start_playbook(%s,%s,%s,%s) as id',
                              (case_id, playbook_id, version, Jsonb(steps))).fetchone()
         return row['id'] if row else None
+
+    def cancel_playbook(self, actor, case_id, note):
+        with self.transaction(actor) as db:
+            row = db.execute('select soc.cancel_playbook(%s,%s) as at', (case_id, note)).fetchone()
+        return row['at'] if row else None
 
     def record_step(self, actor, run_id, step_id, outcome, choice, note, evidence):
         with self.transaction(actor) as db:

@@ -61,7 +61,7 @@
           <div id="caseDetail" hidden><div id="caseSummary"></div>
             <form id="editCase"><div><label for="status">Status</label><select id="status"><option value="open">Open</option><option value="in_review">In review</option><option value="closed">Closed</option></select></div>
               <div><label for="assignee">Assignee</label><select id="assignee"></select></div>
-              <div id="closeFields" hidden><div><label for="disposition">Disposition</label><select id="disposition"><option value="">Choose one</option><option value="true_positive">True positive</option><option value="false_positive">False positive</option><option value="benign">Benign</option></select></div>
+              <div id="closeFields" hidden><p class="help" id="closeHelp">A close needs a disposition and a reason of at least 40 characters. If a playbook run still has steps open, they are recorded with the close, and a cancelled run stays on the record with the note that cancelled it.</p><div><label for="disposition">Disposition</label><select id="disposition"><option value="">Choose one</option><option value="true_positive">True positive</option><option value="false_positive">False positive</option><option value="benign">Benign</option></select></div>
                 <div><label for="closeReason">Why it closed</label><textarea id="closeReason" rows="3" maxlength="2000" placeholder="What the evidence showed and why the case ends here (at least 40 characters)."></textarea></div></div>
               <button class="primary" type="submit">Save changes</button></form>
             <a id="ticket" class="download" download>Download ticket (JSON)</a>
