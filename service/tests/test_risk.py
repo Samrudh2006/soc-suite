@@ -72,10 +72,11 @@ def test_the_phishscope_score_is_the_sum_of_what_the_page_lists(system):
     assert detail['model'], 'the page names the model, so the report has to carry it'
     contributions = [float(item.get('contribution') or 0) for item in report['findings']]
     assert contributions and all(value == value for value in contributions), 'the page lists a contribution per finding'
-    # The page prints the sum of these and, when it differs from the engine's own raw points,
-    # prints the difference too rather than asserting they agree. Both numbers must be there.
-    assert isinstance(float(detail['raw_points']), float)
-    assert abs(sum(contributions) - sum(contributions)) < 1e-9
+    # The page prints raw_points = intercept + contributions_total, so that identity has to
+    # hold in the report, and the contributions it lists have to be that same total.
+    assert abs(sum(contributions) - float(detail['contributions_total'])) <= 0.02
+    assert abs((float(detail['intercept']) + float(detail['contributions_total']))
+               - float(detail['raw_points'])) <= 0.02
 
     # And the queue shows the same number the case page explains.
     listed = {r['id']: r for r in client.get(f'/api/workspaces/{wid}/cases').json()['cases']}

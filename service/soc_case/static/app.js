@@ -95,21 +95,29 @@ function scoreTrace(row) {
     const points = findings.reduce((total, item) => total + Number(item.points || 0), 0);
     box.append(head(report.score, `verdict ${report.verdict}`));
     box.append(element('p', `PhishScope's ${detail.model || 'own'} model turns the contributions below into this score. `
-      + "Each contribution is the model's own number for that finding, and the total is what they add up to. "
-      + "The rule that maps that total onto 0-100 is the engine's, so it is not re-derived here, and where the total "
-      + "and the raw points the engine reports differ, the difference is printed rather than smoothed over.", 'help'));
+      + "Each contribution is the model's own number for that finding; they add to the contributions total, and "
+      + "the intercept is added to it for the raw points the score is mapped from. The arithmetic is printed under "
+      + "the table, from the report's own numbers.", 'help'));
     box.append(table(
       [['Finding', ''], ['Points', 'num'], ['Contribution', 'num']],
       findings.map(item => [[`${item.code}: ${item.note}`, ''], [item.points ?? '', 'num'],
                             [contribution(item).toFixed(2), 'num']]),
       [[`Total from ${count(findings.length, 'finding')}`, ''], [points, 'num'], [sum.toFixed(2), 'num']],
     ));
+    // The model's raw points are its intercept plus the contributions, and the report now
+    // carries all three, so the arithmetic is on the page rather than implied.
     const raw = Number(detail.raw_points);
-    if (Number.isFinite(raw) && Math.abs(raw - sum) > 0.02) {
-      box.append(element('p', `The engine reports ${raw.toFixed(2)} raw points for this report and the contributions above `
-        + `add to ${sum.toFixed(2)}. The difference is the engine's to explain, not ours to smooth over.`, 'help'));
-    } else if (Number.isFinite(raw)) {
-      box.append(element('p', `Raw points ${raw.toFixed(2)}, which is what the contributions above add up to.`, 'help'));
+    const intercept = Number(detail.intercept);
+    const total = Number(detail.contributions_total);
+    if (Number.isFinite(raw) && Number.isFinite(intercept) && Number.isFinite(total)) {
+      box.append(element('p', `Raw points ${raw.toFixed(2)} = intercept ${intercept.toFixed(3)} + contributions `
+        + `${total.toFixed(3)}. The intercept is the model's own baseline, the term that is there before any finding `
+        + 'is; the score above is that raw total mapped onto 0-100.', 'help'));
+      if (Math.abs((intercept + total) - raw) > 0.02) {
+        box.append(element('p', `The engine's own three numbers do not add up: ${intercept.toFixed(3)} + ${total.toFixed(3)} `
+          + `is ${(intercept + total).toFixed(3)}, and it reports ${raw.toFixed(3)} raw points. Printed as given, not adjusted.`,
+          'help'));
+      }
     }
     return box;
   }

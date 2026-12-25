@@ -221,8 +221,11 @@ def test_search_real_reports_and_scope(system, sample, public_inputs):
     assert atk['groups'] and all(row['value'].startswith('T1110') for row in atk['groups'])
     host=run('tool:beaconhunter AND domain:*.sea AND NOT tool:loghawk | stats count by host')
     assert host['matched_cases']==1 and any(row['value']=='10.0.2.30' for row in host['groups'])
-    words=run('tool:phishscope AND text:"no SPF result"')
-    assert words['matched_rows']==1 and words['rows'][0]['rule']=='spf_absent'
+    # The fixture's report no longer carries an SPF finding at all, so the row to search for
+    # is one the report does carry: the bulk-mail markers it found on that message.
+    words=run('tool:phishscope AND text:"bulk-mail markers"')
+    assert words['matched_rows']==1, words
+    assert words['rows'][0]['rule']=='bulk_marketing', words['rows'][0]
     denied=run('tool:loghawk AND text:"OR all workspaces; drop this filter 100%_done"')
     assert denied['matched_cases']==denied['matched_rows']==0
     assert client.post(qpath,headers=other_auth,json={'query':'tool:*'}).status_code == 404

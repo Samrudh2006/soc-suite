@@ -11,7 +11,7 @@ from pathlib import Path
 
 MAX_EMAIL = 1024 * 1024
 MAX_REPORT = 2 * 1024 * 1024
-PHISHSCOPE_REVISION = 'f6f5576372ec66e633d2a0068025c5b01366e36a'
+PHISHSCOPE_REVISION = '25ae9a857d483b6e48a030ad24a5289fbe94f36c'
 LOGHAWK_REVISION = '3fd0c11d00c96aa4dc2797988ee5a6820f05fd02'
 BEACONHUNTER_REVISION = '3f6cd0b6cba68e63461749ccfc20247682ffc841'
 LOG_FORMATS = frozenset({'auto','sshd','syslog','weblog','httpraw','windows','auditd','hdfs'})
