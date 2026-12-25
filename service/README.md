@@ -65,6 +65,31 @@ The BeaconHunter console's `benign` and `closed` marks end a case, so they carry
 (`benign` and `true_positive`, in `soc_case/console_api.py`) and keep the console's own reason, prefixed with
 where it came from. A closing mark with no reason is refused.
 
+## Entities and the timeline
+
+Every case indexes the entities its report names: hosts, users, IP addresses, domains and mailboxes.
+Migration `007_entities.sql` builds one row per piece of evidence, and the row keeps four things: the time the
+evidence happened, the engine's own raw time beside it, which clock that time came from, and the reference to the
+finding it came from (`alerts:3`, `dns_tunnels:0`, `email`, `urls:12`).
+
+The time basis is never guessed:
+
+| Analyzer | Basis | Raw time kept |
+| --- | --- | --- |
+| LogHawk | `log time` | the alert's `ts` as the log wrote it |
+| BeaconHunter | `capture time` | the epoch `first_seen` |
+| PhishScope | `mail header date` | the header's `Date` string |
+
+A mail header date is read with the offset it carries. When the header carries no offset the wall clock is kept and
+the row says `mail header date without timezone`, so a reader sees that the zone was not known instead of being told
+a timezone the header never had. An unreadable date says so too.
+
+`GET /api/workspaces/{id}/entities` lists the entities with how many findings name each, how many cases, which
+analyzers and when it was last seen. `GET /api/workspaces/{id}/entities/{kind}/{value}` returns every finding that
+names one entity, ordered by the evidence time, with the raw time and the basis on each row, and a `meta` block with
+the finding count, the case count, the workspace's case count and the date range. The page prints that scope above
+the timeline, because a timeline built from the cases someone happened to upload is not a picture of the estate.
+
 ## Deploy on free tiers
 
 1. In a dedicated Supabase Free project, turn off the database Data API and self-serve Auth signups. Keep Auth email/password sign-in enabled for administrator-provisioned accounts. Apply `sql/001_case_queue.sql`, then `sql/002_query_console.sql`, once each as database owner, in that order. The second migration is additive: it creates the projection table and its trigger, backfills existing cases, and leaves the queue, history and exports unchanged. A case that was stored before the migration is indexed by the backfill; later cases are indexed by the trigger in the same transaction that creates them.

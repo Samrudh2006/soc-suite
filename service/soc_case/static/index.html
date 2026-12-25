@@ -29,7 +29,7 @@
       <p class="help">This is a public demo of a small SOC triage tool. Uploaded files are analyzed and only the report is stored; do not upload anything confidential. Anything you save is visible only to your own workspace, and cases can be deleted by the operator. <a href="/privacy">Privacy and data notes</a>.</p>
     </section>
     <div id="workspace" hidden data-view="queue">
-      <nav class="views" aria-label="Workspace views"><button id="queueViewButton" type="button" aria-controls="caseQueue" aria-pressed="true">Case queue</button><button id="searchViewButton" type="button" aria-controls="queryView" aria-pressed="false">Query console</button></nav>
+      <nav class="views" aria-label="Workspace views"><button id="queueViewButton" type="button" aria-controls="caseQueue" aria-pressed="true">Case queue</button><button id="searchViewButton" type="button" aria-controls="queryView" aria-pressed="false">Query console</button><button id="entityViewButton" type="button" aria-controls="entityView" aria-pressed="false">Entities</button></nav>
       <section class="panel controls" aria-label="Workspace and upload">
         <div><label for="workspaceId">Workspace</label><select id="workspaceId"></select></div>
         <form id="upload">
@@ -71,6 +71,22 @@
           </div>
         </section>
       </div>
+
+      <section class="panel entityView" id="entityView" aria-labelledby="entityHeading" hidden>
+        <h2 id="entityHeading">Entities</h2>
+        <p class="help" id="entityScope">Built from the findings in this workspace's cases. Pick one to see every finding that names it, in the order the evidence happened.</p>
+        <form id="entityForm">
+          <div class="actionRow"><label class="sr" for="entityQuery">Entity</label>
+            <input id="entityQuery" type="search" maxlength="120" placeholder="host, user, IP, domain or mailbox">
+            <label class="sr" for="entityKind">Kind</label>
+            <select id="entityKind"><option value="">Any kind</option><option value="ip">IP address</option><option value="domain">Domain</option><option value="host">Host</option><option value="user">User</option><option value="mailbox">Mailbox</option></select>
+            <button class="primary" type="submit">Search</button></div>
+        </form>
+        <div class="entityGrid">
+          <div><h3>Entities</h3><ul id="entityList" class="entityList"></ul><p id="entityNote" class="help" hidden></p></div>
+          <div><h3 id="timelineHeading">Timeline</h3><p id="timelineScope" class="help">Pick an entity to see its timeline.</p><ol id="timeline" class="timeline"></ol></div>
+        </div>
+      </section>
       <section class="panel queryView" id="queryView" aria-labelledby="queryHeading" hidden>
         <h2 id="queryHeading">Query console</h2>
         <form id="queryForm">

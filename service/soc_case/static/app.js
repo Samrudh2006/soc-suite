@@ -526,13 +526,106 @@ function resetQuery() {
 }
 function showView(view) {
   const search = view === 'search';
+  const entities = view === 'entities';
   get('workspace').dataset.view = view;
-  get('caseQueue').hidden = search;
+  get('caseQueue').hidden = search || entities;
   get('queryView').hidden = !search;
-  get('upload').hidden = search;
-  get('uploadHelp').hidden = search;
-  get('queueViewButton').setAttribute('aria-pressed', String(!search));
+  get('entityView').hidden = !entities;
+  get('upload').hidden = search || entities;
+  get('uploadHelp').hidden = search || entities;
+  get('queueViewButton').setAttribute('aria-pressed', String(view === 'queue'));
   get('searchViewButton').setAttribute('aria-pressed', String(search));
+  get('entityViewButton').setAttribute('aria-pressed', String(entities));
+  if (entities) loadEntities().catch(err => notice(err.message, true));
+}
+const KIND_LABEL = {ip: 'IP address', domain: 'Domain', host: 'Host', user: 'User', mailbox: 'Mailbox', hash: 'Hash'};
+function entityRow(item) {
+  const button = element('button', '', 'entityRow');
+  button.type = 'button';
+  button.append(element('strong', item.value));
+  button.append(element('span', `${KIND_LABEL[item.kind] || item.kind} · ${count(item.rows, 'finding')} in ${count(item.cases, 'case')}`, 'caseMeta'));
+  button.append(element('span', `${(item.tools || []).join(' · ')}${item.last_ts ? ` · last seen ${date(item.last_ts)}` : ''}`, 'caseMeta'));
+  button.addEventListener('click', () => loadTimeline(item.kind, item.value).catch(err => notice(err.message, true)));
+  return button;
+}
+async function loadEntities() {
+  if (!state.wid) return;
+  const q = get('entityQuery').value.trim();
+  const kind = get('entityKind').value;
+  const params = new URLSearchParams();
+  if (kind) params.set('kind', kind);
+  if (q) params.set('q', q);
+  const data = await request(`/api/workspaces/${state.wid}/entities${params.toString() ? '?' + params : ''}`);
+  const list = get('entityList');
+  list.replaceChildren();
+  if (!data.entities.length) {
+    list.append(element('li', 'No entity matches. Cases index their findings when they are saved.', 'help'));
+    return;
+  }
+  for (const item of data.entities) list.append(entityRow(item));
+  get('entityNote').hidden = false;
+  get('entityNote').textContent = `${count(data.entities.length, 'entity', 'entities')} shown, most recently seen first.`;
+}
+async function loadTimeline(kind, value) {
+  if (!state.wid) return;
+  const data = await request(`/api/workspaces/${state.wid}/entities/${encodeURIComponent(kind)}/${encodeURIComponent(value)}`);
+  const meta = data.meta;
+  get('timelineHeading').textContent = `${value}`;
+  const range = meta.first_ts && meta.last_ts
+    ? `, between ${date(meta.first_ts)} and ${date(meta.last_ts)}` : '';
+  get('timelineScope').textContent =
+    `Built from ${count(meta.rows, 'finding')} across ${count(meta.cases, 'case')} in this workspace` +
+    ` (which holds ${count(meta.workspace_cases, 'case')})${range}. Only what those cases contain: ` +
+    'this is not a picture of the estate, and a gap here means nothing was uploaded, not that nothing happened.';
+  const list = get('timeline');
+  list.replaceChildren();
+  for (const row of data.rows) {
+    const item = document.createElement('li');
+    item.className = 'timelineRow';
+    const head = document.createElement('p');
+    head.className = 'timelineHead';
+    head.append(element('span', row.event_ts ? date(row.event_ts) : 'no usable time', 'timelineTime'),
+                element('span', row.tool, 'chip tool'),
+                element('span', row.time_basis, 'chip'));
+    const raw = element('p', row.raw_time ? `engine time: ${row.raw_time}` : 'engine time: not reported', 'timelineRaw');
+    const summary = element('p', row.summary, 'timelineSummary');
+    const open = element('button', `open ${row.finding_ref} in the case`, 'link');
+    open.type = 'button';
+    open.addEventListener('click', () => openFinding(row));
+    item.append(head, summary, raw, open);
+    list.append(item);
+  }
+}
+function findingIndex(row) {
+  // The findings list is drawn in a fixed order per analyzer, so the engine's own
+  // reference tells us exactly which line to point at.
+  const findings = state.active && state.active.findings;
+  const [list, position] = (row.finding_ref || '').split(':');
+  const n = Number(position);
+  if (!findings || Number.isNaN(n)) return -1;
+  const length = name => (Array.isArray(findings[name]) ? findings[name].length : 0);
+  if (row.tool === 'loghawk' && list === 'alerts') return length('incidents') + n;
+  if (row.tool === 'beaconhunter') {
+    if (list === 'dns_tunnels') return length('capture_warnings') + n;
+    if (list === 'beacons') return length('capture_warnings') + length('dns_tunnels') + n;
+  }
+  return -1;
+}
+async function openFinding(row) {
+  showView('queue');
+  await openCase(row.case_id, true);
+  const items = [...document.querySelectorAll('#findings li')];
+  const index = findingIndex(row);
+  const hit = (index >= 0 && items[index]) ? items[index]
+    : items.find(node => row.summary && node.textContent.includes(row.summary.slice(0, 40)));
+  for (const node of items) node.classList.remove('hit');
+  if (hit) {
+    hit.classList.add('hit');
+    hit.scrollIntoView({block: 'center', behavior: 'smooth'});
+  } else {
+    get('findings').scrollIntoView({block: 'center'});
+    notice('That finding is past the first 25 shown; the full engine report below has it.');
+  }
 }
 function renderSearch(result) {
   const groups = result.mode === 'groups';
@@ -591,6 +684,12 @@ function renderSearch(result) {
 }
 get('queueViewButton').addEventListener('click', () => showView('queue'));
 get('searchViewButton').addEventListener('click', () => showView('search'));
+get('entityViewButton').addEventListener('click', () => showView('entities'));
+get('entityForm').addEventListener('submit', event => {
+  event.preventDefault();
+  submit(event.currentTarget, async () => { await loadEntities(); });
+});
+get('entityKind').addEventListener('change', () => loadEntities().catch(err => notice(err.message, true)));
 for (const button of document.querySelectorAll('[data-query]')) {
   button.addEventListener('click', () => { get('queryText').value = button.dataset.query; get('queryText').focus(); });
 }

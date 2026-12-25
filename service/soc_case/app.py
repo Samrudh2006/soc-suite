@@ -678,6 +678,31 @@ def create_app():
     def playbook_catalog(uid: UUID = Depends(actor)):
         return {'playbooks': [playbooks.get(book) for book in playbooks.PLAYBOOKS]}
 
+    @app.get('/api/workspaces/{workspace}/entities')
+    def entity_index(workspace: UUID, kind: str | None = None, q: str | None = None,
+                     uid: UUID = Depends(actor)):
+        if kind is not None and kind not in {'host', 'user', 'ip', 'domain', 'mailbox', 'hash'}:
+            raise HTTPException(422, 'That is not a kind of entity this workspace records.')
+        if q is not None and len(q) > 120:
+            raise HTTPException(422, 'Search for at most 120 characters.')
+        rows = db.entities(uid, workspace, kind, q)
+        if rows is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return {'entities': rows}
+
+    @app.get('/api/workspaces/{workspace}/entities/{kind}/{value}')
+    def entity_timeline(workspace: UUID, kind: str, value: str, uid: UUID = Depends(actor)):
+        if kind not in {'host', 'user', 'ip', 'domain', 'mailbox', 'hash'}:
+            raise HTTPException(422, 'That is not a kind of entity this workspace records.')
+        if not 1 <= len(value) <= 200:
+            raise HTTPException(422, 'That entity name is not a length this workspace records.')
+        result = db.entity_timeline(uid, workspace, kind, value)
+        if result is None:
+            raise HTTPException(404, 'Workspace not found.')
+        if result['meta']['rows'] == 0:
+            raise HTTPException(404, 'No finding in this workspace names that entity.')
+        return result
+
     @app.get('/api/cases/{case_id}/playbook')
     def playbook_state(case_id: UUID, uid: UUID = Depends(actor)):
         row = db.findings(uid, case_id)

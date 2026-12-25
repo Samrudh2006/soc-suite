@@ -179,6 +179,44 @@ class Cases:
                              (run_id, step_id, outcome, choice, note, Jsonb(evidence))).fetchone()
         return row['at'] if row else None
 
+    def entities(self, actor, workspace, kind, q, limit=60):
+        """The entities this workspace's cases mention, most recently seen first."""
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            return db.execute("""
+                select kind, value, count(*) as rows, count(distinct case_id) as cases,
+                       min(event_ts) as first_ts, max(event_ts) as last_ts,
+                       array_agg(distinct tool order by tool) as tools
+                from soc.entity_events
+                where workspace_id = %s
+                  and (%s::text is null or kind = %s::text)
+                  and (%s::text is null or value ilike %s::text)
+                group by kind, value
+                order by max(event_ts) desc nulls last, kind, value
+                limit %s""", (workspace, kind, kind, q, f'%{q}%' if q else None, min(limit, 100))).fetchall()
+
+    def entity_timeline(self, actor, workspace, kind, value):
+        """Every finding that names one entity, in the order the evidence happened."""
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            rows = db.execute("""
+                select e.case_id, c.title, c.status, e.tool, e.event_ts, e.raw_time, e.time_basis,
+                       e.summary, e.finding_ref
+                from soc.entity_events e join soc.cases c on c.id = e.case_id
+                where e.workspace_id = %s and e.kind = %s and lower(e.value) = lower(%s)
+                order by e.event_ts nulls last, c.created_at, e.ordinal""",
+                              (workspace, kind, value)).fetchall()
+            meta = db.execute("""
+                select count(*) as rows, count(distinct case_id) as cases,
+                       count(distinct tool) as tools, min(event_ts) as first_ts, max(event_ts) as last_ts,
+                       (select count(*) from soc.cases where workspace_id = %s) as workspace_cases
+                from soc.entity_events
+                where workspace_id = %s and kind = %s and lower(value) = lower(%s)""",
+                              (workspace, workspace, kind, value)).fetchone()
+        return {'rows': rows, 'meta': meta}
+
     def idem(self, workspace, key, actor, method, path, body_hash):
         with self.pool.connection() as conn, conn.transaction():
             row = conn.execute('select state, status, response from soc.idem_begin(%s,%s,%s,%s,%s,%s)',
