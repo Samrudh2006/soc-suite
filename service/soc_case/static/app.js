@@ -4,6 +4,9 @@ const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 
   cases: [], hasMore: false, filter: {status: 'all', tool: 'all'} };
 const labels = { open: 'Open', in_review: 'In review', closed: 'Closed' };
 const verdicts = { true_positive: 'a true positive', false_positive: 'a false positive', benign: 'benign' };
+// The queue chip carries the qualifier the case page gives the same number: it is the
+// highest alert or candidate risk inside the report, not a risk the case itself was given.
+const riskQualifier = { loghawk: 'highest alert', beaconhunter: 'highest candidate', phishscope: 'report score' };
 const DOT = '·';
 const scanners = {
   phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
@@ -138,7 +141,7 @@ function scoreTrace(row) {
         + 'in this log, not a missing number.', 'help'));
       return box;
     }
-    box.append(head(Math.round(Number(top.risk)), 'the highest alert risk in this report'));
+    box.append(head(Math.round(Number(top.risk)), row.risk_label || 'the highest alert risk in this report'));
     box.append(element('p', `Each alert carries the risk its own rule gave it, out of 100, and the case takes the highest: `
       + `${top.alert_id} (${top.rule_id}, ${top.severity}, ${top.priority}) at ${Math.round(Number(top.risk))}, seen `
       + `${count(top.count, 'time')}. Every alert and its risk is in the list below.`, 'help'));
@@ -162,9 +165,17 @@ function scoreTrace(row) {
     return box;
   }
   const best = candidates[0];
-  box.append(head(Math.round(best.score), 'the highest candidate score in this capture'));
+  // The number is the case's stored risk, which the queue chip prints too, so the two
+  // views cannot show different numbers for one case.
+  const stored = row.risk === null || row.risk === undefined ? null : Math.round(Number(row.risk));
+  box.append(head(stored === null ? Math.round(best.score) : stored,
+    row.risk_label || 'the highest candidate score in this capture'));
   box.append(element('p', `Each candidate carries the engine's own score out of 100, and the case takes the highest: `
     + `${best.label} at ${Math.round(best.score)}. The candidates and their scores are in the list below.`, 'help'));
+  if (stored !== null && stored !== Math.round(best.score)) {
+    box.append(element('p', `This list's top candidate scores ${Math.round(best.score)} and the case carries ${stored}. `
+      + 'Printed as found, not adjusted.', 'help'));
+  }
   box.append(table(
     [['Candidate', ''], ['Score', 'num']],
     candidates.map(item => [[item.label, ''], [`${Math.round(item.score)}/100`, 'num']]),
@@ -244,7 +255,8 @@ function caseList(rows, append) {
     const risk = row.risk === null || row.risk === undefined ? null : Math.round(Number(row.risk));
     if (risk !== null && !Number.isNaN(risk)) {
       const level = risk >= 80 ? 'high' : risk >= 50 ? 'medium' : 'low';
-      chips.append(element('span', `risk ${risk}/100`, `chip ${level}`));
+      const qualifier = riskQualifier[row.tool];
+      chips.append(element('span', `risk ${risk}/100${qualifier ? ` ${DOT} ${qualifier}` : ''}`, `chip ${level}`));
     }
     const detail = element('span', `${name(row.assignee_id)} · ${date(row.created_at)}`, 'caseMeta');
     button.append(title, status, chips, detail);

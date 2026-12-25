@@ -12,6 +12,37 @@ from psycopg_pool import ConnectionPool
 from .query import search_sql
 
 
+# One definition of the risk a case carries, read from the report it holds. The queue
+# chip and the case page both print this number, and they used to compute it separately:
+# the queue took the highest of DNS and beacons and left sessions out, so a capture whose
+# top candidate was a session showed one number in the queue and another on the case.
+# Computed here once, in SQL, so there is nothing for the two views to disagree about.
+_NUMERIC = r"'^-?[0-9]+(\.[0-9]+)?$'"
+
+
+def _list(column):
+    return f"case when jsonb_typeof(findings->'{column}')='array' then findings->'{column}' else '[]'::jsonb end"
+
+
+RISK_SQL = (
+    "case tool "
+    "when 'loghawk' then (select max(case when (a->>'risk') ~ " + _NUMERIC
+    + " then (a->>'risk')::numeric end) from jsonb_array_elements(" + _list('alerts') + ") a) "
+    "when 'beaconhunter' then (select max(case when (c->>'score') ~ " + _NUMERIC
+    + " then (c->>'score')::numeric end) from jsonb_array_elements("
+    + _list('dns_tunnels') + " || " + _list('beacons') + " || " + _list('sessions') + ") c) "
+    "else (case when (findings->>'score') ~ " + _NUMERIC + " then (findings->>'score')::numeric end) end"
+)
+
+# What the number is, in words, for the case page. The queue chip says the same thing
+# in the shortest form it can hold.
+RISK_LABEL = {
+    'loghawk': 'the highest alert risk in this report',
+    'beaconhunter': 'the highest candidate score in this capture',
+    'phishscope': "this report's own score",
+}
+
+
 class SignupRejected(ValueError):
     """A registration the database refused, with a message safe to show."""
 
@@ -48,19 +79,7 @@ class Cases:
                            when 'beaconhunter' then jsonb_build_object('packets',findings->'packets_parsed',
                              'beacons',findings->'flagged_beacons','sessions',findings->'flagged_sessions',
                              'dns',findings->'flagged_dns') end as tool_counts,
-                           case tool
-                           when 'loghawk' then (select max((a->>'risk')::numeric)
-                                                from jsonb_array_elements(
-                                                  case when jsonb_typeof(findings->'alerts')='array'
-                                                       then findings->'alerts' else '[]'::jsonb end) a)
-                           when 'beaconhunter' then greatest(
-                             coalesce((select max((d->>'score')::numeric) from jsonb_array_elements(
-                               case when jsonb_typeof(findings->'dns_tunnels')='array'
-                                    then findings->'dns_tunnels' else '[]'::jsonb end) d), 0),
-                             coalesce((select max((b->>'score')::numeric) from jsonb_array_elements(
-                               case when jsonb_typeof(findings->'beacons')='array'
-                                    then findings->'beacons' else '[]'::jsonb end) b), 0))
-                           else (findings->>'score')::numeric end as risk
+                           """ + RISK_SQL + """ as risk
                       from soc.cases where workspace_id = %s"""
             args = [workspace]
             if cursor:
@@ -119,9 +138,13 @@ class Cases:
 
     def detail(self, actor, case_id):
         with self.transaction(actor) as db:
-            case = db.execute('select * from soc.cases where id=%s', (case_id,)).fetchone()
+            case = db.execute('select *, ' + RISK_SQL + ' as risk from soc.cases where id=%s',
+                              (case_id,)).fetchone()
             if case is None:
                 return None
+            # The case page prints this number, and it is the same expression the queue
+            # runs, so the two cannot show different risks for one case.
+            case['risk_label'] = RISK_LABEL.get(case['tool'])
             # One source for both views: the audit chain, filtered to this case. The case
             # History and the workspace activity feed then cannot drift apart, because
             # there is nothing left for them to read separately.

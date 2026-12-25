@@ -43,7 +43,7 @@
         <h2 id="firstRunHeading">Start here</h2>
         <p class="help firstRunIntro" id="firstRunIntro">This workspace has no cases yet. Three analyzers feed it, and each one turns a file into a case: findings from the engine, a playbook to work through, and a record that says who decided what and why.</p>
         <div class="firstRunCards">
-          <div class="firstRunCard"><h3>PhishScope</h3><p>Takes one <code>.eml</code> email. Returns a verdict with a score out of 100, the SPF, DKIM and DMARC results, and the hosts its links point at.</p></div>
+          <div class="firstRunCard"><h3>PhishScope</h3><p>Takes one <code>.eml</code> email. Returns a verdict with a score out of 100, the SPF, DKIM and DMARC results the message's own headers carry, and the hosts its links point at. This service never queries DNS, so a message whose headers hold no Authentication-Results line shows no authentication results at all.</p></div>
           <div class="firstRunCard"><h3>LogHawk</h3><p>Takes one text log or XML export. Returns alerts and the incidents they roll up into, with the evidence lines behind each one.</p></div>
           <div class="firstRunCard"><h3>BeaconHunter</h3><p>Takes one uncompressed <code>.pcap</code> or <code>.pcapng</code>. Returns beacon and DNS-tunnel candidates, flagged sessions, and the packets it parsed.</p></div>
         </div>

@@ -104,3 +104,76 @@ def test_the_loghawk_risk_is_the_highest_alert_risk_the_page_names(system):
     listed = {r['id']: r for r in client.get(f'/api/workspaces/{wid}/cases').json()['cases']}
     assert round(float(listed[row['id']]['risk'])) == round(highest)
     assert all(0 <= float(alert['risk']) <= 100 for alert in alerts), 'the page says out of 100'
+
+
+def _session_capture() -> bytes:
+    """A capture whose strongest candidate is a session, not a beacon or a DNS tunnel.
+
+    BeaconHunter scores three kinds of candidate and the queue used to take the highest
+    of only two of them, leaving sessions out. This capture is the shape that showed the
+    fault: one sustained conversation to a non-standard port, no periodic check-in and no
+    DNS, so the only candidate above the engine's published line is a session. It is built
+    here rather than shipped as a binary, so what it contains is readable and the engine
+    that scores it is the real one.
+    """
+    import random
+    import struct
+
+    def frame(payload):
+        return b'\x02' * 6 + b'\x04' * 6 + struct.pack('!H', 0x0800) + payload
+
+    def tcp(src, dst, sport, dport, seq, ack, flags, body=b''):
+        seg = struct.pack('!HHIIBBHHH', sport, dport, seq, ack, 0x50, flags, 8192, 0, 0) + body
+        ip = struct.pack('!BBHHHBBH4s4s', 0x45, 0, 20 + len(seg), 1, 0, 64, 6, 0,
+                         bytes(map(int, src.split('.'))), bytes(map(int, dst.split('.'))))
+        return frame(ip + seg)
+
+    client, server, sport, dport = '10.0.0.5', '93.184.216.34', 51000, 4444
+    clock = 1_000_000.0
+    rows = [(clock, tcp(client, server, sport, dport, 1000, 0, 0x02)),
+            (clock + 0.05, tcp(server, client, dport, sport, 5000, 1001, 0x12)),
+            (clock + 0.10, tcp(client, server, sport, dport, 1001, 5001, 0x10))]
+    clock += 0.6
+    seq, ack, rng = 1001, 5001, random.Random(7)
+    for index in range(600):
+        # The client keeps sending after the first second: a conversation, not a download.
+        clock += 0.30 + rng.random() * 0.30
+        rows.append((clock, tcp(client, server, sport, dport, seq, ack, 0x18, b'A' * 200)))
+        seq += 200
+        if index % 4 == 0:
+            clock += 0.01
+            rows.append((clock, tcp(server, client, dport, sport, ack, seq, 0x18, b'B' * 120)))
+            ack += 120
+    rows.append((clock + 0.2, tcp(client, server, sport, dport, seq, ack, 0x11)))
+    out = bytearray(struct.pack('<IHHiIII', 0xa1b2c3d4, 2, 4, 0, 0, 65535, 1))
+    for stamp, data in rows:
+        second = int(stamp)
+        out += struct.pack('<IIII', second, int(round((stamp - second) * 1_000_000)),
+                           len(data), len(data)) + data
+    return bytes(out)
+
+
+def test_the_queue_and_the_case_page_carry_one_number_when_a_session_is_on_top(system):
+    client, wid, _ = system
+    origin = {'Origin': 'https://service.example.test'}
+    made = client.post(f'/api/workspaces/{wid}/cases/beaconhunter',
+                       headers={**origin, 'Content-Type': 'application/vnd.tcpdump.pcap'},
+                       content=_session_capture())
+    assert made.status_code == 201, made.text
+    row = client.get(f"/api/cases/{made.json()['id']}").json()['case']
+    report = row['findings']
+    beacons = [float(item['score']) for item in report['beacons']]
+    tunnels = [float(item['score']) for item in report['dns_tunnels']]
+    sessions = [float(item['score']) for item in report['sessions']]
+    # The capture's point, so a change to the engine cannot quietly make this test vacuous:
+    # the session is the strongest candidate and it is above the line the engine publishes.
+    assert sessions, 'this capture is built to carry a session'
+    assert max(sessions) > max(beacons + tunnels + [0]), 'the session has to be the top candidate'
+    assert max(sessions) >= 50, 'and above the session flag threshold, so it is the finding that matters'
+    best = max(sessions + beacons + tunnels)
+
+    listed = {item['id']: item for item in client.get(f'/api/workspaces/{wid}/cases').json()['cases']}
+    # Not "each is within 0 to 100": the same number, from the same rule, in both views.
+    assert float(listed[row['id']]['risk']) == best, 'the queue chip and the case page have to agree'
+    assert float(row['risk']) == best, 'the case carries the number its page explains'
+    assert 'candidate' in row['risk_label'], row['risk_label']
