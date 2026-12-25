@@ -638,7 +638,7 @@ async function loadTimeline(kind, value) {
   intelBox.hidden = !intelKinds.includes(kind);
   get('intelResults').replaceChildren();
   get('intelScope').textContent = intelKinds.includes(kind)
-    ? 'RDAP and DNS answer with no key. VirusTotal, AbuseIPDB and URLhaus need a key the operator has not supplied, and say so.'
+    ? 'RDAP and DNS answer with no key. VirusTotal, AbuseIPDB and URLhaus answer with the key this deployment holds; a source without one says so instead of guessing.'
     : '';
   const relatedBox = get('entityRelated');
   const relatedList = get('entityRelatedList');
