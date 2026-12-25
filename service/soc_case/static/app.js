@@ -4,6 +4,7 @@ const state = { wid: null, members: [], cursor: null, active: null, queueEpoch: 
   cases: [], hasMore: false, filter: {status: 'all', tool: 'all'} };
 const labels = { open: 'Open', in_review: 'In review', closed: 'Closed' };
 const verdicts = { true_positive: 'a true positive', false_positive: 'a false positive', benign: 'benign' };
+const DOT = '·';
 const scanners = {
   phishscope: {label: 'Analyze an email', accept: '.eml,message/rfc822', suffix: /\.eml$/i, limit: 1,
     help: 'Upload one .eml (up to 1 MiB). Only the analysis report is saved, not the original file. Reports can contain email metadata, links and text excerpts. Links in reports are shown as text. DNS checks are off.'},
@@ -51,6 +52,108 @@ function showAnalystResponse(data) {
     ? `Analyst recorded: ${answered.recorded.choice}${answered.recorded.actor ? ` · ${answered.recorded.actor}` : ''}`
     : 'Analyst response: not recorded yet.';
   line.classList.toggle('recorded', Boolean(answered));
+}
+function scoreTrace(row) {
+  // Where the number in the queue comes from, in the engine's own terms: what it is out of,
+  // which findings produced it, and how they add up. Nothing here is recomputed by us.
+  const report = row.findings || {};
+  const box = document.createElement('div');
+  const head = (value, tail) => {
+    const p = element('p', '', 'scoreHead');
+    p.append(document.createTextNode('Score '), element('strong', String(value)),
+             document.createTextNode(` out of 100${tail ? ` ${DOT} ${tail}` : ''}`));
+    return p;
+  };
+  const table = (headers, rows, foot) => {
+    const node = document.createElement('table');
+    node.className = 'scoreTable';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    for (const [text, klass] of headers) hr.append(element('th', text, klass));
+    thead.append(hr);
+    const body = document.createElement('tbody');
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      for (const [text, klass] of row) tr.append(element('td', String(text), klass || ''));
+      body.append(tr);
+    }
+    node.append(thead, body);
+    if (foot) {
+      const tfoot = document.createElement('tfoot');
+      const fr = document.createElement('tr');
+      for (const [text, klass] of foot) fr.append(element('td', String(text), klass || ''));
+      tfoot.append(fr);
+      node.append(tfoot);
+    }
+    return node;
+  };
+  if (row.tool === 'phishscope') {
+    const detail = report.score_detail || {};
+    const findings = Array.isArray(report.findings) ? report.findings : [];
+    const contribution = item => Number(item.contribution || 0);
+    const sum = findings.reduce((total, item) => total + contribution(item), 0);
+    const points = findings.reduce((total, item) => total + Number(item.points || 0), 0);
+    box.append(head(report.score, `verdict ${report.verdict}`));
+    box.append(element('p', `PhishScope's ${detail.model || 'own'} model turns the contributions below into this score. `
+      + "Each contribution is the model's own number for that finding, and the total is what they add up to. "
+      + "The rule that maps that total onto 0-100 is the engine's, so it is not re-derived here, and where the total "
+      + "and the raw points the engine reports differ, the difference is printed rather than smoothed over.", 'help'));
+    box.append(table(
+      [['Finding', ''], ['Points', 'num'], ['Contribution', 'num']],
+      findings.map(item => [[`${item.code}: ${item.note}`, ''], [item.points ?? '', 'num'],
+                            [contribution(item).toFixed(2), 'num']]),
+      [[`Total from ${count(findings.length, 'finding')}`, ''], [points, 'num'], [sum.toFixed(2), 'num']],
+    ));
+    const raw = Number(detail.raw_points);
+    if (Number.isFinite(raw) && Math.abs(raw - sum) > 0.02) {
+      box.append(element('p', `The engine reports ${raw.toFixed(2)} raw points for this report and the contributions above `
+        + `add to ${sum.toFixed(2)}. The difference is the engine's to explain, not ours to smooth over.`, 'help'));
+    } else if (Number.isFinite(raw)) {
+      box.append(element('p', `Raw points ${raw.toFixed(2)}, which is what the contributions above add up to.`, 'help'));
+    }
+    return box;
+  }
+  if (row.tool === 'loghawk') {
+    const alerts = Array.isArray(report.alerts) ? report.alerts : [];
+    const top = alerts.slice().sort((a, b) => Number(b.risk) - Number(a.risk))[0];
+    if (!top) {
+      box.append(head('none', 'no alert in this report carries a risk'));
+      box.append(element('p', 'LogHawk reported no alerts, so there is no risk to take. That is the engine finding nothing '
+        + 'in this log, not a missing number.', 'help'));
+      return box;
+    }
+    box.append(head(Math.round(Number(top.risk)), 'the highest alert risk in this report'));
+    box.append(element('p', `Each alert carries the risk its own rule gave it, out of 100, and the case takes the highest: `
+      + `${top.alert_id} (${top.rule_id}, ${top.severity}, ${top.priority}) at ${Math.round(Number(top.risk))}, seen `
+      + `${count(top.count, 'time')}. Every alert and its risk is in the list below.`, 'help'));
+    box.append(table(
+      [['Alert', ''], ['Rule', ''], ['Severity', ''], ['Risk', 'num']],
+      alerts.map(alert => [[`${alert.alert_id} ${alert.title}`, ''], [alert.rule_id, ''],
+                           [`${alert.severity}, ${alert.priority}`, ''],
+                           [`${Math.round(Number(alert.risk))}/100`, 'num']]),
+    ));
+    return box;
+  }
+  const candidates = [
+    ...(report.dns_tunnels || []).map(item => ({label: `DNS candidate ${item.domain} from ${item.client}`, score: Number(item.score)})),
+    ...(report.beacons || []).map(item => ({label: `Beacon candidate ${item.client} to ${item.server}:${item.server_port}`, score: Number(item.score)})),
+    ...(report.sessions || []).map(item => ({label: `Session candidate ${item.client} to ${item.server}:${item.server_port}`, score: Number(item.score)})),
+  ].filter(item => Number.isFinite(item.score)).sort((a, b) => b.score - a.score);
+  if (!candidates.length) {
+    box.append(head('none', 'nothing in this capture was scored'));
+    box.append(element('p', 'No beacon, DNS or session candidate in this capture was scored, so the case has no risk number. '
+      + 'That is the engine finding nothing to rank, not a missing number.', 'help'));
+    return box;
+  }
+  const best = candidates[0];
+  box.append(head(Math.round(best.score), 'the highest candidate score in this capture'));
+  box.append(element('p', `Each candidate carries the engine's own score out of 100, and the case takes the highest: `
+    + `${best.label} at ${Math.round(best.score)}. The candidates and their scores are in the list below.`, 'help'));
+  box.append(table(
+    [['Candidate', ''], ['Score', 'num']],
+    candidates.map(item => [[item.label, ''], [`${Math.round(item.score)}/100`, 'num']]),
+  ));
+  return box;
 }
 function describeFindings(row) {
   const report = row.findings;
@@ -125,7 +228,7 @@ function caseList(rows, append) {
     const risk = row.risk === null || row.risk === undefined ? null : Math.round(Number(row.risk));
     if (risk !== null && !Number.isNaN(risk)) {
       const level = risk >= 80 ? 'high' : risk >= 50 ? 'medium' : 'low';
-      chips.append(element('span', `risk ${risk}`, `chip ${level}`));
+      chips.append(element('span', `risk ${risk}/100`, `chip ${level}`));
     }
     const detail = element('span', `${name(row.assignee_id)} · ${date(row.created_at)}`, 'caseMeta');
     button.append(title, status, chips, detail);
@@ -301,6 +404,8 @@ async function openCase(id, focus = false) {
   options(get('assignee'), [['', 'Unassigned'], ...state.members.map(person => [person.user_id, person.name])]);
   get('assignee').value = row.assignee_id || '';
   get('ticket').href = `/api/cases/${id}/ticket`;
+  const trace = scoreTrace(row);
+  get('scoreTrace').replaceChildren(...(trace ? [trace] : []));
   const items = describeFindings(row);
   const shown = row.tool === 'phishscope' ? items : items.slice(0, 25);
   get('findings').replaceChildren(...(shown.length ? shown.map(item => element('li', item)) : [element('li', 'No findings returned.')]));
@@ -318,13 +423,39 @@ async function openCase(id, focus = false) {
   get('moreHistory').hidden = !data.more_history;
   if (focus) get('caseHeading').focus();
 }
+function clearFieldErrors(form) {
+  form.querySelectorAll('.fieldError').forEach(node => node.remove());
+  form.querySelectorAll('[aria-invalid]').forEach(node => node.removeAttribute('aria-invalid'));
+}
+function fieldError(field, message) {
+  // The refusal belongs beside the control that caused it, where the reader is looking.
+  if (!field) { notice(message, true); return; }
+  const holder = field.closest('div') || field.parentElement;
+  let line = holder.querySelector('.fieldError');
+  if (!line) {
+    line = element('p', '', 'fieldError');
+    line.setAttribute('role', 'alert');
+    holder.append(line);
+  }
+  line.textContent = message;
+  field.setAttribute('aria-invalid', 'true');
+  field.focus();
+}
 async function submit(form, work) {
   const button = form.querySelector('button[type=submit]');
   button.disabled = true;
+  clearFieldErrors(form);
   notice('');
   try { await work(); }
-  catch (err) { notice(err.message, true); }
+  catch (err) {
+    if (err.field) fieldError(err.field, err.message);
+    else notice(err.message, true);
+  }
   finally { button.disabled = false; }
+}
+function withField(err, field) {
+  err.field = field;
+  return err;
 }
 get('login').addEventListener('submit', event => {
   event.preventDefault();
@@ -403,7 +534,12 @@ get('upload').addEventListener('submit', event => {
     const query = tool === 'loghawk' ? '?' + new URLSearchParams({format:get('logFormat').value}) : '';
     const headers = tool === 'phishscope' ? {'Content-Type':'message/rfc822'} :
       {'Content-Type':'application/octet-stream', 'X-Upload-Name':encodeURIComponent(file.name)};
-    const row = await request(route + query, {method:'POST', headers, body:file});
+    let row;
+    try {
+      row = await request(route + query, {method:'POST', headers, body:file});
+    } catch (err) {
+      throw withField(err, get('emailFile'));
+    }
     get('emailFile').value = '';
     notice('Case saved.');
     if (wid === state.wid) { await loadQueue(); await openCase(row.id, true); }
@@ -436,7 +572,16 @@ get('editCase').addEventListener('submit', event => {
     if (row.status === 'closed' && data.status !== 'closed') {
       data.reopen_reason = get('reopenReason').value.trim() || null;
     }
-    await request(`/api/cases/${row.id}`, json('PATCH', data));
+    const reopening = row.status === 'closed' && data.status !== 'closed';
+    try {
+      await request(`/api/cases/${row.id}`, json('PATCH', data));
+    } catch (err) {
+      // Same rule the server applies, so the sentence lands under the field that broke it.
+      if (reopening) throw withField(err, get('reopenReason'));
+      if (data.status === 'closed') throw withField(err, get('disposition').value ? get('closeReason') : get('disposition'));
+      if (/member/i.test(err.message)) throw withField(err, get('assignee'));
+      throw err;
+    }
     notice('Case changes saved.');
     if (row.workspace_id === state.wid) {
       await loadQueue();
@@ -502,7 +647,12 @@ function stepForm(step, recorded) {
     submit(form, async () => {
       const body = {step_id: step.id, outcome: 'done', note: note.value.trim()};
       if (select && select.value) body.choice = select.value;
-      const data = await request(`/api/cases/${state.active.id}/playbook/steps`, json('POST', body));
+      let data;
+      try {
+        data = await request(`/api/cases/${state.active.id}/playbook/steps`, json('POST', body));
+      } catch (err) {
+        throw withField(err, note);
+      }
       renderPlaybook(data);
       notice('Step recorded.');
     });
@@ -563,7 +713,12 @@ function cancelRun(run) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     submit(form, async () => {
-      const data = await request(`/api/cases/${state.active.id}/playbook/cancel`, json('POST', {note: note.value}));
+      let data;
+      try {
+        data = await request(`/api/cases/${state.active.id}/playbook/cancel`, json('POST', {note: note.value}));
+      } catch (err) {
+        throw withField(err, note);
+      }
       const fresh = await request(`/api/cases/${state.active.id}/playbook`);
       renderPlaybook(fresh);
       notice(`Run cancelled${data.stopped_at ? ` at ${data.stopped_at}` : ''}. The case can be closed with a reason.`);
