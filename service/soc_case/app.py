@@ -23,7 +23,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from . import console_api, detectors, playbooks
+from . import console_api, detectors, intel, playbooks
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
@@ -31,6 +31,7 @@ from .store import Cases, SignupRejected
 
 STATIC = Path(__file__).parent / 'static'
 COOKIE = '__Host-soc_session'
+CACHE_SECONDS = 24 * 60 * 60
 CAPTURE_ID = re.compile(r'[a-z0-9][a-z0-9.-]{0,80}')
 CONSOLE_PUBLIC_API = {'/api/index.json', '/api/eval.json'}
 
@@ -121,6 +122,12 @@ class Change(BaseModel):
 
 class PlaybookStart(BaseModel):
     playbook_id: str = Field(min_length=3, max_length=60)
+
+
+class IntelQuery(BaseModel):
+    kind: Literal['domain', 'ip', 'url']
+    value: str = Field(min_length=1, max_length=200)
+    refresh: bool = False
 
 
 class StepRecord(BaseModel):
@@ -677,6 +684,35 @@ def create_app():
     @app.get('/api/playbooks')
     def playbook_catalog(uid: UUID = Depends(actor)):
         return {'playbooks': [playbooks.get(book) for book in playbooks.PLAYBOOKS]}
+
+    @app.post('/api/workspaces/{workspace}/intel')
+    async def intel_lookup(workspace: UUID, request: Request, uid: UUID = Depends(actor)):
+        form = await parse_json(request, IntelQuery)
+        cached = await run_in_threadpool(db.intel_cached, uid, workspace, form.kind, form.value)
+        if cached is None:
+            raise HTTPException(404, 'Workspace not found.')
+        fresh = {row['source']: row for row in cached}
+        results, asked = [], []
+        for source in intel.SOURCES:
+            row = fresh.get(source)
+            if row and not form.refresh and row['age_seconds'] < CACHE_SECONDS:
+                results.append({'source': source, 'kind': form.kind, 'state': row['state'],
+                                'body': row['body'], 'fetched_at': row['fetched_at'],
+                                'age_seconds': row['age_seconds'], 'cached': True})
+            else:
+                asked.append(source)
+        if asked:
+            answers = await run_in_threadpool(intel.lookup, form.kind, form.value, asked)
+            for answer in answers:
+                stamp = await run_in_threadpool(db.record_intel, uid, workspace, answer['source'],
+                                                form.kind, form.value, answer['state'], answer['body'])
+                results.append({'source': answer['source'], 'kind': answer['kind'], 'state': answer['state'],
+                                'body': answer['body'], 'fetched_at': stamp, 'age_seconds': 0,
+                                'cached': False})
+        order = {source: index for index, source in enumerate(intel.SOURCES)}
+        results.sort(key=lambda item: order.get(item['source'], 99))
+        return {'kind': form.kind, 'value': form.value, 'results': results,
+                'cache_seconds': CACHE_SECONDS}
 
     @app.get('/api/workspaces/{workspace}/entities')
     def entity_index(workspace: UUID, kind: str | None = None, q: str | None = None,

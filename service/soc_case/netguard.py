@@ -90,25 +90,30 @@ def validate(url: str, resolver=resolve) -> Target:
     return Target(parts.geturl(), parts.scheme.lower(), host, port, parts.path or '/', tuple(addresses))
 
 
-def _request(target: Target) -> tuple[int, dict, bytes]:
-    connection = (http.client.HTTPSConnection(target.host, target.port, timeout=TIMEOUT,
+def _request(target: Target, headers: dict | None = None,
+             timeout: float = TIMEOUT) -> tuple[int, dict, bytes]:
+    connection = (http.client.HTTPSConnection(target.host, target.port, timeout=timeout,
                                               context=ssl.create_default_context())
                   if target.scheme == 'https'
-                  else http.client.HTTPConnection(target.host, target.port, timeout=TIMEOUT))
+                  else http.client.HTTPConnection(target.host, target.port, timeout=timeout))
     try:
-        connection.request('GET', target.path, headers={
-            'User-Agent': 'soc-suite-linkcheck/1', 'Accept': 'text/html,*/*;q=0.1',
-            'Range': f'bytes=0-{MAX_BYTES - 1}'})
+        sent = {'User-Agent': 'soc-suite-linkcheck/1', 'Accept': 'text/html,*/*;q=0.1',
+                'Range': f'bytes=0-{MAX_BYTES - 1}'}
+        sent.update(headers or {})
+        connection.request('GET', target.path, headers=sent)
         response = connection.getresponse()
         body = response.read(MAX_BYTES)
         return response.status, dict(response.getheaders()), body
+    except TimeoutError as exc:
+        raise Blocked(f'That URL did not answer within {timeout:g}s.') from exc
     except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
         raise Blocked('That URL could not be fetched.') from exc
     finally:
         connection.close()
 
 
-def fetch(url: str, resolver=resolve, requester=_request) -> dict:
+def fetch(url: str, resolver=resolve, requester=_request, headers: dict | None = None,
+          timeout: float = TIMEOUT) -> dict:
     """Fetch one URL, re-validating every redirect hop and never following a blocked one."""
     hops, seen = [], set()
     current = url
@@ -117,16 +122,21 @@ def fetch(url: str, resolver=resolve, requester=_request) -> dict:
         if target.url in seen:
             raise Blocked('That URL redirects to itself.')
         seen.add(target.url)
-        status, headers, body = requester(target)
+        if requester is _request:
+            status, response_headers, body = (requester(target, headers, timeout) if headers
+                                              else requester(target, timeout=timeout))
+        else:
+            status, response_headers, body = (requester(target, headers) if headers
+                                              else requester(target))
         hops.append({'url': target.url, 'status': status})
         if status in {301, 302, 303, 307, 308}:
-            location = headers.get('Location') or headers.get('location')
+            location = response_headers.get('Location') or response_headers.get('location')
             if not location:
                 raise Blocked('That redirect has no destination.')
             current = location if location.startswith(('http://', 'https://')) else \
                 f'{target.scheme}://{target.host}{location}'
             continue
         return {'url': target.url, 'status': status, 'bytes': len(body),
-                'content_type': headers.get('Content-Type', ''), 'redirects': hops,
+                'content_type': response_headers.get('Content-Type', ''), 'redirects': hops,
                 'addresses': list(target.addresses), 'body': body.decode('utf-8', 'replace')}
     raise Blocked(f'That URL redirected more than {MAX_HOPS} times.')

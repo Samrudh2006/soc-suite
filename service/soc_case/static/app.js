@@ -632,6 +632,14 @@ async function loadTimeline(kind, value) {
     caseList.append(item);
   }
   get('entityCases').hidden = cases.length === 0;
+  state.entity = {kind, value};
+  const intelBox = get('entityIntel');
+  const intelKinds = ['ip', 'domain'];
+  intelBox.hidden = !intelKinds.includes(kind);
+  get('intelResults').replaceChildren();
+  get('intelScope').textContent = intelKinds.includes(kind)
+    ? 'RDAP and DNS answer with no key. VirusTotal, AbuseIPDB and URLhaus need a key the operator has not supplied, and say so.'
+    : '';
   const relatedBox = get('entityRelated');
   const relatedList = get('entityRelatedList');
   relatedList.replaceChildren();
@@ -766,6 +774,58 @@ get('entityForm').addEventListener('submit', event => {
   submit(event.currentTarget, async () => { await loadEntities(); });
 });
 get('entityKind').addEventListener('change', () => loadEntities().catch(err => notice(err.message, true)));
+const INTEL_LABEL = {rdap: 'RDAP', dns: 'DNS', virustotal: 'VirusTotal', abuseipdb: 'AbuseIPDB', urlhaus: 'URLhaus'};
+function intelLine(item) {
+  const body = item.body || {};
+  if (item.state === 'no_key') return `needs a key: set ${body.variable} and this source answers on the next lookup`;
+  if (item.state === 'error') return body.reason || 'the source did not answer';
+  if (item.state === 'not_found') {
+    if (item.source === 'dns') return item.kind === 'ip' ? 'no reverse record for this address' : 'the name does not resolve';
+    return 'the registry has no record of this value';
+  }
+  if (item.source === 'rdap') {
+    const who = [body.name, body.handle && body.handle !== body.name ? body.handle : null].filter(Boolean).join(' · ');
+    const when = body.registered ? `registered ${date(body.registered)}` : 'no registration date in the record';
+    const age = body.age_days === null || body.age_days === undefined ? '' : ` · ${body.age_days} days old`;
+    const parent = body.asked && body.from && body.asked !== body.from ? ` · registration of ${body.asked}` : '';
+    return `${who || 'no name in the record'} · ${when}${age}${parent}`;
+  }
+  if (item.source === 'dns') {
+    const answers = item.kind === 'ip' ? body.names : body.addresses;
+    return (answers || []).join(' · ') || 'the source returned nothing';
+  }
+  return `answered, HTTP ${body.status || '?'}`;
+}
+async function runIntel() {
+  if (!state.wid || !state.entity) return;
+  const button = get('intelRun');
+  button.disabled = true;
+  notice('Asking the outside sources…');
+  try {
+    const data = await request(`/api/workspaces/${state.wid}/intel`,
+      json('POST', {kind: state.entity.kind, value: state.entity.value}));
+    const list = get('intelResults');
+    list.replaceChildren();
+    for (const item of data.results) {
+      const row = document.createElement('li');
+      row.className = `intelRow ${item.state}`;
+      const head = document.createElement('p');
+      head.className = 'intelHead';
+      head.append(element('strong', INTEL_LABEL[item.source] || item.source),
+                  element('span', item.state === 'ok' ? 'answered' : item.state.replace('_', ' '), 'chip'),
+                  element('span', item.cached ? `cached, ${Math.round((item.age_seconds || 0) / 60)} min old`
+                                              : 'asked just now', 'caseMeta'));
+      row.append(head, element('p', intelLine(item), 'intelBody'));
+      list.append(row);
+    }
+    notice('Outside sources answered.');
+  } catch (err) {
+    notice(err.message, true);
+  } finally {
+    button.disabled = false;
+  }
+}
+get('intelRun').addEventListener('click', () => runIntel().catch(err => notice(err.message, true)));
 for (const button of document.querySelectorAll('[data-query]')) {
   button.addEventListener('click', () => { get('queryText').value = button.dataset.query; get('queryText').focus(); });
 }

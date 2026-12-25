@@ -90,6 +90,53 @@ names one entity, ordered by the evidence time, with the raw time and the basis 
 the finding count, the case count, the workspace's case count and the date range. The page prints that scope above
 the timeline, because a timeline built from the cases someone happened to upload is not a picture of the estate.
 
+## Outside sources
+
+An address or a domain is rarely interesting on its own. The timeline answers what this workspace saw; the
+outside sources answer who the name or the address belongs to and what is known about it, from services that
+publish that answer for free.
+
+On an entity's page, **Check outside sources** asks every source that applies to that kind:
+
+| Source | Key | What it answers | Variable |
+| --- | --- | --- | --- |
+| RDAP | none | who registered the domain or holds the address range, when it was registered, the registrar's handle, the nameservers | - |
+| DNS | none | for a domain, the addresses it points at right now (A and AAAA); for an address, its reverse record (PTR) | - |
+| VirusTotal | required | the vendor's own reputation record for the domain, address or URL | `VT_API_KEY` |
+| AbuseIPDB | required | abuse reports against an address | `ABUSEIPDB_API_KEY` |
+| URLhaus | required | whether a URL is a known malware distribution URL | `URLHAUS_API_KEY` |
+
+The first two need nothing and are called for real. The three vendors need a key the operator may not have, and
+when there is no key they answer `no_key` with the name of the variable that would turn them on. The page prints
+that sentence - *needs a key: set VT_API_KEY and this source answers on the next lookup* - and never a sample
+answer, because a fabricated vendor response is worse than a missing one: it looks like evidence.
+
+Every answer carries its own state, so a reader can tell "nothing found" from "not asked":
+
+| State | Means |
+| --- | --- |
+| `ok` | the source answered, and `body` holds its answer |
+| `not_found` | the source answered that it has no record of this value |
+| `no_key` | no credential is configured; `body.variable` names the environment variable |
+| `error` | the source did not answer; `body.reason` says what happened, including a timeout |
+
+`POST /api/workspaces/{id}/intel` takes `{"kind": "ip" | "domain" | "url", "value": "..."}` and returns one
+result per source. An answer is cached for 24 hours in `soc.intel_cache`, per workspace and per value, and the
+result says whether it came from the cache and how old it is; `{"refresh": true}` asks the sources again. The
+cache is not just a speed measure: RDAP registries and the vendors rate-limit, so a page that asked on every
+render would get itself blocked. The lookup is written to the audit chain as `intel.lookup` with the value, the
+kind and the sources asked, so an analyst can see later who asked what about which indicator.
+
+Every request goes through the same SSRF guard the link checker uses (`soc_case/netguard.py`): the host is
+resolved and checked against the private, loopback, link-local and metadata ranges before the request is sent,
+and each redirect hop is re-checked. A value cannot point this service at an internal address. The intel calls
+get a 15-second budget rather than the link checker's five, because RDAP is two hops (rdap.org, then the
+registry it redirects to) and a cold TLS handshake on each was enough to time out under load.
+
+The service does not turn an outside answer into a verdict. Nothing is scored, nothing is closed and no field on
+a case is written from a lookup: the analyst reads the answer and records their own conclusion in the case, which
+is the only thing that carries their name.
+
 ## Deploy on free tiers
 
 1. In a dedicated Supabase Free project, turn off the database Data API and self-serve Auth signups. Keep Auth email/password sign-in enabled for administrator-provisioned accounts. Apply `sql/001_case_queue.sql`, then `sql/002_query_console.sql`, once each as database owner, in that order. The second migration is additive: it creates the projection table and its trigger, backfills existing cases, and leaves the queue, history and exports unchanged. A case that was stored before the migration is indexed by the backfill; later cases are indexed by the trigger in the same transaction that creates them.

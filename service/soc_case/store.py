@@ -228,6 +228,24 @@ class Cases:
                 limit 8""", (workspace, kind, value, kind, value)).fetchall()
         return {'rows': rows, 'meta': meta, 'related': related}
 
+    def intel_cached(self, actor, workspace, kind, value):
+        """What this workspace already knows about the value, and how old it is."""
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            return db.execute("""
+                select source, state, body, fetched_at,
+                       extract(epoch from (now() - fetched_at))::integer as age_seconds
+                from soc.intel_cache
+                where workspace_id = %s and kind = %s and lower(value) = lower(%s)""",
+                              (workspace, kind, value)).fetchall()
+
+    def record_intel(self, actor, workspace, source, kind, value, state, body):
+        with self.transaction(actor) as db:
+            row = db.execute('select soc.record_intel(%s,%s,%s,%s,%s,%s) as at',
+                             (workspace, source, kind, value, state, Jsonb(body))).fetchone()
+        return row['at'] if row else None
+
     def idem(self, workspace, key, actor, method, path, body_hash):
         with self.pool.connection() as conn, conn.transaction():
             row = conn.execute('select state, status, response from soc.idem_begin(%s,%s,%s,%s,%s,%s)',
