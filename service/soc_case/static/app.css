@@ -31,8 +31,8 @@
 @media(max-width:680px){.rail{position:static}.rail .queueList{max-height:none}}
 .stepDetail{margin:2px 0 6px}.stepDetail summary{cursor:pointer;color:var(--cyan);font-size:.85rem}.stepDetail .stepNote{margin:8px 0 8px}.chip.answer{color:var(--cyan);border-color:#2b4a45;margin-left:8px}
 
-.entityGrid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:18px;margin-top:14px;align-items:start}
-.entityList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+.entityGrid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:18px;margin-top:14px;align-items:start}.entityGrid>div:first-child{display:flex;flex-direction:column;min-height:0}
+.entityList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0}
 .entityRow{display:grid;justify-items:start;gap:3px;text-align:left;width:100%;overflow-wrap:anywhere}
 .entityRow[aria-pressed=true]{border-color:var(--cyan);background:var(--accent)}
 .timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}

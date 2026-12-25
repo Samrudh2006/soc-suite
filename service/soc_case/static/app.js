@@ -579,6 +579,7 @@ async function loadEntities() {
   for (const item of data.entities) list.append(entityRow(item));
   get('entityNote').hidden = false;
   get('entityNote').textContent = `${count(data.entities.length, 'entity', 'entities')} shown, most recently seen first.`;
+  balanceEntityColumns();
 }
 async function loadTimeline(kind, value) {
   if (!state.wid) return;
@@ -644,6 +645,23 @@ async function loadTimeline(kind, value) {
     relatedList.append(node);
   }
   relatedBox.hidden = !(data.related || []).length;
+  balanceEntityColumns();
+}
+function balanceEntityColumns() {
+  // The entity list fills the height the timeline column needs, so both columns
+  // end together and the list scrolls only when it has more rows than fit.
+  const list = get('entityList');
+  const index = document.querySelector('.entityGrid > div:first-child');
+  const right = document.querySelector('.entityGrid > div:last-child');
+  if (!list || !index || !right) return;
+  list.style.maxHeight = 'none';
+  const offset = list.getBoundingClientRect().top - index.getBoundingClientRect().top;
+  const target = Math.max(240, right.getBoundingClientRect().height - offset);
+  list.style.maxHeight = `${Math.round(target)}px`;
+}
+if (typeof ResizeObserver !== 'undefined') {
+  const rightColumn = document.querySelector('.entityGrid > div:last-child');
+  if (rightColumn) new ResizeObserver(() => balanceEntityColumns()).observe(rightColumn);
 }
 function findingIndex(row) {
   // The findings list is drawn in a fixed order per analyzer, so the engine's own
