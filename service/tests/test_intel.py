@@ -17,9 +17,10 @@ from soc_case.app import create_app
 
 
 def test_a_vendor_without_a_key_says_which_variable_would_turn_it_on(monkeypatch):
+    kinds = {'virustotal': 'domain', 'abuseipdb': 'ip', 'urlhaus': 'domain'}
     for source, (variable, _label) in intel.VENDORS.items():
         monkeypatch.delenv(variable, raising=False)
-        answer = intel.vendor(source, 'domain', 'example.test')
+        answer = intel.vendor(source, kinds[source], 'example.test')
         assert answer['state'] == 'no_key', source
         assert answer['body']['variable'] == variable
         assert 'reason' not in answer['body']
@@ -34,7 +35,8 @@ def test_a_vendor_with_a_key_is_not_reported_as_missing(monkeypatch):
         return 200, {}, json.dumps({'data': {'id': 'example.test'}}).encode()
 
     answer = intel.vendor('virustotal', 'domain', 'example.test', requester=fake)
-    assert answer['state'] == 'ok' and answer['body']['answered'] is True
+    assert answer['state'] == 'ok'
+    assert answer['body']['link'] == 'https://www.virustotal.com/gui/domains/example.test'
 
 
 def test_rdap_reads_the_registration_date_and_its_age():
@@ -79,8 +81,112 @@ def test_a_multi_label_suffix_is_never_mistaken_for_a_registration():
     assert intel.registration_name('example.com') == 'example.com'
 
 
-def test_rdap_refuses_a_value_it_cannot_answer_for():
-    assert intel.rdap('url', 'https://example.test/x')['state'] == 'error'
+def test_a_source_that_does_not_answer_for_this_kind_says_so_plainly():
+    assert intel.rdap('url', 'https://example.test/x')['state'] == 'not_applicable'
+    assert intel.dns('url', 'https://example.test/x')['state'] == 'not_applicable'
+    assert intel.vendor('abuseipdb', 'url', 'https://example.test/x')['state'] == 'not_applicable'
+    assert 'addresses' in intel.vendor('abuseipdb', 'url', 'https://example.test/x')['body']['reason']
+
+
+def test_a_rate_limit_reads_as_a_limit_and_carries_what_the_vendor_said(monkeypatch):
+    monkeypatch.setenv('VT_API_KEY', 'k')
+
+    def fake(target, headers=None):
+        return 429, {'Retry-After': '60'}, b'{}'
+
+    answer = intel.vendor('virustotal', 'domain', 'example.test', requester=fake)
+    assert answer['state'] == 'rate_limited'
+    assert '4 lookups a minute' in answer['body']['reason']
+    assert answer['body']['retry_after'] == '60'
+    assert 'rate_limited' in intel.UNCACHED_STATES
+
+
+def test_virustotal_answers_are_read_for_what_they_say(monkeypatch):
+    monkeypatch.setenv('VT_API_KEY', 'k')
+    payload = {'data': {'attributes': {
+        'last_analysis_stats': {'malicious': 3, 'suspicious': 1, 'harmless': 60, 'undetected': 5},
+        'reputation': -12, 'categories': {'Forcepoint': 'phishing'},
+        'last_analysis_date': 1766000000, 'registrar': 'Example Registrar'}}}
+
+    def fake(target, headers=None):
+        assert headers['x-apikey'] == 'k'
+        return 200, {}, json.dumps(payload).encode()
+
+    answer = intel.vendor('virustotal', 'domain', 'example.test', requester=fake)
+    assert answer['state'] == 'ok'
+    assert answer['body']['verdict'] == {'malicious': 3, 'suspicious': 1, 'harmless': 60, 'undetected': 5}
+    assert answer['body']['categories'] == {'Forcepoint': 'phishing'}
+    assert answer['body']['reputation'] == -12
+    assert answer['body']['last_analysis'].startswith('2025-12-17')
+
+
+def test_abuseipdb_checks_the_address_a_name_resolves_to_and_names_it(monkeypatch):
+    monkeypatch.setenv('ABUSEIPDB_API_KEY', 'k')
+    asked = []
+
+    def fake(target, headers=None):
+        asked.append(target.url)
+        return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 12, 'totalReports': 4,
+                                             'numDistinctUsers': 3, 'countryCode': 'US',
+                                             'usageType': 'Data Center/Web Hosting/Transit',
+                                             'isp': 'Example Hosting'}}).encode()
+
+    answer = intel.vendor('abuseipdb', 'domain', 'example.test', requester=fake,
+                          resolver=lambda host, port: [(2, 1, 6, '', ('93.184.216.34', 0))])
+    assert 'ipAddress=93.184.216.34' in asked[0]
+    assert answer['state'] == 'ok'
+    assert answer['body']['checked'] == '93.184.216.34'
+    assert answer['body']['resolved_from'] == 'example.test'
+    assert answer['body']['abuse_confidence'] == 12
+    assert answer['body']['reports'] == 4
+
+
+def test_abuseipdb_says_it_has_nothing_to_check_when_a_name_does_not_resolve(monkeypatch):
+    import socket
+
+    monkeypatch.setenv('ABUSEIPDB_API_KEY', 'k')
+
+    def broken(host, port):
+        raise socket.gaierror('no such host')
+
+    answer = intel.vendor('abuseipdb', 'domain', 'nope.test', requester=lambda *a, **k: (500, {}, b'{}'),
+                          resolver=broken)
+    assert answer['state'] == 'not_applicable'
+    assert 'did not resolve' in answer['body']['reason']
+
+
+def test_urlhaus_asks_about_a_host_with_a_post_and_reads_what_it_returns(monkeypatch):
+    monkeypatch.setenv('URLHAUS_API_KEY', 'k')
+    seen = {}
+
+    def fake(target, headers=None, method='GET', body=None):
+        seen.update({'url': target.url, 'method': method, 'body': body,
+                     'key': headers.get('Auth-Key'), 'type': headers.get('Content-Type')})
+        return 200, {}, json.dumps({'query_status': 'ok', 'urls': [
+            {'url_status': 'online', 'threat': 'malware_download', 'tags': ['elf'],
+             'date_added': '2026-12-01 10:00:00',
+             'urlhaus_reference': 'https://urlhaus.abuse.ch/url/1/'}]}).encode()
+
+    answer = intel.vendor('urlhaus', 'domain', 'example.test', requester=fake)
+    assert seen['method'] == 'POST'
+    assert seen['url'] == 'https://urlhaus-api.abuse.ch/v1/host/'
+    assert seen['body'] == b'host=example.test'
+    assert seen['key'] == 'k' and 'form-urlencoded' in seen['type']
+    assert answer['state'] == 'ok'
+    assert answer['body']['url_count'] == 1 and answer['body']['online_count'] == 1
+    assert answer['body']['threat'] == 'malware_download'
+    assert answer['body']['link'] == 'https://urlhaus.abuse.ch/url/1/'
+
+
+def test_urlhaus_answering_no_results_is_an_answer_not_a_failure(monkeypatch):
+    monkeypatch.setenv('URLHAUS_API_KEY', 'k')
+
+    def fake(target, headers=None, method='GET', body=None):
+        return 200, {}, json.dumps({'query_status': 'no_results'}).encode()
+
+    answer = intel.vendor('urlhaus', 'ip', '203.0.113.9', requester=fake)
+    assert answer['state'] == 'not_found'
+    assert 'no record' in answer['body']['reason']
 
 
 def test_dns_answers_addresses_and_says_when_there_are_none():
@@ -170,7 +276,9 @@ def test_the_route_caches_the_answer_and_never_invents_one(system, monkeypatch):
                 answers.append({'source': 'dns', 'kind': kind, 'state': 'ok',
                                 'body': {'addresses': ['93.184.216.34']}})
             else:
-                answers.append(intel.vendor(source, kind, value))
+                variable, label = intel.VENDORS[source]
+                answers.append({'source': source, 'kind': kind, 'state': 'no_key',
+                                'body': {'variable': variable, 'label': label}})
         return answers
 
     monkeypatch.setattr(intel, 'lookup', fake_lookup)
@@ -207,7 +315,9 @@ def test_the_route_caches_the_answer_and_never_invents_one(system, monkeypatch):
             if name in ('virustotal', 'rdap', 'dns'):
                 answers.append({'source': name, 'kind': kind, 'state': 'ok', 'body': {'status': 200}})
             else:
-                answers.append(intel.vendor(name, kind, value))
+                variable, label = intel.VENDORS[name]
+                answers.append({'source': name, 'kind': kind, 'state': 'no_key',
+                                'body': {'variable': variable, 'label': label}})
         return answers
 
     monkeypatch.setattr(intel, 'lookup', with_key)

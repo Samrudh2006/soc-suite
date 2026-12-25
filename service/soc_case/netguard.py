@@ -90,17 +90,20 @@ def validate(url: str, resolver=resolve) -> Target:
     return Target(parts.geturl(), parts.scheme.lower(), host, port, parts.path or '/', tuple(addresses))
 
 
-def _request(target: Target, headers: dict | None = None,
-             timeout: float = TIMEOUT) -> tuple[int, dict, bytes]:
+def _request(target: Target, headers: dict | None = None, timeout: float = TIMEOUT,
+             method: str = 'GET', body: bytes | None = None) -> tuple[int, dict, bytes]:
     connection = (http.client.HTTPSConnection(target.host, target.port, timeout=timeout,
                                               context=ssl.create_default_context())
                   if target.scheme == 'https'
                   else http.client.HTTPConnection(target.host, target.port, timeout=timeout))
     try:
-        sent = {'User-Agent': 'soc-suite-linkcheck/1', 'Accept': 'text/html,*/*;q=0.1',
-                'Range': f'bytes=0-{MAX_BYTES - 1}'}
+        sent = {'User-Agent': 'soc-suite-linkcheck/1', 'Accept': 'text/html,*/*;q=0.1'}
+        if method == 'GET' and body is None:
+            # The link checker asks for the first bytes of a page; a POST to an API is a
+            # question and wants the whole answer.
+            sent['Range'] = f'bytes=0-{MAX_BYTES - 1}'
         sent.update(headers or {})
-        connection.request('GET', target.path, headers=sent)
+        connection.request(method, target.path, body=body, headers=sent)
         response = connection.getresponse()
         body = response.read(MAX_BYTES)
         return response.status, dict(response.getheaders()), body
@@ -113,7 +116,7 @@ def _request(target: Target, headers: dict | None = None,
 
 
 def fetch(url: str, resolver=resolve, requester=_request, headers: dict | None = None,
-          timeout: float = TIMEOUT) -> dict:
+          timeout: float = TIMEOUT, method: str = 'GET', body: bytes | None = None) -> dict:
     """Fetch one URL, re-validating every redirect hop and never following a blocked one."""
     hops, seen = [], set()
     current = url
@@ -122,13 +125,23 @@ def fetch(url: str, resolver=resolve, requester=_request, headers: dict | None =
         if target.url in seen:
             raise Blocked('That URL redirects to itself.')
         seen.add(target.url)
-        if requester is _request:
-            status, response_headers, body = (requester(target, headers, timeout) if headers
-                                              else requester(target, timeout=timeout))
+        if method != 'GET' or body is not None:
+            status, response_headers, raw = (
+                requester(target, headers, timeout, method, body) if requester is _request
+                else requester(target, headers, method, body))
+        elif requester is _request:
+            status, response_headers, raw = (requester(target, headers, timeout) if headers
+                                             else requester(target, timeout=timeout))
         else:
-            status, response_headers, body = (requester(target, headers) if headers
-                                              else requester(target))
+            status, response_headers, raw = (requester(target, headers) if headers
+                                             else requester(target))
         hops.append({'url': target.url, 'status': status})
+        if status in {301, 302, 303, 307, 308} and method != 'GET':
+            # A redirect on a POST is not something to replay a body into.
+            return {'url': target.url, 'status': status, 'bytes': len(raw),
+                    'content_type': response_headers.get('Content-Type', ''), 'redirects': hops,
+                    'addresses': list(target.addresses), 'retry_after': response_headers.get('Retry-After'),
+                    'body': raw.decode('utf-8', 'replace')}
         if status in {301, 302, 303, 307, 308}:
             location = response_headers.get('Location') or response_headers.get('location')
             if not location:
@@ -136,7 +149,8 @@ def fetch(url: str, resolver=resolve, requester=_request, headers: dict | None =
             current = location if location.startswith(('http://', 'https://')) else \
                 f'{target.scheme}://{target.host}{location}'
             continue
-        return {'url': target.url, 'status': status, 'bytes': len(body),
+        return {'url': target.url, 'status': status, 'bytes': len(raw),
                 'content_type': response_headers.get('Content-Type', ''), 'redirects': hops,
-                'addresses': list(target.addresses), 'body': body.decode('utf-8', 'replace')}
+                'addresses': list(target.addresses), 'retry_after': response_headers.get('Retry-After'),
+                'body': raw.decode('utf-8', 'replace')}
     raise Blocked(f'That URL redirected more than {MAX_HOPS} times.')

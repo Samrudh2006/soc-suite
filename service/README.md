@@ -113,12 +113,38 @@ answer, because a fabricated vendor response is worse than a missing one: it loo
 
 Every answer carries its own state, so a reader can tell "nothing found" from "not asked":
 
-| State | Means |
+| State | Means | Cached? |
+| --- | --- | --- |
+| `ok` | the source answered, and `body` holds its answer | yes, 24h |
+| `not_found` | the source answered that it has no record of this value | yes, 24h |
+| `no_key` | no credential is configured; `body.variable` names the environment variable | never |
+| `not_applicable` | this source does not answer for this kind of value | never |
+| `rate_limited` | the account's quota refused this request; `body.reason` says which quota | never |
+| `error` | the source did not answer; `body.reason` says what happened, including a timeout | yes, 24h |
+
+The last three are statements about this service or this account rather than about the value, so none of them is
+cached: the answer would change the moment the credential arrived or the account's minute rolled over, and a
+cached copy would keep saying the wrong thing for a day. A `no_key` row reads *not asked: no key* rather than
+*asked just now*, because nothing was asked.
+
+Applicability is settled before the credential is looked for, because the answer would be the same either way.
+AbuseIPDB answers addresses, so a domain is resolved first and the row names the address it actually checked
+(`checked 150.171.110.103, the address contentdelivery.mashreqbank.com resolves to`); a name that does not
+resolve says so instead of erroring. RDAP and DNS do not answer for URLs. URLhaus answers hosts as well as URLs,
+so a domain or an address is asked about as a host (`POST /v1/host/`, which is the only method abuse.ch accepts).
+
+What each vendor's answer is read for:
+
+| Source | Fields kept |
 | --- | --- |
-| `ok` | the source answered, and `body` holds its answer |
-| `not_found` | the source answered that it has no record of this value |
-| `no_key` | no credential is configured; `body.variable` names the environment variable |
-| `error` | the source did not answer; `body.reason` says what happened, including a timeout |
+| VirusTotal | `last_analysis_stats` (malicious, suspicious, harmless, undetected), reputation, categories, last analysis date, AS owner and country for an address, registrar for a name, and a link to the vendor's own page |
+| AbuseIPDB | abuse confidence score, report and reporter counts, country, usage type, ISP, last report, the address checked, and a link |
+| URLhaus | how many URLs abuse.ch has recorded for the host, how many are still online, the threat label, tags, the date added, blacklist entries, and a link to the record |
+
+The vendors publish limits, and the panel states them rather than hiding them. VirusTotal Community is 4 requests
+per minute and 500 a day, so clicking five entities in a row will produce a `rate_limited` row that says so and
+is not cached; AbuseIPDB and abuse.ch are treated the same way, with abuse.ch's fair-use notice (throttling for
+up to 72 hours after unusual volume) quoted in its row when it throttles.
 
 `POST /api/workspaces/{id}/intel` takes `{"kind": "ip" | "domain" | "url", "value": "..."}` and returns one
 result per source. An answer is cached for 24 hours in `soc.intel_cache`, per workspace and per value, and the

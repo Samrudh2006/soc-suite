@@ -775,13 +775,18 @@ get('entityForm').addEventListener('submit', event => {
 });
 get('entityKind').addEventListener('change', () => loadEntities().catch(err => notice(err.message, true)));
 const INTEL_LABEL = {rdap: 'RDAP', dns: 'DNS', virustotal: 'VirusTotal', abuseipdb: 'AbuseIPDB', urlhaus: 'URLhaus'};
+const INTEL_CHIP = {ok: 'answered', not_found: 'not found', no_key: 'no key',
+                    not_applicable: 'not applicable', rate_limited: 'rate limited', error: 'error'};
 function intelLine(item) {
   const body = item.body || {};
   if (item.state === 'no_key') return `needs a key: set ${body.variable} and this source answers on the next lookup`;
+  if (item.state === 'not_applicable') return body.reason || 'this source does not answer for this kind of value';
+  if (item.state === 'rate_limited') return body.reason || 'the source refused this request for rate; try again in a moment';
   if (item.state === 'error') return body.reason || 'the source did not answer';
   if (item.state === 'not_found') {
     if (item.source === 'dns') return item.kind === 'ip' ? 'no reverse record for this address' : 'the name does not resolve';
-    return 'the registry has no record of this value';
+    if (item.source === 'rdap') return 'the registry has no record of this value';
+    return body.reason || 'the source has no record of this value';
   }
   if (item.source === 'rdap') {
     const who = [body.name, body.handle && body.handle !== body.name ? body.handle : null].filter(Boolean).join(' · ');
@@ -794,7 +799,49 @@ function intelLine(item) {
     const answers = item.kind === 'ip' ? body.names : body.addresses;
     return (answers || []).join(' · ') || 'the source returned nothing';
   }
+  if (item.source === 'virustotal') {
+    const v = body.verdict || {};
+    const counts = [['malicious', v.malicious], ['suspicious', v.suspicious], ['harmless', v.harmless],
+                    ['undetected', v.undetected]].filter(([, n]) => n !== undefined && n !== null)
+      .map(([name, n]) => `${name} ${n}`).join(' · ');
+    const categories = Object.values(body.categories || {});
+    const extra = [body.reputation !== undefined && body.reputation !== null ? `reputation ${body.reputation}` : '',
+                   categories.length ? `categories: ${[...new Set(categories)].join(', ')}` : '',
+                   body.as_owner ? `owner ${body.as_owner}` : '',
+                   body.country ? `country ${body.country}` : '',
+                   body.last_analysis ? `analysed ${date(body.last_analysis)}` : '']
+      .filter(Boolean).join(' · ');
+    return [counts || body.reason || 'no analysis counts yet', extra].filter(Boolean).join(' · ');
+  }
+  if (item.source === 'abuseipdb') {
+    const parts = [body.abuse_confidence !== undefined && body.abuse_confidence !== null
+                     ? `abuse confidence ${body.abuse_confidence}%` : '',
+                   body.reports !== undefined && body.reports !== null
+                     ? `${body.reports} reports from ${body.reporters || 0} reporters` : '',
+                   body.country ? `country ${body.country}` : '',
+                   body.usage || '', body.isp || '',
+                   body.resolved_from ? `checked ${body.checked}, the address ${body.resolved_from} resolves to` : '']
+      .filter(Boolean);
+    return parts.join(' · ') || 'answered with no scores in it';
+  }
+  if (item.source === 'urlhaus') {
+    const parts = [body.url_count !== undefined && body.url_count !== null
+                     ? `${body.url_count} URLs recorded${body.online_count ? `, ${body.online_count} online` : ''}`
+                     : 'listed',
+                   body.threat ? `threat ${body.threat}` : '',
+                   (body.tags || []).length ? `tags ${(body.tags || []).join(', ')}` : '',
+                   body.date_added ? `added ${body.date_added}` : '']
+      .filter(Boolean);
+    return parts.join(' · ') || 'listed';
+  }
   return `answered, HTTP ${body.status || '?'}`;
+}
+function intelWhen(item) {
+  if (item.state === 'no_key') return 'not asked: no key';
+  if (item.state === 'not_applicable') return 'not asked';
+  if (item.state === 'rate_limited') return 'refused just now';
+  if (item.cached) return `cached, ${Math.round((item.age_seconds || 0) / 60)} min old`;
+  return 'asked just now';
 }
 async function runIntel(refresh = false) {
   if (!state.wid || !state.entity) return;
@@ -811,12 +858,20 @@ async function runIntel(refresh = false) {
       row.className = `intelRow ${item.state}`;
       const head = document.createElement('p');
       head.className = 'intelHead';
-      const when = item.state === 'no_key' ? 'not asked: no key'
-        : item.cached ? `cached, ${Math.round((item.age_seconds || 0) / 60)} min old` : 'asked just now';
       head.append(element('strong', INTEL_LABEL[item.source] || item.source),
-                  element('span', item.state === 'ok' ? 'answered' : item.state.replace('_', ' '), 'chip'),
-                  element('span', when, 'caseMeta'));
-      row.append(head, element('p', intelLine(item), 'intelBody'));
+                  element('span', INTEL_CHIP[item.state] || item.state, `chip ${item.state}`),
+                  element('span', intelWhen(item), 'caseMeta'));
+      const line = element('p', intelLine(item), 'intelBody');
+      row.append(head, line);
+      if (item.body && item.body.link && item.state === 'ok') {
+        const link = document.createElement('a');
+        link.href = item.body.link;
+        link.textContent = 'open at the source';
+        link.className = 'intelLink';
+        link.target = '_blank';
+        link.rel = 'noreferrer noopener';
+        row.append(link);
+      }
       list.append(row);
     }
     notice('Outside sources answered.');

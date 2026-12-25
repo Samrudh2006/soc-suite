@@ -694,7 +694,8 @@ def create_app():
         # A no_key answer is a statement about this service's configuration, not about
         # the value, so it is never cached: the moment the operator sets the variable the
         # next lookup must go and ask, not replay a day-old "needs a key".
-        fresh = {row['source']: row for row in cached if row['state'] != 'no_key'}
+        fresh = {row['source']: row for row in cached
+                 if row['state'] not in intel.UNCACHED_STATES}
         results, asked = [], []
         for source in intel.SOURCES:
             row = fresh.get(source)
@@ -708,7 +709,7 @@ def create_app():
             answers = await run_in_threadpool(intel.lookup, form.kind, form.value, asked)
             for answer in answers:
                 stamp = None
-                if answer['state'] != 'no_key':
+                if answer['state'] not in intel.UNCACHED_STATES:
                     stamp = await run_in_threadpool(db.record_intel, uid, workspace, answer['source'],
                                                     form.kind, form.value, answer['state'], answer['body'])
                 results.append({'source': answer['source'], 'kind': answer['kind'], 'state': answer['state'],
