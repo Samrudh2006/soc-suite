@@ -39,9 +39,9 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 
 # tool -> (repository directory, pinned commit, files to copy)
 PINS = {
-    "loghawk": ("loghawk", "d358cc6", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "a0a0e1f", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "839c073", [
+    "loghawk": ("loghawk", "a94a69ccc3ae6300bcd861c866886c5ee12e97f4", ["engine-bundle.json"]),
+    "beaconhunter": ("beaconhunter", "8485cbef92328e7e14f44917c12d6071073e2150", ["docs/demo/beaconhunter.zip"]),
+    "phishscope": ("PhishScope", "afe2faa1fa27d853d4a9c63b31f532a4751c1ac5", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
         "docs/engine/eml.py", "docs/engine/explain.py", "docs/engine/htmlscan.py",
@@ -55,8 +55,21 @@ PINS = {
 def git(repo: str, *args: str) -> bytes:
     run = subprocess.run(["git", "-C", repo, *args], capture_output=True)
     if run.returncode != 0:
-        raise SystemExit("%s: git %s failed: %s" % (repo, " ".join(args),
-                                                    run.stderr.decode().strip()))
+        message = run.stderr.decode().strip()
+        # A pin that no ref keeps alive is the one failure here with a fix that
+        # is not obvious from git's own words, so it gets said in plain words.
+        for arg in args:
+            sha = arg.split(":")[0]
+            if 7 <= len(sha) <= 40 and all(c in "0123456789abcdef" for c in sha):
+                reachable = subprocess.run(
+                    ["git", "-C", repo, "cat-file", "-e", sha + "^{commit}"],
+                    capture_output=True).returncode == 0
+                if not reachable:
+                    raise SystemExit(
+                        "%s: the pinned commit %s is not reachable from any ref, so a clone "
+                        "cannot read it. A pin must be a commit main still reaches, or a "
+                        "content digest; re-pin and re-run." % (repo, sha))
+        raise SystemExit("%s: git %s failed: %s" % (repo, " ".join(args), message))
     return run.stdout
 
 
