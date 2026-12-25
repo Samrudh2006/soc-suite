@@ -17,7 +17,10 @@
 .step{position:relative;padding-left:46px;border-left:2px solid var(--line);border-radius:0 9px 9px 0;background:#151c21}.step[data-step]::before{content:attr(data-step);position:absolute;left:10px;top:11px;width:22px;height:22px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;font-size:.75rem;font-weight:700}
 .evidence{border-top:1px solid var(--edge-soft);padding-top:8px;font-variant-numeric:tabular-nums}.evidence dd{color:var(--text);font-weight:550}
 @media(max-width:680px){.queue{position:static;max-height:none}.queueList{overflow:visible}.queueStats{grid-template-columns:1fr}}
-.rail{display:flex;flex-direction:column;gap:16px;align-self:start;position:sticky;top:16px;min-width:0}
+.rail{display:flex;flex-direction:column;gap:16px;align-self:start;min-width:0}/* A sticky rail only helps when it is shorter than the viewport. This one holds the
+   case list and the activity feed, so on a long case it scrolled away from its own
+   top edge and left a dead band above it. The columns now both start at the top and
+   the shorter one simply ends earlier. */
 .rail .queue{position:static;height:auto;max-height:none}
 .rail .queueList{max-height:min(52vh,520px);overflow:auto}
 .activity{display:flex;flex-direction:column}
