@@ -8,6 +8,13 @@
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // A stranger should be able to see the tool work without hunting for a file, so
+  // each tab carries one real sample that ships with the repository.
+  const samples = {
+    loghawk: { path: "console/samples/loghawk-sample.log", name: "loghawk-sample.log",
+               what: "a real OpenSSH log" },
+  };
+
   const expected = {
     loghawk: ".log, .txt, .json, .evtx-derived text",
     beaconhunter: ".pcap, .pcapng, .cap",
@@ -20,6 +27,12 @@
       tab.setAttribute("aria-selected", String(tab.dataset.tool === tool));
     }
     $("dropText").textContent = `Drop a file here (${expected[tool]}), or choose one`;
+    const sample = samples[tool];
+    const button = $("sample");
+    if (button) {
+      if (sample) { button.textContent = "Try " + sample.name; button.hidden = false; }
+      else { button.hidden = true; }
+    }
     $("result").innerHTML = "";
   }
 
@@ -132,6 +145,24 @@
       a.download = `${tool}-result.json`;
       a.click();
       URL.revokeObjectURL(a.href);
+    };
+  }
+
+  const sampleButton = $("sample");
+  if (sampleButton) {
+    sampleButton.onclick = async () => {
+      const spec = samples[state.tool];
+      if (!spec) return;
+      status("loading " + spec.name);
+      try {
+        const res = await fetch(spec.path);
+        if (!res.ok) throw new Error(spec.path + " answered " + res.status);
+        const blob = await res.blob();
+        setFile(new File([blob], spec.name, { type: blob.type || "application/octet-stream" }));
+        status(spec.name + " loaded - " + spec.what + ". Press Run the engine.");
+      } catch (err) {
+        status("the sample did not load: " + (err && err.message || err));
+      }
     };
   }
 
