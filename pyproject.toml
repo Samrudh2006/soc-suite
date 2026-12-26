@@ -9,7 +9,7 @@ description = "One command for LogHawk, BeaconHunter and PhishScope: socsuite ha
 readme = "README-socsuite.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Samrudh Dwivedula" }]
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
 keywords = ["security", "soc", "dfir", "log-analysis", "pcap", "phishing", "detection"]
 classifiers = [
   "Programming Language :: Python :: 3",
