@@ -932,6 +932,13 @@ def create_app():
         return {'kind': form.kind, 'value': form.value, 'results': results,
                 'cache_seconds': CACHE_SECONDS}
 
+    @app.get('/api/workspaces/{workspace}/metrics')
+    def workflow_metrics(workspace: UUID, uid: UUID = Depends(actor)):
+        metrics = db.workflow_metrics(uid, workspace)
+        if metrics is None:
+            raise HTTPException(404, 'Workspace not found.')
+        return metrics
+
     @app.get('/api/workspaces/{workspace}/entities')
     def entity_index(workspace: UUID, kind: str | None = None, q: str | None = None,
                      uid: UUID = Depends(actor)):

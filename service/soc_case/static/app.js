@@ -529,6 +529,7 @@ get('workspaceId').addEventListener('change', event => {
   get('caseDetail').hidden = true; get('emptyDetail').hidden = false;
   notice('');
   loadQueue().catch(err => notice(err.message, true));
+  if (get('workspace').dataset.view === 'workflow') loadMetrics().catch(err => notice(err.message, true));
 });
 for (const button of document.querySelectorAll('#queueFilters [data-filter]')) {
   button.addEventListener('click', () => {
@@ -852,16 +853,22 @@ function resetQuery() {
 function showView(view) {
   const search = view === 'search';
   const entities = view === 'entities';
+  const workflow = view === 'workflow';
   get('workspace').dataset.view = view;
-  get('caseQueue').hidden = search || entities;
+  get('caseQueue').hidden = search || entities || workflow;
   get('queryView').hidden = !search;
   get('entityView').hidden = !entities;
-  get('upload').hidden = search || entities;
-  get('uploadHelp').hidden = search || entities;
+  get('workflowView').hidden = !workflow;
+  get('upload').hidden = search || entities || workflow;
+  get('uploadHelp').hidden = search || entities || workflow;
+  if (workflow) get('firstRun').hidden = true;
   get('queueViewButton').setAttribute('aria-pressed', String(view === 'queue'));
   get('searchViewButton').setAttribute('aria-pressed', String(search));
   get('entityViewButton').setAttribute('aria-pressed', String(entities));
+  get('workflowViewButton').setAttribute('aria-pressed', String(workflow));
+  if (view === 'queue') renderQueue();
   if (entities) loadEntities().catch(err => notice(err.message, true));
+  if (workflow) loadMetrics().catch(err => notice(err.message, true));
 }
 const KIND_LABEL = {ip: 'IP address', domain: 'Domain', host: 'Host', user: 'User', mailbox: 'Mailbox', hash: 'Hash'};
 function entityRow(item) {
@@ -1091,9 +1098,128 @@ function renderSearch(result) {
   }
   output.append(list);
 }
+// Workflow metrics. The figures come from soc.workflow_metrics(), which reads this
+// workspace's audit chain; the page decides only how to say a figure the database
+// withheld, and it never recomputes one. A withheld figure keeps its card, so the
+// sample size stays visible instead of the number disappearing without a reason.
+function duration(seconds) {
+  if (seconds == null) return null;
+  const total = Math.max(0, Math.round(seconds));
+  if (total < 60) return `${total}s`;
+  const minutes = Math.floor(total / 60);
+  if (minutes < 60) return total % 60 ? `${minutes}m ${total % 60}s` : `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`;
+  const days = Math.floor(hours / 24);
+  return hours % 24 ? `${days}d ${hours % 24}h` : `${days}d`;
+}
+function metricCard(title, value, withheld, meta, note) {
+  const card = element('div', '', 'metricCard');
+  const figure = element('p', value, 'metricValue');
+  if (withheld) figure.classList.add('withheld');
+  card.append(element('p', title, 'metricTitle'), figure, element('p', meta, 'metricMeta'));
+  if (note) card.append(element('p', note, 'metricNote'));
+  return card;
+}
+function metricRow(metric, measures, entries, n) {
+  const row = document.createElement('tr');
+  row.append(element('td', metric), element('td', measures), element('td', entries), element('td', n));
+  return row;
+}
+async function loadMetrics() {
+  if (!state.wid) return;
+  const workspace = state.wid;
+  const data = await request(`/api/workspaces/${workspace}/metrics`);
+  if (workspace !== state.wid) return;
+  const rule = data.sample_rule;
+  const m = data.mtta, t = data.time_to_close, q = data.queue_age, r = data.reopened;
+  const medianRule = `a median needs ${rule.median_min_n} cases`;
+  const rateRule = `a rate needs ${rule.rate_min_n} closed cases`;
+  const cards = [];
+
+  // MTTA: only cases that arrived by ingest have a wait to measure.
+  if (m.state === 'none') {
+    cards.push(metricCard('Time to first action', 'No alerts yet', true,
+      data.cases.total === 0 ? 'No cases in this workspace yet.' : 'No case has arrived by ingest.',
+      'MTTA measures an alert that waited for an analyst. An upload is opened by the analyst already working it.'));
+  } else if (m.state === 'waiting') {
+    cards.push(metricCard('Time to first action', 'Waiting', true,
+      `${count(m.n, 'case')} arrived by ingest, none touched yet.`,
+      `The oldest has waited ${duration(m.oldest_waiting_seconds)}.`));
+  } else if (m.state === 'small_sample') {
+    cards.push(metricCard('Time to first action', 'Withheld', true,
+      `${m.answered} of ${count(m.n, 'ingested case')} have a first action.`,
+      `Withheld: ${medianRule}, this rests on ${m.answered}.`));
+  } else {
+    cards.push(metricCard('Time to first action', duration(m.median_seconds), false,
+      `Median over ${m.answered} of ${count(m.n, 'ingested case')}.`,
+      m.waiting ? `${m.waiting} still waiting, oldest ${duration(m.oldest_waiting_seconds)}.` : 'Every ingested alert has been picked up.'));
+  }
+
+  if (t.state === 'none') {
+    cards.push(metricCard('Time to close', 'No closed cases', true,
+      'Nothing has been closed in this workspace.',
+      'The figure starts with the first case that closes.'));
+  } else if (t.state === 'small_sample') {
+    cards.push(metricCard('Time to close', 'Withheld', true,
+      `${count(t.n, 'closed case')}.`,
+      `Withheld: ${medianRule}, this rests on ${t.n}.`));
+  } else {
+    cards.push(metricCard('Time to close', duration(t.median_seconds), false,
+      `Median over ${count(t.n, 'closed case')}.`,
+      'Case open to its first close. A reopen and a second close do not replace the first.'));
+  }
+
+  if (q.state === 'none') {
+    cards.push(metricCard('Open case age', 'No open cases', true,
+      'Every case in this workspace is closed.',
+      'The figure counts cases whose latest status is not closed.'));
+  } else if (q.state === 'small_sample') {
+    cards.push(metricCard('Open case age', 'Withheld', true,
+      `${count(q.n, 'open case')}.`,
+      `Withheld: ${medianRule}, this rests on ${q.n}. The oldest has been open ${duration(q.oldest_seconds)}.`));
+  } else {
+    cards.push(metricCard('Open case age', duration(q.median_seconds), false,
+      `Median over ${count(q.n, 'open case')}.`,
+      `The oldest has been open ${duration(q.oldest_seconds)}.`));
+  }
+
+  if (r.state === 'none') {
+    cards.push(metricCard('Reopened after closing', 'No closed cases', true,
+      'Nothing has been closed yet.',
+      'The figure counts closes that were undone.'));
+  } else if (r.state === 'small_sample') {
+    cards.push(metricCard('Reopened after closing', 'Withheld', true,
+      `${r.reopened} of ${count(r.closed, 'closed case')} were reopened.`,
+      `Withheld: ${rateRule}, this rests on ${r.closed}.`));
+  } else {
+    cards.push(metricCard('Reopened after closing', `${Math.round(r.rate * 100)}%`, false,
+      `${r.reopened} of ${count(r.closed, 'closed case')} were reopened.`,
+      'A reopened case counts once, however many times it was reopened.'));
+  }
+
+  get('metricGrid').replaceChildren(...cards);
+  get('metricTable').replaceChildren(
+    metricRow('Time to first action', 'Case open to the first thing an analyst did on it',
+      'case.created, then the first entry after it', `${m.answered} of ${m.n}`),
+    metricRow('Time to close', 'Case open to its first close',
+      'case.created, then the first case.closed', String(t.n)),
+    metricRow('Open case age', 'How long the cases still open have been open',
+      'case.created to now, for cases whose last status is not closed', String(q.n)),
+    metricRow('Reopened after closing', 'Closed cases that were reopened afterwards',
+      'case.updated with status from closed to anything else', `${r.reopened} of ${r.closed}`),
+  );
+  const note = get('workflowNote');
+  note.hidden = data.cases.total !== 0;
+  note.textContent = data.cases.total === 0
+    ? 'This workspace has no cases yet, so all four are empty. They fill in from the audit chain as cases are worked.'
+    : '';
+}
+
 get('queueViewButton').addEventListener('click', () => showView('queue'));
 get('searchViewButton').addEventListener('click', () => showView('search'));
 get('entityViewButton').addEventListener('click', () => showView('entities'));
+get('workflowViewButton').addEventListener('click', () => showView('workflow'));
 get('entityForm').addEventListener('submit', event => {
   event.preventDefault();
   submit(event.currentTarget, async () => { await loadEntities(); });

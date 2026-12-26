@@ -29,7 +29,7 @@
       <p class="help">This is a public demo of a small SOC triage tool. Uploaded files are analyzed and only the report is stored; do not upload anything confidential. Anything you save is visible only to your own workspace, and cases can be deleted by the operator. <a href="/privacy">Privacy and data notes</a>.</p>
     </section>
     <div id="workspace" hidden data-view="queue">
-      <nav class="views" aria-label="Workspace views"><button id="queueViewButton" type="button" aria-controls="caseQueue" aria-pressed="true">Case queue</button><button id="searchViewButton" type="button" aria-controls="queryView" aria-pressed="false">Query console</button><button id="entityViewButton" type="button" aria-controls="entityView" aria-pressed="false">Entities</button></nav>
+      <nav class="views" aria-label="Workspace views"><button id="queueViewButton" type="button" aria-controls="caseQueue" aria-pressed="true">Case queue</button><button id="searchViewButton" type="button" aria-controls="queryView" aria-pressed="false">Query console</button><button id="entityViewButton" type="button" aria-controls="entityView" aria-pressed="false">Entities</button><button id="workflowViewButton" type="button" aria-controls="workflowView" aria-pressed="false">Workflow</button></nav>
       <section class="panel controls" aria-label="Workspace and upload">
         <div><label for="workspaceId">Workspace</label><select id="workspaceId"></select></div>
         <form id="upload">
@@ -120,6 +120,21 @@
             <div id="entityRelated" hidden><h3>Seen in the same findings</h3><ul id="entityRelatedList" class="relatedList"></ul></div>
             <div id="entityCases" hidden><h3>Cases naming this entity</h3><ul id="entityCaseList" class="entityCaseList"></ul></div></div>
         </div>
+      </section>
+      <section class="panel workflowView" id="workflowView" aria-labelledby="workflowHeading" hidden>
+        <h2 id="workflowHeading">Workflow</h2>
+        <p class="help" id="workflowScope">Four figures a SOC manager asks for, computed from this workspace's audit chain by <code>soc.workflow_metrics()</code>. The chain is the record, so any figure here can be recomputed from it; nothing is read from a counter.</p>
+        <p class="help" id="workflowRule">A median is shown only when it rests on at least 5 cases, and a rate only when it rests on at least 10. Under that the sample size is shown and the figure is withheld.</p>
+        <div class="metricGrid" id="metricGrid"></div>
+        <p class="help" id="workflowNote" hidden></p>
+        <h3>Where each number comes from</h3>
+        <div class="tableScroll" tabindex="0" role="region" aria-label="Metric definitions">
+          <table class="metricTable">
+            <thead><tr><th>Metric</th><th>What it measures</th><th>Chain entries it reads</th><th>Cases behind it</th></tr></thead>
+            <tbody id="metricTable"></tbody>
+          </table>
+        </div>
+        <p class="help">MTTA covers cases that arrived by ingest only. An uploaded case is opened by the analyst who is already working it, so its wait is zero by construction and would drag the figure down. Open case age counts cases whose latest status is not closed, and a case deleted from the queue leaves the population while its entries stay in the chain.</p>
       </section>
       <section class="panel queryView" id="queryView" aria-labelledby="queryHeading" hidden>
         <h2 id="queryHeading">Query console</h2>

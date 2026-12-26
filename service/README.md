@@ -88,6 +88,43 @@ run is information for the close record, not a wall in front of it, and a droppe
 rather than a hole in it. The database still refuses a close with no disposition, a close with a reason shorter
 than 40 characters, and a second cancellation of the same run.
 
+## Workflow metrics
+
+The queue can say how fast it is worked, and it says it from the audit chain rather than from a
+counter, so every figure can be recomputed from the entries that produced it:
+
+| Figure | What it measures | Chain entries it reads |
+| --- | --- | --- |
+| Time to first action (MTTA) | case open to the first thing an analyst did on it | `case.created`, then the first entry for that case |
+| Time to close | case open to its first close | `case.created`, then the first `case.closed` |
+| Open case age | how long the cases still open have been open | `case.created` to now, for cases whose latest status is not closed |
+| Reopened after closing | closed cases that were reopened afterwards | `case.updated` with `status_from` closed |
+
+`soc.workflow_metrics(workspace)` returns the four with their sample sizes and the rule below;
+`soc.workflow_case_times(workspace)` returns the per-case rows behind them, which is what makes a
+median checkable by hand. Both are `security invoker`, so they read through the same row-level
+security as the queue, and a workspace you are not a member of returns nothing. A playbook step
+entry carries the run and not the case, so the run resolves to its case in one place, in SQL: a
+recorded step counts as working the case even when nobody changed its status.
+
+**A small sample is withheld, not printed.** A median is reported only when it rests on at least
+5 cases, and a reopen rate only on at least 10 closed ones. Below that the field is null, the state
+says `small_sample`, and the count travels with it; the page shows the card with the figure withheld
+and the sample size stated. `none` means there is nothing in that scope yet, and `waiting` means
+ingested alerts exist but none has been picked up. The thresholds live in the function's answer, so
+the page cannot disagree with the database about them.
+
+MTTA covers cases that arrived by ingest. An uploaded case is opened by the analyst who is already
+working it, so its wait is zero by construction and would pull the median down.
+
+The population is the cases that exist now. A deleted case leaves the queue and leaves these
+figures with it, while its entries stay in the chain.
+
+Route: `GET /api/workspaces/{id}/metrics`. The view is the **Workflow** tab, and it prints the
+same table of sources beside the numbers so a reader does not have to take the derivation on trust.
+Migration `013_workflow_metrics.sql` adds both functions and is additive: it creates no table and
+touches no row.
+
 ## Entities and the timeline
 
 Every case indexes the entities its report names: hosts, users, IP addresses, domains and mailboxes.

@@ -320,6 +320,19 @@ class Cases:
                 limit 8""", (workspace, kind, value, kind, value)).fetchall()
         return {'rows': rows, 'meta': meta, 'related': related}
 
+    def workflow_metrics(self, actor, workspace):
+        """The workflow figures for one workspace, as the database computes them.
+
+        The numbers are not assembled here. soc.workflow_metrics() derives every one of
+        them from the audit chain, and this method returns that object unchanged, so the
+        page, the API and anyone holding the connection all read the same computation.
+        """
+        with self.transaction(actor) as db:
+            if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
+                return None
+            row = db.execute('select soc.workflow_metrics(%s) as metrics', (workspace,)).fetchone()
+        return row['metrics'] if row else None
+
     def intel_cached(self, actor, workspace, kind, value):
         """What this workspace already knows about the value, and how old it is."""
         with self.transaction(actor) as db:
