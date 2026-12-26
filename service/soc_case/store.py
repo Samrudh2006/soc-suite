@@ -288,25 +288,27 @@ class Cases:
                 order by max(event_ts) desc nulls last, kind, value
                 limit %s""", (workspace, kind, kind, q, f'%{q}%' if q else None, min(limit, 100))).fetchall()
 
-    def entity_timeline(self, actor, workspace, kind, value):
-        """Every finding that names one entity, in the order the evidence happened."""
+    def entity_timeline(self, actor, workspace, kind, value, start=None, end=None, source=None):
+        """One entity's evidence and the work around it, from one SQL function.
+
+        The rows come back in one order from soc.entity_timeline(): engine findings by the
+        time the evidence happened, and the case and playbook events of the cases that name
+        the entity, each labelled with which of the two it is. The counts are computed from
+        those same rows here rather than by a second query, so a number on the page cannot
+        disagree with the list under it.
+        """
         with self.transaction(actor) as db:
             if not db.execute('select 1 from soc.workspaces where id=%s', (workspace,)).fetchone():
                 return None
             rows = db.execute("""
-                select e.case_id, c.title, c.status, e.tool, e.event_ts, e.raw_time, e.time_basis,
-                       e.summary, e.finding_ref
-                from soc.entity_events e join soc.cases c on c.id = e.case_id
-                where e.workspace_id = %s and e.kind = %s and lower(e.value) = lower(%s)
-                order by e.event_ts nulls last, c.created_at, e.ordinal""",
-                              (workspace, kind, value)).fetchall()
-            meta = db.execute("""
-                select count(*) as rows, count(distinct case_id) as cases,
-                       count(distinct tool) as tools, min(event_ts) as first_ts, max(event_ts) as last_ts,
-                       (select count(*) from soc.cases where workspace_id = %s) as workspace_cases
-                from soc.entity_events
-                where workspace_id = %s and kind = %s and lower(value) = lower(%s)""",
-                              (workspace, workspace, kind, value)).fetchone()
+                select at, source, entry, case_id, case_title, case_status, summary, detail,
+                       raw_time, time_basis, actor, ordinal
+                from soc.entity_timeline(%s,%s,%s,%s,%s,%s)""",
+                              (workspace, kind, value, start, end, source)).fetchall()
+            unplaced = db.execute('select soc.entity_timeline_unplaced(%s,%s,%s) as n',
+                                  (workspace, kind, value)).fetchone()['n']
+            workspace_cases = db.execute('select count(*) as n from soc.cases where workspace_id=%s',
+                                         (workspace,)).fetchone()['n']
             related = db.execute("""
                 select e2.kind, e2.value, count(*) as shared
                 from soc.entity_events e1
@@ -318,6 +320,22 @@ class Cases:
                 group by e2.kind, e2.value
                 order by count(*) desc, e2.value
                 limit 8""", (workspace, kind, value, kind, value)).fetchall()
+        by_source = {}
+        for row in rows:
+            by_source[row['source']] = by_source.get(row['source'], 0) + 1
+        timed = [row['at'] for row in rows if row['at'] is not None]
+        meta = {
+            'rows': len(rows),
+            'evidence': sum(1 for row in rows if row['entry'] == 'evidence'),
+            'workflow': sum(1 for row in rows if row['entry'] == 'workflow'),
+            'cases': len({row['case_id'] for row in rows}),
+            'sources': by_source,
+            'first_ts': min(timed) if timed else None,
+            'last_ts': max(timed) if timed else None,
+            'unplaced': unplaced,
+            'workspace_cases': workspace_cases,
+            'filtered': bool(start or end or source),
+        }
         return {'rows': rows, 'meta': meta, 'related': related}
 
     def workflow_metrics(self, actor, workspace):

@@ -99,12 +99,12 @@ def test_mail_dates_keep_their_offset_and_say_when_they_have_none(system):
     assert mailbox['cases'] == 1 and mailbox['tools'] == ['phishscope']
 
     timeline = client.get(f'/api/workspaces/{wid}/entities/mailbox/billing@accounts-example.test').json()
-    row = timeline['rows'][0]
+    row = next(item for item in timeline['rows'] if item['entry'] == 'evidence')
     assert row['time_basis'] == 'mail header date without timezone'
     assert row['raw_time'] == 'Wed, 16 Aug 2023 00:30:00'
-    assert datetime.fromisoformat(row['event_ts']) == datetime(2023, 8, 16, 0, 30, tzinfo=timezone.utc)
-    assert row['finding_ref'] == 'email'
-    assert timeline['meta']['rows'] == 1 and timeline['meta']['cases'] == 1
+    assert datetime.fromisoformat(row['at']) == datetime(2023, 8, 16, 0, 30, tzinfo=timezone.utc)
+    assert row['detail'] == 'email'
+    assert timeline['meta']['evidence'] == 1 and timeline['meta']['cases'] == 1
     assert timeline['meta']['workspace_cases'] >= 1
 
     with psycopg.connect(owner) as conn:
@@ -123,7 +123,7 @@ def test_a_zoned_mail_date_is_applied_not_ignored(system, sample):
     raw = detail['findings']['email']['date']
     domain = detail['findings']['email']['from_domain']
     timeline = client.get(f'/api/workspaces/{wid}/entities/domain/{domain}').json()
-    rows = [row for row in timeline['rows'] if row['finding_ref'] == 'email']
+    rows = [row for row in timeline['rows'] if row['detail'] == 'email']
     assert rows and rows[0]['time_basis'] == 'mail header date'
     assert rows[0]['raw_time'] == raw
     # The header carries an offset, so the stored instant is that offset applied,
@@ -145,10 +145,10 @@ def test_log_evidence_keeps_the_log_time(system, log_sample):
     detail = client.get(f'/api/cases/{case["id"]}').json()['case']
     alert = detail['findings']['alerts'][0]
     timeline = client.get(f'/api/workspaces/{wid}/entities/ip/{alert["entities"]["src_ip"]}').json()
-    row = next(row for row in timeline['rows'] if row['tool'] == 'loghawk')
+    row = next(row for row in timeline['rows'] if row['source'] == 'loghawk')
     assert row['time_basis'] == 'log time'
     assert row['raw_time'] == alert['ts']
-    assert row['event_ts'].startswith(alert['ts'][:19])
+    assert row['at'].startswith(alert['ts'][:19])
 
 
 def test_the_timeline_is_ordered_by_when_the_evidence_happened(system, sample, log_sample):

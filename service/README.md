@@ -150,6 +150,44 @@ names one entity, ordered by the evidence time, with the raw time and the basis 
 the finding count, the case count, the workspace's case count and the date range. The page prints that scope above
 the timeline, because a timeline built from the cases someone happened to upload is not a picture of the estate.
 
+## One entity, one timeline
+
+The Entities tab answers one question: everything this workspace holds about one host, user,
+address, domain or mailbox, in the order it happened.
+
+Two kinds of row share the axis, and each says which it is:
+
+| Entry | Where it comes from | What it carries |
+| --- | --- | --- |
+| `evidence` | the engine reports stored in the cases that name the entity | the engine, the finding it came from, the time it happened, the engine's own raw time and which clock that time came from |
+| `workflow` | the audit chain of those same cases | case opened, status change, reopen, close with its disposition, playbook started, step recorded, run cancelled, and who did it |
+
+The join is the point. A case event is recorded against a case, not an entity, so it reaches
+the timeline only through the cases that name the entity, and it is labelled as workflow
+rather than presented as something an engine observed. A reader sees the work that surrounded
+the evidence, and the case each row belongs to.
+
+`soc.entity_timeline(workspace, kind, value, from, to, source)` returns both kinds in one
+order: by the time of the row, with rows whose time could not be read last. `from`/`to` bound
+that time and `source` keeps one source (`loghawk`, `beaconhunter`, `phishscope` or
+`workflow`). The route is `GET /api/workspaces/{id}/entities/{kind}/{value}` with optional
+`start`, `end` and `source`; an empty window is a 200 with no rows, and only an entity that no
+case names at all is a 404.
+
+Two refusals worth stating:
+
+- A row whose time could not be read (an unreadable mail date) keeps a null time, sorts last,
+  and is counted in `meta.unplaced`. A time window drops it, because a row that cannot be
+  placed cannot be said to fall inside a window, and the count still says how many were dropped.
+- The counts on the page are computed from the rows the page received, not by a second query,
+  so `evidence + workflow` always equals the number of rows listed.
+
+What this is not: there is no live telemetry. The timeline is what sits inside cases someone
+uploaded or an engine posted, so an entity no case mentions has an empty timeline, and a gap
+means nothing was uploaded rather than nothing happened. Entities join across engines only by
+the string itself, case-insensitively, within a kind; there is no asset model that says this
+address is that host.
+
 ## Outside sources
 
 An address or a domain is rarely interesting on its own. The timeline answers what this workspace saw; the

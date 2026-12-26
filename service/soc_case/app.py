@@ -952,15 +952,23 @@ def create_app():
         return {'entities': rows}
 
     @app.get('/api/workspaces/{workspace}/entities/{kind}/{value}')
-    def entity_timeline(workspace: UUID, kind: str, value: str, uid: UUID = Depends(actor)):
+    def entity_timeline(workspace: UUID, kind: str, value: str, start: datetime | None = None,
+                        end: datetime | None = None, source: str | None = None,
+                        uid: UUID = Depends(actor)):
         if kind not in {'host', 'user', 'ip', 'domain', 'mailbox', 'hash'}:
             raise HTTPException(422, 'That is not a kind of entity this workspace records.')
         if not 1 <= len(value) <= 200:
             raise HTTPException(422, 'That entity name is not a length this workspace records.')
-        result = db.entity_timeline(uid, workspace, kind, value)
+        if source is not None and source not in {'loghawk', 'phishscope', 'beaconhunter', 'workflow'}:
+            raise HTTPException(422, 'That is not a source this workspace records.')
+        if start is not None and end is not None and start >= end:
+            raise HTTPException(422, 'The window ends before it starts.')
+        result = db.entity_timeline(uid, workspace, kind, value, start, end, source)
         if result is None:
             raise HTTPException(404, 'Workspace not found.')
-        if result['meta']['rows'] == 0:
+        # An empty window is an answer, not a missing entity: only an entity that no case
+        # names at all is a 404.
+        if result['meta']['rows'] == 0 and not result['meta']['filtered']:
             raise HTTPException(404, 'No finding in this workspace names that entity.')
         return result
 

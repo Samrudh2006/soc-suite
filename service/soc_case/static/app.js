@@ -861,7 +861,7 @@ function showView(view) {
   get('workflowView').hidden = !workflow;
   get('upload').hidden = search || entities || workflow;
   get('uploadHelp').hidden = search || entities || workflow;
-  if (workflow) get('firstRun').hidden = true;
+  if (view !== 'queue') get('firstRun').hidden = true;
   get('queueViewButton').setAttribute('aria-pressed', String(view === 'queue'));
   get('searchViewButton').setAttribute('aria-pressed', String(search));
   get('entityViewButton').setAttribute('aria-pressed', String(entities));
@@ -913,57 +913,69 @@ async function loadEntities() {
   get('entityNote').textContent = `${count(data.entities.length, 'entity', 'entities')} shown, most recently seen first.`;
   balanceEntityColumns();
 }
+const SOURCE_LABEL = {loghawk: 'LogHawk', beaconhunter: 'BeaconHunter', phishscope: 'PhishScope', workflow: 'Workflow'};
+function timelineQuery() {
+  const params = new URLSearchParams();
+  const source = get('timelineSource').value;
+  const from = get('timelineFrom').value;
+  const to = get('timelineTo').value;
+  if (source) params.set('source', source);
+  if (from) params.set('start', `${from}T00:00:00`);
+  if (to) params.set('end', `${to}T23:59:59`);
+  return params.toString();
+}
 async function loadTimeline(kind, value) {
   if (!state.wid) return;
-  const data = await request(`/api/workspaces/${state.wid}/entities/${encodeURIComponent(kind)}/${encodeURIComponent(value)}`);
+  const query = timelineQuery();
+  const data = await request(`/api/workspaces/${state.wid}/entities/${encodeURIComponent(kind)}/${encodeURIComponent(value)}${query ? `?${query}` : ''}`);
   const meta = data.meta;
-  get('timelineHeading').textContent = `${value}`;
+  get('timelineFilters').hidden = false;
+  get('timelineHeading').textContent = value;
   const range = meta.first_ts && meta.last_ts
     ? `, between ${date(meta.first_ts)} and ${date(meta.last_ts)}` : '';
   get('timelineScope').textContent =
-    `Built from ${count(meta.rows, 'finding')} across ${count(meta.cases, 'case')} in this workspace` +
-    ` (which holds ${count(meta.workspace_cases, 'case')})${range}. Only what those cases contain: ` +
-    'this is not a picture of the estate, and a gap here means nothing was uploaded, not that nothing happened.';
+    `${count(meta.evidence, 'finding')} from the engines and ${count(meta.workflow, 'case or playbook event')}` +
+    ` across ${count(meta.cases, 'case')}, in a workspace that holds ${count(meta.workspace_cases, 'case')}${range}. ` +
+    'Only what those cases contain: this is not a picture of the estate, and a gap here means nothing was uploaded, not that nothing happened.' +
+    (meta.unplaced
+      ? ` ${count(meta.unplaced, 'row')} carr${meta.unplaced === 1 ? 'ies' : 'y'} no readable time; ` +
+        (meta.filtered ? 'the window leaves them out because they cannot be placed in it.'
+                       : 'they are listed last rather than given a time.')
+      : '');
   const list = get('timeline');
   list.replaceChildren();
   for (const row of data.rows) {
     const item = document.createElement('li');
-    item.className = 'timelineRow';
+    item.className = row.entry === 'workflow' ? 'timelineRow workflowRow' : 'timelineRow';
     const head = document.createElement('p');
     head.className = 'timelineHead';
-    head.append(element('span', row.event_ts ? date(row.event_ts) : 'no usable time', 'timelineTime'),
-                element('span', row.tool, 'chip tool'),
-                element('span', row.time_basis, 'chip'));
-    const raw = element('p', row.raw_time ? `engine time: ${row.raw_time}` : 'engine time: not reported', 'timelineRaw');
-    const summary = element('p', row.summary, 'timelineSummary');
-    const open = element('button', `open ${row.finding_ref} in the case`, 'link');
-    open.type = 'button';
-    open.addEventListener('click', () => openFinding(row));
-    item.append(head, summary, raw, open);
+    head.append(element('span', row.at ? date(row.at) : 'no readable time', 'timelineTime'),
+                element('span', SOURCE_LABEL[row.source] || row.source, `chip tool ${row.source}`),
+                element('span', row.entry === 'workflow' ? row.detail : row.time_basis, 'chip'));
+    item.append(head, element('p', row.summary, 'timelineSummary'));
+    if (row.entry === 'workflow') {
+      item.append(element('p', `${row.actor || 'engine'} · ${row.case_title} (${labels[row.case_status] || row.case_status})`, 'timelineRaw'));
+      const open = element('button', 'open the case', 'link');
+      open.type = 'button';
+      open.addEventListener('click', () => openCase(row.case_id, true).catch(err => notice(err.message, true)));
+      item.append(open);
+    } else {
+      item.append(element('p', row.raw_time ? `engine time: ${row.raw_time}` : 'engine time: not reported', 'timelineRaw'));
+      const open = element('button', `open ${row.detail} in the case`, 'link');
+      open.type = 'button';
+      open.addEventListener('click', () => openFinding({...row, tool: row.source, finding_ref: row.detail}));
+      item.append(open);
+    }
     list.append(item);
   }
   // The entity's own cases, so the column carries the next question a reader has.
   const byCase = new Map();
   for (const row of data.rows) {
-    const entry = byCase.get(row.case_id) || {case_id: row.case_id, title: row.title, status: row.status, count: 0};
+    const entry = byCase.get(row.case_id) || {case_id: row.case_id, title: row.case_title,
+                                              status: row.case_status, count: 0};
     entry.count += 1;
     byCase.set(row.case_id, entry);
   }
-  const cases = [...byCase.values()].sort((a, b) => b.count - a.count);
-  const caseList = get('entityCaseList');
-  caseList.replaceChildren();
-  for (const entry of cases) {
-    const item = document.createElement('li');
-    item.className = 'entityCase';
-    const open = element('button', '', 'entityCaseOpen');
-    open.type = 'button';
-    open.append(element('strong', entry.title));
-    open.append(element('span', `${labels[entry.status]} · ${count(entry.count, 'finding')} naming this entity`, 'caseMeta'));
-    open.addEventListener('click', () => openCase(entry.case_id, true).catch(err => notice(err.message, true)));
-    item.append(open);
-    caseList.append(item);
-  }
-  get('entityCases').hidden = cases.length === 0;
   state.entity = {kind, value};
   const intelBox = get('entityIntel');
   const intelKinds = ['ip', 'domain'];
@@ -1225,6 +1237,19 @@ get('entityForm').addEventListener('submit', event => {
   submit(event.currentTarget, async () => { await loadEntities(); });
 });
 get('entityKind').addEventListener('change', () => loadEntities().catch(err => notice(err.message, true)));
+function reloadTimeline() {
+  if (!state.entity) return;
+  loadTimeline(state.entity.kind, state.entity.value).catch(err => notice(err.message, true));
+}
+for (const id of ['timelineSource', 'timelineFrom', 'timelineTo']) {
+  get(id).addEventListener('change', reloadTimeline);
+}
+get('timelineClear').addEventListener('click', () => {
+  get('timelineSource').value = '';
+  get('timelineFrom').value = '';
+  get('timelineTo').value = '';
+  reloadTimeline();
+});
 const INTEL_LABEL = {rdap: 'RDAP', dns: 'DNS', virustotal: 'VirusTotal', abuseipdb: 'AbuseIPDB', urlhaus: 'URLhaus'};
 const INTEL_CHIP = {ok: 'answered', not_found: 'not found', no_key: 'no key',
                     not_applicable: 'not applicable', rate_limited: 'rate limited', error: 'error'};
