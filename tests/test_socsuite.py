@@ -107,20 +107,31 @@ def test_help_and_version_need_no_engine(monkeypatch, capsys):
 
 
 def test_a_missing_engine_says_what_to_install(monkeypatch, capsys):
-    monkeypatch.delitem(sys.modules, "loghawk.cli", raising=False)
+    """The engine is made missing on purpose, not found missing by accident.
 
-    import builtins
+    This used to patch builtins.__import__, which the CLI never calls: it uses
+    importlib.import_module. So the test only passed where loghawk was genuinely
+    not installed, and in an environment that had it - the one where the message
+    matters least - the import succeeded and the test died on a missing log file
+    instead. Patching the loader the code actually uses makes the case the same
+    everywhere, and the assertion below proves the patch bit before it trusts the
+    message.
+    """
+    calls = []
 
-    real_import = builtins.__import__
-
-    def fake_import(name, *args, **kwargs):
+    def no_loghawk(name, *args, **kwargs):
         if name == "loghawk.cli" or name.startswith("loghawk"):
+            calls.append(name)
             raise ImportError("No module named 'loghawk'")
-        return real_import(name, *args, **kwargs)
+        return real_import_module(name, *args, **kwargs)
 
-    monkeypatch.setattr(builtins, "__import__", fake_import)
+    import importlib
+
+    real_import_module = importlib.import_module
+    monkeypatch.setattr(cli.importlib, "import_module", no_loghawk)
     with pytest.raises(SystemExit) as caught:
         cli.main(["hawk", "auth.log"])
     message = str(caught.value)
+    assert calls, "the fake loader was never asked for loghawk, so this proves nothing"
     assert "loghawk is not installed" in message
     assert "pip install loghawk" in message
