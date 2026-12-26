@@ -78,3 +78,5 @@ jobs:
         run: |
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
+      - name: the numbers on the page match the committed results
+        run: python scripts/check_page.py
