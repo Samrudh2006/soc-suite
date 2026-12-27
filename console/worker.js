@@ -92,12 +92,25 @@ def hub_beaconhunter(buffer, filename):
     payload["explain"] = explain.explain_analysis(payload)
     return json.dumps(payload, default=str)
 `);
+  async function phishscopeFiles() {
+    const res = await fetch(ENGINES + "manifest.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("manifest.json answered " + res.status);
+    const manifest = await res.json();
+    const entry = (manifest.phishscope && manifest.phishscope.files) || [];
+    const names = entry.map((f) => f.path.split("/").pop());
+    if (!names.includes("analyzer.py")) throw new Error("manifest.json lists no phishscope engine files");
+    return names;
+  }
+
   } else if (tool === "phishscope") {
     status("unpacking PhishScope");
     pyodide.FS.mkdirTree("/ps/phishscope");
-    for (const name of ["__init__.py", "analyzer.py", "attachments.py", "auth.py", "content.py",
-                        "dnsq.py", "eml.py", "htmlscan.py", "intel.py", "report.py",
-                        "scoring.py", "urls.py", "explain.py", "weights.json"]) {
+    // This list has to name every module the pinned engine imports. It did not, and
+    // the tab answered every file with "cannot import name campaign" for four
+    // minutes. The manifest build_console.py writes is the list of record; this
+    // reads it so the two cannot drift apart again.
+    const names = await phishscopeFiles();
+    for (const name of names) {
       pyodide.FS.writeFile("/ps/phishscope/" + name, await fetchBytes(ENGINES + "phishscope/" + name));
     }
     pyodide.runPython(`
