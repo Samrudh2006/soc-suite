@@ -228,10 +228,70 @@ def check() -> int:
     return 0
 
 
+# How far behind origin/main a pin may sit before this check fails. A hash check
+# cannot see this: on 2026-12-27 the console passed --check while running an
+# engine 49 commits old, missing a rule the tool's own page advertised. The
+# budget is per tool and sits beside the pin, because how fast a tool moves is a
+# property of that tool.
+PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
+
+# A hold is a pin that is knowingly behind, with the reason and the date. It is
+# printed on every run, so a hold cannot quietly become the normal state: the
+# check keeps saying out loud which tool is behind and why. Removing a hold is
+# what makes the budget bite again.
+PIN_HOLD = {
+    "beaconhunter": ("2026-12-27", "at bbc31c9 the repo's own docs/demo/beaconhunter.zip "
+                                   "carries a beacon.py that is not the file at that commit, "
+                                   "so a re-pin would pin to a commit whose artefact contradicts it"),
+    "phishscope": ("2026-12-27", "its model is being re-scored with the authentication codes "
+                                 "excluded from the fit; re-pinning mid-change would need a "
+                                 "second rebuild by morning"),
+}
+
+
+def check_distance() -> int:
+    """Fail when a pin has fallen further behind origin/main than its budget.
+
+    Needs the network, so it runs in CI rather than in every local check. It
+    prints the count it saw whether it passes or fails, so a failure explains
+    itself without anyone going to look.
+    """
+    failures = 0
+    for tool, (directory, commit, _files) in PINS.items():
+        repo = os.path.join(SIBLING, directory)
+        budget = PIN_BUDGET.get(tool, 15)
+        shallow = git(repo, "rev-parse", "--is-shallow-repository").decode().strip() == "true"
+        fetch = ["fetch", "-q", "origin", "main"]
+        if shallow:
+            fetch.insert(1, "--deepen=500")
+        try:
+            git(repo, *fetch)
+        except SystemExit as exc:
+            print("%s: cannot read origin/main here (%s); distance not checked" % (tool, exc))
+            failures += 1
+            continue
+        count = int(git(repo, "rev-list", "--count", "%s..FETCH_HEAD" % commit).decode().strip())
+        line = "%s: pin %s is %d commit%s behind origin/main (budget %d)" % (
+            tool, commit[:7], count, "" if count == 1 else "s", budget)
+        if count <= budget:
+            print("ok      " + line)
+        elif tool in PIN_HOLD:
+            held_on, why = PIN_HOLD[tool]
+            print("held    " + line + " - held since %s: %s" % (held_on, why))
+        else:
+            print("BEHIND  " + line)
+            failures += 1
+    return 1 if failures else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--check-distance", action="store_true",
+                        help="fail when a pin is further behind origin/main than its budget")
     args = parser.parse_args()
+    if args.check_distance:
+        return check_distance()
     if args.check:
         return check()
     manifest = build()

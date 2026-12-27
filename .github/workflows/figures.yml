@@ -45,6 +45,16 @@ jobs:
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
         run: python3 scripts/build_console.py --check
+      - name: No pin has fallen further behind than its budget
+        # A hash check passes on an engine that is 49 commits old: that is how the
+        # console came to run a LogHawk missing a rule its own page advertised. This
+        # step counts the commits between each pin and origin/main and fails past the
+        # budget, printing the count either way. A held pin (see PIN_HOLD) says out
+        # loud why it is behind instead of failing, so the check stays honest without
+        # going permanently red on someone else's in-flight work.
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/build_console.py --check-distance
       - name: Documentation page matches its sources
         # docs.html is built from the three repositories at the pinned commits.
         # This is the check that fails when a page and its source disagree.
