@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="240" viewBox="0 0 940 240">
+  <rect width="940" height="240" fill="#f7f4ec"/>
+  <rect x="0" y="0" width="940" height="3" fill="#E2542B"/>
+  <text x="40" y="58" fill="#141826" font-size="34" font-weight="700" letter-spacing="-1" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">SOC Analyst Suite</text>
+  <text x="40" y="82" fill="#57575C" font-size="13.5" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">Three SOC tools in one workspace that keeps the cases, with an evaluation for every number.</text>
+  <g font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">
+        <rect x="40" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
+    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">61,065</text>
+    <text x="60" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">WEB REQUESTS EVALUATED</text>
+    <text x="60" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">13,144 HELD OUT</text>
+    <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.15s" fill="freeze"/>
+    <rect x="332" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
+    <text x="352" y="152" fill="#141826" font-size="38" font-weight="700">1.0000</text>
+    <text x="352" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">WEB PRECISION</text>
+    <text x="352" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">AT RECALL 0.2804</text>
+    <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.5s" fill="freeze"/>
+    <rect x="624" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
+    <text x="644" y="152" fill="#E2542B" font-size="38" font-weight="700">0 of 12</text>
+    <text x="644" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">HELD-OUT TECHNIQUES CAUGHT</text>
+    <text x="644" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">THE HONEST BREADTH NUMBER</text>
+    <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.85s" fill="freeze"/>
+  </g>
+  <text x="40" y="228" fill="#57575C" font-size="11.5" font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">figures measured in loghawk, pinned by commit · samrudh2006.github.io/soc-suite/</text>
+</svg>
