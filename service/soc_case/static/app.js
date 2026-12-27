@@ -422,6 +422,17 @@ async function openCase(id, focus = false) {
       + `${data.ingest.alert_id} at ${date(data.ingest.received_at)}, posted with the token `
       + `"${data.ingest.label}".`, 'ingestLine'));
   }
+  if (data.enrichment && data.enrichment.asked) {
+    // The pipeline asked, not a person: the count says how many answered and the list says
+    // what is still owed, so an outstanding source is never mistaken for one that answered
+    // nothing.
+    const e = data.enrichment;
+    const word = {pending: 'still asking', no_key: 'no key', rate_limited: 'rate limited', error: 'failed'};
+    const owed = e.outstanding.map(o => `${INTEL_LABEL[o.source] || o.source} on ${o.value}: ${word[o.state] || o.state}`);
+    summary.push(element('p', `Outside sources, asked at ingest for this alert: `
+      + `${e.answered} of ${count(e.asked, 'question')} answered`
+      + (owed.length ? ` · outstanding: ${owed.join('; ')}` : ' · nothing outstanding'), 'ingestLine'));
+  }
   const engine = engineSays(row);
   if (engine) summary.push(engine);
   const analyst = element('p', '', 'analystLine');

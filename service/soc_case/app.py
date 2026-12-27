@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 from uuid import UUID
 
 import httpx
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field, ValidationError
@@ -23,7 +23,7 @@ from psycopg import Error as PostgresError
 from psycopg_pool import PoolTimeout
 from starlette.concurrency import run_in_threadpool
 
-from . import audit_text, console_api, detectors, intel, playbooks
+from . import audit_text, console_api, detectors, enrich, intel, playbooks
 from .engine import BadScan, LOG_FORMATS, SCANNERS, run_scan
 from .netguard import Blocked, fetch as guarded_fetch
 from .query import MAX_QUERY, QueryError, parse_query
@@ -725,7 +725,7 @@ def create_app():
         return {'revoked_at': at}
 
     @app.post(INGEST_PATH)
-    async def ingest(request: Request):
+    async def ingest(request: Request, background: BackgroundTasks):
         """One alert from one engine, authenticated by a workspace token.
 
         The same alert id from the same engine is one case: a retried post returns the case
@@ -757,6 +757,11 @@ def create_app():
             if state == '54000':
                 raise HTTPException(409, 'This workspace has reached its 150-case limit.') from exc
             raise
+        # The alert is stored and the response is written before any vendor is called: the
+        # enrichment runs after the reply, opens its rows as `pending` first, and leaves an
+        # outstanding row rather than a missing one when a source is slow or has no key.
+        if not row['duplicate']:
+            background.add_task(enrich.run, db, row['case_id'])
         body = {'case_id': row['case_id'], 'engine': form.engine, 'alert_id': alert_id,
                 'duplicate': row['duplicate'], 'received_at': row['received_at']}
         return JSONResponse(jsonable_encoder(body), status_code=200 if row['duplicate'] else 201)
@@ -769,6 +774,17 @@ def create_app():
         # The case History and the workspace activity feed describe an event the same
         # way, because both descriptions come from audit_text.describe().
         result['history'] = [audit_text.entry(row) for row in result['history']]
+        # What the ingest asked on this case's behalf, and what is still owed. A pending row
+        # is a question nobody has answered yet; the page says so rather than implying the
+        # sources were never asked.
+        rows = db.case_enrichment(uid, case_id) or []
+        answered = [r for r in rows if r['state'] in ('ok', 'not_found', 'not_applicable')]
+        result['enrichment'] = {
+            'asked': len(rows),
+            'answered': len(answered),
+            'outstanding': [{k: r[k] for k in ('source', 'kind', 'value', 'state')}
+                            for r in rows if r not in answered],
+        }
         return result
 
     @app.patch('/api/cases/{case_id}')

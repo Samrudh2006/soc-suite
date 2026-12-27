@@ -169,6 +169,26 @@ class Cases:
                                 (token, tool, alert_id, revision, title, Jsonb(findings),
                                  per_minute)).fetchone()
 
+    def enrichment_open(self, case_id):
+        """Open the pending rows for a case that came in by ingest, and hand back what to ask.
+
+        No actor: this is the alert pipeline asking about the case it just made, and the SQL
+        function checks for itself that the case arrived through an ingest token.
+        """
+        with self.pool.connection() as conn, conn.transaction():
+            return conn.execute('select source, kind, value from soc.enrichment_open(%s)',
+                                (case_id,)).fetchall()
+
+    def record_enrichment(self, case_id, source, kind, value, state, body):
+        with self.pool.connection() as conn, conn.transaction():
+            conn.execute('select soc.record_enrichment(%s,%s,%s,%s,%s,%s)',
+                         (case_id, source, kind, value, state, Jsonb(body)))
+
+    def case_enrichment(self, actor, case_id):
+        with self.transaction(actor) as db:
+            return db.execute("""select source, kind, value, state, asked_at, answered_at
+                                   from soc.case_enrichment(%s)""", (case_id,)).fetchall()
+
     def detail(self, actor, case_id):
         with self.transaction(actor) as db:
             case = db.execute('select *, ' + RISK_SQL + ' as risk from soc.cases where id=%s',
