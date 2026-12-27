@@ -32,10 +32,14 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
 TIMEOUT = 10
+# A rate limit is not a missing file. 403 and 429 are what raw.githubusercontent and
+# camo return when a CI runner asks too often, so they are counted as unverified
+# rather than as a broken image - otherwise a busy afternoon turns every repo red.
+UNVERIFIABLE = {403, 429}
 SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]+)")
 HTML_IMAGE = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
-LIVE = re.compile(r"https://samrudh2006\.github\.io/[^\s)\"'<>]+")
+LIVE = re.compile(r"https://samrudh2006\.github\.io/[^\s)\"'<>*`]+")
 
 
 class Net:
@@ -132,7 +136,9 @@ def main() -> int:
         if src.startswith(("http://", "https://")):
             remote += 1
             code = net.status(src)
-            if code is not None and code >= 400:
+            if code in UNVERIFIABLE:
+                net.skipped += 1
+            elif code is not None and code >= 400:
                 problems.append((line_no, "image answers %d" % code, src[:70]))
         else:
             local += 1
@@ -142,10 +148,12 @@ def main() -> int:
 
     problems += table_problems(lines)
 
-    live = sorted(set(LIVE.findall(text)))
+    live = sorted({u.rstrip('.,;:') for u in LIVE.findall(text)})
     for url in live:
         code = net.status(url)
-        if code is not None and code >= 400:
+        if code in UNVERIFIABLE:
+            net.skipped += 1
+        elif code is not None and code >= 400:
             problems.append((0, "live link answers %d" % code, url[:70]))
 
     for line_no, what, detail in sorted(problems):
@@ -154,7 +162,8 @@ def main() -> int:
 
     print("%d images (%d local, %d remote), %d table lines scanned, %d live links%s"
           % (len(images), local, remote, len(lines), len(live),
-             "" if not net.skipped else " - %d remote checks skipped: no network" % net.skipped))
+             "" if not net.skipped else
+             " - %d remote checks skipped (no network, or a rate limit)" % net.skipped))
     if not images and not live:
         print("the README references no images and no live link: the check would pass on nothing")
         return 1
