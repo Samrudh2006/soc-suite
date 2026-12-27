@@ -11,7 +11,7 @@ Measured: precision **1.0000** at recall **0.2804** on 61,065 labelled web reque
 ![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)
 ![python](https://img.shields.io/badge/python-3.9%2B-f0a726.svg)
 
-**Live workspace:** <https://soc-suite.onrender.com/> · **Hub:** <https://samrudh2006.github.io/soc-suite/> · **Measured facts:** <https://samrudh2006.github.io/soc-suite/facts.html> · **For a machine:** [llms.txt](https://samrudh2006.github.io/soc-suite/llms.txt)
+**Live workspace:** <https://soc-suite.onrender.com/> - suspended by its owner as of 2026-12-27; the hub page below runs the same engines in your browser · **Hub:** <https://samrudh2006.github.io/soc-suite/> · **Measured facts:** <https://samrudh2006.github.io/soc-suite/facts.html> · **For a machine:** [llms.txt](https://samrudh2006.github.io/soc-suite/llms.txt)
 
 LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads reported email. Each one is a working engine you can point at your own file, in the tab or on the command line, and each one publishes what it measured on public data, including the parts that are unflattering.
 
@@ -89,7 +89,7 @@ The three consoles each run one engine on one file, in the tab, with nothing upl
 - **Every run becomes a case.** The report, the findings, a status (open, in review, closed), an assignee, and the history of who changed what.
 - **A query console over the saved cases.** `field:value`, quoted phrases, `AND`/`OR`/`NOT`, and `| stats count by rule`, `host` or `technique`, so "which rule fires most in this workspace" is one line.
 - **A ticket per case.** Download the case as JSON and carry it into whatever the team already uses.
-- **Health:** <https://soc-suite.onrender.com/healthz> answers `{"status":"ok"}`.
+- **Health:** <https://soc-suite.onrender.com/healthz> answered `{"status":"ok"}`; the service is suspended as of 2026-12-27 and answers 503.
 
 Accounts are provisioned per workspace, so every case carries who opened it. What the workspace does not do, by design: email uploads are capped at 1 MiB and only the report is saved, not the original file; links in a report are shown as text and never fetched; DNS checks are off; the query console covers a case row plus up to 500 findings, returns at most 100 rows, and has no raw log, packet or email search, no time ranges and no SQL. The instance is a free one, so the first request after a quiet night can take up to a minute.
 
