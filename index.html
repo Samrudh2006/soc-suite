@@ -473,5 +473,8 @@ html[data-theme="dark"]{--bg:#111820;--bg2:#16202a;--panel:#1a2530;--fg:#e6eef4;
 </script>
 <script>setTimeout(function(){document.documentElement.classList.add("mo-done")},600)</script>
 <script src="mech.js" defer></script>
+<script>/* An in-page jump has to clear the sticky header. Measure it rather than assume a
+   number: several of these pages wrap the header to two rows on a narrow screen. */
+(function(){function f(){var b=0;document.querySelectorAll("body *").forEach(function(el){var c=getComputedStyle(el);if((c.position==="sticky"||c.position==="fixed")&&el.getBoundingClientRect().top<=2){var r=el.getBoundingClientRect();if(r.height>10&&r.bottom>b)b=r.bottom;}});document.documentElement.style.scrollPaddingTop=Math.round(b+12)+"px";}f();addEventListener("load",f);addEventListener("resize",f);})();</script>
 </body>
 </html>
