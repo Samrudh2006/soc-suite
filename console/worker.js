@@ -15,6 +15,18 @@ let pyodide = null;
 // page, so the engine paths are anchored here once: engines/ sits beside this
 // file under console/.
 const ENGINES = new URL("engines/", self.location).href;
+
+// The manifest build_console.py writes is the list of record for which engine files
+// exist, so the worker cannot keep a second, shorter list of its own.
+async function phishscopeFiles() {
+  const res = await fetch(ENGINES + "manifest.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error("manifest.json answered " + res.status);
+  const manifest = await res.json();
+  const entry = (manifest.phishscope && manifest.phishscope.files) || [];
+  const names = entry.map((f) => f.path.split("/").pop());
+  if (!names.includes("analyzer.py")) throw new Error("manifest.json lists no phishscope engine files");
+  return names;
+}
 const installed = new Set();
 
 const status = (text) => postMessage({ type: "status", text });
@@ -92,16 +104,6 @@ def hub_beaconhunter(buffer, filename):
     payload["explain"] = explain.explain_analysis(payload)
     return json.dumps(payload, default=str)
 `);
-  async function phishscopeFiles() {
-    const res = await fetch(ENGINES + "manifest.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error("manifest.json answered " + res.status);
-    const manifest = await res.json();
-    const entry = (manifest.phishscope && manifest.phishscope.files) || [];
-    const names = entry.map((f) => f.path.split("/").pop());
-    if (!names.includes("analyzer.py")) throw new Error("manifest.json lists no phishscope engine files");
-    return names;
-  }
-
   } else if (tool === "phishscope") {
     status("unpacking PhishScope");
     pyodide.FS.mkdirTree("/ps/phishscope");
