@@ -7,6 +7,9 @@
   const status = (text) => { $("status").textContent = text; };
   const escape = (value) => String(value ?? "").replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // "1 incidents" reads as a bug to anyone looking at the page, and the count is
+  // the first thing they read. One helper, used by every headline.
+  const count = (n, word) => `${n ?? "?"} ${word}${n === 1 ? "" : "s"}`;
 
   // A stranger should be able to see the tool work without hunting for a file, so
   // each tab carries one real sample that ships with the repository.
@@ -15,6 +18,12 @@
                what: "a real OpenSSH log" },
     phishscope: { path: "console/samples/phishscope-sample.eml", name: "phishscope-sample.eml",
                   what: "a real phishing message" },
+    // The packets tab had no sample, so the one tab that needs a file a stranger is
+    // least likely to have on hand was also the one tab with nothing to click. This
+    // is the capture BeaconHunter's own walkthrough opens with: 24 connections to one
+    // address, sixty seconds apart, which the engine scores 70.1 on method "reconnect".
+    beaconhunter: { path: "console/samples/beaconhunter-sample.pcap", name: "beaconhunter-sample.pcap",
+                    what: "the capture BeaconHunter's walkthrough starts from - 24 check-ins to one address, 60s apart" },
   };
 
   const expected = {
@@ -85,19 +94,19 @@
     if (tool === "loghawk") {
       const incidents = payload.incidents || [];
       const alerts = payload.alerts || [];
-      headline = `${payload.stats?.events ?? 0} events · ${alerts.length} alerts · ${incidents.length} incidents · ${payload.rules ?? 0} rules`;
+      headline = `${count(payload.stats?.events ?? 0, "event")} · ${count(alerts.length, "alert")} · `
+        + `${count(incidents.length, "incident")} · ${count(payload.rules ?? 0, "rule")}`;
       body = incidents.length
         ? table(["Incident", "Priority", "Risk", "What it is", "ATT&CK"], incidents.slice(0, 12).map((i) => [
             `<span class="mono">${escape(i.incident_id)}</span>`, escape(i.priority),
             escape(Number(i.risk).toFixed(1)), escape(i.title),
             escape((i.techniques || []).join(", "))]))
-        : `<p>No incident crossed the correlation window. ${alerts.length} alerts fired and none of them correlated.</p>`;
+        : `<p>No incident crossed the correlation window. ${count(alerts.length, "alert")} fired and none of them correlated.</p>`;
     } else if (tool === "beaconhunter") {
       const flagged = ["beacons", "sessions", "dns_tunnels"].flatMap((key) =>
         (payload[key] || []).filter((row) => Number(row.score) >= 45).map((row) => [key, row]));
       const packets = payload.packets_total ?? payload.packets ?? payload.packets_parsed;
       const flows = payload.flows;
-      const count = (n, word) => `${n ?? "?"} ${word}${n === 1 ? "" : "s"}`;
       headline = `${count(packets, "packet")} · ${count(flows, "flow")} · `
         + `${count(flagged.length, "finding")} above the ranking floor`;
       body = flagged.length
