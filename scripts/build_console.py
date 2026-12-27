@@ -38,8 +38,21 @@ MANIFEST = os.path.join(OUT, "manifest.json")
 SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 
 # tool -> (repository directory, pinned commit, files to copy)
+#
+# A pin is only worth what its provenance says, so each entry records when it was
+# moved and what it was moved past. A pin with no date is a number with no story.
+#
+#   loghawk      2026-12-27  a94a69c -> 1887d10, 49 commits, moved to pick up the
+#                            two new rules and the 66-rule re-measure. --check passes.
+#   phishscope   2026-12-27  left at afe2faa on purpose: its model is being re-scored
+#                            tonight (authentication codes excluded from the fit), and
+#                            re-pinning mid-change would need a second rebuild by morning.
+#   beaconhunter 2026-12-27  left at 8485cbe on purpose: at bbc31c9 the repo's own
+#                            docs/demo/beaconhunter.zip carries a beacon.py that is not
+#                            the beacon.py at that commit, so --check reports drift and
+#                            the re-pin cannot be honest until the zip is rebuilt there.
 PINS = {
-    "loghawk": ("loghawk", "a94a69ccc3ae6300bcd861c866886c5ee12e97f4", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "1887d10", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "8485cbef92328e7e14f44917c12d6071073e2150", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "afe2faa1fa27d853d4a9c63b31f532a4751c1ac5", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
