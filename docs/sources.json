@@ -7,15 +7,15 @@
  },
  "tools": {
   "PhishScope": {
-   "commit": "afe2faa1fa27d853d4a9c63b31f532a4751c1ac5",
+   "commit": "a1f4b61",
    "files": {
     "README.md": {
-     "bytes": 49076,
-     "sha256": "b78cad0bef97f9d18b60a6e53399f75d7f0a923e9763d1f3bf46f820fd5e601d"
+     "bytes": 55062,
+     "sha256": "d09909f1686cc20064dbf7ff286e3f8ff9211446d39084d72385dd79a3a836fd"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 4239,
-     "sha256": "6d0d2d39b4c5d1aa8abb5f8aca563d3fe0c57282d43bdb7c8beb78eb157372e2"
+     "sha256": "e3b59c29112ca9fb9f3414e07b27af3d8b8731dc898d252cfd83c91b0322bd6a"
     },
     "docs/WALKTHROUGH.md": {
      "bytes": 9637,
@@ -25,19 +25,19 @@
    "label": "PhishScope"
   },
   "beaconhunter": {
-   "commit": "8485cbef92328e7e14f44917c12d6071073e2150",
+   "commit": "15a2532",
    "files": {
     "README.md": {
-     "bytes": 81167,
-     "sha256": "819a9d219263aa3959710a9913ef3a758b07652902e7a35e8b825ea5f7c00dd7"
+     "bytes": 48698,
+     "sha256": "e4d04d21ae23284d45cb619c864f80bb76f44c8461fc5ff3a389654f77e9ff04"
     },
     "docs/ATTACK-MATRIX.md": {
-     "bytes": 6218,
-     "sha256": "31ce7d664a5fb8db4159e5d9d8510dddb0ec9a9b9cb48e5efde6b80d26f56380"
+     "bytes": 6220,
+     "sha256": "a5a24eef34f2d1db511d3834cc8068c4f0c3caedf37bdcd8b881bf4061bf0151"
     },
     "docs/COMPARISON.md": {
      "bytes": 4647,
-     "sha256": "135f288b489f1ed3fc011a05fe2d530f83c9c8a6844665a867a52e804a0cb18a"
+     "sha256": "e2083f2b958144dcc4542826498a418c91a89e9e243141c85106b27001003d28"
     },
     "docs/WALKTHROUGH.md": {
      "bytes": 6449,
@@ -47,15 +47,15 @@
    "label": "BeaconHunter"
   },
   "loghawk": {
-   "commit": "a94a69ccc3ae6300bcd861c866886c5ee12e97f4",
+   "commit": "1887d10",
    "files": {
     "README.md": {
-     "bytes": 39682,
-     "sha256": "99340996637280d2edcb17e637d6f9d46d90f77cab646da1cc760758d96823c7"
+     "bytes": 45389,
+     "sha256": "0b6877d2a91df0d1da49041d187056a67ea104374f2e79c17a3e4a4619a7cf84"
     },
     "docs/ATTACK-MATRIX.md": {
-     "bytes": 10569,
-     "sha256": "23942f1182885bd1f7180681e39aa920b79644a40b6963c9471706e5bd28b743"
+     "bytes": 10749,
+     "sha256": "4664e63c0a564c39900fdd95757bf5a064d1447a0e9dc8a3b010e1442fb59496"
     },
     "docs/COMPARISON.md": {
      "bytes": 7686,

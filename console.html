@@ -48,12 +48,13 @@
   <h1>One console, three engines</h1>
   <p class="lede">Drop a log file, a packet capture or an email. The file is read in this tab and
   the matching engine runs here — nothing is uploaded, and there is no server to upload it to.</p>
-  <p class="load-note" id="loadNote">Measured on this page, not estimated: a first log run moves <b>5.4 MB</b> on the wire,
-  a first packet run <b>15.1 MB</b> (the packet engine carries a 9.7 MB popularity list), a first email run <b>5.4 MB</b>.
-  After that the runtime is in your browser cache and a second run of the same tab moves <b>0 MB</b> - nine of eleven
-  requests come back from cache. Every asset here is served with <span class="mono">max-age=600</span>, so the warm figure
-  is partly a cache figure: after ten minutes idle the browser revalidates. Engine files carry their sha256 in the URL,
-  so a re-pin is a new URL and a cached copy can never be the old engine.</p>
+  <p class="load-note" id="loadNote">Measured on this page, not estimated: the runtime and the three engines
+  load once, and that first load moves <b>5.4 MB</b> on the wire for a log run, <b>15.1 MB</b> for a packet run
+  (the packet engine carries a 9.7 MB popularity list), <b>5.4 MB</b> for an email run. A second run of the same tab
+  moves <b>0 MB</b>: nine of eleven requests come back from cache. Every asset here is served with
+  <span class="mono">max-age=600</span>, so the warm figure is partly a cache figure - after ten minutes idle the
+  browser revalidates. Engine files carry their sha256 in the URL, so a re-pin is a new URL and a cached copy can
+  never be the old engine.</p>
 </header>
 
 <main>
