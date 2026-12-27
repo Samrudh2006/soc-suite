@@ -31,6 +31,74 @@ def visible(page: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(page))
 
 
+
+# --- every figure on the page must be one figures.json produces -----------------
+# The window check above proves the figures it can pair with a label. This proves
+# there is no other figure: any number a reader can see comes out of figures.json,
+# or is named here with the reason it is not a measurement.
+
+TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
+
+ALLOWED = {
+    "5": "a count of tools in a sentence, not a measurement",
+    "40": "an illustrative percentage in the sakshi description, not a measurement",
+    "1,026,289": "stated in the page prose; figures.json does not carry it yet - debt, not a "
+                 "measurement of this hub",
+}
+
+
+def _numbers(obj, out: list) -> list:
+    if isinstance(obj, dict):
+        for value in obj.values():
+            _numbers(value, out)
+    elif isinstance(obj, list):
+        for value in obj:
+            _numbers(value, out)
+    elif isinstance(obj, str):
+        for found in TOKEN.finditer(obj):
+            out.append(found.group(0))
+    elif isinstance(obj, bool):
+        pass
+    elif isinstance(obj, (int, float)):
+        out.append(obj)
+    return out
+
+
+def _rendered(value) -> set:
+    forms = set()
+    if isinstance(value, float):
+        for places in (0, 1, 2, 3, 4):
+            forms.add("%.*f" % (places, value))
+            forms.add("%.*f" % (places, 100 * value))
+        if abs(value - round(value)) < 1e-9:
+            forms.add(str(int(round(value))))
+            forms.add("{:,}".format(int(round(value))))
+    elif isinstance(value, int):
+        forms.add(str(value))
+        forms.add("{:,}".format(value))
+    elif isinstance(value, str):
+        forms.add(value.replace(",", "").rstrip("%"))
+    return forms
+
+
+def unaccounted_figures(text: str) -> list:
+    values: list = []
+    _numbers(json.load(open(FIGURES, encoding="utf-8")), values)
+    accounted = set()
+    for value in values:
+        accounted |= _rendered(value)
+    accounted = {v.replace(",", "").rstrip("%") for v in accounted}
+    allowed = {k.replace(",", "").rstrip("%") for k in ALLOWED}
+    missing = []
+    for match in TOKEN.finditer(text):
+        raw = match.group(0)
+        if raw.replace(",", "").rstrip("%") in accounted or raw.replace(",", "").rstrip("%") in allowed:
+            continue
+        if raw not in missing:
+            missing.append(raw)
+    return missing
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
@@ -74,6 +142,11 @@ def main(argv: list[str] | None = None) -> int:
             shown = re.sub(r"\s+", " ", (before[-30:] + " | " + after[:30])).strip()
             failures.append("%s: %r sits between %r and figures.json records %r"
                             % (tool, name, shown, value))
+
+    checks += 1
+    for figure in unaccounted_figures(text):
+        failures.append("the page states %r and figures.json does not produce it; record it or "
+                        "take it off the page" % figure)
 
     for failure in failures:
         print("FAIL " + failure)
