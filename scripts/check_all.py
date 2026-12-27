@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
@@ -25,6 +26,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 GUARD_DIRS = [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(ROOT, d))]
 
 
@@ -55,6 +57,20 @@ def guards() -> list:
         if _supports(path, "--check"):
             found.append((path, ["--check"]))
     return found
+
+
+def _floor() -> int:
+    """The number of broken figures the self-test must reject in this repository.
+
+    Written down rather than assumed: a guard that narrows quietly would otherwise
+    keep printing a ratio nobody reads. Widening a guard is rewarded, narrowing it
+    turns the self-test red.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("self_test_floor", 1))
+    except (OSError, ValueError):
+        return 1
 
 
 def _tree_state() -> str:
@@ -161,8 +177,10 @@ def self_test() -> int:
             shutil.rmtree(os.path.dirname(broken_path), ignore_errors=True)
             if rejected:
                 caught += 1
-        print("ok   %d of %d broken numbers rejected by a page guard" % (caught, len(figures)))
-        return 0 if caught else 1
+        floor = _floor()
+        print("%s %d of %d broken numbers rejected by a page guard (floor %d)"
+              % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
+        return 0 if caught >= floor else 1
 
     # No --page route: break the real page once, run every guard, restore it.
     caught = 0
@@ -176,8 +194,10 @@ def self_test() -> int:
         with open(page, "w", encoding="utf-8") as fh:
             fh.write(original)
     if caught:
-        print("ok   %d of %d broken numbers rejected (page restored)" % (caught, len(figures)))
-        return 0
+        floor = _floor()
+        print("%s %d of %d broken numbers rejected (page restored, floor %d)"
+              % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
+        return 0 if caught >= floor else 1
 
     # Some pages are rendered from a committed results file, so the page carries no
     # literal figure to break. Break the number in the file that owns it instead.

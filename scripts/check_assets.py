@@ -17,6 +17,7 @@ from __future__ import annotations
 import glob
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,10 +26,30 @@ REF = re.compile(r'(?:src|href)\s*=\s*"([^"]+)"')
 SKIP = ("http://", "https://", "//", "mailto:", "data:", "#", "javascript:")
 
 
+def _tracked() -> set:
+    """The files that ship: what git tracks, not what happens to be on disk.
+
+    A working tree can hold a gitignored node_modules, a build directory or an
+    editor backup, and every one of them used to be scanned as if it were part of
+    the site. The tracked set is the set that ships, so it is the set this checks.
+    """
+    try:
+        out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
+    except OSError:
+        return set()
+    if out.returncode != 0:
+        return set()
+    return {line.strip() for line in out.stdout.splitlines() if line.strip()}
+
+
 def pages() -> list[str]:
     out = []
+    tracked = _tracked()
     for path in glob.glob(os.path.join(ROOT, "**", "*.html"), recursive=True):
         if os.sep + ".git" + os.sep in path:
+            continue
+        rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+        if tracked and rel not in tracked:
             continue
         out.append(path)
     return sorted(out)
