@@ -221,9 +221,15 @@ def _virustotal(kind, value, key, requester):
         'undetected': stats.get('undetected'),
         'timeout': stats.get('timeout'),
     }
+    # The count of engines is the sample every one of those numbers is out of: "0 malicious"
+    # on its own reads like a clean file even when two engines answered and forty did not.
+    engines = sum(v for v in verdict.values() if isinstance(v, int))
+    flagged = sum(verdict[k] for k in ('malicious', 'suspicious') if isinstance(verdict[k], int))
     summary = {
         'status': status,
         'verdict': {k: v for k, v in verdict.items() if v is not None},
+        'engines': engines or None,
+        'flagged': flagged if engines else None,
         'reputation': attributes.get('reputation'),
         'categories': attributes.get('categories') or {},
         'last_analysis': _epoch_date(attributes.get('last_analysis_date')),
@@ -260,13 +266,17 @@ def _abuseipdb(kind, value, key, requester, address):
                       {'status': status, 'checked': address,
                        'reason': detail or 'AbuseIPDB did not answer with the shape it documents.'})
     data = payload.get('data') or {}
+    reports = data.get('totalReports')
     summary = {
         'status': status,
         'checked': address,
         'resolved_from': value if address != value else None,
-        'abuse_confidence': data.get('abuseConfidenceScore'),
-        'reports': data.get('totalReports'),
+        # A confidence score is a rate over the reports behind it. With no reports there is
+        # nothing to be confident about, so the score is dropped rather than printed as 0%.
+        'abuse_confidence': data.get('abuseConfidenceScore') if reports else None,
+        'reports': reports,
         'reporters': data.get('numDistinctUsers'),
+        'reports_window_days': 90,
         'country': data.get('countryCode'),
         'usage': data.get('usageType'),
         'isp': data.get('isp'),
@@ -275,6 +285,8 @@ def _abuseipdb(kind, value, key, requester, address):
         'whitelisted': data.get('isWhitelisted'),
         'link': f'https://www.abuseipdb.com/check/{address}',
     }
+    if not reports:
+        summary['reason'] = 'no abuse reports against this address in the last 90 days'
     return _state('abuseipdb', kind, 'ok', {k: v for k, v in summary.items() if v is not None})
 
 

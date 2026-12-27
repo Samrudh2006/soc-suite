@@ -981,6 +981,8 @@ async function loadTimeline(kind, value) {
   const intelKinds = ['ip', 'domain'];
   intelBox.hidden = !intelKinds.includes(kind);
   get('intelResults').replaceChildren();
+  get('intelSummary').hidden = true;
+  get('intelSummary').textContent = '';
   get('intelScope').textContent = intelKinds.includes(kind)
     ? 'RDAP and DNS answer with no key. VirusTotal, AbuseIPDB and URLhaus answer with the key this deployment holds; a source without one says so instead of guessing.'
     : '';
@@ -1253,6 +1255,11 @@ get('timelineClear').addEventListener('click', () => {
 const INTEL_LABEL = {rdap: 'RDAP', dns: 'DNS', virustotal: 'VirusTotal', abuseipdb: 'AbuseIPDB', urlhaus: 'URLhaus'};
 const INTEL_CHIP = {ok: 'answered', not_found: 'not found', no_key: 'no key',
                     not_applicable: 'not applicable', rate_limited: 'rate limited', error: 'error'};
+// What each state means for the reader, in the one line above the answers: whether that
+// source answered now, or is waiting on a key this deployment does not hold.
+const INTEL_TALLY = {ok: 'answered', not_found: 'with no record of it', no_key: 'waiting on a key',
+                     not_applicable: 'not applicable to this kind of value',
+                     rate_limited: 'refused for rate', error: 'failed'};
 function intelLine(item) {
   const body = item.body || {};
   if (item.state === 'no_key') return `needs a key: set ${body.variable} and this source answers on the next lookup`;
@@ -1277,9 +1284,13 @@ function intelLine(item) {
   }
   if (item.source === 'virustotal') {
     const v = body.verdict || {};
-    const counts = [['malicious', v.malicious], ['suspicious', v.suspicious], ['harmless', v.harmless],
-                    ['undetected', v.undetected]].filter(([, n]) => n !== undefined && n !== null)
-      .map(([name, n]) => `${name} ${n}`).join(' · ');
+    // Every count here is out of the engines that answered, so the count of engines leads:
+    // "0 malicious" alone reads clean even when most engines said nothing at all.
+    const counts = body.engines
+      ? `${body.flagged || 0} of ${count(body.engines, 'engine')} flagged it`
+        + ` · ${v.malicious || 0} malicious, ${v.suspicious || 0} suspicious,`
+        + ` ${v.harmless || 0} harmless, ${v.undetected || 0} undetected`
+      : '';
     const categories = Object.values(body.categories || {});
     const extra = [body.reputation !== undefined && body.reputation !== null ? `reputation ${body.reputation}` : '',
                    categories.length ? `categories: ${[...new Set(categories)].join(', ')}` : '',
@@ -1290,10 +1301,12 @@ function intelLine(item) {
     return [counts || body.reason || 'no analysis counts yet', extra].filter(Boolean).join(' · ');
   }
   if (item.source === 'abuseipdb') {
+    const window = body.reports_window_days ? ` in the last ${body.reports_window_days} days` : '';
     const parts = [body.abuse_confidence !== undefined && body.abuse_confidence !== null
                      ? `abuse confidence ${body.abuse_confidence}%` : '',
-                   body.reports !== undefined && body.reports !== null
-                     ? `${body.reports} reports from ${body.reporters || 0} reporters` : '',
+                   body.reports
+                     ? `${count(body.reports, 'report')} from ${count(body.reporters || 0, 'reporter')}${window}`
+                     : (body.reason || `no abuse reports${window}`),
                    body.country ? `country ${body.country}` : '',
                    body.usage || '', body.isp || '',
                    body.resolved_from ? `checked ${body.checked}, the address ${body.resolved_from} resolves to` : '']
@@ -1350,6 +1363,12 @@ async function runIntel(refresh = false) {
       }
       list.append(row);
     }
+    const tally = {};
+    for (const item of data.results) tally[item.state] = (tally[item.state] || 0) + 1;
+    const said = Object.entries(tally).map(([state, n]) => `${n} ${INTEL_TALLY[state] || state}`);
+    const summary = get('intelSummary');
+    summary.hidden = false;
+    summary.textContent = `${count(data.results.length, 'source')} for this entity: ${said.join(', ')}.`;
     notice('Outside sources answered.');
   } catch (err) {
     notice(err.message, true);

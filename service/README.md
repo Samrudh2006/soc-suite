@@ -225,6 +225,15 @@ them is cached: the answer would change the moment the credential arrived or the
 cached copy would keep saying the wrong thing for a day. A `no_key` row reads *not asked: no key* rather than
 *asked just now*, because nothing was asked.
 
+Each number a vendor answers with carries the count it is out of, and a rate whose sample cannot support it is
+dropped rather than printed. VirusTotal's row leads with the engines that answered - *0 of 92 engines flagged it,
+56 harmless, 36 undetected* - because "0 malicious" alone reads clean even when most engines said nothing.
+AbuseIPDB's confidence score is a rate over the reports behind it, so with no reports in its 90-day window the
+score is removed from the answer and the row says *no abuse reports against this address in the last 90 days*
+instead of printing 0%. A line above the answers counts them by state - *5 sources for this entity: 4 answered,
+1 with no record of it* - so a reader sees at a glance which sources are live on this deployment and which are
+waiting on a key.
+
 Applicability is settled before the credential is looked for, because the answer would be the same either way.
 AbuseIPDB answers addresses, so a domain is resolved first and the row names the address it actually checked
 (`checked 150.171.110.103, the address contentdelivery.mashreqbank.com resolves to`); a name that does not

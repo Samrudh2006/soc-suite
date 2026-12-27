@@ -354,3 +354,40 @@ def test_the_route_caches_the_answer_and_never_invents_one(system, monkeypatch):
     client.headers['Authorization'] = 'Bearer qa-valid-a'
     assert client.post(f'/api/workspaces/{wid}/intel', headers=origin,
                        json={'kind': 'planet', 'value': 'x'}).status_code == 422
+
+
+def test_virustotal_carries_the_count_of_engines_its_numbers_are_out_of(monkeypatch):
+    monkeypatch.setenv('VT_API_KEY', 'k')
+    stats = {'malicious': 2, 'suspicious': 1, 'harmless': 60, 'undetected': 30, 'timeout': 0}
+
+    def fake(target, headers=None):
+        return 200, {}, json.dumps({'data': {'attributes': {'last_analysis_stats': stats}}}).encode()
+
+    answer = intel.vendor('virustotal', 'ip', '8.8.8.8', requester=fake)
+    assert answer['state'] == 'ok'
+    assert answer['body']['engines'] == 93
+    assert answer['body']['flagged'] == 3
+    assert answer['body']['verdict']['harmless'] == 60
+
+
+def test_abuseipdb_drops_the_confidence_score_when_no_report_stands_behind_it(monkeypatch):
+    monkeypatch.setenv('ABUSEIPDB_API_KEY', 'k')
+
+    def none_at_all(target, headers=None):
+        return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 0, 'totalReports': 0,
+                                             'numDistinctUsers': 0}}).encode()
+
+    answer = intel.vendor('abuseipdb', 'ip', '8.8.8.8', requester=none_at_all)
+    assert answer['state'] == 'ok'
+    assert 'abuse_confidence' not in answer['body'], 'a rate over no reports is not printed'
+    assert answer['body']['reports_window_days'] == 90
+    assert 'no abuse reports' in answer['body']['reason']
+
+    def three_reports(target, headers=None):
+        return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 9, 'totalReports': 3,
+                                             'numDistinctUsers': 3}}).encode()
+
+    kept = intel.vendor('abuseipdb', 'ip', '8.8.8.8', requester=three_reports)
+    assert kept['body']['abuse_confidence'] == 9
+    assert kept['body']['reports'] == 3
+    assert kept['body']['reporters'] == 3
