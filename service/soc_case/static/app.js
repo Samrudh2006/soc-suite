@@ -305,8 +305,12 @@ async function loadActivity() {
     item.className = 'activityItem';
     const line = document.createElement('p');
     line.className = 'activityLine';
-    const who = state.members.find(person => person.user_id === entry.actor)?.name || 'A former member';
-    line.append(element('strong', who), document.createTextNode(` ${entry.summary || ACTION_LABEL[entry.action] || entry.action}`));
+    // An entry the pipeline wrote has no actor, and its own sentence already says who asked;
+    // prefixing "A former member" would put a person in a record that had none.
+    const named = state.members.find(person => person.user_id === entry.actor)?.name;
+    const who = named || (entry.actor ? 'A former member' : null);
+    if (who) line.append(element('strong', who), document.createTextNode(' '));
+    line.append(document.createTextNode(entry.summary || ACTION_LABEL[entry.action] || entry.action));
     const payload = entry.payload || {};
     const caseId = payload.case;
     if (caseId) {
