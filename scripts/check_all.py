@@ -100,16 +100,36 @@ def run_all(verbose: bool = True) -> int:
         elif verbose:
             tail = (result.stdout or result.stderr).strip().splitlines()
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
-    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
-                           cwd=ROOT, capture_output=True, text=True)
+    # Which runner, and how many tests it collected, is printed whether the suite
+    # passes or not. unittest and pytest do not collect the same set: a module that
+    # imports pytest is invisible to unittest, so a smaller suite can look like a
+    # pass. The count next to the runner name is what makes that visible.
+    has_pytest = subprocess.run([sys.executable, "-c", "import pytest"],
+                                capture_output=True).returncode == 0
+    if has_pytest:
+        runner = "pytest"
+        tests = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q"],
+                               cwd=ROOT, capture_output=True, text=True)
+        output = (tests.stdout or "") + (tests.stderr or "")
+        count = re.search(r"(\d+) passed", output)
+        collected = count.group(1) if count else "?"
+        summary = "%s tests (%s)" % (collected, runner)
+    else:
+        runner = "unittest"
+        tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
+                               cwd=ROOT, capture_output=True, text=True)
+        output = (tests.stderr or "") + (tests.stdout or "")
+        count = re.search(r"Ran (\d+) test", output)
+        collected = count.group(1) if count else "?"
+        summary = "%s tests (%s, pytest not installed - a module that imports it is not collected)" % (
+            collected, runner)
     if tests.returncode != 0:
         failures += 1
-        print("FAIL the test suite", file=sys.stderr)
-        for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
+        print("FAIL the test suite  " + summary, file=sys.stderr)
+        for line in output.strip().splitlines()[-8:]:
             print("     " + line, file=sys.stderr)
-    elif verbose:
-        ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests" % (ran.group(1) if ran else ""))
+    else:
+        print("ok   the test suite  " + summary)
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -
