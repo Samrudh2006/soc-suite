@@ -16,16 +16,40 @@ let pyodide = null;
 // file under console/.
 const ENGINES = new URL("engines/", self.location).href;
 
-// The manifest build_console.py writes is the list of record for which engine files
-// exist, so the worker cannot keep a second, shorter list of its own.
+// The manifest build_console.py writes is the list of record: which engine files exist
+// and what each one's sha256 is. The worker reads it for both, because the two things
+// it must never do are run a shorter list than the pin has (that broke the PhishScope
+// tab for four minutes on 2026-12-27) and serve a cached copy of an engine that has
+// since been re-pinned. GitHub Pages sends max-age=600 on every asset here, so a
+// returning visitor can hold yesterday's engine; a content digest in the query string
+// makes a re-pin a new URL, which no cache can answer from the old one.
+let MANIFEST = null;
+async function engineManifest() {
+  if (!MANIFEST) {
+    const res = await fetch(ENGINES + "manifest.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("manifest.json answered " + res.status);
+    MANIFEST = await res.json();
+  }
+  return MANIFEST;
+}
+
+async function versionFor(relative) {
+  const manifest = await engineManifest();
+  for (const entry of Object.values(manifest)) {
+    for (const file of entry.files || []) {
+      if (file.path === relative) return (file.sha256 || "").slice(0, 12) || null;
+    }
+  }
+  return null;
+}
+
 async function phishscopeFiles() {
-  const res = await fetch(ENGINES + "manifest.json", { cache: "no-cache" });
-  if (!res.ok) throw new Error("manifest.json answered " + res.status);
-  const manifest = await res.json();
+  const manifest = await engineManifest();
   const entry = (manifest.phishscope && manifest.phishscope.files) || [];
-  const names = entry.map((f) => f.path.split("/").pop());
-  if (!names.includes("analyzer.py")) throw new Error("manifest.json lists no phishscope engine files");
-  return names;
+  if (!entry.some((f) => f.path.endsWith("analyzer.py"))) {
+    throw new Error("manifest.json lists no phishscope engine files");
+  }
+  return entry.map((f) => ({ name: f.path.split("/").pop(), version: (f.sha256 || "").slice(0, 12) || null }));
 }
 const installed = new Set();
 
@@ -37,7 +61,8 @@ const fail = (error) => postMessage({
   error: (error && (error.message || error.toString())) || JSON.stringify(error) || String(error),
 });
 
-async function fetchBytes(url) {
+async function fetchBytes(url, version) {
+  if (version) url += (url.includes("?") ? "&" : "?") + "v=" + version;
   const res = await fetch(url, { cache: "force-cache" });
   if (!res.ok) throw new Error(`${url} answered ${res.status}`);
   return new Uint8Array(await res.arrayBuffer());
@@ -47,7 +72,7 @@ async function install(tool) {
   if (installed.has(tool)) return;
   if (tool === "loghawk") {
     status("unpacking LogHawk");
-    const bundle = JSON.parse(new TextDecoder().decode(await fetchBytes(ENGINES + "loghawk/engine-bundle.json")));
+    const bundle = JSON.parse(new TextDecoder().decode(await fetchBytes(ENGINES + "loghawk/engine-bundle.json", await versionFor("loghawk/engine-bundle.json"))));
     pyodide.FS.mkdirTree("/lh");
     for (const [path, text] of Object.entries(bundle.files || bundle)) {
       const full = "/lh/" + path;
@@ -86,7 +111,7 @@ def hub_loghawk(text, filename):
 `);
   } else if (tool === "beaconhunter") {
     status("unpacking BeaconHunter");
-    const zip = await fetchBytes(ENGINES + "beaconhunter/beaconhunter.zip");
+    const zip = await fetchBytes(ENGINES + "beaconhunter/beaconhunter.zip", await versionFor("beaconhunter/beaconhunter.zip"));
     pyodide.FS.writeFile("/tmp/bh.zip", zip);
     pyodide.runPython(`
 import sys, zipfile
@@ -111,9 +136,10 @@ def hub_beaconhunter(buffer, filename):
     // the tab answered every file with "cannot import name campaign" for four
     // minutes. The manifest build_console.py writes is the list of record; this
     // reads it so the two cannot drift apart again.
-    const names = await phishscopeFiles();
-    for (const name of names) {
-      pyodide.FS.writeFile("/ps/phishscope/" + name, await fetchBytes(ENGINES + "phishscope/" + name));
+    const files = await phishscopeFiles();
+    for (const file of files) {
+      pyodide.FS.writeFile("/ps/phishscope/" + file.name,
+                           await fetchBytes(ENGINES + "phishscope/" + file.name, file.version));
     }
     pyodide.runPython(`
 import sys
