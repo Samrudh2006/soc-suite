@@ -1,4 +1,9 @@
-<p align="center"><img src="docs/charts/header.svg" alt="SOC Analyst Suite: LogHawk, BeaconHunter and PhishScope" width="440"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/soc-suite/main/docs/img/soc-suite-header.svg" alt="SOC Analyst Suite: 61,065 web requests evaluated, precision 1.0000 at recall 0.2804, 0 of 12 held-out techniques caught" width="940"></p>
+
+**[Live page: samrudh2006.github.io/soc-suite](https://samrudh2006.github.io/soc-suite/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
+
+Measured: precision **1.0000** at recall **0.2804** on 61,065 labelled web requests, HDFS F1 **0.6602**, **15 of 15** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289
+
 
 **Three SOC analyst tools that run on your own file, one workspace that keeps the cases, and an evaluation published for every number.**
 
