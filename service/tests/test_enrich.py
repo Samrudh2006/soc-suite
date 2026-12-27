@@ -17,7 +17,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from soc_case import intel
+from soc_case import audit_text, intel
 from soc_case.app import create_app
 
 ORIGIN = 'https://service.example.test'
@@ -194,3 +194,23 @@ def test_a_repeated_alert_does_not_ask_again(system, monkeypatch):
     assert again.status_code == 200
     assert again.json()['duplicate'] is True
     assert len(calls) == after_first, 'a duplicate alert is not a second round of lookups'
+
+
+def test_the_history_does_not_credit_a_person_who_did_not_ask(system, monkeypatch):
+    client, wid, owner = system
+    token = mint(client, wid)
+
+    def answers(kind, value, sources=None, requester=None, resolver=None):
+        return [{'source': (sources or ['rdap'])[0], 'kind': kind, 'state': 'ok', 'body': {}}]
+
+    monkeypatch.setattr(intel, 'lookup', answers)
+    made = post_alert(client, token, report('LH-ENRICH-5'))
+    assert made.status_code == 201
+    query = ("select payload from soc.audit_chain "
+             "where workspace_id=%s and action='intel.lookup'")
+    with psycopg.connect(owner) as conn:
+        rows = conn.execute(query, (wid,)).fetchall()
+    summaries = [audit_text.describe('intel.lookup', row[0])['summary'] for row in rows]
+    assert len(summaries) == 5
+    assert all(text.startswith('the ingest pipeline asked') for text in summaries), summaries
+

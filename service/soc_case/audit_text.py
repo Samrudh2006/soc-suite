@@ -61,8 +61,12 @@ def describe(action, payload):
         return {'summary': 'cancelled the playbook run' + (f' at {stopped}' if stopped else ''),
                 'detail': payload.get('note')}
     if action == 'intel.lookup':
-        return {'summary': f'asked {payload.get("source", "a source")} about {payload.get("value", "a value")}',
-                'detail': None}
+        # Who asked is part of the record: the alert pipeline asks on its own, and an entry
+        # that reads "a former member asked" credits a person who never made the request.
+        who = ('the ingest pipeline' if payload.get('trigger') == 'ingest' else None)
+        asked = f'asked {payload.get("source", "a source")} about {payload.get("value", "a value")}'
+        return {'summary': f'{who} {asked}' if who else asked,
+                'detail': ('automatically, when the alert landed' if who else None)}
     return {'summary': action.replace('.', ' '), 'detail': None}
 
 
