@@ -25,8 +25,10 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "console", "engines")
@@ -43,20 +45,31 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # moved and what it was moved past. A pin with no date is a number with no story.
 #
 #   loghawk      2026-12-27  a94a69c -> 1887d10, 49 commits, moved to pick up the
-#                            two new rules and the 66-rule re-measure. --check passes.
-#   phishscope   2026-12-27  left at afe2faa on purpose: its model is being re-scored
-#                            tonight (authentication codes excluded from the fit), and
-#                            re-pinning mid-change would need a second rebuild by morning.
-#   beaconhunter 2026-12-27  left at 8485cbe on purpose: at bbc31c9 the repo's own
-#                            docs/demo/beaconhunter.zip carries a beacon.py that is not
-#                            the beacon.py at that commit, so --check reports drift and
-#                            the re-pin cannot be honest until the zip is rebuilt there.
+#                            two new rules and the 66-rule re-measure.
+#   phishscope   2026-12-27  afe2faa -> a1f4b61, the commit that excludes the authentication
+#                            pass from the fit and re-scores everything, pinned once the model
+#                            was called settled. The first attempt at this re-pin shipped a copy
+#                            missing campaign.py and dom.py and the tab died with
+#                            "cannot import name 'campaign'", because the file list below is
+#                            kept by hand. --check could not see it: a hash check compares the
+#                            bytes it copied against the same list it copied from, which is
+#                            self-consistent and still wrong. smoke_import() now loads the copy.
+#   beaconhunter 2026-12-27  8485cbe -> 15a2532, after its owner rebuilt docs/demo/beaconhunter.zip
+#                            from the committed tree (3a15af2) and added scripts/check_demo_zip.py
+#                            to compare the zip against the repository file by file.
+#
+# Three shapes of the same failure have been hit here in one night, and every one of
+# them was an artefact that differed from what it claimed to be: a stale pin (LogHawk
+# 49 commits old, passing --check), a stale cache (a hand-kept cache version hiding a
+# fix), and a short file list (the PhishScope copy that could not import). A hash
+# check cannot see any of the three; only loading the thing can.
 PINS = {
     "loghawk": ("loghawk", "1887d10", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "8485cbef92328e7e14f44917c12d6071073e2150", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "afe2faa1fa27d853d4a9c63b31f532a4751c1ac5", [
+    "beaconhunter": ("beaconhunter", "15a2532", ["docs/demo/beaconhunter.zip"]),
+    "phishscope": ("PhishScope", "a1f4b61", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
-        "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
+        "docs/engine/auth.py", "docs/engine/campaign.py", "docs/engine/content.py",
+        "docs/engine/dnsq.py", "docs/engine/dom.py",
         "docs/engine/eml.py", "docs/engine/explain.py", "docs/engine/htmlscan.py",
         "docs/engine/intel.py",
         "docs/engine/report.py", "docs/engine/scoring.py", "docs/engine/urls.py",
@@ -169,6 +182,30 @@ def artefact_problems(tool: str, repo: str, commit: str, copied: bytes) -> list:
     return problems
 
 
+def smoke_import(tool: str) -> str | None:
+    """Load the copied package in a subprocess. None when it imports, else why.
+
+    A hash check compares the bytes it copied against the same list it copied from,
+    which is self-consistent and can still be wrong. On 2026-12-27 the PhishScope
+    copy was pinned to a commit whose engine had grown campaign.py and dom.py, the
+    hand-kept list did not name them, --check passed, and the live tab answered every
+    file with "cannot import name 'campaign'". The copy has to be loaded, not hashed.
+    """
+    source = os.path.join(OUT, tool)
+    if not os.path.isdir(source):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(source, os.path.join(tmp, tool))
+        run = subprocess.run(
+            [sys.executable, "-c",
+             "import sys; sys.path.insert(0, %r); import %s.analyzer" % (tmp, tool)],
+            capture_output=True, text=True)
+        if run.returncode != 0:
+            tail = (run.stderr or run.stdout).strip().splitlines()
+            return tail[-1] if tail else "import failed"
+    return None
+
+
 def check() -> int:
     problems = []
     missing = [directory for directory, _, _ in PINS.values()
@@ -218,6 +255,12 @@ def check() -> int:
                                 % (tool, item["path"], path, commit))
         for problem in artefact_problems(tool, repo, commit, have):
             problems.append(problem)
+        # A Python engine is a package the page imports; hashing its files proves the
+        # bytes match the pin, not that the set is complete. Only packages get this.
+        if os.path.exists(os.path.join(OUT, tool, "__init__.py")):
+            reason = smoke_import(tool)
+            if reason:
+                problems.append("%s: the copied package does not import - %s" % (tool, reason))
     if problems:
         for problem in problems:
             print("drift: %s" % problem, file=sys.stderr)
@@ -239,14 +282,13 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 # printed on every run, so a hold cannot quietly become the normal state: the
 # check keeps saying out loud which tool is behind and why. Removing a hold is
 # what makes the budget bite again.
-PIN_HOLD = {
-    "beaconhunter": ("2026-12-27", "at bbc31c9 the repo's own docs/demo/beaconhunter.zip "
-                                   "carries a beacon.py that is not the file at that commit, "
-                                   "so a re-pin would pin to a commit whose artefact contradicts it"),
-    "phishscope": ("2026-12-27", "its model is being re-scored with the authentication codes "
-                                 "excluded from the fit; re-pinning mid-change would need a "
-                                 "second rebuild by morning"),
-}
+# Released 2026-12-27, reasons kept so the record survives the hold:
+#   beaconhunter - held while docs/demo/beaconhunter.zip carried a beacon.py that was not
+#                  the file at its own commit; released when 3a15af2 rebuilt the zip from
+#                  HEAD and added scripts/check_demo_zip.py to prove it.
+#   phishscope   - held while its model was re-scored with the authentication codes excluded
+#                  from the fit; released when the owner called a1f4b61 settled.
+PIN_HOLD: dict[str, tuple[str, str, str]] = {}
 
 
 def check_distance() -> int:

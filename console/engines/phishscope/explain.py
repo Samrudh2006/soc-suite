@@ -114,9 +114,22 @@ def explain_analysis(payload: dict) -> str:
                          % (finding.get("code"), finding.get("category"),
                             finding.get("note", ""), float(finding.get("contribution", 0))))
     if detail.get("raw_points") is not None:
-        lines.append("The signals above sum to %.2f raw points on the %s model, which the "
-                     "engine turns into the 0-100 score above."
-                     % (float(detail["raw_points"]), detail.get("model", "fitted")))
+        # The per-finding contributions do not add up to raw_points, and saying they
+        # do is what made two reviewers stop and check: the logit is the model's
+        # intercept plus the contributions, and the intercept was never shown.
+        total = detail.get("contributions_total")
+        intercept = detail.get("intercept")
+        if total is not None and intercept is not None:
+            lines.append("The signals above sum to %+.2f on the %s model. That model's "
+                         "intercept is %+.2f, so the logit is %+.2f: intercept %+.2f plus "
+                         "%+.2f from the signals. The engine turns that logit into the 0-100 "
+                         "score above."
+                         % (float(total), detail.get("model", "fitted"), float(intercept),
+                            float(detail["raw_points"]), float(intercept), float(total)))
+        else:
+            lines.append("The signals above sum to %.2f raw points on the %s model, which the "
+                         "engine turns into the 0-100 score above."
+                         % (float(detail["raw_points"]), detail.get("model", "fitted")))
 
     lines.append(doubt_paragraph(payload, verdict))
     lines.append("What to do next: " + NEXT_STEPS.get(verdict, NEXT_STEPS["suspicious"]))
