@@ -44,9 +44,9 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 #
 #   loghawk      2026-12-27  a94a69c -> 1887d10, 49 commits, moved to pick up the
 #                            two new rules and the 66-rule re-measure. --check passes.
-#   phishscope   2026-12-27  afe2faa -> a1f4b61, the commit that excludes the authentication
-#                            pass from the fit and re-scores everything. Pinned once the model
-#                            was called settled, not while it was moving.
+#   phishscope   2026-12-27  left at afe2faa on purpose: its model is being re-scored
+#                            tonight (authentication codes excluded from the fit), and
+#                            re-pinning mid-change would need a second rebuild by morning.
 #   beaconhunter 2026-12-27  left at 8485cbe on purpose: at bbc31c9 the repo's own
 #                            docs/demo/beaconhunter.zip carries a beacon.py that is not
 #                            the beacon.py at that commit, so --check reports drift and
@@ -54,7 +54,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 PINS = {
     "loghawk": ("loghawk", "1887d10", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "8485cbef92328e7e14f44917c12d6071073e2150", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "a1f4b61", [
+    "phishscope": ("PhishScope", "afe2faa1fa27d853d4a9c63b31f532a4751c1ac5", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/content.py", "docs/engine/dnsq.py",
         "docs/engine/eml.py", "docs/engine/explain.py", "docs/engine/htmlscan.py",
@@ -240,13 +240,12 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 # check keeps saying out loud which tool is behind and why. Removing a hold is
 # what makes the budget bite again.
 PIN_HOLD = {
-    "beaconhunter": (
-        "2026-12-27",
-        "at bbc31c9 the repo's own docs/demo/beaconhunter.zip carries a beacon.py that is not "
-        "the file at that commit, so a re-pin would pin to a commit whose artefact contradicts it",
-        "the demo zip is rebuilt at its commit and --check reports no drift there; 
-        "the re-pin is then two minutes of work",
-    ),
+    "beaconhunter": ("2026-12-27", "at bbc31c9 the repo's own docs/demo/beaconhunter.zip "
+                                   "carries a beacon.py that is not the file at that commit, "
+                                   "so a re-pin would pin to a commit whose artefact contradicts it"),
+    "phishscope": ("2026-12-27", "its model is being re-scored with the authentication codes "
+                                 "excluded from the fit; re-pinning mid-change would need a "
+                                 "second rebuild by morning"),
 }
 
 
@@ -277,9 +276,8 @@ def check_distance() -> int:
         if count <= budget:
             print("ok      " + line)
         elif tool in PIN_HOLD:
-            held_on, why, until = PIN_HOLD[tool]
-            print("held    " + line + " - held since %s: %s. Released when: %s"
-                  % (held_on, why, until))
+            held_on, why = PIN_HOLD[tool]
+            print("held    " + line + " - held since %s: %s" % (held_on, why))
         else:
             print("BEHIND  " + line)
             failures += 1

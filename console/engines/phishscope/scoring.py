@@ -16,7 +16,6 @@ Either way every point in the score traces to a named finding with a note.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import os
@@ -55,8 +54,6 @@ class Score:
     verdict: str
     action: str
     raw: float
-    intercept: float = 0.0
-    contributions_total: float = 0.0
     categories: dict = field(default_factory=dict)
     findings: list[Finding] = field(default_factory=list)
     model: str = "hand"
@@ -67,16 +64,6 @@ class Score:
             "verdict": self.verdict,
             "action": self.action,
             "raw_points": round(self.raw, 3),
-            # raw_points is the fitted model's logit, which is the intercept plus
-            # the weighted findings. Printing the two parts beside it is what lets
-            # a reader add the per-finding contributions up and land on the number
-            # the report states, instead of finding a gap nobody explains.
-            "intercept": round(self.intercept, 3),
-            "contributions_total": round(self.contributions_total, 3),
-            # Which model produced these numbers. Two reports that disagree on a
-            # contribution are usually two different weights files, and a digest
-            # of the file settles that without either side guessing.
-            "model_digest": model_digest(),
             "categories": self.categories,
             "model": self.model,
             "findings": [f.to_dict() for f in self.findings],
@@ -84,15 +71,6 @@ class Score:
 
 
 LOGIT_SPAN = 11.0
-
-
-def model_digest(path: str = WEIGHTS_PATH) -> str | None:
-    """First 12 hex of the weights file, so a report names the model it used."""
-    try:
-        with open(path, "rb") as fh:
-            return hashlib.sha256(fh.read()).hexdigest()[:12]
-    except OSError:
-        return None
 
 
 def score_from_logit(z: float) -> int:
@@ -285,8 +263,6 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
         findings.sort(key=lambda f: abs(f.contribution), reverse=True)
         verdict, action = verdict_for(score, model)
         return Score(score=score, verdict=verdict, action=action, raw=z,
-                     intercept=float(model["intercept"]),
-                     contributions_total=sum(contributions.values()),
                      categories={k: round(v, 2) for k, v in contributions.items()},
                      findings=findings, model="fitted")
 
@@ -304,6 +280,5 @@ def combine(auth, content, urls, attachment_findings, model: dict | None = None)
     verdict, action = verdict_for(score, None)
     findings.sort(key=lambda f: (abs(f.points), f.code), reverse=True)
     return Score(score=score, verdict=verdict, action=action, raw=raw,
-                 intercept=0.0, contributions_total=raw,
                  categories={k: round(v, 1) for k, v in capped.items()},
                  findings=findings, model="hand")

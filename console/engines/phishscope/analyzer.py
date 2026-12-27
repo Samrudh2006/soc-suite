@@ -9,7 +9,7 @@ from . import attachments as attachments_mod
 from . import intel
 from . import auth as auth_mod
 from . import content as content_mod
-from . import campaign, scoring
+from . import scoring
 from . import urls as urls_mod
 from .eml import list_domains, parse_date, parse_email
 from .htmlscan import scan_html
@@ -47,7 +47,6 @@ class Analysis:
             "content": self.content.to_dict(),
             "urls": [u.to_dict() for u in self.urls],
             "attachments": self.attachments,
-            "campaign": {"keys": campaign.keys(self)},
             "findings": [f.to_dict() for f in self.findings],
             "score_detail": self.score_detail,
             "elapsed_ms": round(self.elapsed_ms, 2),
