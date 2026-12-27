@@ -206,6 +206,30 @@ def smoke_import(tool: str) -> str | None:
     return None
 
 
+def uncommitted(manifest: dict) -> list[str]:
+    """Manifest paths that are not in HEAD.
+
+    The manifest is the page's claim about what it serves. A path listed there and
+    never committed is worse than a short list, because it looks verified: on
+    2026-12-27 campaign.py and dom.py were copied, hashed, written into the manifest
+    and never staged - every commit that night used -a, which stages modifications
+    and not new files - so the live tab asked for a file that was not in the
+    repository and got a 404. This check reads the repository, not the working tree.
+    """
+    problems = []
+    for tool, entry in sorted(manifest.items()):
+        for item in entry.get("files", []):
+            path = item.get("path")
+            if not path:
+                continue
+            committed = os.path.join(os.path.relpath(OUT, ROOT), path).replace(os.sep, "/")
+            run = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", "HEAD:%s" % committed],
+                                 capture_output=True)
+            if run.returncode != 0:
+                problems.append("%s: %s is in the manifest but not committed at HEAD" % (tool, path))
+    return problems
+
+
 def check() -> int:
     problems = []
     missing = [directory for directory, _, _ in PINS.values()
@@ -225,6 +249,8 @@ def check() -> int:
         print("console/engines/manifest.json is missing; run scripts/build_console.py",
               file=sys.stderr)
         return 1
+    for problem in uncommitted(manifest):
+        problems.append(problem)
     for tool, (directory, commit, files) in PINS.items():
         repo = os.path.join(SIBLING, directory)
         entry = manifest.get(tool)
