@@ -1307,6 +1307,8 @@ function intelLine(item) {
                    body.reports
                      ? `${count(body.reports, 'report')} from ${count(body.reporters || 0, 'reporter')}${window}`
                      : (body.reason || `no abuse reports${window}`),
+                   body.abuse_confidence === undefined || body.abuse_confidence === null
+                     ? (body.reports ? (body.reason || '') : '') : '',
                    body.country ? `country ${body.country}` : '',
                    body.usage || '', body.isp || '',
                    body.resolved_from ? `checked ${body.checked}, the address ${body.resolved_from} resolves to` : '']

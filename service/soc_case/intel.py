@@ -266,14 +266,18 @@ def _abuseipdb(kind, value, key, requester, address):
                       {'status': status, 'checked': address,
                        'reason': detail or 'AbuseIPDB did not answer with the shape it documents.'})
     data = payload.get('data') or {}
-    reports = data.get('totalReports')
+    reports = data.get('totalReports') or 0
+    # Five reports is the floor a confidence score needs to mean anything: a percentage over
+    # two reports is not a rate, and a reader who sees 0% beside 2 reports believes the
+    # number, not the caveat.
+    floor = 5
+    score = data.get('abuseConfidenceScore') if reports >= floor else None
     summary = {
         'status': status,
         'checked': address,
         'resolved_from': value if address != value else None,
-        # A confidence score is a rate over the reports behind it. With no reports there is
-        # nothing to be confident about, so the score is dropped rather than printed as 0%.
-        'abuse_confidence': data.get('abuseConfidenceScore') if reports else None,
+        'abuse_confidence': score,
+        'reports_floor': floor,
         'reports': reports,
         'reporters': data.get('numDistinctUsers'),
         'reports_window_days': 90,
@@ -287,6 +291,9 @@ def _abuseipdb(kind, value, key, requester, address):
     }
     if not reports:
         summary['reason'] = 'no abuse reports against this address in the last 90 days'
+    elif score is None:
+        summary['reason'] = (f'confidence withheld: {reports} '
+                             f'{"report is" if reports == 1 else "reports are"} below the {floor} a rate needs')
     return _state('abuseipdb', kind, 'ok', {k: v for k, v in summary.items() if v is not None})
 
 

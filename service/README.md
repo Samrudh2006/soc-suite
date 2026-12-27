@@ -228,9 +228,10 @@ cached copy would keep saying the wrong thing for a day. A `no_key` row reads *n
 Each number a vendor answers with carries the count it is out of, and a rate whose sample cannot support it is
 dropped rather than printed. VirusTotal's row leads with the engines that answered - *0 of 92 engines flagged it,
 56 harmless, 36 undetected* - because "0 malicious" alone reads clean even when most engines said nothing.
-AbuseIPDB's confidence score is a rate over the reports behind it, so with no reports in its 90-day window the
-score is removed from the answer and the row says *no abuse reports against this address in the last 90 days*
-instead of printing 0%. A line above the answers counts them by state - *5 sources for this entity: 4 answered,
+AbuseIPDB's confidence score is a rate over the reports behind it, so the answer only carries it at five reports
+or more; below that the score is removed and the row says how many reports exist and over what window
+(*confidence withheld: 2 reports are below the 5 a rate needs*), and with none at all it says *no abuse reports
+against this address in the last 90 days* rather than printing 0%. A line above the answers counts them by state - *5 sources for this entity: 4 answered,
 1 with no record of it* - so a reader sees at a glance which sources are live on this deployment and which are
 waiting on a key.
 

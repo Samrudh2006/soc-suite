@@ -133,7 +133,7 @@ def test_abuseipdb_checks_the_address_a_name_resolves_to_and_names_it(monkeypatc
 
     def fake(target, headers=None):
         asked.append(target.url)
-        return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 12, 'totalReports': 4,
+        return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 12, 'totalReports': 6,
                                              'numDistinctUsers': 3, 'countryCode': 'US',
                                              'usageType': 'Data Center/Web Hosting/Transit',
                                              'isp': 'Example Hosting'}}).encode()
@@ -145,7 +145,7 @@ def test_abuseipdb_checks_the_address_a_name_resolves_to_and_names_it(monkeypatc
     assert answer['body']['checked'] == '93.184.216.34'
     assert answer['body']['resolved_from'] == 'example.test'
     assert answer['body']['abuse_confidence'] == 12
-    assert answer['body']['reports'] == 4
+    assert answer['body']['reports'] == 6
 
 
 def test_abuseipdb_says_it_has_nothing_to_check_when_a_name_does_not_resolve(monkeypatch):
@@ -387,7 +387,17 @@ def test_abuseipdb_drops_the_confidence_score_when_no_report_stands_behind_it(mo
         return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 9, 'totalReports': 3,
                                              'numDistinctUsers': 3}}).encode()
 
-    kept = intel.vendor('abuseipdb', 'ip', '8.8.8.8', requester=three_reports)
+    thin = intel.vendor('abuseipdb', 'ip', '8.8.8.8', requester=three_reports)
+    assert 'abuse_confidence' not in thin['body'], 'three reports cannot carry a rate'
+    assert thin['body']['reports'] == 3
+    assert thin['body']['reporters'] == 3
+    assert 'below the 5 a rate needs' in thin['body']['reason']
+
+    def enough_reports(target, headers=None):
+        return 200, {}, json.dumps({'data': {'abuseConfidenceScore': 9, 'totalReports': 5,
+                                             'numDistinctUsers': 5}}).encode()
+
+    kept = intel.vendor('abuseipdb', 'ip', '8.8.8.8', requester=enough_reports)
     assert kept['body']['abuse_confidence'] == 9
-    assert kept['body']['reports'] == 3
-    assert kept['body']['reporters'] == 3
+    assert kept['body']['reports'] == 5
+    assert 'reason' not in kept['body']
