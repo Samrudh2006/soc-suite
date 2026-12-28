@@ -1,0 +1,40 @@
+{
+  "beaconhunter.png": {
+    "digest": "65a5196374526bc6153c8567ccbf203d84f8dd4758f87ae3fc569e73682b5e5f",
+    "figures": [
+      "beaconhunter:Labelled C2 endpoints found",
+      "beaconhunter:Malware captures detected",
+      "beaconhunter:Combined precision"
+    ],
+    "shows": "the header: 18/18 C2 endpoints, 14/14 captures, 0.86 precision",
+    "stale_since": "when beaconhunter's corpus moved to 21 of 22 and 16 of 17"
+  },
+  "card-loghawk.png": {
+    "digest": "2663ffa84f329d9371f79f2128339e42d17833fda6c566efcdb43c7d9bc677a0",
+    "figures": [
+      "loghawk:Web precision",
+      "loghawk:Web recall",
+      "loghawk:HDFS F1"
+    ],
+    "shows": "the measured-on-labelled-data strip: P 1.000, P 0.252, F1 0.403",
+    "stale_since": "2026-12-27, when the CSIC run moved to 0.9628 recall"
+  },
+  "hero-loghawk-phone.png": {
+    "digest": "e0698e8e09e79132bc3778705292c535c4dc0b4132174054b5e59697801ef094",
+    "engine": "loghawk",
+    "figures": [],
+    "shows": "the same five tiles, phone layout"
+  },
+  "hero-loghawk-wide.png": {
+    "digest": "e0698e8e09e79132bc3778705292c535c4dc0b4132174054b5e59697801ef094",
+    "engine": "loghawk",
+    "figures": [],
+    "shows": "the console's five tiles and two incident risk scores"
+  },
+  "phishscope.png": {
+    "digest": "5b0793341ee7211c5de5fcdb35712d13b6d926243692c17093fd35f3fbcc2c06",
+    "engine": "phishscope",
+    "figures": [],
+    "shows": "the queue counts and the sample verdict"
+  }
+}

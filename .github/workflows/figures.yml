@@ -53,6 +53,12 @@ jobs:
         # figures.json, and this fails when the file on disk is not what the data says.
         run: python3 scripts/build_reports.py --check
 
+      - name: Every image that shows a number says what it was built from
+        # Report-only until the two stale images are regenerated: an image cannot be
+        # grepped, so the claim beside it is the only thing that can go stale visibly.
+        continue-on-error: true
+        run: python3 scripts/check_image_claims.py
+
       - name: The files behind the pins still say what they said
         # Report-only, and deliberately: a pin that is behind because a lane committed
         # is staleness, not a wrong number, and gating on it would freeze the hub every

@@ -53,3 +53,14 @@ def test_the_gate_check_runs_without_reportlab():
                              "print(b.digest('loghawk', b.load()['loghawk'])[:8])"],
                             cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_an_image_claim_fails_when_the_figure_it_shows_moves():
+    from scripts import check_image_claims as claims
+    tools = claims.load_json(claims.FIGURES)["tools"]
+    pins = {t: e["commit"] for t, e in claims.load_json(claims.CONSOLE).items()}
+    claim = {"figures": ["loghawk:Web recall"], "engine": None}
+    before = claims.digest(claim, tools, pins)
+    assert claims.digest(claim, tools, pins) == before
+    tools["loghawk"]["jsonld"][2]["value"] = "0.1111"   # Web recall, moved
+    assert claims.digest(claim, tools, pins) != before
