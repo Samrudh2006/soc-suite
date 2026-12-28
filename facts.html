@@ -176,7 +176,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid var(--rule); 
     {
      "@type": "PropertyValue",
      "name": "External captures, published names found",
-     "value": "3 of 12"
+     "value": "4 of 15"
     },
     {
      "@type": "PropertyValue",
@@ -284,13 +284,13 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid var(--rule); 
         <tr><th scope="row">Precision / recall</th><td>0.656 / 0.955 on 24 captures, leave-one-capture-out F1 0.778</td></tr>
         <tr><th scope="row">Malware captures</th><td>16 of 17 detected</td></tr>
         <tr><th scope="row">Throughput</th><td>76.2 MB/s on 1,477.1 MB, 2.6 M packets across the 24 captures</td></tr>
-        <tr><th scope="row">External captures</th><td>3 of 12 published C2 names found</td></tr>
+        <tr><th scope="row">External captures</th><td>4 of 15 published C2 names found</td></tr>
         </tbody>
       </table>
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
         <li>The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that one parameter. The tool says so on its own facts page.</li>
-        <li>On three external captures the tool finds 3 of 12 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.</li>
+        <li>On three external captures the tool finds 4 of 15 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.</li>
         <li>The three negative captures are publisher traces, not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.</li>
         <li>The folds separate captures, not campaigns, endpoints or malware families; related activity can stay in the training folds.</li>
         <li>A capture with no TCP handshakes has no session boundaries: every check-in stays a one-packet flow and the ranking comes back empty, and nothing in the output warns that the empty result is not a clean one.</li>

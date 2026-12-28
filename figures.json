@@ -251,7 +251,7 @@
         },
         {
           "name": "External captures, published C2 names found",
-          "value": "3 of 12",
+          "value": "4 of 15",
           "sources": [
             {
               "repo": "Samrudh2006/beaconhunter",
@@ -267,7 +267,7 @@
           "16 of 17",
           "0.955",
           "76.2 MB/s",
-          "3 of 12",
+          "4 of 15",
           "0.778"
         ],
         "llms.txt": [
@@ -275,7 +275,7 @@
           "16 of 17",
           "0.955",
           "76.2 MB/s",
-          "3 of 12",
+          "4 of 15",
           "0.778"
         ],
         "README.md": [
@@ -283,14 +283,14 @@
           "16 of 17",
           "0.955",
           "76.2 MB/s",
-          "3 of 12",
+          "4 of 15",
           "0.778"
         ]
       },
       "probe": [
         "21 of 22",
         "0.955",
-        "3 of 12",
+        "4 of 15",
         "0.778"
       ]
     },
@@ -1158,7 +1158,7 @@
         {
           "label": "three external captures",
           "value": 25,
-          "display": "3 of 12"
+          "display": "4 of 15"
         }
       ],
       "source": "results/eval.json, data/external.json"

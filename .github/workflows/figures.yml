@@ -133,3 +133,7 @@ jobs:
         run: python scripts/check_no_raw_hex.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
+      - name: every check CI runs is a check the local runner runs
+        # This guard accounts for itself: it is one of the checks in the list it
+        # compares, so if it is dropped from here the count it prints is one short.
+        run: python scripts/check_ci_parity.py

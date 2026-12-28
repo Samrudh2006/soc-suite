@@ -29,9 +29,9 @@
     "packets 438, flows 1 (0 TCP, 1 UDP), 222 DNS queries, 4 of 438 frames not scored (4 ARP), 1 finding at 76.7 on 10.0.2.30 -> pirate.sea, 222 queries for 222 unique names",
     "packets 587, flows 147 (2 TCP, 145 UDP), duration 60s, hosts 192.168.100.1 and 192.168.100.150, findings 0 - 0 findings from 1 candidate destination, 32 DNS queries, 369 of 587 frames not scored (294 ICMP)"
    ],
-   "commit": "8682a8d",
+   "commit": "a865888",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "docs/demo/beaconhunter.zip is byte-identical at c735858 and 8682a8d (sha256 240051892fc8b359627b07122f569a037850bfa6d18aad7f9664c1a5f5b97140); the drive ran against the site deployed from c735858, which is the same demo bytes"
+   "commit_note": "docs/demo/beaconhunter.zip is byte-identical at c735858, 8682a8d and a865888 (sha256 240051892fc8b359627b07122f569a037850bfa6d18aad7f9664c1a5f5b97140); the later commits change the facts page and the static build, not the demo engine, so the two-input drive stands"
   },
   "phishscope": {
    "url": "https://samrudh2006.github.io/PhishScope/console.html",
