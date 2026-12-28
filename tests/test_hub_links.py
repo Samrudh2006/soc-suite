@@ -57,6 +57,17 @@ class HubConsoleLinkTests(unittest.TestCase):
             self.assertEqual(record["url"], linked[key.lower()],
                              "%s: the proven URL and the linked URL disagree" % key)
 
+    def test_a_record_whose_page_needs_a_step_says_which_step(self):
+        """vajra's oracle answers with no verdict until the minted canary is pasted in.
+
+        That looked like a defect for an hour tonight and was a missing step in the
+        harness. The record carries the step, so the next person reads it instead of
+        rediscovering it, and this fails if the explanation is deleted.
+        """
+        note = proven()["vajra"].get("note", "")
+        self.assertIn("planted-secret", note, "the vajra record no longer names the field "
+                                              "the oracle needs filled before it will judge")
+
     def test_every_record_carries_two_inputs_and_two_results(self):
         for key, record in proven().items():
             inputs = record.get("inputs") or []

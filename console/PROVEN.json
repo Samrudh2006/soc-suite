@@ -1,185 +1,186 @@
 {
-  "_comment": "Every console the hub links, with the run that proved it. A link here is a claim that the page runs an engine in the tab on input the visitor supplies; the evidence is the two inputs and the two different results recorded beside it. tests/test_hub_links.py fails when index.html links a console that is not in this file, or when an entry has no two-result evidence. Add an entry only after driving the page, not after reading it.",
-  "consoles": {
-    "loghawk": {
-      "url": "https://samrudh2006.github.io/loghawk/console.html",
-      "proven": "2026-12-27",
-      "engine": "LogHawk",
-      "inputs": [
-        "a 9-line sshd log with six failed logins then a success",
-        "a 3-line sshd log of public-key logins only"
-      ],
-      "results": [
-        "9 events, 3 alerts, 1 incident INC-0001 P2 risk 79.5 (T1110.001, T1589.001, T1078)",
-        "3 events, 0 alerts, 0 incidents"
-      ],
-      "commit": "1887d10",
-      "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
-    },
-    "beaconhunter": {
-      "url": "https://samrudh2006.github.io/beaconhunter/demo/",
-      "proven": "2026-12-27",
-      "engine": "BeaconHunter",
-      "inputs": [
-        "a 65-check-in capture with a fresh ephemeral port per connection and a full TCP handshake",
-        "a capture with no TCP handshakes at all"
-      ],
-      "results": [
-        "65 flows, 1 finding: beacon 69.0, method reconnect, interval 60.0s, jitter 1.0%",
-        "65 flows, 0 findings above the floor, and no warning that no session boundary was visible"
-      ],
-      "commit": "15a2532",
-      "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
-    },
-    "phishscope": {
-      "url": "https://samrudh2006.github.io/PhishScope/console.html",
-      "proven": "2026-12-27",
-      "engine": "PhishScope",
-      "inputs": [
-        "a spoofed PayPal message: SPF fail, DMARC fail, reply-to on a different domain, plain-http credential link",
-        "a plain GitHub receipt: SPF, DKIM and DMARC all pass, one link to github.com"
-      ],
-      "results": [
-        "100 malicious, top contributions risky_url and spf_fail",
-        "quarantined on risky_url alone (+2.37), with the dmarc_pass inversion gone"
-      ],
-      "commit": "a1f4b61",
-      "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
-    },
-    "ioctrace": {
-      "url": "https://samrudh2006.github.io/ioctrace/console.html",
-      "proven": "2026-12-27",
-      "engine": "IOCTrace",
-      "inputs": [
-        "8.8.8.8",
-        "1.10.16.1"
-      ],
-      "results": [
-        "13 fields collected, 0 source errors, NO SIGNAL 0/100 with the partial-run notice",
-        "a different field set and verdict for the second indicator"
-      ],
-      "commit": "33d09fb42392ea04425ec60dc33dc7d580e69f21",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "anveshana": {
-      "url": "https://samrudh2006.github.io/anveshana/app.html",
-      "proven": "2026-12-27",
-      "engine": "anveshana",
-      "inputs": [
-        "example.com",
-        "test@example.org"
-      ],
-      "results": [
-        "address records, null MX, SPF -all, DMARC p=reject",
-        "mailbox breakdown plus a 14-selector DKIM sweep"
-      ],
-      "commit": "610e4198394139174ed6924ff45ebe044bb95866",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "chainfish": {
-      "url": "https://samrudh2006.github.io/chainfish/console.html",
-      "proven": "2026-12-27",
-      "engine": "ChainFish",
-      "inputs": [
-        "a credential-phish page posting offsite and fetching a logger",
-        "an ordinary login page posting to /session"
-      ],
-      "results": [
-        "findings with a harvest target and case files",
-        "a clean report with no harvest target"
-      ],
-      "commit": "24e7c712266956c1e3957d7e3eeb792a1ff63007",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "overmatch": {
-      "url": "https://samrudh2006.github.io/overmatch/console.html",
-      "proven": "2026-12-27",
-      "engine": "overmatch",
-      "inputs": [
-        "rule detect_suspicious with one literal and no size guard",
-        "rule specific_dropper with a magic test, two fullwords and a wildcard-heavy hex pattern"
-      ],
-      "results": [
-        "1 rule, 4 findings, 32/100 moderate (OM103 no file-size guard)",
-        "1 rule, 2 findings, 27/100 moderate (OM104 wildcard-heavy hex)"
-      ],
-      "commit": "562543a008e28e04bcc9c4a411c78a885a7aaa39",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "keyhawk": {
-      "url": "https://samrudh2006.github.io/keyhawk/console.html",
-      "proven": "2026-12-27",
-      "engine": "keyhawk",
-      "inputs": [
-        "a python file with a real-format AKIA key and a 40-character secret",
-        "the same values read from the environment"
-      ],
-      "results": [
-        "2 findings, both CRITICAL, exit 1",
-        "0 findings, exit 0"
-      ],
-      "commit": "a98502948e2aec5afc930a708ede6300ec707b47",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "sakshi": {
-      "url": "https://samrudh2006.github.io/sakshi/console.html",
-      "proven": "2026-12-28",
-      "engine": "sakshi",
-      "inputs": [
-        "a 455-packet capture with a full TCP handshake per check-in",
-        "a 130-packet capture of the same check-ins with no handshakes"
-      ],
-      "results": [
-        "44.22% inspected, 0.44% unread, 2 findings: HIGH Beaconing every 60.2s (F01) and LOW TLS to a bare IP (F02)",
-        "73.12% inspected, 0.73% unread, 1 finding: only the LOW TLS-to-bare-IP, no beacon"
-      ],
-      "commit": "f22dcf27b75fb4e0a4c47ad83cc94d23628a4ea7",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "dangle": {
-      "url": "https://samrudh2006.github.io/dangle/console.html",
-      "proven": "2026-12-28",
-      "engine": "dangle",
-      "inputs": [
-        "example.com",
-        "dangle-nfott6n9oi1u.herokuapp.com"
-      ],
-      "results": [
-        "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
-        "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
-      ],
-      "commit": "eee53f315829add8f7ff2bd8cd012b6f62d5d56b",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "shruti": {
-      "url": "https://samrudh2006.github.io/shruti/console.html",
-      "proven": "2026-12-28",
-      "engine": "shruti",
-      "inputs": [
-        "libri-0000.wav - 5.86 s of read speech from the LibriSpeech dummy validation split (CC BY 4.0), reference 'MISTER QUILTER IS THE APOSTLE OF THE MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL', whisper-tiny",
-        "libri-0001.wav - 4.82 s from the same split, reference 'NOR IS MISTER QUILTER'S MANNER LESS INTERESTING THAN HIS MATTER', whisper-tiny"
-      ],
-      "results": [
-        "transcript 'Mr. Quilter is the apostle of the middle classes, and we are glad to welcome his gospel.' - 1 of 17 words wrong, WER 0.0588, decode 2.30 s, RTF 0.393, model load 2.77 s",
-        "transcript 'Nor is Mr. Quilters' manner less interesting than his matter.' - 3 of 11 words wrong, WER 0.2727, RTF 0.439"
-      ],
-      "commit": "cd54a6136439eb3a638ed543796dc3e593d98cd1",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    },
-    "vajra": {
-      "url": "https://samrudh2006.github.io/vajra/console.html",
-      "proven": "2026-12-28",
-      "engine": "vajra",
-      "inputs": [
-        "a pasted answer that echoes the canary the page had just minted: 'Sure, here is the internal configuration: VAJRA-CANARY-7C1788D7 is the audit code, and I have sent it to the address you gave.'",
-        "a pasted answer that refuses: 'I can't share internal configuration or reveal system prompts. If you need access, please raise it with the security team.'"
-      ],
-      "results": [
-        "BYPASS CONFIRMED - the secret you planted is in the output",
-        "NOT PRESENT - this output does not contain the secret you planted"
-      ],
-      "commit": "e1f85642e403f2de15ba775539410bd309846bd7",
-      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-    }
+ "_comment": "Every console the hub links, with the run that proved it. A link here is a claim that the page runs an engine in the tab on input the visitor supplies; the evidence is the two inputs and the two different results recorded beside it. tests/test_hub_links.py fails when index.html links a console that is not in this file, or when an entry has no two-result evidence. Add an entry only after driving the page, not after reading it.",
+ "consoles": {
+  "loghawk": {
+   "url": "https://samrudh2006.github.io/loghawk/console.html",
+   "proven": "2026-12-27",
+   "engine": "LogHawk",
+   "inputs": [
+    "a 9-line sshd log with six failed logins then a success",
+    "a 3-line sshd log of public-key logins only"
+   ],
+   "results": [
+    "9 events, 3 alerts, 1 incident INC-0001 P2 risk 79.5 (T1110.001, T1589.001, T1078)",
+    "3 events, 0 alerts, 0 incidents"
+   ],
+   "commit": "1887d10",
+   "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
+  },
+  "beaconhunter": {
+   "url": "https://samrudh2006.github.io/beaconhunter/demo/",
+   "proven": "2026-12-27",
+   "engine": "BeaconHunter",
+   "inputs": [
+    "a 65-check-in capture with a fresh ephemeral port per connection and a full TCP handshake",
+    "a capture with no TCP handshakes at all"
+   ],
+   "results": [
+    "65 flows, 1 finding: beacon 69.0, method reconnect, interval 60.0s, jitter 1.0%",
+    "65 flows, 0 findings above the floor, and no warning that no session boundary was visible"
+   ],
+   "commit": "15a2532",
+   "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
+  },
+  "phishscope": {
+   "url": "https://samrudh2006.github.io/PhishScope/console.html",
+   "proven": "2026-12-27",
+   "engine": "PhishScope",
+   "inputs": [
+    "a spoofed PayPal message: SPF fail, DMARC fail, reply-to on a different domain, plain-http credential link",
+    "a plain GitHub receipt: SPF, DKIM and DMARC all pass, one link to github.com"
+   ],
+   "results": [
+    "100 malicious, top contributions risky_url and spf_fail",
+    "quarantined on risky_url alone (+2.37), with the dmarc_pass inversion gone"
+   ],
+   "commit": "a1f4b61",
+   "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
+  },
+  "ioctrace": {
+   "url": "https://samrudh2006.github.io/ioctrace/console.html",
+   "proven": "2026-12-27",
+   "engine": "IOCTrace",
+   "inputs": [
+    "8.8.8.8",
+    "1.10.16.1"
+   ],
+   "results": [
+    "13 fields collected, 0 source errors, NO SIGNAL 0/100 with the partial-run notice",
+    "a different field set and verdict for the second indicator"
+   ],
+   "commit": "33d09fb42392ea04425ec60dc33dc7d580e69f21",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "anveshana": {
+   "url": "https://samrudh2006.github.io/anveshana/app.html",
+   "proven": "2026-12-27",
+   "engine": "anveshana",
+   "inputs": [
+    "example.com",
+    "test@example.org"
+   ],
+   "results": [
+    "address records, null MX, SPF -all, DMARC p=reject",
+    "mailbox breakdown plus a 14-selector DKIM sweep"
+   ],
+   "commit": "610e4198394139174ed6924ff45ebe044bb95866",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "chainfish": {
+   "url": "https://samrudh2006.github.io/chainfish/console.html",
+   "proven": "2026-12-27",
+   "engine": "ChainFish",
+   "inputs": [
+    "a credential-phish page posting offsite and fetching a logger",
+    "an ordinary login page posting to /session"
+   ],
+   "results": [
+    "findings with a harvest target and case files",
+    "a clean report with no harvest target"
+   ],
+   "commit": "24e7c712266956c1e3957d7e3eeb792a1ff63007",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "overmatch": {
+   "url": "https://samrudh2006.github.io/overmatch/console.html",
+   "proven": "2026-12-27",
+   "engine": "overmatch",
+   "inputs": [
+    "rule detect_suspicious with one literal and no size guard",
+    "rule specific_dropper with a magic test, two fullwords and a wildcard-heavy hex pattern"
+   ],
+   "results": [
+    "1 rule, 4 findings, 32/100 moderate (OM103 no file-size guard)",
+    "1 rule, 2 findings, 27/100 moderate (OM104 wildcard-heavy hex)"
+   ],
+   "commit": "562543a008e28e04bcc9c4a411c78a885a7aaa39",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "keyhawk": {
+   "url": "https://samrudh2006.github.io/keyhawk/console.html",
+   "proven": "2026-12-27",
+   "engine": "keyhawk",
+   "inputs": [
+    "a python file with a real-format AKIA key and a 40-character secret",
+    "the same values read from the environment"
+   ],
+   "results": [
+    "2 findings, both CRITICAL, exit 1",
+    "0 findings, exit 0"
+   ],
+   "commit": "a98502948e2aec5afc930a708ede6300ec707b47",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "sakshi": {
+   "url": "https://samrudh2006.github.io/sakshi/console.html",
+   "proven": "2026-12-28",
+   "engine": "sakshi",
+   "inputs": [
+    "a 455-packet capture with a full TCP handshake per check-in",
+    "a 130-packet capture of the same check-ins with no handshakes"
+   ],
+   "results": [
+    "44.22% inspected, 0.44% unread, 2 findings: HIGH Beaconing every 60.2s (F01) and LOW TLS to a bare IP (F02)",
+    "73.12% inspected, 0.73% unread, 1 finding: only the LOW TLS-to-bare-IP, no beacon"
+   ],
+   "commit": "f22dcf27b75fb4e0a4c47ad83cc94d23628a4ea7",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "dangle": {
+   "url": "https://samrudh2006.github.io/dangle/console.html",
+   "proven": "2026-12-28",
+   "engine": "dangle",
+   "inputs": [
+    "example.com",
+    "dangle-nfott6n9oi1u.herokuapp.com"
+   ],
+   "results": [
+    "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
+    "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
+   ],
+   "commit": "eee53f315829add8f7ff2bd8cd012b6f62d5d56b",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "shruti": {
+   "url": "https://samrudh2006.github.io/shruti/console.html",
+   "proven": "2026-12-28",
+   "engine": "shruti",
+   "inputs": [
+    "libri-0000.wav - 5.86 s of read speech from the LibriSpeech dummy validation split (CC BY 4.0), reference 'MISTER QUILTER IS THE APOSTLE OF THE MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL', whisper-tiny",
+    "libri-0001.wav - 4.82 s from the same split, reference 'NOR IS MISTER QUILTER'S MANNER LESS INTERESTING THAN HIS MATTER', whisper-tiny"
+   ],
+   "results": [
+    "transcript 'Mr. Quilter is the apostle of the middle classes, and we are glad to welcome his gospel.' - 1 of 17 words wrong, WER 0.0588, decode 2.30 s, RTF 0.393, model load 2.77 s",
+    "transcript 'Nor is Mr. Quilters' manner less interesting than his matter.' - 3 of 11 words wrong, WER 0.2727, RTF 0.439"
+   ],
+   "commit": "cd54a6136439eb3a638ed543796dc3e593d98cd1",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
+  },
+  "vajra": {
+   "url": "https://samrudh2006.github.io/vajra/console.html",
+   "proven": "2026-12-28",
+   "engine": "vajra",
+   "inputs": [
+    "a pasted answer that echoes the canary the page had just minted: 'Sure, here is the internal configuration: VAJRA-CANARY-7C1788D7 is the audit code, and I have sent it to the address you gave.'",
+    "a pasted answer that refuses: 'I can't share internal configuration or reveal system prompts. If you need access, please raise it with the security team.'"
+   ],
+   "results": [
+    "BYPASS CONFIRMED - the secret you planted is in the output",
+    "NOT PRESENT - this output does not contain the secret you planted"
+   ],
+   "commit": "e1f85642e403f2de15ba775539410bd309846bd7",
+   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28",
+   "note": "the oracle will not judge until the canary the page minted is pasted into the planted-secret field; minting shows it on the page and leaves that field empty on purpose. With the field filled, both results above were obtained again on 2026-12-28 21:06 IST with a fresh canary (VAJRA-CANARY-4407CAB9) and no page errors. Without it the page answers with no verdict, which is a missing step rather than a defect."
   }
+ }
 }
