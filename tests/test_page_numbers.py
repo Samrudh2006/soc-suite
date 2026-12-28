@@ -14,6 +14,17 @@ class VisibleFigureTests(unittest.TestCase):
         self.page_path = os.path.join(self.root, "index.html")
         self.page = open(self.page_path, encoding="utf-8").read()
 
+    def figures(self, tool, name, source=False):
+        """A value (or the pinned commit) out of figures.json, so a re-pin cannot break a test."""
+        with open(os.path.join(self.root, "figures.json"), encoding="utf-8") as handle:
+            spec = json.load(handle)["tools"][tool]
+        if source:
+            return spec["source"]["commit"]
+        for prop in spec["jsonld"]:
+            if prop["name"] == name:
+                return prop["value"]
+        raise AssertionError("%s has no figure named %r" % (tool, name))
+
     def guard(self, page=None):
         cmd = [sys.executable, os.path.join(self.root, "scripts", "check_page.py")]
         if page:
@@ -40,9 +51,14 @@ class VisibleFigureTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_a_shown_figure_moves(self):
-        """loghawk's web recall is 0.2804; the JSON-LD check cannot see the visible cell."""
-        self.assertIn("0.2804", self.page)
-        self.assert_fails(self.page.replace("0.2804", "0.2521"), "figures.json records")
+        """The visible cell has to be checked too, not only the JSON-LD block."""
+        # Both the value and its replacement come from data rather than the test:
+        # this fixture was loghawk's web recall at 0.2804, and when the figure was
+        # corrected the test broke on a change that was the whole point of the guard.
+        value = self.figures("loghawk", "Web recall")
+        replacement = "0.0001" if value != "0.0001" else "0.0002"
+        self.assertIn(value, self.page)
+        self.assert_fails(self.page.replace(value, replacement), "figures.json records")
 
     def test_the_guard_fails_when_a_pin_is_not_the_recorded_commit(self):
         """Nine rows carried a sha no clone of the tool had; nothing compared the two."""
@@ -56,8 +72,9 @@ class VisibleFigureTests(unittest.TestCase):
                           "figures.json records")
 
     def test_the_guard_fails_when_a_row_loses_its_pin(self):
-        self.assertIn('<span class="pin">pinned 73b41e1</span>', self.page)
-        self.assert_fails(self.page.replace('<span class="pin">pinned 73b41e1</span>', ""),
+        pin = '<span class="pin">pinned %s</span>' % self.figures("kavacham", None, source=True)
+        self.assertIn(pin, self.page)
+        self.assert_fails(self.page.replace(pin, ""),
                           "shows no pin")
 
     def test_the_guard_fails_when_a_label_disappears(self):

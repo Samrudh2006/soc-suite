@@ -89,6 +89,20 @@ def write(html, tools):
     match = BLOCK.search(html)
     body = match.group(2)
     changed = 0
+    withheld_names = {(tool, figure["name"])
+                      for tool, spec in tools.items()
+                      for figure in (spec.get("withheld") or [])}
+    if withheld_names:
+        # Removing the visible row is not enough: the JSON-LD block is what a
+        # crawler reads, and a figure withheld from readers must not survive there.
+        data = json.loads(body)
+        for node in data.get("@graph", []):
+            props = node.get("additionalProperty") or []
+            kept = [p for p in props
+                    if not any(name == p.get("name") for _t, name in withheld_names)]
+            if len(kept) != len(props):
+                node["additionalProperty"] = kept
+        body = json.dumps(data, ensure_ascii=False, separators=(", ", ": "))
     for tool in tools.values():
         for prop in tool["jsonld"]:
             pattern = re.compile(
@@ -106,10 +120,27 @@ def write(html, tools):
     # figure on the page that figures.json no longer produced.
     for tool in tools.values():
         for prop in tool["jsonld"]:
+            # A row's label may carry a tail after the figure's name ("Independently
+            # reproduced peak resident set, re-run on a different machine"), so the
+            # name is anchored right after the bold value rather than required to be
+            # the whole label. Requiring the whole label left that row unrewritten
+            # while the JSON-LD moved, and check_page caught the two disagreeing.
             table = re.compile(
-                r'(<span class="f"><b>)([^<]*)(</b>\s*%s\s*</span>)' % re.escape(prop["name"]))
+                r'(<span class="f"><b>)([^<]*)(</b>\s*%s[^<]*</span>)' % re.escape(prop["name"]))
             out, t = table.subn(lambda m: m.group(1) + prop["value"] + m.group(3), out)
             changed += t
+    # A withheld figure is not published at all. Dropping it from the JSON-LD is not
+    # enough: the visible row would stay on the page carrying the number nobody can
+    # vouch for, which is the exact thing being withheld. The row goes with it.
+    for tool, spec in tools.items():
+        for figure in spec.get("withheld") or []:
+            row = re.compile(r'<span class="f"><b>[^<]*</b>\s*%s\s*</span>' % re.escape(figure["name"]))
+            # Zero is fine: the row is gone, which is what a second run should find.
+            out, n = row.subn("", out)
+            if n > 1:
+                raise SystemExit("withheld figure %r matched %d rows on the page, expected 0 or 1"
+                                 % (figure["name"], n))
+            changed += n
     # The pin printed beside each tool's figures is generated for the same reason
     # the figures are: a hand-kept pin on the page drifted from figures.json three
     # times today, and check_page.py caught it only because it compares the two.

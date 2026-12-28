@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "a24d0ae",
+        "commit": "013430e",
         "path": "facts.html"
       },
       "jsonld": [
@@ -18,7 +18,14 @@
         },
         {
           "name": "Web recall",
-          "value": "0.2804"
+          "value": "0.9628",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "013430e",
+              "path": "MEASUREMENTS.md"
+            }
+          ]
         },
         {
           "name": "HDFS test blocks",
@@ -46,14 +53,21 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "37d35e6",
+              "commit": "013430e",
               "path": "docs/STREAMING.md"
             }
           ]
         },
         {
           "name": "CSIC payload-bearing recall",
-          "value": "0.6202 of the 4,890 attacks that carry a payload"
+          "value": "0.9883 of the 2,477 attacks that carry a payload",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "013430e",
+              "path": "MEASUREMENTS.md"
+            }
+          ]
         }
       ],
       "phrases": {
@@ -489,18 +503,21 @@
         {
           "name": "Rules loaded",
           "value": "18"
-        },
-        {
-          "name": "Built-in cases passing",
-          "value": "37 of 37"
         }
       ],
-      "phrases": {}
+      "phrases": {},
+      "withheld": [
+        {
+          "name": "Built-in cases passing",
+          "value": "37 of 37",
+          "reason": "no file states it: results/sample-scan.json at fcf57d5 does not carry '37 of 37', and kapala has no lane to ask, so the hub stops publishing it"
+        }
+      ]
     },
     "dastavej": {
       "source": {
         "repo": "Samrudh2006/dastavej",
-        "commit": "fda4125",
+        "commit": "103a45d",
         "path": "FACTS.md"
       },
       "jsonld": [
@@ -510,7 +527,14 @@
         },
         {
           "name": "Independently reproduced peak resident set",
-          "value": "18.8 MB"
+          "value": "18.4-18.9 MB across runs (18.6 MB on the quoted run), reproduced with python3 scripts/check_cli_memory.py",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dastavej",
+              "commit": "103a45d",
+              "path": "FACTS.md"
+            }
+          ]
         },
         {
           "name": "Case size both figures were measured on",
@@ -552,25 +576,53 @@
     "kavacham": {
       "source": {
         "repo": "Samrudh2006/kavacham",
-        "commit": "73b41e1",
+        "commit": "2197551",
         "path": "results/measurement.json"
       },
       "jsonld": [
         {
           "name": "Checks in the published rubric",
-          "value": "11"
+          "value": "11",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kavacham",
+              "commit": "2197551",
+              "path": "FACTS.md"
+            }
+          ]
         },
         {
           "name": "Hosts reachable in the measured set",
-          "value": "22 of 24"
+          "value": "23 of 24",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kavacham",
+              "commit": "2197551",
+              "path": "FACTS.md"
+            }
+          ]
         },
         {
           "name": "Hosts graded A+",
-          "value": "13 of 22"
+          "value": "13 of 23",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kavacham",
+              "commit": "2197551",
+              "path": "FACTS.md"
+            }
+          ]
         },
         {
           "name": "Spot check on github.com",
-          "value": "A+, 100/100"
+          "value": "A+, 100/100",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kavacham",
+              "commit": "2197551",
+              "path": "results/measurement.json"
+            }
+          ]
         }
       ],
       "phrases": {}
