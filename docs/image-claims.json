@@ -35,6 +35,8 @@
     "digest": "5b0793341ee7211c5de5fcdb35712d13b6d926243692c17093fd35f3fbcc2c06",
     "engine": "phishscope",
     "figures": [],
-    "shows": "the queue counts and the sample verdict"
+    "shows": "queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
+    "taken": "2026-12-29 from the live console with the sample message analysed",
+    "was": "queue 93, malicious 56, suspicious 17, benign 20 - the counts had moved"
   }
 }
