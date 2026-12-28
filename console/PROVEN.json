@@ -3,17 +3,17 @@
  "consoles": {
   "loghawk": {
    "url": "https://samrudh2006.github.io/loghawk/console.html",
-   "proven": "2026-12-28",
+   "proven": "2026-12-29",
    "engine": "LogHawk",
    "inputs": [
-    "the built-in sample capture: 300 real OpenSSH auth.log lines",
-    "ten sshd lines pasted by hand: nine failed passwords for root, admin, oracle, test, postgres and ubuntu from 203.0.113.9, then Accepted password for deploy"
+    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 0f627ab",
+    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 0f627ab"
    ],
    "results": [
-    "300 events parsed, 4 alerts, 2 incidents, 2 ATT&CK techniques",
-    "10 events parsed, 3 alerts, 1 incident INC-0001 P2 \"Successful SSH login after repeated failures\", 3 ATT&CK techniques"
+    "300 events parsed, 4 alerts, 2 incidents (INC-0001 P2 risk 62.0, INC-0002 P2 risk 66.0), 2 ATT&CK techniques, 2 rules fired",
+    "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
    ],
-   "commit": "0220159",
+   "commit": "0f627ab",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "beaconhunter": {

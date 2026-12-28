@@ -64,7 +64,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # fix), and a short file list (the PhishScope copy that could not import). A hash
 # check cannot see any of the three; only loading the thing can.
 PINS = {
-    "loghawk": ("loghawk", "0220159", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "0f627ab", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "c7da3b3", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "25f9551", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
@@ -315,13 +315,16 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 #   phishscope   - held while its model was re-scored with the authentication codes excluded
 #                  from the fit; released when the owner called a1f4b61 settled.
 PIN_HOLD: dict[str, tuple[str, str, str]] = {
-    # loghawk committed nine times in the hour before this was written, and a re-pin
-    # needs a drive of the console first: the evidence record names the engine that
-    # produced it, so the order is drive, then pin, then record, never the reverse.
-    # Held with the reason said out loud rather than re-pinned blind, and it comes off
-    # when the lane goes quiet and the drive can be done.
-    "loghawk": ("2026-12-29", "its lane is committing every few minutes tonight; the console "
-                "drive that must precede a re-pin happens when it goes quiet"),
+    # loghawk's hold came off on 2026-12-29: its lane went quiet, the console was driven
+    # on two inputs of different kinds, and the pin moved to 0f627ab with the evidence
+    # in PROVEN.json.
+    # beaconhunter is held for the opposite reason: its page bundles one capture, a DNS
+    # tunnel, and every benign capture in its corpus is pre-analysed rather than run in
+    # the tab. A pin whose engine has only been driven on attack traffic has not been
+    # driven, so it stays where the last two-input evidence put it.
+    "beaconhunter": ("2026-12-29", "the in-tab drive has attack traffic only: its page bundles one "
+                     "sample and its benign captures are pre-analysed, so the benign half of the "
+                     "pair needs an uploaded pcap before the pin moves"),
 }
 
 
