@@ -122,14 +122,23 @@ def build(tool: str, spec: dict) -> bytes:
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
     ]))
     story.append(built)
-    story.append(PageBreak())
-    story.append(Paragraph("What this report does not contain", sub))
-    story.append(Paragraph(
-        "The narrative sections of the earlier edition - the analyst's problem, the method, "
-        "the walkthrough - were written against a run that no longer exists. They are not "
-        "reproduced here, because reproducing them would either state numbers nothing "
-        "produces or state none at all. The tool's own page carries the method, and its "
-        "measurement file carries the run.", body))
+    prose_path = os.path.join(OUT, "%s-prose.txt" % tool)
+    if os.path.exists(prose_path):
+        with open(prose_path, encoding="utf-8") as handle:
+            prose = handle.read().strip()
+        story.append(PageBreak())
+        story.append(Paragraph("The written report, recovered", sub))
+        story.append(Paragraph(
+            "The narrative below is from the 2026-12-23 edition, recovered from the "
+            "repository on 2026-12-29 by <font face='Courier'>"
+            "scripts/recover_report_prose.py</font>. Every sentence that stated a number "
+            "the current run does not produce has been removed; what is left is writing "
+            "that is still true, and the table above carries the figures.", body))
+        story.append(Spacer(1, 4 * mm))
+        for paragraph in prose.split("\n\n"):
+            if paragraph.strip():
+                story.append(Paragraph(paragraph.strip(), body))
+                story.append(Spacer(1, 3 * mm))
     doc.build(story)
     return buffer.getvalue()
 

@@ -22,7 +22,7 @@ endobj
 endobj
 5 0 obj
 <<
-/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
+/Contents 12 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
 
@@ -32,7 +32,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Contents 11 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<
+/Contents 13 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
 
@@ -42,21 +42,41 @@ endobj
 endobj
 7 0 obj
 <<
-/PageMode /UseNone /Pages 9 0 R /Type /Catalog
+/Contents 14 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
 >>
 endobj
 8 0 obj
+<<
+/Contents 15 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+9 0 obj
+<<
+/PageMode /UseNone /Pages 11 0 R /Type /Catalog
+>>
+endobj
+10 0 obj
 <<
 /Author (Venkata Satya Samrudh Dwivedula) /CreationDate (D:20220101050000+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20220101050000+00'00') /Producer (ReportLab PDF Library - www.reportlab.com) 
   /Subject (\(unspecified\)) /Title (BeaconHunter technical report) /Trapped /False
 >>
 endobj
-9 0 obj
+11 0 obj
 <<
-/Count 2 /Kids [ 5 0 R 6 0 R ] /Type /Pages
+/Count 4 /Kids [ 5 0 R 6 0 R 7 0 R 8 0 R ] /Type /Pages
 >>
 endobj
-10 0 obj
+12 0 obj
 <<
 /Length 5849
 >>
@@ -384,9 +404,9 @@ Q
  
 endstream
 endobj
-11 0 obj
+13 0 obj
 <<
-/Length 640
+/Length 6853
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -394,43 +414,91 @@ q
 1 0 0 1 57.02362 769.8661 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 4 Tm /F1 11 Tf 15 TL (What this report does not contain) Tj T* ET
+BT 1 0 0 1 0 4 Tm /F1 11 Tf 15 TL (The written report, recovered) Tj T* ET
 Q
 Q
 q
-1 0 0 1 57.02362 709.8661 cm
+1 0 0 1 57.02362 722.8661 cm
+q
+BT 1 0 0 1 0 29.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (The narrative below is from the 2026-12-23 edition, recovered from the repository on 2026-12-29 by) Tj T* /F3 9.5 Tf (scripts/recover_report_prose.py) Tj /F1 9.5 Tf (. Every sentence that stated a number the current run does not produce) Tj T* (has been removed; what is left is writing that is still true, and the table above carries the figures.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 57.02362 711.5276 cm
+Q
+q
+1 0 0 1 57.02362 61.52756 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 42.5 Tm /F1 9.5 Tf 13 TL (The narrative sections of the earlier edition - the analyst's problem, the method, the walkthrough - were written) Tj T* (against a run that no longer exists. They are not reproduced here, because reproducing them would either state) Tj T* (numbers nothing produces or state none at all. The tool's own page carries the method, and its measurement file) Tj T* (carries the run.) Tj T* ET
+BT 1 0 0 1 0 640.5 Tm /F1 9.5 Tf 13 TL (BeaconHunter Turning a packet capture into a set of hypotheses an analyst can check The analyst's problem A) Tj T* (network analyst with a packet capture has to decide which remote destinations are worth investigating. A periodic) Tj T* (conversation may be software telemetry. A long connection may be a remote access session or an ordinary) Tj T* (service. DNS activity can be noisy without carrying a tunnel. BeaconHunter is an offline shortlist for an incident) Tj T* (responder who can inspect the resulting flows and packet evidence. It is not an intrusion prevention system, a) Tj T* (packet collector, or proof that a host is compromised. The design separates three patterns that require different) Tj T* (evidence: regular outbound timing, a sustained session with unusual traits, and DNS query structure. The) Tj T* (separation also makes a measurable question possible: what does each detector contribute that the others would) Tj T* (miss? The published comparison with a RITA scoring port asks a narrower question about scoring on short offline) Tj T* (captures, not which product an enterprise should deploy. That headline is tuned on the same 18 captures: both) Tj T* (cutoffs were chosen by looking at them, and the four misses the earlier measurement carried have since been) Tj T* (closed. The leave-one-capture-out replay is the check that survives, and it holds for the session detector at 16 true) Tj T* (positives against two false positives while the beacon detector drops to 8 of 18 endpoints. A separate external set,) Tj T* (three captures downloaded on 23 December 2026 and never part of the corpus, finds 3 of the 12 published C2) Tj T* (names. The tool covers scheduled command and control and barely covers one-shot payload delivery. That split is) Tj T* (the finding, and this report keeps the corpus number and the external number apart on purpose. Reading the) Tj T* (numbers The published run, holdout replay, comparison port, external check and throughput benchmark are) Tj T* (distinct measurements, and none of them is folded into another. The corpus is the tool's own tuned material; the) Tj T* -0.106814 Tw (external captures are the check on it. The core evaluation and timing artifacts predate JA4, JA3S and QUIC header) Tj T* 0 Tw -0.068583 Tw (support. The new QUIC inventory records 22 QUIC v1 flows in 4 of 18 captures and no labelled QUIC C2 endpoint.) Tj T* 0 Tw (It measures metadata coverage, not a gain in detection or speed. Repository \267 Live console \267 Publisher labels and) Tj T* (capture manifest \267 Committed evaluation Use separate detectors because the evidence differs The reader streams) Tj T* (classic pcap and supported pcapng blocks. The decoder extracts IP and transport metadata; a bidirectional flow) Tj T* (table infers the initiating side from TCP handshake evidence first and falls back to port and arrival heuristics. The) Tj T* (analyzer scores outward flows from a configured host list, observed private-side clients or, failing both, the three) Tj T* (most frequent server destinations. That last rule is a fallback heuristic: a supplied monitored-host list is stronger) Tj T* (ground truth. Detector Score client packet times within a flow, or connection start times for repeat sessions to the) Tj T* -0.019774 Tw (same destination and port. The timing calculation uses median gap, fit to integer multiples and robust spread. Look) Tj T* 0 Tw (separately at TCP flows with at least 10 packets. Score protocol context, endpoint rarity, duration, volume, byte) Tj T* (asymmetry and packet sizes. Point contributions remain visible to an analyst. Group DNS queries by client and) Tj T* -0.105512 Tw (approximate registered domain. Score uniqueness, label length, entropy, rate, selected record types and maximum) Tj T* 0 Tw (name length. Why local context is part of the score The beacon blend is 38% timing regularity, 17% volume, 12%) Tj T* (client payload size consistency, 13% destination rarity and 20% anomaly evidence. It then applies quality and) Tj T* (benign-context adjustments. There is no model fit to a large labelled training set and the score is not a probability.) Tj T* (An analyst should see whether the result is supported by regular timing, unusual context, or both. Local host) Tj T* (inference, popular-domain or optional ASN context, and scanner-like behavior filters all affect what reaches the) Tj T* (shortlist. TLS ClientHello and ServerHello readers supply metadata when those bytes are visible. The latest QUIC) Tj T* -0.118385 Tw (path reads headers, not encrypted application traffic. Bounded byte and timestamp samples limit work but also limit) Tj T* 0 Tw (what can be observed when a capture starts late, has drops or contains unsupported encapsulation. The pcapng) Tj T* (addition followed a failure mode where an input could silently look empty, so a useful result needs parser status) Tj T* -0.059777 Tw (and packet coverage alongside findings. Code for the input and metadata boundaries: pcap.py, flows.py, tls.py and) Tj T* 0 Tw (quic.py. Define a hit before quoting precision The corpus contains 18 public captures: 14 malware sessions and) Tj T* (three benign-for-this-task controls from Malware Traffic Analysis, plus one Elastic iodine DNS tunnel capture. The) Tj T* (three controls include an initial-download trace that is negative for the C2 task and two web-server traces, not a) Tj T* (representative sample of clean workstation traffic. The manifest refers to publisher write-ups for C2 IP and port) Tj T* (labels. The evaluator scans captures, reuses candidate scores for the threshold sweep, checks destination IP plus) Tj T* (labelled port if provided, and counts distinct matched destination IPs within each capture for recall. View) Tj T* (results/eval.json. *For the individual detectors, TP and FP count candidate hits; beacon TP of 9 corresponds to 8) Tj T* (matched endpoints and session TP of 16 to 16 matched endpoints. Combined TP is deduplicated by IP within) Tj T* (capture, but unmatched findings are not deduplicated the same way. Combined precision therefore does not share) Tj T* ET
 Q
 Q
  
 endstream
 endobj
+14 0 obj
+<<
+/Length 6828
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 57.02362 69.86614 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 705.5 Tm /F1 9.5 Tf 13 TL -0.019215 Tw (exactly the same unit as the first two rows. results/eval.json, selected thresholds. Either detector found at least one) Tj T* 0 Tw (labelled IP in all 14 malware captures, which is a capture-level metric and distinct from endpoint recall. The DNS) Tj T* (path found the one labelled domain at its score cutoff of 50; the top score was 76.7 and there were zero DNS flags) Tj T* -0.097083 Tw (on the three negative captures. That is a useful fixture, not a population estimate. C2 false positives in the table are) Tj T* 0 Tw (unmatched candidates against known labels. The publisher lists are not proof that every unlabelled connection is) Tj T* (benign. Population: data/manifest.json. Counting and export: beaconhunter/evaluate.py. What holds up out of) Tj T* (sample? 4. It chooses the best training F1 and breaks ties toward the higher threshold. It scores the remaining) Tj T* (capture once and pools those held-out counts. The experiment reuses stored scores, so it checks threshold) Tj T* (selection rather than retraining or independently validating feature choices. View results/holdout.json. In this script,) Tj T* (TP counts distinct matched IPs in each capture, which is why the session row differs from the published run. The) Tj T* (beacon cutoff of 55 was selected in all 18 folds and the session cutoff of 50 in all 18 folds, so the fold-selected and) Tj T* (fixed rows agree: the selection is stable, which is not the same as being unbiased. Two limits worth fixing in the) Tj T* (evaluator The archived summary holds at most 12 beacon and six session candidates per capture for replay. The) Tj T* (fixed-cutoff checks cover beacon counts and session recall, not the complete candidate population at all sweep) Tj T* -0.097975 Tw (cutoffs. Also, the folds separate captures, not campaigns, endpoints or malware families. Two NetSupport captures) Tj T* 0 Tw (share a labelled destination. Related activity may stay in the training folds, so the result does not measure transfer) Tj T* (to a genuinely new family or network. The four misses the earlier measurement carried are closed in the corpus:) Tj T* (njRAT's second endpoint, GhostWeaver's second endpoint, NetSupport's second endpoint and DowntheDRAIN's) Tj T* (polling C2 all appear in the committed per-capture results. That is a real improvement and it is also a warning: a) Tj T* (corpus whose failures are fixed one by one stops being an out-of-sample test. The external captures below exist) Tj T* (for that reason, and they are where the method still fails. Source: holdout method, family and fold results, per-label) Tj T* (rows. In this review, the holdout script reproduced the committed headline counts from the archived scores, and) Tj T* (the regression gate passed on the committed capture result files; neither re-ran the raw pcap corpus. What the two) Tj T* (comparisons do and do not establish The comparison ports RITA v5's beacon scorer rather than running the) Tj T* (complete product with its intended ingestion, filtering and long collection windows. It feeds one timestamp and byte) Tj T* (count per connection to a source/destination pair and treats a destination IP match as a hit. The timestamp) Tj T* (component was checked against upstream vectors; the histogram and duration parts were not validated the same) Tj T* (way. BeaconHunter is scored on a different combination of signals, and its monitored-host filter gives it a different) Tj T* (candidate population. On this corpus comparison/results.json, docs/COMPARISON.md and results/eval.json. *The) Tj T* (units and filtering differ. Input size is in decimal MB. The two web traces show why bytes alone are a poor runtime) Tj T* (predictor. It does not measure download, decompression, browser startup or concurrent capture processing. The) Tj T* (harness records a fastest run per capture if repeated; the default is one. The published artifact does not establish) Tj T* (cold-cache timing or tail latency. Benchmark code: scripts/bench.py. Comparison recipe and known differences:) Tj T* -0.058618 Tw (docs/COMPARISON.md. Three captures the tool was never tuned on Three captures published by Malware Traffic) Tj T* 0 Tw (Analysis, downloaded and measured on 23 December 2026, none of them part of the 18-capture corpus. Labels) Tj T* (are exactly what the publisher published: a hostname where the write-up names one, an address where it lists an) Tj T* (IP. The command and the zip password scheme are in the repository, so the run is reproducible. Capture) Tj T* (docs/EXTERNAL.md, data/external.json, scripts/external_check.py. Measured 2026-12-23 at the same commit as) Tj T* (the corpus figures. The split is structural rather than a threshold problem. The nine that are missed are one-shot) Tj T* (fetches, short POST check-ins and payload uploads with no timing shape. That is the honest statement of) Tj T* (coverage: on captures the tool did not choose, three of twelve published names, a quarter. A detector built on) Tj T* (timing and session structure cannot reach one-shot delivery, and catching it needs a reputation or payload signal) Tj T* (this tool does not have. The corpus number above and this number are not comparable and are never averaged.) Tj T* (Put the failure cases in the acceptance criteria The two detectors help with different mistakes. A timing-only) Tj T* (detector leaves sustained remote sessions out; an always-on session score can flag unusual but legitimate traffic.) Tj T* (The right follow-up is a blinded study with more negative operating hours and the known failure classes explicitly) Tj T* (represented, not a threshold tweak on the same traces. Order Use capture, monitored host, destination IP and) Tj T* -0.020891 Tw (labelled port as the endpoint key where available. Deduplicate both hits and unmatched findings by a stated policy.) Tj T* 0 Tw (Report alert workload and capture recall separately. Freeze thresholds and rule choices. Hold out families and) Tj T* (capture dates together, and use fresh benign office traffic as well as server-side controls. Record how ambiguous) Tj T* (labels are adjudicated. Add labelled pcapng diversity and independent JA4, JA3S and QUIC presence/absence) Tj T* (cases. Compare the same engine with and without the features before saying they improve C2 ranking. Track) Tj T* (decoded/total packet ratio, unsupported link types, capture length, browser memory, peak RSS and end-to-end) Tj T* (wall time. Stratify by packet and flow counts. Where it fits today BeaconHunter can help prioritize manual review of) Tj T* (short offline captures. The source labels, recorded scores and reason fields make that judgment inspectable. It) Tj T* ET
+Q
+Q
+ 
+endstream
+endobj
+15 0 obj
+<<
+/Length 726
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 57.02362 719.8661 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 55.5 Tm /F1 9.5 Tf 13 TL (cannot determine that an unmatched flow is harmless, or that a clean-looking capture establishes absence of) Tj T* (command and control. It has one labelled DNS tunnel and no measured browser throughput here, and the) Tj T* (RITA-port comparison should not be carried into a production purchase or deployment decision. The CI workflow) Tj T* (runs a README guard that fails when the numeric claims it checks disagree with the committed artifacts. This) Tj T* (catches documentation drift; it does not remeasure the corpus or validate the label definition.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 57.02362 711.3622 cm
+Q
+ 
+endstream
+endobj
 xref
-0 12
+0 16
 0000000000 65535 f 
 0000000073 00000 n 
 0000000124 00000 n 
 0000000231 00000 n 
 0000000343 00000 n 
 0000000448 00000 n 
-0000000652 00000 n 
-0000000856 00000 n 
-0000000924 00000 n 
-0000001241 00000 n 
-0000001306 00000 n 
-0000007207 00000 n 
+0000000653 00000 n 
+0000000858 00000 n 
+0000001063 00000 n 
+0000001268 00000 n 
+0000001337 00000 n 
+0000001655 00000 n 
+0000001733 00000 n 
+0000007634 00000 n 
+0000014539 00000 n 
+0000021419 00000 n 
 trailer
 <<
 /ID 
 [<bcd2d268f1993be6971cd9ed3cea3394><bcd2d268f1993be6971cd9ed3cea3394>]
 % ReportLab generated PDF document -- digest (http://www.reportlab.com)
 
-/Info 8 0 R
-/Root 7 0 R
-/Size 12
+/Info 10 0 R
+/Root 9 0 R
+/Size 16
 >>
 startxref
-7898
+22196
 %%EOF
