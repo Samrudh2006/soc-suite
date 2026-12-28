@@ -24,11 +24,6 @@ import json
 import os
 import sys
 
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.platypus import (PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
-                                TableStyle)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -76,6 +71,14 @@ def digest(tool: str, spec: dict) -> str:
 
 
 def build(tool: str, spec: dict) -> bytes:
+    # Imported here, not at module level: --check compares digests and the file's
+    # own sha256, so the gate must work on a runner where reportlab is not installed.
+    # It failed exactly that way on 2026-12-29 and froze the hub for one run.
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table,
+                                    TableStyle)
     buffer = io.BytesIO()
     styles = getSampleStyleSheet()
     title = ParagraphStyle("t", parent=styles["Title"], fontSize=22, leading=26)

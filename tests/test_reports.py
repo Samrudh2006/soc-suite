@@ -10,6 +10,8 @@ carries the figures figures.json states, and it says when it is out of date.
 import os
 import sys
 
+import pytest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
@@ -40,3 +42,14 @@ def test_the_digest_moves_when_a_figure_moves():
     before = build_reports.digest("loghawk", tools["loghawk"])
     tools["loghawk"]["jsonld"][0]["value"] = "0"
     assert build_reports.digest("loghawk", tools["loghawk"]) != before
+
+
+def test_the_gate_check_runs_without_reportlab():
+    """--check compares digests and a sha256; it must not need the PDF library."""
+    import subprocess
+    result = subprocess.run([sys.executable, "-c",
+                             "import sys; sys.modules['reportlab'] = None; "
+                             "import scripts.build_reports as b; "
+                             "print(b.digest('loghawk', b.load()['loghawk'])[:8])"],
+                            cwd=ROOT, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
