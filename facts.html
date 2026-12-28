@@ -8,26 +8,27 @@
 <link rel="canonical" href="https://samrudh2006.github.io/soc-suite/facts.html">
 <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
 <style>
-:root { color-scheme: light; }
+:root { color-scheme: light; --paper:#fff; --ink:#16181d; --rule:#e6e6e6;
+        --rule-soft:#ececec; --muted:#6b7280; --note:#4b5158; --link:#0b57d0; }
 * { box-sizing: border-box; }
-body { margin:0; background:#fff; color:#16181d;
+body { margin:0; background:var(--paper); color:var(--ink);
   font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
 main { max-width: 880px; margin: 0 auto; padding: 40px 22px 72px; }
 h1 { font-size: 30px; line-height:1.2; margin: 0 0 8px; letter-spacing:-.01em; }
-h2 { font-size: 19px; margin: 36px 0 8px; padding-bottom:6px; border-bottom:1px solid #e6e6e6; }
+h2 { font-size: 19px; margin: 36px 0 8px; padding-bottom:6px; border-bottom:1px solid var(--rule); }
 p, li { max-width: 76ch; }
 .kicker { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px;
-  letter-spacing:.14em; text-transform:uppercase; color:#6b7280; margin:0 0 14px; }
+  letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 14px; }
 table { border-collapse: collapse; width:100%; margin: 12px 0 4px; font-size:14.5px; }
-th, td { text-align:left; vertical-align: top; padding:8px 10px; border-bottom:1px solid #ececec; }
+th, td { text-align:left; vertical-align: top; padding:8px 10px; border-bottom:1px solid var(--rule-soft); }
 tbody th { font-weight:600; width: 34%; }
 ul { padding-left: 20px; }
 li { margin: 4px 0; }
-.note { color:#4b5158; font-size:14.5px; }
-a { color:#0b57d0; overflow-wrap:anywhere; }
+.note { color:var(--note); font-size:14.5px; }
+a { color:var(--link); overflow-wrap:anywhere; }
 pre { max-width:100%; overflow-x:auto; }
 pre code { display:block; white-space:pre; }
-footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; color:#6b7280; font-size:13px; }
+footer { margin-top: 44px; padding-top: 14px; border-top:1px solid var(--rule); color:var(--muted); font-size:13px; }
 </style>
 <script type="application/ld+json">
 {

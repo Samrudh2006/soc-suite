@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LogHawk, BeaconHunter and PhishScope: documentation</title>
 <style>
-  :root { --ink:#14181d; --muted:#5a6672; --line:#d6dbe1; --bg:#fbfcfd; --accent:#1f4d7a; }
+  :root { --ink:#14181d; --muted:#5a6672; --line:#d6dbe1; --bg:#fbfcfd; --accent:#1f4d7a;
+          --code-bg:#f1f4f7; --code-inline:#eef1f4; --ok:#155724; --part:#7a5b00; --bad:#8c1d18; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font:15px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
@@ -19,13 +20,13 @@
   table { width:100%; border-collapse:collapse; font-size:14px; margin:10px 0 14px; }
   th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
-  pre { background:#f1f4f7; border:1px solid var(--line); border-radius:6px; padding:11px 13px;
+  pre { background:var(--code-bg); border:1px solid var(--line); border-radius:6px; padding:11px 13px;
         overflow-x:auto; font-size:13px; line-height:1.5; }
   code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
-  p code, li code, td code { background:#eef1f4; padding:1px 4px; border-radius:3px; }
+  p code, li code, td code { background:var(--code-inline); padding:1px 4px; border-radius:3px; }
   blockquote { margin:10px 0; padding:2px 14px; border-left:3px solid var(--line); color:var(--muted); }
   .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
-  .yes { color:#155724; } .part { color:#7a5b00; } .no { color:#8c1d18; } .na { color:var(--muted); }
+  .yes { color:var(--ok); } .part { color:var(--part); } .no { color:var(--bad); } .na { color:var(--muted); }
   .tool { margin:26px 0 0; }
   .tag { display:inline-block; font-size:12px; color:var(--muted); border:1px solid var(--line);
          border-radius:999px; padding:1px 9px; margin-left:8px; vertical-align:2px; }

@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ATT&CK coverage across the three tools</title>
 <style>
-  :root { --ink:#14181d; --muted:#5a6672; --line:#d6dbe1; --bg:#fbfcfd; --accent:#1f4d7a; }
+  :root { --ink:#14181d; --muted:#5a6672; --line:#d6dbe1; --bg:#fbfcfd; --accent:#1f4d7a;
+          --ok:#155724; --part:#7a5b00; --bad:#8c1d18; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font:15px/1.6 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
@@ -18,7 +19,7 @@
   th,td { text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
   th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
-  .yes { color:#155724; } .part { color:#7a5b00; } .no { color:#8c1d18; }
+  .yes { color:var(--ok); } .part { color:var(--part); } .no { color:var(--bad); }
   .na { color:var(--muted); }
   footer { padding:24px 20px 50px; color:var(--muted); font-size:13px; }
   a { color:var(--accent); }
