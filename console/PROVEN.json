@@ -130,6 +130,19 @@
         "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
         "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
       ]
+    },
+    "shruti": {
+      "url": "https://samrudh2006.github.io/shruti/console.html",
+      "proven": "2026-12-28",
+      "engine": "shruti",
+      "inputs": [
+        "libri-0000.wav - 5.86 s of read speech from the LibriSpeech dummy validation split (CC BY 4.0), reference 'MISTER QUILTER IS THE APOSTLE OF THE MIDDLE CLASSES AND WE ARE GLAD TO WELCOME HIS GOSPEL', whisper-tiny",
+        "libri-0001.wav - 4.82 s from the same split, reference 'NOR IS MISTER QUILTER'S MANNER LESS INTERESTING THAN HIS MATTER', whisper-tiny"
+      ],
+      "results": [
+        "transcript 'Mr. Quilter is the apostle of the middle classes, and we are glad to welcome his gospel.' - 1 of 17 words wrong, WER 0.0588, decode 2.30 s, RTF 0.393, model load 2.77 s",
+        "transcript 'Nor is Mr. Quilters' manner less interesting than his matter.' - 3 of 11 words wrong, WER 0.2727, RTF 0.439"
+      ]
     }
   }
 }

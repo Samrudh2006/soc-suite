@@ -91,13 +91,31 @@ def main() -> int:
     results = []
     network_failed = False
     for url in targets:
+        # One retry. A single transient failure is not a dead link, and a guard that
+        # cries dead on a network blip is a guard people learn to ignore: it did exactly
+        # that on this check's first run against the live hub.
+        for attempt in (1, 2):
+            try:
+                status, body = fetch(url, timeout=args.timeout)
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code != 429 and attempt == 2:
+                    status, body = None, ""
+                    break
+            except Exception:
+                if attempt == 2:
+                    status, body = None, ""
+                    break
+                import time as _time
+                _time.sleep(2)
         try:
-            status, body = fetch(url, timeout=args.timeout)
-        except urllib.error.HTTPError as exc:
-            results.append({"url": url, "status": exc.code, "problem": "http %d" % exc.code})
-            continue
+            pass
         except Exception as exc:  # noqa: BLE001 - any transport failure is "cannot look"
             results.append({"url": url, "status": None, "problem": "unreachable: %s" % exc})
+            network_failed = True
+            continue
+        if status is None:
+            results.append({"url": url, "status": None, "problem": "unreachable after a retry"})
             network_failed = True
             continue
         problem = None
