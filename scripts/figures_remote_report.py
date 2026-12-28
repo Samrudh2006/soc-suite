@@ -17,6 +17,11 @@ first is mechanical:
      the figures that already had an owning entry was wrong;
   3. no figures.json in the repository at all.
 
+A guard that reads a pinned commit can also call a right number wrong: figures.json
+cited ioctrace at a commit where its collector-error count was 77, so the correct
+114 read as unvouched until the citation moved to HEAD. That is the mirror of the
+defect this exists to catch, and it teaches people to distrust the guard.
+
 A hub tile that appears later with nothing behind it comes back as (2), which is
 the failure worth having: an entry left unmapped on purpose means a fifth tile
 cannot silently match something wrong.
