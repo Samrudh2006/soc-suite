@@ -159,21 +159,30 @@
     };
   }
 
+  // Loading a sample and then asking someone to press Run was two clicks where
+  // one will do: the sample exists so a stranger can watch the tool work, not so
+  // they can prove they can find a second button.
+  async function loadSample(tool) {
+    const spec = samples[tool];
+    if (!spec) return false;
+    status("loading " + spec.name);
+    try {
+      const res = await fetch(spec.path);
+      if (!res.ok) throw new Error(spec.path + " answered " + res.status);
+      const blob = await res.blob();
+      setFile(new File([blob], spec.name, { type: blob.type || "application/octet-stream" }));
+      status(spec.name + " loaded - " + spec.what);
+      return true;
+    } catch (err) {
+      status("the sample did not load: " + (err && err.message || err));
+      return false;
+    }
+  }
+
   const sampleButton = $("sample");
   if (sampleButton) {
     sampleButton.onclick = async () => {
-      const spec = samples[state.tool];
-      if (!spec) return;
-      status("loading " + spec.name);
-      try {
-        const res = await fetch(spec.path);
-        if (!res.ok) throw new Error(spec.path + " answered " + res.status);
-        const blob = await res.blob();
-        setFile(new File([blob], spec.name, { type: blob.type || "application/octet-stream" }));
-        status(spec.name + " loaded - " + spec.what + ". Press Run the engine.");
-      } catch (err) {
-        status("the sample did not load: " + (err && err.message || err));
-      }
+      if (await loadSample(state.tool)) await runCurrent();
     };
   }
 
@@ -192,7 +201,7 @@
     if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
   };
 
-  $("run").onclick = async () => {
+  async function runCurrent() {
     if (!state.file) return;
     $("run").disabled = true;
     try {
@@ -221,7 +230,17 @@
     }
     status(`running ${state.tool}`);
     worker.postMessage({ type: "run", tool: state.tool, name: state.file.name, buffer: state.buffer });
-  };
+  }
 
-  selectTab("loghawk");
+  $("run").onclick = runCurrent;
+
+  // A link can carry the whole demonstration: console.html?sample=loghawk lands
+  // on the log tab, fills in the sample and runs it, so the first thing a reader
+  // sees is an incident rather than a drop zone and two buttons.
+  const asked = new URLSearchParams(location.search).get("sample");
+  const first = samples[asked] ? asked : "loghawk";
+  selectTab(first);
+  if (samples[asked]) {
+    loadSample(asked).then((ok) => { if (ok) runCurrent(); });
+  }
 })();

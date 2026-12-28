@@ -100,3 +100,21 @@ class ConsoleAssetTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_link_can_carry_the_whole_demonstration():
+    """console.html?sample=loghawk must fill the sample and run it.
+
+    The hub's "Use now" used to cost three clicks - open the console, load the
+    sample, press run - which is two more than a reader deciding whether to
+    bother will spend. This checks the wiring is there; the live page is what
+    proves it works.
+    """
+    import re
+    with open(os.path.join(ROOT, "console", "app.js"), encoding="utf-8") as handle:
+        app = handle.read()
+    assert 'new URLSearchParams(location.search).get("sample")' in app
+    assert re.search(r"loadSample\(asked\)\.then\(\(ok\) => \{ if \(ok\) runCurrent\(\)", app)
+    with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as handle:
+        hub = handle.read()
+    assert 'href="./console.html?sample=loghawk"' in hub
