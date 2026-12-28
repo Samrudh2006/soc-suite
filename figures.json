@@ -75,7 +75,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "829e4dc",
+        "commit": "34bd7a6",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -156,7 +156,7 @@
     "phishscope": {
       "source": {
         "repo": "Samrudh2006/PhishScope",
-        "commit": "7cb541d",
+        "commit": "a1cd42d",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -364,7 +364,7 @@
     "keyhawk": {
       "source": {
         "repo": "Samrudh2006/keyhawk",
-        "commit": "5a747d3",
+        "commit": "4d8bf15",
         "path": "docs/index.html"
       },
       "jsonld": [

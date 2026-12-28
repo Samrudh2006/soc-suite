@@ -110,6 +110,26 @@ def write(html, tools):
                 r'(<span class="f"><b>)([^<]*)(</b>\s*%s\s*</span>)' % re.escape(prop["name"]))
             out, t = table.subn(lambda m: m.group(1) + prop["value"] + m.group(3), out)
             changed += t
+    # The pin printed beside each tool's figures is generated for the same reason
+    # the figures are: a hand-kept pin on the page drifted from figures.json three
+    # times today, and check_page.py caught it only because it compares the two.
+    # Everything after "pinned <sha>" is kept - some rows say where else the tool
+    # holds, or how the figure was reproduced.
+    for tool, spec in tools.items():
+        commit = (spec.get("source") or {}).get("commit")
+        if not commit:
+            continue
+        # The table writes some names capitalised and some as the tool key, so both
+        # spellings are tried before this gives up.
+        for name in dict.fromkeys((NAMES.get(tool, tool), tool)):
+            row = re.compile(r'(<td class="nm"><b>%s</b>.*?<span class="pin">pinned )'
+                             r'([0-9a-f]{7,40})' % re.escape(name), re.S)
+            out, n = row.subn(lambda m: m.group(1) + commit, out, count=1)
+            if n == 1:
+                changed += n
+                break
+        else:
+            raise SystemExit("the hub table has no pin for %s, so it cannot be kept in step" % tool)
     return out, changed
 
 

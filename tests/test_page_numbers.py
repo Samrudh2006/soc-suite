@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -45,8 +46,13 @@ class VisibleFigureTests(unittest.TestCase):
 
     def test_the_guard_fails_when_a_pin_is_not_the_recorded_commit(self):
         """Nine rows carried a sha no clone of the tool had; nothing compared the two."""
-        self.assertIn("pinned 829e4dc", self.page)
-        self.assert_fails(self.page.replace("pinned 829e4dc", "pinned 45ed03a"),
+        # The pin is read out of figures.json rather than written into the test: a
+        # hardcoded sha fails on every re-pin, and the first fix anyone reaches for
+        # is editing the test.
+        with open(os.path.join(self.root, "figures.json"), encoding="utf-8") as handle:
+            recorded = json.load(handle)["tools"]["beaconhunter"]["source"]["commit"]
+        self.assertIn("pinned " + recorded, self.page)
+        self.assert_fails(self.page.replace("pinned " + recorded, "pinned 45ed03a"),
                           "figures.json records")
 
     def test_the_guard_fails_when_a_row_loses_its_pin(self):
