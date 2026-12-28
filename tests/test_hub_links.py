@@ -68,6 +68,27 @@ class HubConsoleLinkTests(unittest.TestCase):
             self.assertRegex(record.get("proven", ""), r"^\d{4}-\d{2}-\d{2}$",
                              "%s: a run with no date is a claim with no provenance" % key)
 
+    def test_every_record_names_the_commit_it_was_measured_at(self):
+        """A recorded run that names no commit is a run of unknown code.
+
+        For the three engines the hub console runs, the commit has to be the copy the
+        console actually serves - read from console/engines/manifest.json - so a re-pin
+        that forgets this record fails here instead of going quiet. For the rest, the
+        record names the repository head observed when the run was written, and says so
+        in commit_kind, because that is what was actually known.
+        """
+        manifest = json.loads((ROOT / "console" / "engines" / "manifest.json").read_text(encoding="utf-8"))
+        for key, record in proven().items():
+            commit = record.get("commit", "")
+            self.assertRegex(commit, r"^[0-9a-f]{7,40}$",
+                             "%s: the recorded run names no commit" % key)
+            self.assertTrue(record.get("commit_kind", "").strip(),
+                            "%s: a commit with no stated kind is a commit of unknown code" % key)
+            if key in manifest:
+                self.assertTrue(commit.startswith(manifest[key]["commit"][:7]),
+                                "%s: the record names %s but the console serves %s - re-pin the record"
+                                % (key, commit[:12], manifest[key]["commit"][:12]))
+
     def test_records_are_https_on_his_own_host(self):
         for key, record in proven().items():
             self.assertTrue(record["url"].startswith("https://samrudh2006.github.io/"),

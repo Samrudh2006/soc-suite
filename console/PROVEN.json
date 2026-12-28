@@ -12,7 +12,9 @@
       "results": [
         "9 events, 3 alerts, 1 incident INC-0001 P2 risk 79.5 (T1110.001, T1589.001, T1078)",
         "3 events, 0 alerts, 0 incidents"
-      ]
+      ],
+      "commit": "1887d10",
+      "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
     },
     "beaconhunter": {
       "url": "https://samrudh2006.github.io/beaconhunter/demo/",
@@ -25,7 +27,9 @@
       "results": [
         "65 flows, 1 finding: beacon 69.0, method reconnect, interval 60.0s, jitter 1.0%",
         "65 flows, 0 findings above the floor, and no warning that no session boundary was visible"
-      ]
+      ],
+      "commit": "15a2532",
+      "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
     },
     "phishscope": {
       "url": "https://samrudh2006.github.io/PhishScope/console.html",
@@ -38,7 +42,9 @@
       "results": [
         "100 malicious, top contributions risky_url and spf_fail",
         "quarantined on risky_url alone (+2.37), with the dmarc_pass inversion gone"
-      ]
+      ],
+      "commit": "a1f4b61",
+      "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
     },
     "ioctrace": {
       "url": "https://samrudh2006.github.io/ioctrace/console.html",
@@ -51,7 +57,9 @@
       "results": [
         "13 fields collected, 0 source errors, NO SIGNAL 0/100 with the partial-run notice",
         "a different field set and verdict for the second indicator"
-      ]
+      ],
+      "commit": "33d09fb42392ea04425ec60dc33dc7d580e69f21",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "anveshana": {
       "url": "https://samrudh2006.github.io/anveshana/app.html",
@@ -64,7 +72,9 @@
       "results": [
         "address records, null MX, SPF -all, DMARC p=reject",
         "mailbox breakdown plus a 14-selector DKIM sweep"
-      ]
+      ],
+      "commit": "610e4198394139174ed6924ff45ebe044bb95866",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "chainfish": {
       "url": "https://samrudh2006.github.io/chainfish/console.html",
@@ -77,7 +87,9 @@
       "results": [
         "findings with a harvest target and case files",
         "a clean report with no harvest target"
-      ]
+      ],
+      "commit": "24e7c712266956c1e3957d7e3eeb792a1ff63007",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "overmatch": {
       "url": "https://samrudh2006.github.io/overmatch/console.html",
@@ -90,7 +102,9 @@
       "results": [
         "1 rule, 4 findings, 32/100 moderate (OM103 no file-size guard)",
         "1 rule, 2 findings, 27/100 moderate (OM104 wildcard-heavy hex)"
-      ]
+      ],
+      "commit": "562543a008e28e04bcc9c4a411c78a885a7aaa39",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "keyhawk": {
       "url": "https://samrudh2006.github.io/keyhawk/console.html",
@@ -103,7 +117,9 @@
       "results": [
         "2 findings, both CRITICAL, exit 1",
         "0 findings, exit 0"
-      ]
+      ],
+      "commit": "a98502948e2aec5afc930a708ede6300ec707b47",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "sakshi": {
       "url": "https://samrudh2006.github.io/sakshi/console.html",
@@ -116,7 +132,9 @@
       "results": [
         "44.22% inspected, 0.44% unread, 2 findings: HIGH Beaconing every 60.2s (F01) and LOW TLS to a bare IP (F02)",
         "73.12% inspected, 0.73% unread, 1 finding: only the LOW TLS-to-bare-IP, no beacon"
-      ]
+      ],
+      "commit": "f22dcf27b75fb4e0a4c47ad83cc94d23628a4ea7",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "dangle": {
       "url": "https://samrudh2006.github.io/dangle/console.html",
@@ -129,7 +147,9 @@
       "results": [
         "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
         "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
-      ]
+      ],
+      "commit": "eee53f315829add8f7ff2bd8cd012b6f62d5d56b",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "shruti": {
       "url": "https://samrudh2006.github.io/shruti/console.html",
@@ -142,7 +162,9 @@
       "results": [
         "transcript 'Mr. Quilter is the apostle of the middle classes, and we are glad to welcome his gospel.' - 1 of 17 words wrong, WER 0.0588, decode 2.30 s, RTF 0.393, model load 2.77 s",
         "transcript 'Nor is Mr. Quilters' manner less interesting than his matter.' - 3 of 11 words wrong, WER 0.2727, RTF 0.439"
-      ]
+      ],
+      "commit": "cd54a6136439eb3a638ed543796dc3e593d98cd1",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     },
     "vajra": {
       "url": "https://samrudh2006.github.io/vajra/console.html",
@@ -155,7 +177,9 @@
       "results": [
         "BYPASS CONFIRMED - the secret you planted is in the output",
         "NOT PRESENT - this output does not contain the secret you planted"
-      ]
+      ],
+      "commit": "e1f85642e403f2de15ba775539410bd309846bd7",
+      "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
     }
   }
 }
