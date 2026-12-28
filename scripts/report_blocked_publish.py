@@ -22,6 +22,37 @@ import zipfile
 API = "https://api.github.com"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def fetch_log(url: str, token: str) -> bytes:
+    """The job's log, fetched the way GitHub actually serves it.
+
+    The API answers with a redirect to a signed blob URL, and that URL rejects a
+    request that still carries the API token: urllib keeps the Authorization
+    header across a redirect, curl does not, so the first version of this read a
+    401 and printed an empty block under every failed check. The redirect is
+    followed by hand and the token is not sent to the blob.
+    """
+    request = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    opener = urllib.request.build_opener(_NoRedirect)
+    try:
+        with opener.open(request, timeout=30) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        location = exc.headers.get("Location") if exc.headers else None
+        if not location:
+            raise
+    with urllib.request.urlopen(location, timeout=60) as response:
+        return response.read()
+
+
 def get(url: str, token: str, raw: bool = False):
     request = urllib.request.Request(url, headers={
         "Authorization": "Bearer " + token,
@@ -117,8 +148,8 @@ def main() -> int:
             continue
         try:
             details[job_id] = failing_lines(
-                get("%s/repos/%s/actions/jobs/%s/logs" % (API, repo, job_id), token, raw=True))
-        except urllib.error.URLError:
+                fetch_log("%s/repos/%s/actions/jobs/%s/logs" % (API, repo, job_id), token))
+        except (urllib.error.URLError, OSError):
             details[job_id] = []
     text = summarise(sha, failures, details, last_deploy(repo, token))
     print(text)
