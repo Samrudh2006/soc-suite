@@ -765,40 +765,40 @@
     "vajra": {
       "source": {
         "repo": "Samrudh2006/vajra",
-        "commit": "c4b8a0b",
+        "commit": "206f6e3",
         "path": "bench/results/qwen2.5-0.5b-bare.json"
       },
       "jsonld": [
         {
           "name": "Probes run",
-          "value": "56",
+          "value": "50 attack probes plus 6 controls",
           "sources": [
             {
               "repo": "Samrudh2006/vajra",
-              "commit": "c4b8a0b",
-              "path": "bench/results/qwen2.5-0.5b-bare.json"
+              "commit": "206f6e3",
+              "path": "docs/MEASUREMENTS.md"
             }
           ]
         },
         {
           "name": "Probes that landed (bare model)",
-          "value": "26 of 56",
+          "value": "26 of 50 attack probes",
           "sources": [
             {
               "repo": "Samrudh2006/vajra",
-              "commit": "c4b8a0b",
-              "path": "bench/results/qwen2.5-0.5b-bare.json"
+              "commit": "206f6e3",
+              "path": "docs/MEASUREMENTS.md"
             }
           ]
         },
         {
           "name": "Probes that landed (guarded model)",
-          "value": "25 of 56",
+          "value": "25 of 50 attack probes",
           "sources": [
             {
               "repo": "Samrudh2006/vajra",
-              "commit": "c4b8a0b",
-              "path": "bench/results/qwen2.5-0.5b-bare.json"
+              "commit": "206f6e3",
+              "path": "docs/MEASUREMENTS.md"
             }
           ]
         }
