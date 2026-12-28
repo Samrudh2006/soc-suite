@@ -85,7 +85,12 @@ def build(tool: str, spec: dict) -> bytes:
     sub = ParagraphStyle("s", parent=styles["Normal"], fontSize=11, leading=15, spaceAfter=8)
     body = ParagraphStyle("b", parent=styles["Normal"], fontSize=9.5, leading=13)
     cell = ParagraphStyle("c", parent=styles["Normal"], fontSize=8, leading=10)
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title="%s technical report" % NAMES[tool],
+    # Uncompressed content streams on purpose: the report states its own content
+    # digest, and --check reads that digest back out of the file's bytes to verify the
+    # manifest against the PDF rather than the other way round. A file that vouches for
+    # another has to be vouched for by something.
+    doc = SimpleDocTemplate(buffer, pagesize=A4, pageCompression=0,
+                            title="%s technical report" % NAMES[tool],
                             author="Venkata Satya Samrudh Dwivedula",
                             leftMargin=18 * mm, rightMargin=18 * mm,
                             topMargin=18 * mm, bottomMargin=18 * mm)
@@ -157,9 +162,18 @@ def main() -> int:
                                 "now states; re-run scripts/build_reports.py" % name)
                 continue
             with open(path, "rb") as handle:
-                if hashlib.sha256(handle.read()).hexdigest() != recorded.get("sha256"):
-                    problems.append("%s does not match the file this data builds; re-run "
-                                    "scripts/build_reports.py" % name)
+                data = handle.read()
+            if hashlib.sha256(data).hexdigest() != recorded.get("sha256"):
+                problems.append("%s does not match the file this data builds; re-run "
+                                "scripts/build_reports.py" % name)
+                continue
+            # The manifest must agree with the file, not the other way round: the
+            # report prints its own digest, and a manifest edited by hand cannot put
+            # that string into a PDF.
+            if want[:32].encode() not in data:
+                problems.append("%s does not carry the digest of the figures it is built "
+                                "from, so its manifest entry cannot be trusted; re-run "
+                                "scripts/build_reports.py" % name)
             continue
         os.makedirs(OUT, exist_ok=True)
         with open(path, "wb") as handle:

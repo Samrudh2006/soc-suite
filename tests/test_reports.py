@@ -64,3 +64,15 @@ def test_an_image_claim_fails_when_the_figure_it_shows_moves():
     assert claims.digest(claim, tools, pins) == before
     tools["loghawk"]["jsonld"][2]["value"] = "0.1111"   # Web recall, moved
     assert claims.digest(claim, tools, pins) != before
+
+
+def test_the_report_carries_its_own_digest_so_the_manifest_cannot_vouch_for_itself():
+    import json
+    import hashlib
+    manifest = json.load(open(os.path.join(ROOT, "docs", "reports", "manifest.json"),
+                              encoding="utf-8"))
+    for name, entry in manifest.items():
+        data = open(os.path.join(ROOT, "docs", "reports", name), "rb").read()
+        assert hashlib.sha256(data).hexdigest() == entry["sha256"], name
+        assert entry["digest"][:32].encode() in data, (
+            "%s does not state the digest of the figures it was built from" % name)
