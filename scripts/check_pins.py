@@ -29,6 +29,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIGURES = ROOT / "figures.json"
+PROVEN = ROOT / "console" / "PROVEN.json"
+MANIFEST = ROOT / "console" / "engines" / "manifest.json"
 
 
 def git(local: str, *args: str) -> subprocess.CompletedProcess:
@@ -98,6 +100,42 @@ def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     return {**row, "state": "moved", "probes": probes}
 
 
+def console_problems(repos_dir: str, figures: dict, proven_path: Path, manifest_path: Path) -> list:
+    """Every commit a console cites must be a commit its tool's repository carries.
+
+    The figures check above covers the pins a row shows. The console has its own two
+    sets - the commit each console was proven at, and the commit each engine bundle was
+    copied from - and until now nothing asked whether either one resolves. Three
+    different sets of pins in this suite have cited commits no clone could fetch tonight,
+    so this is the cheap version of that question for the two sets the console owns.
+    """
+    problems = []
+    repo_of = {tool: spec["source"]["repo"] for tool, spec in figures.get("tools", {}).items()}
+
+    def resolves(tool: str, commit: str, where: str) -> None:
+        repo = repo_of.get(tool)
+        if not repo:
+            problems.append(f"{where}: {tool} has no repository recorded in figures.json, so its "
+                            f"commit {commit} cannot be checked")
+            return
+        local = os.path.join(repos_dir, repo.split("/")[1])
+        if not os.path.isdir(local):
+            problems.append(f"{where}: no clone of {repo} at {local}, so {commit} cannot be checked")
+            return
+        if git(local, "cat-file", "-e", f"{commit}^{{commit}}").returncode != 0:
+            problems.append(f"{where}: {repo} does not carry {commit}, so a reader cannot fetch "
+                            f"what the console was proven or built from")
+
+    proven = json.loads(Path(proven_path).read_text(encoding="utf-8")).get("consoles", {})
+    for tool, entry in sorted(proven.items()):
+        resolves(tool, entry["commit"], "console/PROVEN.json")
+
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    for tool, entry in sorted(manifest.items()):
+        resolves(tool, entry["commit"], "console/engines/manifest.json")
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repos-dir", default=str(ROOT.parent),
@@ -105,12 +143,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--fetch", action="store_true", help="git fetch origin before comparing")
     ap.add_argument("--figures", default=str(FIGURES),
                     help="figures.json to read the pins out of (default: the hub's own)")
+    ap.add_argument("--proven", default=str(PROVEN), help="console/PROVEN.json to check")
+    ap.add_argument("--manifest", default=str(MANIFEST),
+                    help="console/engines/manifest.json to check")
     ap.add_argument("--json", action="store_true", help="machine-readable rows")
     args = ap.parse_args(argv)
 
-    tools = json.loads(Path(args.figures).read_text(encoding="utf-8"))["tools"]
+    figures_doc = json.loads(Path(args.figures).read_text(encoding="utf-8"))
+    tools = figures_doc["tools"]
+    tools_all = figures_doc
     rows = [inspect(tool, spec, args.repos_dir, args.fetch) for tool, spec in tools.items()]
 
+    console = console_problems(args.repos_dir, tools_all, Path(args.proven), Path(args.manifest))
     moved = [r for r in rows if r["state"] == "moved"]
     stale = [r for r in rows if r["state"] == "stale"]
     unchecked = [r for r in rows if r["state"] == "moved-unchecked"]
@@ -138,8 +182,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{looked} of {len(rows)} tools looked at; {len(stale)} stale, {len(moved)} file(s) "
               f"moved with the shown values still in them, {len(unchecked)} moved with no value "
               f"recorded to check, {len(off)} pin(s) off the branch, {len(blind)} could not be "
-              f"looked at")
+              f"looked at; {len(console)} console pin problem(s)")
 
+    for problem in console:
+        print(f"CONSOLE {problem}", file=sys.stderr)
     for r in stale:
         print(f"STALE   {r['repo']}: {r['why']}; the row's figure came from the pinned copy, so "
               f"re-pin it or say on the row that it has moved.", file=sys.stderr)
@@ -156,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     for r in blind:
         print(f"BLIND   {r['tool']}: {r['why']}", file=sys.stderr)
 
-    if stale or off:
+    if stale or off or console:
         return 1
     if not looked:
         return 2

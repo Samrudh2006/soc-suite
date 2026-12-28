@@ -52,8 +52,15 @@ def figures(tmp_path, repo, commit_sha, path="bench/results.json", probe=None):
 
 
 def run(tmp_path, repo, commit_sha, path="bench/results.json", probe=None):
+    # The console sets are checked separately below, so these tests hand the check an
+    # empty pair rather than letting it read the hub's own PROVEN.json against a
+    # temporary repos directory.
+    proven = tmp_path / "PROVEN.json"
+    proven.write_text(json.dumps({"consoles": {}}), encoding="utf-8")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
     argv = ["--repos-dir", repo["dir"], "--figures", figures(tmp_path, repo, commit_sha, path, probe),
-            "--json"]
+            "--proven", str(proven), "--manifest", str(manifest), "--json"]
     return check_pins.main(argv)
 
 
@@ -96,7 +103,12 @@ def test_a_missing_clone_is_cannot_look_not_a_pass(tmp_path, repo):
     out.write_text(json.dumps({"tools": {"toolx": {"source": {
         "repo": "Samrudh2006/toolx", "commit": "abc1234", "path": "bench/results.json"}}}}),
         encoding="utf-8")
-    code = check_pins.main(["--repos-dir", str(empty), "--figures", str(out), "--json"])
+    proven = tmp_path / "PROVEN-empty.json"
+    proven.write_text(json.dumps({"consoles": {}}), encoding="utf-8")
+    manifest = tmp_path / "manifest-empty.json"
+    manifest.write_text("{}", encoding="utf-8")
+    code = check_pins.main(["--repos-dir", str(empty), "--figures", str(out),
+                            "--proven", str(proven), "--manifest", str(manifest), "--json"])
     assert code == 2, "nothing looked at must exit 2, never 0"
 
 
@@ -104,6 +116,32 @@ def test_a_missing_pinned_path_at_head_fails(tmp_path, repo):
     os.remove(os.path.join(repo["local"], "bench/results.json"))
     commit(repo["local"], "drop the results file", name="notes.txt")
     assert run(tmp_path, repo, repo["pinned"]) == 1
+
+
+def console_run(tmp_path, repo, proven, manifest=None):
+    out = tmp_path / "PROVEN.json"
+    out.write_text(json.dumps({"consoles": proven}), encoding="utf-8")
+    man = tmp_path / "manifest.json"
+    man.write_text(json.dumps(manifest or {}), encoding="utf-8")
+    return check_pins.main(["--repos-dir", repo["dir"],
+                            "--figures", figures(tmp_path, repo, repo["pinned"]),
+                            "--proven", str(out), "--manifest", str(man), "--json"])
+
+
+def test_a_console_proven_at_a_commit_the_repo_lacks_fails(tmp_path, repo):
+    """The class of defect that put three sets of unfetchable pins in this suite tonight."""
+    code = console_run(tmp_path, repo, {"toolx": {"commit": "deadbeef"}})
+    assert code == 1, "a console proven at a commit nobody can fetch must fail"
+
+
+def test_a_console_proven_at_a_commit_the_repo_has_passes(tmp_path, repo):
+    code = console_run(tmp_path, repo, {"toolx": {"commit": repo["pinned"]}})
+    assert code == 0
+
+
+def test_an_engine_bundle_copied_from_a_missing_commit_fails(tmp_path, repo):
+    code = console_run(tmp_path, repo, {}, {"toolx": {"commit": "deadbeef"}})
+    assert code == 1, "an engine pin the repository does not carry must fail"
 
 
 def test_the_report_names_the_file_that_moved(tmp_path, repo, capsys):
