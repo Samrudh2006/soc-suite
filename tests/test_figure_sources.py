@@ -19,9 +19,10 @@ from scripts import sync_figures  # noqa: E402
 TOOL = {"source": {"repo": "Samrudh2006/loghawk", "commit": "a24d0ae", "path": "facts.html"}}
 
 
-def test_a_figure_without_its_own_sources_uses_the_tool_source():
-    sources = sync_figures.figure_sources("loghawk", TOOL, {"name": "x", "value": "1"})
-    assert sources == [TOOL["source"]]
+def test_a_figure_that_names_no_source_is_unvouched_rather_than_inheriting_one():
+    # The fallback to the tool's own source is gone: a figure that inherits its source
+    # is the case where nobody chose the file that states it.
+    assert sync_figures.figure_sources("loghawk", TOOL, {"name": "x", "value": "1"}) == []
 
 
 def test_a_figure_may_name_more_than_one_file():

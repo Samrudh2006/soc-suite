@@ -290,10 +290,13 @@ def figure_sources(tool: str, spec: dict, prop: dict) -> list[dict]:
     source, which is what every figure used before this existed.
     """
     sources = prop.get("sources")
-    if sources:
-        return [dict(s, repo=s.get("repo") or spec["source"]["repo"],
-                     commit=s.get("commit") or spec["source"]["commit"]) for s in sources]
-    return [dict(spec["source"])]
+    if not sources:
+        # No fallback. A figure that inherits its source is the case where nobody chose
+        # the file that states it, which is how three of loghawk's numbers came to be
+        # published by the hub and vouched by nobody.
+        return []
+    return [dict(s, repo=s.get("repo") or spec["source"]["repo"],
+                 commit=s.get("commit") or spec["source"]["commit"]) for s in sources]
 
 
 def states(text: str, value: str) -> bool:
@@ -385,6 +388,10 @@ def check_states(tools: dict, repos: str) -> list[str]:
         unvouched = []
         for prop in spec.get("jsonld") or []:
             sources = figure_sources(tool, spec, prop)
+            if not sources:
+                problems.append("%s: %r names no source, so nothing can vouch for it" % (
+                    tool, prop["name"]))
+                continue
             stated_by, missing = [], []
             for source in sources:
                 repo = _repo_path(repos, source["repo"].split("/")[-1])

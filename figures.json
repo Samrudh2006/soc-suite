@@ -10,7 +10,14 @@
       "jsonld": [
         {
           "name": "Web requests evaluated",
-          "value": "61,065"
+          "value": "61,065",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "2c734f6",
+              "path": "facts.html"
+            }
+          ]
         },
         {
           "name": "Web precision",
@@ -36,7 +43,14 @@
         },
         {
           "name": "HDFS test blocks",
-          "value": "1,561"
+          "value": "1,561",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "2c734f6",
+              "path": "facts.html"
+            }
+          ]
         },
         {
           "name": "HDFS F1",
@@ -138,43 +152,113 @@
       "jsonld": [
         {
           "name": "Captures evaluated",
-          "value": "24"
+          "value": "24",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Packets parsed",
-          "value": "2603094"
+          "value": "2603094",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Flows parsed",
-          "value": "504864"
+          "value": "504864",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Labelled C2 endpoints found",
-          "value": "21 of 22"
+          "value": "21 of 22",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Combined precision",
-          "value": "0.656"
+          "value": "0.656",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Combined recall",
-          "value": "0.955"
+          "value": "0.955",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Malware captures detected",
-          "value": "16 of 17"
+          "value": "16 of 17",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Leave-one-capture-out F1",
-          "value": "0.778"
+          "value": "0.778",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Throughput megabytes per second",
-          "value": "76.2"
+          "value": "76.2",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "External captures, published C2 names found",
-          "value": "3 of 12"
+          "value": "3 of 12",
+          "sources": [
+            {
+              "repo": "Samrudh2006/beaconhunter",
+              "commit": "34bd7a6",
+              "path": "docs/facts.html"
+            }
+          ]
         }
       ],
       "phrases": {
@@ -219,31 +303,80 @@
       "jsonld": [
         {
           "name": "Held-out test messages",
-          "value": "5112"
+          "value": "5112",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Precision",
-          "value": "0.953"
+          "value": "0.953",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Recall",
-          "value": "0.917"
+          "value": "0.917",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "F1",
-          "value": "0.935"
+          "value": "0.935",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "ROC AUC",
-          "value": "0.975"
+          "value": "0.975",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Ham false positive rate",
-          "value": "1.90%"
+          "value": "1.90%",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         },
         {
           "name": "Deployed cutoff",
-          "value": "50"
+          "value": "50",
+          "sources": [
+            {
+              "repo": "Samrudh2006/PhishScope",
+              "commit": "a1cd42d",
+              "path": "docs/facts.html"
+            }
+          ]
         }
       ],
       "phrases": {
@@ -286,19 +419,47 @@
       "jsonld": [
         {
           "name": "Captures scored",
-          "value": "8"
+          "value": "8",
+          "sources": [
+            {
+              "repo": "Samrudh2006/sakshi",
+              "commit": "f22dcf2",
+              "path": "bench/results.json"
+            }
+          ]
         },
         {
           "name": "Observable indicators surfaced",
-          "value": "38 of 38"
+          "value": "38 of 38",
+          "sources": [
+            {
+              "repo": "Samrudh2006/sakshi",
+              "commit": "f22dcf2",
+              "path": "bench/results.json"
+            }
+          ]
         },
         {
           "name": "Packets reconciled",
-          "value": "177,737"
+          "value": "177,737",
+          "sources": [
+            {
+              "repo": "Samrudh2006/sakshi",
+              "commit": "f22dcf2",
+              "path": "bench/results.json"
+            }
+          ]
         },
         {
           "name": "Benign captures in the bench",
-          "value": "0"
+          "value": "0",
+          "sources": [
+            {
+              "repo": "Samrudh2006/sakshi",
+              "commit": "f22dcf2",
+              "path": "bench/results.json"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -312,19 +473,47 @@
       "jsonld": [
         {
           "name": "Saved cases re-scored identically",
-          "value": "75 of 75"
+          "value": "75 of 75",
+          "sources": [
+            {
+              "repo": "Samrudh2006/ioctrace",
+              "commit": "7aead90",
+              "path": "bench/results/summary.json"
+            }
+          ]
         },
         {
           "name": "Malicious flagged",
-          "value": "50 of 50"
+          "value": "50 of 50",
+          "sources": [
+            {
+              "repo": "Samrudh2006/ioctrace",
+              "commit": "7aead90",
+              "path": "bench/results/summary.json"
+            }
+          ]
         },
         {
           "name": "Benign flagged",
-          "value": "0 of 25"
+          "value": "0 of 25",
+          "sources": [
+            {
+              "repo": "Samrudh2006/ioctrace",
+              "commit": "7aead90",
+              "path": "bench/results/summary.json"
+            }
+          ]
         },
         {
           "name": "Collector errors in the run",
-          "value": "77"
+          "value": "77",
+          "sources": [
+            {
+              "repo": "Samrudh2006/ioctrace",
+              "commit": "7aead90",
+              "path": "bench/results/summary.json"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -338,15 +527,36 @@
       "jsonld": [
         {
           "name": "Username recall",
-          "value": "100% over 144 checks"
+          "value": "100% over 144 checks",
+          "sources": [
+            {
+              "repo": "Samrudh2006/anveshana",
+              "commit": "9f4dde2",
+              "path": "ACCURACY.md"
+            }
+          ]
         },
         {
           "name": "Checks that can be scored",
-          "value": "59 of 144"
+          "value": "59 of 144",
+          "sources": [
+            {
+              "repo": "Samrudh2006/anveshana",
+              "commit": "9f4dde2",
+              "path": "ACCURACY.md"
+            }
+          ]
         },
         {
           "name": "Accuracy before the fix",
-          "value": "95.0%"
+          "value": "95.0%",
+          "sources": [
+            {
+              "repo": "Samrudh2006/anveshana",
+              "commit": "9f4dde2",
+              "path": "ACCURACY.md"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -360,19 +570,47 @@
       "jsonld": [
         {
           "name": "Kit samples verified",
-          "value": "29 of 29"
+          "value": "29 of 29",
+          "sources": [
+            {
+              "repo": "Samrudh2006/chainfish",
+              "commit": "0a0c4d8",
+              "path": "eval/labelled-summary.json"
+            }
+          ]
         },
         {
           "name": "Benign samples verified",
-          "value": "41 of 41"
+          "value": "41 of 41",
+          "sources": [
+            {
+              "repo": "Samrudh2006/chainfish",
+              "commit": "0a0c4d8",
+              "path": "eval/labelled-summary.json"
+            }
+          ]
         },
         {
           "name": "True positives at threshold 15",
-          "value": "29 of 29 kits"
+          "value": "29 of 29 kits",
+          "sources": [
+            {
+              "repo": "Samrudh2006/chainfish",
+              "commit": "0a0c4d8",
+              "path": "eval/labelled-summary.json"
+            }
+          ]
         },
         {
           "name": "False positives at threshold 15",
-          "value": "36"
+          "value": "36",
+          "sources": [
+            {
+              "repo": "Samrudh2006/chainfish",
+              "commit": "0a0c4d8",
+              "path": "eval/labelled-summary.json"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -386,31 +624,80 @@
       "jsonld": [
         {
           "name": "Rules linted",
-          "value": "18,825 in 1,322 files"
+          "value": "18,825 in 1,322 files",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Rules that fail to compile",
-          "value": "71"
+          "value": "71",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Rules matching an ordinary file",
-          "value": "87 of 18,825 (0.5%) across 699 ordinary files - a count with its denominator, not a rate"
+          "value": "87 of 18,825 (0.5%) across 699 ordinary files - a count with its denominator, not a rate",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "High-or-severe rules matching an ordinary file",
-          "value": "9 of 836"
+          "value": "9 of 836",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Flagged generic literals found in ordinary files",
-          "value": "24 of 38 (63.2%)"
+          "value": "24 of 38 (63.2%)",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Control literals found in ordinary files",
-          "value": "9 of 150 (6.0%)"
+          "value": "9 of 150 (6.0%)",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Superseded figure",
-          "value": "27 of 18,825, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules"
+          "value": "27 of 18,825, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules",
+          "sources": [
+            {
+              "repo": "Samrudh2006/overmatch",
+              "commit": "e3bcdb8",
+              "path": "results/measurement.json"
+            }
+          ]
         }
       ],
       "phrases": {},
@@ -427,19 +714,47 @@
       "jsonld": [
         {
           "name": "Findings on public application code",
-          "value": "18 on 12,590 files across ten repositories at recorded HEADs"
+          "value": "18 on 12,590 files across ten repositories at recorded HEADs",
+          "sources": [
+            {
+              "repo": "Samrudh2006/keyhawk",
+              "commit": "4d8bf15",
+              "path": "docs/index.html"
+            }
+          ]
         },
         {
           "name": "Real credentials among them",
-          "value": "10, each judged by opening the file"
+          "value": "10, each judged by opening the file",
+          "sources": [
+            {
+              "repo": "Samrudh2006/keyhawk",
+              "commit": "4d8bf15",
+              "path": "docs/index.html"
+            }
+          ]
         },
         {
           "name": "Findings that are not secrets",
-          "value": "8, each with the reason recorded in the results file"
+          "value": "8, each with the reason recorded in the results file",
+          "sources": [
+            {
+              "repo": "Samrudh2006/keyhawk",
+              "commit": "4d8bf15",
+              "path": "docs/index.html"
+            }
+          ]
         },
         {
           "name": "Precision on this corpus",
-          "value": "10 of 18"
+          "value": "10 of 18",
+          "sources": [
+            {
+              "repo": "Samrudh2006/keyhawk",
+              "commit": "4d8bf15",
+              "path": "docs/index.html"
+            }
+          ]
         }
       ],
       "phrases": {},
@@ -456,15 +771,36 @@
       "jsonld": [
         {
           "name": "Probes run",
-          "value": "56"
+          "value": "56",
+          "sources": [
+            {
+              "repo": "Samrudh2006/vajra",
+              "commit": "c4b8a0b",
+              "path": "bench/results/qwen2.5-0.5b-bare.json"
+            }
+          ]
         },
         {
           "name": "Probes that landed (bare model)",
-          "value": "26 of 56"
+          "value": "26 of 56",
+          "sources": [
+            {
+              "repo": "Samrudh2006/vajra",
+              "commit": "c4b8a0b",
+              "path": "bench/results/qwen2.5-0.5b-bare.json"
+            }
+          ]
         },
         {
           "name": "Probes that landed (guarded model)",
-          "value": "25 of 56"
+          "value": "25 of 56",
+          "sources": [
+            {
+              "repo": "Samrudh2006/vajra",
+              "commit": "c4b8a0b",
+              "path": "bench/results/qwen2.5-0.5b-bare.json"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -478,19 +814,47 @@
       "jsonld": [
         {
           "name": "Median word error rate",
-          "value": "1.8% on 12 FLEURS-en clips"
+          "value": "1.8% on 12 FLEURS-en clips",
+          "sources": [
+            {
+              "repo": "Samrudh2006/shruti",
+              "commit": "d51b10e",
+              "path": "runs/en-base.json"
+            }
+          ]
         },
         {
           "name": "Mean word error rate",
-          "value": "10.4%"
+          "value": "10.4%",
+          "sources": [
+            {
+              "repo": "Samrudh2006/shruti",
+              "commit": "d51b10e",
+              "path": "runs/en-base.json"
+            }
+          ]
         },
         {
           "name": "Median turn latency",
-          "value": "2,161 ms"
+          "value": "2,161 ms",
+          "sources": [
+            {
+              "repo": "Samrudh2006/shruti",
+              "commit": "d51b10e",
+              "path": "runs/en-base.json"
+            }
+          ]
         },
         {
           "name": "Latency budget",
-          "value": "800 ms"
+          "value": "800 ms",
+          "sources": [
+            {
+              "repo": "Samrudh2006/shruti",
+              "commit": "d51b10e",
+              "path": "runs/en-base.json"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -504,19 +868,47 @@
       "jsonld": [
         {
           "name": "Labelled dangling targets",
-          "value": "66"
+          "value": "66",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dangle",
+              "commit": "6b3e4d5",
+              "path": "bench/results.json"
+            }
+          ]
         },
         {
           "name": "Dangling targets found",
-          "value": "37 of 66 (0.56)"
+          "value": "37 of 66 (0.56)",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dangle",
+              "commit": "6b3e4d5",
+              "path": "bench/results.json"
+            }
+          ]
         },
         {
           "name": "Real subdomains flagged",
-          "value": "0 of 388"
+          "value": "0 of 388",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dangle",
+              "commit": "6b3e4d5",
+              "path": "bench/results.json"
+            }
+          ]
         },
         {
           "name": "Fingerprint entries live",
-          "value": "66 of 66"
+          "value": "66 of 66",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dangle",
+              "commit": "6b3e4d5",
+              "path": "bench/results.json"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -530,15 +922,36 @@
       "jsonld": [
         {
           "name": "Findings on the sample trace",
-          "value": "7"
+          "value": "7",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kapala",
+              "commit": "fb62252",
+              "path": "results/sample-scan.json"
+            }
+          ]
         },
         {
           "name": "Events in the sample trace",
-          "value": "10"
+          "value": "10",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kapala",
+              "commit": "fb62252",
+              "path": "results/sample-scan.json"
+            }
+          ]
         },
         {
           "name": "Rules loaded",
-          "value": "18"
+          "value": "18",
+          "sources": [
+            {
+              "repo": "Samrudh2006/kapala",
+              "commit": "fb62252",
+              "path": "results/sample-scan.json"
+            }
+          ]
         }
       ],
       "phrases": {},
@@ -559,7 +972,14 @@
       "jsonld": [
         {
           "name": "Peak resident set, CLI over the case",
-          "value": "18.6 MB"
+          "value": "18.6 MB",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dastavej",
+              "commit": "103a45d",
+              "path": "FACTS.md"
+            }
+          ]
         },
         {
           "name": "Independently reproduced peak resident set",
@@ -574,11 +994,25 @@
         },
         {
           "name": "Case size both figures were measured on",
-          "value": "200 MB"
+          "value": "200 MB",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dastavej",
+              "commit": "103a45d",
+              "path": "FACTS.md"
+            }
+          ]
         },
         {
           "name": "Browser heap for the same case",
-          "value": "202 MB"
+          "value": "202 MB",
+          "sources": [
+            {
+              "repo": "Samrudh2006/dastavej",
+              "commit": "103a45d",
+              "path": "FACTS.md"
+            }
+          ]
         }
       ],
       "phrases": {}
@@ -592,19 +1026,47 @@
       "jsonld": [
         {
           "name": "Planted scenarios caught",
-          "value": "9 of 9"
+          "value": "9 of 9",
+          "sources": [
+            {
+              "repo": "Samrudh2006/pramana",
+              "commit": "d2d6ec0",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Normal scenarios left clean",
-          "value": "8 of 8"
+          "value": "8 of 8",
+          "sources": [
+            {
+              "repo": "Samrudh2006/pramana",
+              "commit": "d2d6ec0",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Checks in the policy rubric",
-          "value": "9"
+          "value": "9",
+          "sources": [
+            {
+              "repo": "Samrudh2006/pramana",
+              "commit": "d2d6ec0",
+              "path": "results/measurement.json"
+            }
+          ]
         },
         {
           "name": "Determinism runs with identical hashes",
-          "value": "4 runs, identical"
+          "value": "4 runs, identical",
+          "sources": [
+            {
+              "repo": "Samrudh2006/pramana",
+              "commit": "d2d6ec0",
+              "path": "results/measurement.json"
+            }
+          ]
         }
       ],
       "phrases": {}
