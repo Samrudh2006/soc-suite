@@ -3,45 +3,45 @@
  "consoles": {
   "loghawk": {
    "url": "https://samrudh2006.github.io/loghawk/console.html",
-   "proven": "2026-12-27",
+   "proven": "2026-12-28",
    "engine": "LogHawk",
    "inputs": [
-    "a 9-line sshd log with six failed logins then a success",
-    "a 3-line sshd log of public-key logins only"
+    "the built-in sample capture: 300 real OpenSSH auth.log lines",
+    "ten sshd lines pasted by hand: nine failed passwords for root, admin, oracle, test, postgres and ubuntu from 203.0.113.9, then Accepted password for deploy"
    ],
    "results": [
-    "9 events, 3 alerts, 1 incident INC-0001 P2 risk 79.5 (T1110.001, T1589.001, T1078)",
-    "3 events, 0 alerts, 0 incidents"
+    "300 events parsed, 4 alerts, 2 incidents, 2 ATT&CK techniques",
+    "10 events parsed, 3 alerts, 1 incident INC-0001 P2 \"Successful SSH login after repeated failures\", 3 ATT&CK techniques"
    ],
    "commit": "0220159",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "beaconhunter": {
    "url": "https://samrudh2006.github.io/beaconhunter/demo/",
-   "proven": "2026-12-27",
+   "proven": "2026-12-28",
    "engine": "BeaconHunter",
    "inputs": [
-    "a 65-check-in capture with a fresh ephemeral port per connection and a full TCP handshake",
-    "a capture with no TCP handshakes at all"
+    "Load sample capture: dns-tunnel-iodine.pcap published by Elastic, 438 frames",
+    "a rule typed into the Detector lab and run on that capture: score >= 50, severity high"
    ],
    "results": [
-    "65 flows, 1 finding: beacon 69.0, method reconnect, interval 60.0s, jitter 1.0%",
-    "65 flows, 0 findings above the floor, and no warning that no session boundary was visible"
+    "1 flow (0 TCP, 1 UDP), 222 DNS queries, 4 of 438 frames not scored (4 ARP), 1 finding from 0 candidate destinations, score 76.7 on the dns detector",
+    "Valid. 1 match in this capture - the lab ran the rule and counted, which it did not do before commit a0ef708"
    ],
    "commit": "c7da3b3",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "phishscope": {
    "url": "https://samrudh2006.github.io/PhishScope/console.html",
-   "proven": "2026-12-27",
+   "proven": "2026-12-28",
    "engine": "PhishScope",
    "inputs": [
-    "a spoofed PayPal message: SPF fail, DMARC fail, reply-to on a different domain, plain-http credential link",
-    "a plain GitHub receipt: SPF, DKIM and DMARC all pass, one link to github.com"
+    "a spoofed PayPal notice: SPF fail, DMARC fail, reply-to on another domain, a plain-http link to a bare IP whose path says login",
+    "a real GitHub release notice: SPF, DKIM and DMARC all pass, one link to github.com"
    ],
    "results": [
-    "100 malicious, top contributions risky_url and spf_fail",
-    "quarantined on risky_url alone (+2.37), with the dmarc_pass inversion gone"
+    "malicious 100/100; riskiest link named as the bare-IP plain-http host with credential wording in the path",
+    "suspicious 43/100 on a message with every authentication check passing - a false positive worth reporting to the tool lane"
    ],
    "commit": "25f9551",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
