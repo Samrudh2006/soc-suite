@@ -43,6 +43,17 @@ class VisibleFigureTests(unittest.TestCase):
         self.assertIn("0.2804", self.page)
         self.assert_fails(self.page.replace("0.2804", "0.2521"), "figures.json records")
 
+    def test_the_guard_fails_when_a_pin_is_not_the_recorded_commit(self):
+        """Nine rows carried a sha no clone of the tool had; nothing compared the two."""
+        self.assertIn("pinned 829e4dc", self.page)
+        self.assert_fails(self.page.replace("pinned 829e4dc", "pinned 45ed03a"),
+                          "figures.json records")
+
+    def test_the_guard_fails_when_a_row_loses_its_pin(self):
+        self.assertIn('<span class="pin">pinned 73b41e1</span>', self.page)
+        self.assert_fails(self.page.replace('<span class="pin">pinned 73b41e1</span>', ""),
+                          "shows no pin")
+
     def test_the_guard_fails_when_a_label_disappears(self):
         self.assertIn("Web recall", self.page)
         self.assert_fails(self.page.replace("Web recall", "Web"), "no longer shows the figure labelled")

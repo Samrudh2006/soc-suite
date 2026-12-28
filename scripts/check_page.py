@@ -39,6 +39,12 @@ def visible(page: str) -> str:
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
 
+# A row says "pinned <sha>", which is a promise that a reader can fetch that commit and
+# read the figure there. Nine rows on this page carried a sha that no clone of the tool
+# had, while figures.json carried one that did, because nothing compared the two.
+PIN = re.compile(r'<span class="pin">pinned\s+([0-9a-f]{7,40})')
+ROW = re.compile(r'<td class="nm"><b>([^<]+)</b>')
+
 ALLOWED = {
     "5": "a count of tools in a sentence, not a measurement",
     "40": "an illustrative percentage in the sakshi description, not a measurement",
@@ -99,12 +105,42 @@ def unaccounted_figures(text: str) -> list:
     return missing
 
 
+def rows_by_tool(raw: str) -> dict:
+    """Each row's HTML, keyed by the tool name in its first cell, lowercased."""
+    starts = [(m.group(1).lower(), m.start()) for m in ROW.finditer(raw)]
+    out = {}
+    for i, (name, start) in enumerate(starts):
+        end = starts[i + 1][1] if i + 1 < len(starts) else len(raw)
+        out[name] = raw[start:end]
+    return out
+
+
+def pin_problems(raw: str, figures: dict) -> list:
+    """The pin a row shows must be the commit figures.json says the figure came from."""
+    problems = []
+    rows = rows_by_tool(raw)
+    for tool, data in sorted(figures.get("tools", {}).items()):
+        row = rows.get(tool.lower())
+        if row is None:
+            problems.append("%s: no row on the page, so its pin cannot be checked" % tool)
+            continue
+        found = PIN.search(row)
+        if not found:
+            problems.append("%s: the row shows no pin, so a reader cannot fetch the figure" % tool)
+            continue
+        if found.group(1) != data["source"]["commit"]:
+            problems.append("%s: the row says pinned %s and figures.json records %s"
+                            % (tool, found.group(1), data["source"]["commit"]))
+    return problems
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
     if argv[:1] == ["--page"] and len(argv) > 1:
         page_path = argv[1]
-    text = visible(open(page_path, encoding="utf-8").read())
+    page_html = open(page_path, encoding="utf-8").read()
+    text = visible(page_html)
     figures = json.load(open(FIGURES, encoding="utf-8"))
 
     failures: list[str] = []
@@ -142,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
             shown = re.sub(r"\s+", " ", (before[-30:] + " | " + after[:30])).strip()
             failures.append("%s: %r sits between %r and figures.json records %r"
                             % (tool, name, shown, value))
+
+    checks += 1
+    failures.extend(pin_problems(page_html, figures))
 
     checks += 1
     for figure in unaccounted_figures(text):
