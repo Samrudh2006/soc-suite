@@ -142,8 +142,14 @@ def main() -> int:
             continue
         name = "%s-technical-report.pdf" % tool
         path = os.path.join(OUT, name)
-        data = build(tool, spec)
         want = digest(tool, spec)
+        if check:
+            # No build in the check path at all: the digest and the file's own bytes
+            # are enough to tell a stale report from a current one, and building here
+            # is what made the gate depend on reportlab and freeze the hub.
+            data = b""
+        else:
+            data = build(tool, spec)
         if check:
             recorded = manifest.get(name, {})
             if recorded.get("digest") != want:
