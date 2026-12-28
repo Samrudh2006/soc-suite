@@ -13,9 +13,9 @@
     "300 events parsed, 4 alerts, 2 incidents (INC-0001 P2 risk 62.0, INC-0002 P2 risk 66.0), 2 ATT&CK techniques, 2 rules fired",
     "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
    ],
-   "commit": "fb37464",
+   "commit": "7cbbf51",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "engine-bundle.json is byte-identical at 0f627ab and fb37464 (sha256 531636f572d3c56199cabbd8a45b4d48220b25c6a81661a4e5196c117a9c9b28); the only change between them is one sentence in docs/COMPARISON.md, so the two-input drive at 0f627ab is evidence for the same engine bytes"
+   "commit_note": "engine-bundle.json is byte-identical at 0f627ab, fb37464 and 7cbbf51 (sha256 531636f572d3c56199cabbd8a45b4d48220b25c6a81661a4e5196c117a9c9b28); the changes since the drive are docs/COMPARISON.md, README.md, docs/data/comparison.json and the script that generates it, so the two-input drive at 0f627ab is evidence for the same engine bytes"
   },
   "beaconhunter": {
    "url": "https://samrudh2006.github.io/beaconhunter/demo/",

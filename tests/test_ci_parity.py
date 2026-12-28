@@ -1,10 +1,8 @@
 """The CI-parity guard has to fail, not just pass.
 
-A check that has only ever printed OK is a script that prints OK. This drives
-scripts/check_ci_parity.py against a throwaway repository: one CI check the local
-runner does not run (must fail), the same one declared with a reason (must pass),
-the declaration going stale (must fail), and a declaration with no reason in it
-(must fail).
+A check that has only ever printed OK is a script that prints OK. Each test here
+drives scripts/check_ci_parity.py against a throwaway repository with one thing
+wrong, and requires the guard to say so - or, for the covered cases, to stay quiet.
 """
 import json
 import os
@@ -27,7 +25,7 @@ def repo(tmp_path, monkeypatch):
     (tmp_path / ".github" / "workflows" / "ci.yml").write_text(
         "jobs:\n  x:\n    steps:\n"
         "      - run: python scripts/check_one.py\n"
-        "      - run: python scripts/check_two.py --check\n")
+        "      - run: python scripts/emit_two.py --check\n")
     (tmp_path / "scripts" / "check_all.json").write_text(json.dumps({"ci_parity_exceptions": {}}))
     monkeypatch.setattr(check_ci_parity, "ROOT", str(tmp_path))
     monkeypatch.setattr(check_ci_parity, "CONFIG", str(tmp_path / "scripts" / "check_all.json"))
@@ -36,32 +34,64 @@ def repo(tmp_path, monkeypatch):
     return tmp_path
 
 
-def test_a_check_ci_runs_and_the_runner_does_not_fails(repo, capsys):
+def declare(repo, entries):
+    (repo / "scripts" / "check_all.json").write_text(
+        json.dumps({"ci_parity_exceptions": entries}))
+
+
+def test_a_check_ci_runs_and_nothing_local_runs_fails(repo, capsys):
     assert check_ci_parity.main([]) == 1
-    assert "UNACCOUNTED check_two" in capsys.readouterr().err
+    assert "UNACCOUNTED emit_two" in capsys.readouterr().err
 
 
 def test_a_declared_check_with_a_reason_passes(repo):
-    config = repo / "scripts" / "check_all.json"
-    config.write_text(json.dumps({"ci_parity_exceptions": {
-        "check_two": "needs the sibling repositories cloned beside this one, which the "
-                     "guards job does not have"}}))
+    declare(repo, {"emit_two": "needs the sibling repositories cloned beside this one, which "
+                               "the guards job does not have"})
     assert check_ci_parity.main([]) == 0
 
 
-def test_a_declaration_that_has_gone_stale_fails(repo, capsys):
-    (repo / "scripts" / "check_two.py").write_text("print('ok')\n")
-    config = repo / "scripts" / "check_all.json"
-    config.write_text(json.dumps({"ci_parity_exceptions": {
-        "check_two": "needs the sibling repositories cloned beside this one, which the "
-                     "guards job does not have"}}))
+def test_a_builder_run_from_a_test_counts_as_covered(repo):
+    (repo / "tests").mkdir()
+    (repo / "tests" / "test_two.py").write_text(
+        "import subprocess, sys\n"
+        "subprocess.run([sys.executable, 'scripts/emit_two.py', '--check'])\n")
+    assert check_ci_parity.main([]) == 0
+
+
+def test_a_builder_run_from_a_guard_counts_as_covered(repo):
+    (repo / "scripts" / "check_three.py").write_text(
+        "import subprocess, sys\n"
+        "subprocess.run([sys.executable, 'scripts/emit_two.py', '--check'])\n")
+    assert check_ci_parity.main([]) == 0
+
+
+def test_a_script_naming_its_own_check_flag_is_not_evidence(repo, capsys):
+    (repo / "scripts" / "emit_two.py").write_text(
+        "import argparse\nap = argparse.ArgumentParser()\n"
+        "ap.add_argument('--check', action='store_true')\n")
     assert check_ci_parity.main([]) == 1
-    assert "STALE check_two" in capsys.readouterr().err
+    assert "UNACCOUNTED emit_two" in capsys.readouterr().err
+
+
+def test_a_variant_flag_is_unproven_rather_than_covered(repo, capsys):
+    (repo / "tests").mkdir()
+    (repo / "tests" / "test_two.py").write_text(
+        "import subprocess, sys\n"
+        "subprocess.run([sys.executable, 'scripts/emit_two.py', '--check-local'])\n")
+    assert check_ci_parity.main([]) == 1
+    assert "UNPROVEN emit_two" in capsys.readouterr().err
+
+
+def test_a_declaration_that_has_gone_stale_fails(repo, capsys):
+    (repo / "scripts" / "check_four.py").write_text("print('ok')\n")
+    (repo / ".github" / "workflows" / "ci.yml").write_text(
+        "jobs:\n  x:\n    steps:\n      - run: python scripts/check_four.py\n")
+    declare(repo, {"check_four": "this one used to need a corpus that is not in the checkout"})
+    assert check_ci_parity.main([]) == 1
+    assert "STALE check_four" in capsys.readouterr().err
 
 
 def test_a_declaration_without_a_reason_fails(repo, capsys):
-    config = repo / "scripts" / "check_all.json"
-    config.write_text(json.dumps({"ci_parity_exceptions": {"check_two": "cannot"}}))
+    declare(repo, {"emit_two": "cannot"})
     assert check_ci_parity.main([]) == 1
-    err = capsys.readouterr().err
-    assert "THIN check_two" in err
+    assert "THIN emit_two" in capsys.readouterr().err
