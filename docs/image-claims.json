@@ -20,13 +20,13 @@
     "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
   },
   "hero-loghawk-phone.png": {
-    "digest": "2fd2f96449bb3556649edc013056c873214157b0c16db775984101f6fb6f3b4a",
+    "digest": "0ae49ff55e31e10f213485b7b17cdda0a85a850962ba0e9d4618ff82327e0df5",
     "engine": "loghawk",
     "figures": [],
     "shows": "the same five tiles, phone layout"
   },
   "hero-loghawk-wide.png": {
-    "digest": "2fd2f96449bb3556649edc013056c873214157b0c16db775984101f6fb6f3b4a",
+    "digest": "0ae49ff55e31e10f213485b7b17cdda0a85a850962ba0e9d4618ff82327e0df5",
     "engine": "loghawk",
     "figures": [],
     "shows": "the console's five tiles and two incident risk scores"

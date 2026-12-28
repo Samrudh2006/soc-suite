@@ -47,7 +47,7 @@
    "label": "BeaconHunter"
   },
   "loghawk": {
-   "commit": "0f627ab",
+   "commit": "fb37464",
    "files": {
     "README.md": {
      "bytes": 47961,
@@ -58,8 +58,8 @@
      "sha256": "d7b1c2459b27f7b36be87ca7a1b28a335acdf2abb2d4281c8efd54baa75ea4af"
     },
     "docs/COMPARISON.md": {
-     "bytes": 10560,
-     "sha256": "3f37f7162c3d4d15647238375e3234fe6d33583c3026e030dcfda3b4ce5df72f"
+     "bytes": 10668,
+     "sha256": "130b41e9dc8e0e2153d958db1b56f4cbd1376c96299444acad81765a47c703fe"
     },
     "docs/WALKTHROUGH.md": {
      "bytes": 7086,
