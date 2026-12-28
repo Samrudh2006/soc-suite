@@ -92,7 +92,7 @@ def write(html, tools):
     for tool in tools.values():
         for prop in tool["jsonld"]:
             pattern = re.compile(
-                r'("name":\s*%s,\s*\n\s*"value":\s*")([^"]*)(")'
+                r'("name":\s*%s,\s*"value":\s*")([^"]*)(")'
                 % re.escape(json.dumps(prop["name"])))
             body, n = pattern.subn(lambda m: m.group(1) + prop["value"] + m.group(3), body)
             if n != 1:
