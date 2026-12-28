@@ -43,19 +43,18 @@ def repo(tmp_path):
     return {"dir": str(tmp_path / "repos"), "local": str(local), "pinned": pinned}
 
 
-def figures(tmp_path, repo, commit_sha, path="bench/results.json"):
+def figures(tmp_path, repo, commit_sha, path="bench/results.json", probe=None):
     spec = {"tools": {"toolx": {"source": {"repo": "Samrudh2006/toolx", "commit": commit_sha,
-                                           "path": path}}}}
+                                           "path": path}, "probe": probe or []}}}
     out = tmp_path / "figures.json"
     out.write_text(json.dumps(spec), encoding="utf-8")
     return str(out)
 
 
-def run(tmp_path, repo, commit_sha, path="bench/results.json"):
-    argv = ["--repos-dir", repo["dir"], "--figures", figures(tmp_path, repo, commit_sha, path),
+def run(tmp_path, repo, commit_sha, path="bench/results.json", probe=None):
+    argv = ["--repos-dir", repo["dir"], "--figures", figures(tmp_path, repo, commit_sha, path, probe),
             "--json"]
-    code = check_pins.main(argv)
-    return code
+    return check_pins.main(argv)
 
 
 def test_a_pin_at_head_passes(tmp_path, repo):
@@ -68,10 +67,17 @@ def test_drift_that_does_not_touch_the_pinned_file_passes(tmp_path, repo):
     assert code == 0, "an unrelated commit does not make a pinned figure stale"
 
 
-def test_a_changed_pinned_source_fails(tmp_path, repo):
+def test_a_changed_source_that_still_shows_the_value_is_drift_not_a_failure(tmp_path, repo):
+    # An owner can edit the file without moving the number the row shows.
+    commit(repo["local"], '{"precision": 0.9, "note": "rewritten prose"}')
+    code = run(tmp_path, repo, repo["pinned"], probe=["0.9"])
+    assert code == 0, "drift with the shown value still in the file must not fail"
+
+
+def test_a_changed_source_that_drops_a_shown_value_fails(tmp_path, repo):
     commit(repo["local"], '{"precision": 0.5}')
-    code = run(tmp_path, repo, repo["pinned"])
-    assert code == 1, "the file the figure was read from changed; the check must say so"
+    code = run(tmp_path, repo, repo["pinned"], probe=["0.9"])
+    assert code == 1, "the row shows a value the file no longer carries; the check must say so"
 
 
 def test_a_pin_off_the_branch_fails(tmp_path, repo):
@@ -102,6 +108,6 @@ def test_a_missing_pinned_path_at_head_fails(tmp_path, repo):
 
 def test_the_report_names_the_file_that_moved(tmp_path, repo, capsys):
     commit(repo["local"], '{"precision": 0.5}')
-    run(tmp_path, repo, repo["pinned"])
+    run(tmp_path, repo, repo["pinned"], probe=["0.9"])
     err = capsys.readouterr().err
     assert "bench/results.json" in err and "Samrudh2006/toolx" in err
