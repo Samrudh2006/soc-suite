@@ -482,6 +482,28 @@
         }
       ],
       "phrases": {}
+    },
+    "dastavej": {
+      "source": {
+        "repo": "Samrudh2006/dastavej",
+        "commit": "e175ff2",
+        "path": "FACTS.md"
+      },
+      "jsonld": [
+        {
+          "name": "Peak resident set, CLI over the case",
+          "value": "18.6 MB"
+        },
+        {
+          "name": "Case size both figures were measured on",
+          "value": "200 MB"
+        },
+        {
+          "name": "Browser heap for the same case",
+          "value": "202 MB"
+        }
+      ],
+      "phrases": {}
     }
   },
   "contrast": [
