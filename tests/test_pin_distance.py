@@ -1,0 +1,93 @@
+"""The pin-distance budget must fail a build, not just print a number.
+
+On 2026-12-28 the figures workflow was red for fourteen consecutive runs and
+nobody noticed, one of them on this very step. A check whose failure path has
+never been exercised is the same class of defect as a control that returns a
+constant answer, so each test here builds two real repositories - an origin with
+commits on main and a clone sitting at an older commit - and asks the check for
+the verdict that distance deserves.
+"""
+
+import os
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+from scripts import build_console  # noqa: E402
+
+
+def git(local, *args):
+    return subprocess.run(["git", "-C", local, *args], capture_output=True, text=True, check=True)
+
+
+def commit(local, text):
+    with open(os.path.join(local, "engine.txt"), "a", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    git(local, "add", "-A")
+    git(local, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", text)
+    return git(local, "rev-parse", "HEAD").stdout.strip()
+
+
+@pytest.fixture()
+def pair(tmp_path):
+    """An origin whose main has moved on, and a clone pinned at an old commit."""
+    origin = tmp_path / "origin" / "toolx"
+    origin.mkdir(parents=True)
+    git(str(origin), "init", "-q", "-b", "main")
+    commit(str(origin), "first")
+
+    clone = tmp_path / "repos" / "toolx"
+    clone.parent.mkdir(parents=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True,
+                   capture_output=True)
+    pinned = git(str(clone), "rev-parse", "HEAD").stdout.strip()
+
+    # main moves on without the clone.
+    for n in range(3):
+        commit(str(origin), "later %d" % n)
+    git(str(clone), "remote", "set-url", "origin", str(origin))
+    return {"repos": str(tmp_path / "repos"), "pinned": pinned, "origin": str(origin)}
+
+
+def pins(pinned):
+    return {"toolx": ("toolx", pinned, ["engine.txt"])}
+
+
+def test_a_pin_inside_its_budget_passes(pair, capsys):
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 5}, holds={})
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "ok      " in out and "3 commits behind" in out
+
+
+def test_a_pin_past_its_budget_fails_the_run(pair, capsys):
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds={})
+    out = capsys.readouterr().out
+    assert code == 1, "a pin three commits behind a budget of one must fail the build:\n" + out
+    assert "BEHIND" in out and "(budget 1)" in out
+
+
+def test_a_held_pin_says_why_and_does_not_fail(pair, capsys):
+    holds = {"toolx": ("2026-12-27", "waiting on someone else's in-flight work")}
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds=holds)
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "held    " in out and "waiting on someone else's in-flight work" in out
+
+
+def test_a_repository_that_cannot_be_read_fails_rather_than_passing(tmp_path, capsys):
+    # A pin with no clone to check is not a pin that is up to date.
+    code = build_console.check_distance(
+        repos_root=str(tmp_path / "nothing-here"), pins=pins("0" * 40), budget={"toolx": 15},
+        holds={})
+    out = capsys.readouterr().out
+    assert code == 1, "an unreadable repository must fail, not pass silently:\n" + out
+    assert "distance not checked" in out

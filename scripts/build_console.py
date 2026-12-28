@@ -317,22 +317,32 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 PIN_HOLD: dict[str, tuple[str, str, str]] = {}
 
 
-def check_distance() -> int:
+def check_distance(repos_root: str | None = None, pins: dict | None = None,
+                   budget: dict | None = None, holds: dict | None = None) -> int:
     """Fail when a pin has fallen further behind origin/main than its budget.
 
     Needs the network, so it runs in CI rather than in every local check. It
     prints the count it saw whether it passes or fails, so a failure explains
     itself without anyone going to look.
+
+    The arguments exist so a test can point this at throwaway repositories and
+    watch it fail. A budget check that has only ever printed "ok" is a check
+    nobody has seen work, which is how a red build sat unnoticed for fourteen
+    runs on 2026-12-28. The defaults are the real pins.
     """
+    repos_root = SIBLING if repos_root is None else repos_root
+    pins = PINS if pins is None else pins
+    budget = PIN_BUDGET if budget is None else budget
+    holds = PIN_HOLD if holds is None else holds
     failures = 0
-    for tool, (directory, commit, _files) in PINS.items():
-        repo = os.path.join(SIBLING, directory)
-        budget = PIN_BUDGET.get(tool, 15)
-        shallow = git(repo, "rev-parse", "--is-shallow-repository").decode().strip() == "true"
-        fetch = ["fetch", "-q", "origin", "main"]
-        if shallow:
-            fetch.insert(1, "--deepen=500")
+    for tool, (directory, commit, _files) in pins.items():
+        repo = os.path.join(repos_root, directory)
+        allowance = budget.get(tool, 15)
         try:
+            shallow = git(repo, "rev-parse", "--is-shallow-repository").decode().strip() == "true"
+            fetch = ["fetch", "-q", "origin", "main"]
+            if shallow:
+                fetch.insert(1, "--deepen=500")
             git(repo, *fetch)
         except SystemExit as exc:
             print("%s: cannot read origin/main here (%s); distance not checked" % (tool, exc))
@@ -340,11 +350,11 @@ def check_distance() -> int:
             continue
         count = int(git(repo, "rev-list", "--count", "%s..FETCH_HEAD" % commit).decode().strip())
         line = "%s: pin %s is %d commit%s behind origin/main (budget %d)" % (
-            tool, commit[:7], count, "" if count == 1 else "s", budget)
-        if count <= budget:
+            tool, commit[:7], count, "" if count == 1 else "s", allowance)
+        if count <= allowance:
             print("ok      " + line)
-        elif tool in PIN_HOLD:
-            held_on, why = PIN_HOLD[tool]
+        elif tool in holds:
+            held_on, why = holds[tool]
             print("held    " + line + " - held since %s: %s" % (held_on, why))
         else:
             print("BEHIND  " + line)
