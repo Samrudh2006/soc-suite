@@ -10,12 +10,12 @@
       "jsonld": [
         {
           "name": "Web requests evaluated",
-          "value": "61,065",
+          "value": "49,144",
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
               "commit": "4fb6eda",
-              "path": "facts.html"
+              "path": "eval/results.json"
             }
           ]
         },

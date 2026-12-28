@@ -8,7 +8,13 @@ first is mechanical:
      and nothing else needs doing;
   2. a figure the hub publishes that the owning figures.json does not carry at all
      - the lane adds it with its file and keys, or says it is not theirs; a hub
-     figure with no machine-checkable owner is the thing this exists to end;
+     figure with no machine-checkable owner is the thing this exists to end, and
+     it is suspect rather than merely unnamed: of the first three chased tonight,
+     sakshi's benign captures read 0 where the file had carried 2 since the bench
+     was built, loghawk's "web requests evaluated" was the labelled corpus size
+     (61,065) rather than what the run evaluated (49,144), and chainfish's
+     threshold-15 labels named a cutoff the tool no longer reports against. None of
+     the figures that already had an owning entry was wrong;
   3. no figures.json in the repository at all.
 
 A hub tile that appears later with nothing behind it comes back as (2), which is
