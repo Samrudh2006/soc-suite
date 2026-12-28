@@ -1,0 +1,78 @@
+"""The hub may link a console only where the console has been driven.
+
+index.html's own note says "a console link exists only where the tool runs in the
+tab". That was prose until this test: console/PROVEN.json records, for each linked
+console, the two inputs and the two different results that were actually obtained
+from the page, and these tests refuse a link that has no such record, a record
+with no evidence, and a record that the hub does not link.
+
+Offline on purpose. The network check that the pages answer is scripts/check_live.py.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+INDEX = ROOT / "index.html"
+PROVEN = ROOT / "console" / "PROVEN.json"
+
+# A console is any page that runs an engine on visitor input: the per-tool console,
+# anveshana's app page, beaconhunter's demo.
+CONSOLE_PATTERNS = (
+    r"https://samrudh2006\.github\.io/([A-Za-z0-9]+)/console\.html",
+    r"https://samrudh2006\.github\.io/([A-Za-z0-9]+)/app\.html",
+    r"https://samrudh2006\.github\.io/([A-Za-z0-9]+)/demo/",
+)
+
+
+def linked_consoles() -> dict[str, str]:
+    html = INDEX.read_text(encoding="utf-8")
+    found: dict[str, str] = {}
+    for pattern in CONSOLE_PATTERNS:
+        for match in re.finditer(pattern, html):
+            found.setdefault(match.group(1).lower(), match.group(0))
+    return found
+
+
+def proven() -> dict:
+    return json.loads(PROVEN.read_text(encoding="utf-8"))["consoles"]
+
+
+class HubConsoleLinkTests(unittest.TestCase):
+    def test_every_linked_console_has_a_proven_record(self):
+        records = {key.lower() for key in proven()}
+        for tool, url in linked_consoles().items():
+            self.assertIn(tool, records,
+                          "%s links %s, but console/PROVEN.json has no run behind it" % (tool, url))
+
+    def test_every_proven_console_is_linked(self):
+        linked = {tool: url for tool, url in linked_consoles().items()}
+        for key, record in proven().items():
+            self.assertIn(key.lower(), linked,
+                          "%s is proven but the hub does not link its console" % key)
+            self.assertEqual(record["url"], linked[key.lower()],
+                             "%s: the proven URL and the linked URL disagree" % key)
+
+    def test_every_record_carries_two_inputs_and_two_results(self):
+        for key, record in proven().items():
+            inputs = record.get("inputs") or []
+            results = record.get("results") or []
+            self.assertGreaterEqual(len(inputs), 2, "%s: one input is not a demo" % key)
+            self.assertGreaterEqual(len(results), 2, "%s: one result is not a demo" % key)
+            self.assertNotEqual(results[0].strip(), results[1].strip(),
+                                "%s: the two inputs produced the same result" % key)
+            self.assertRegex(record.get("proven", ""), r"^\d{4}-\d{2}-\d{2}$",
+                             "%s: a run with no date is a claim with no provenance" % key)
+
+    def test_records_are_https_on_his_own_host(self):
+        for key, record in proven().items():
+            self.assertTrue(record["url"].startswith("https://samrudh2006.github.io/"),
+                            "%s: %s is not on the published host" % (key, record["url"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
