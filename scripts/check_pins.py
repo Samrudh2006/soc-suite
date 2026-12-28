@@ -88,7 +88,14 @@ def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     if missing:
         return {**row, "state": "stale",
                 "why": f"{src['path']} at {head[:7]} no longer shows {', '.join(map(repr, missing))}"}
-    return {**row, "state": "moved", "probes": len(spec.get("probe") or [])}
+    probes = len(spec.get("probe") or [])
+    if not probes:
+        # Saying "every shown value is still in it" with no recorded value would be a
+        # claim the check did not make. Eight tools were in this state tonight, and two
+        # of them had moved a number while the summary line implied otherwise.
+        return {**row, "state": "moved-unchecked",
+                "why": f"{src['path']} changed and no value is recorded to check it against"}
+    return {**row, "state": "moved", "probes": probes}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -106,14 +113,15 @@ def main(argv: list[str] | None = None) -> int:
 
     moved = [r for r in rows if r["state"] == "moved"]
     stale = [r for r in rows if r["state"] == "stale"]
+    unchecked = [r for r in rows if r["state"] == "moved-unchecked"]
     off = [r for r in rows if r["state"] == "off-branch"]
     blind = [r for r in rows if r["state"] == "cannot-look"]
     looked = len(rows) - len(blind)
 
     if args.json:
         print(json.dumps({"rows": rows, "stale": len(stale), "moved": len(moved),
-                          "off_branch": len(off), "cannot_look": len(blind),
-                          "looked": looked}, indent=1))
+                          "moved_unchecked": len(unchecked), "off_branch": len(off),
+                          "cannot_look": len(blind), "looked": looked}, indent=1))
     else:
         width = max(len(r["tool"]) for r in rows)
         for r in rows:
@@ -121,18 +129,23 @@ def main(argv: list[str] | None = None) -> int:
             note = {"current": "at HEAD",
                     "current-file": f"{behind}, source file unchanged",
                     "moved": f"{behind}, file moved, {r.get('probes', 0)} shown value(s) still in it",
+                    "moved-unchecked": f"{behind}, file moved, NO VALUE RECORDED to check",
                     "stale": f"{behind}, STALE: {r.get('why', '')}",
                     "off-branch": r.get("why", "off branch"),
                     "cannot-look": r.get("why", "")}[r["state"]]
             print(f"{r['tool']:<{width}}  {r['pinned']}  {r.get('head', '?'):<8}  {note}")
         print()
         print(f"{looked} of {len(rows)} tools looked at; {len(stale)} stale, {len(moved)} file(s) "
-              f"moved with the shown values still in them, {len(off)} pin(s) off the branch, "
-              f"{len(blind)} could not be looked at")
+              f"moved with the shown values still in them, {len(unchecked)} moved with no value "
+              f"recorded to check, {len(off)} pin(s) off the branch, {len(blind)} could not be "
+              f"looked at")
 
     for r in stale:
         print(f"STALE   {r['repo']}: {r['why']}; the row's figure came from the pinned copy, so "
               f"re-pin it or say on the row that it has moved.", file=sys.stderr)
+    for r in unchecked:
+        print(f"UNCHECKED {r['repo']}: {r['why']}. Record a probe value for this row or it cannot "
+              f"be checked at HEAD.", file=sys.stderr)
     for r in moved:
         print(f"MOVED   {r['repo']}: {r['path']} changed between {r['pinned']} and {r['head']}, "
               f"and every value the row shows is still in the new copy - drift to re-pin, not a "

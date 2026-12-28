@@ -4,7 +4,7 @@
   "loghawk": {
    "source": {
     "repo": "Samrudh2006/loghawk",
-    "commit": "4709c6e",
+    "commit": "a24d0ae",
     "path": "facts.html"
    },
    "jsonld": [
@@ -223,7 +223,7 @@
   "sakshi": {
    "source": {
     "repo": "Samrudh2006/sakshi",
-    "commit": "2c5ec01",
+    "commit": "f22dcf2",
     "path": "bench/results.json"
    },
    "jsonld": [
@@ -249,7 +249,7 @@
   "ioctrace": {
    "source": {
     "repo": "Samrudh2006/ioctrace",
-    "commit": "21c80b0",
+    "commit": "7aead90",
     "path": "bench/results/summary.json"
    },
    "jsonld": [
@@ -267,7 +267,7 @@
     },
     {
      "name": "Collector errors in the run",
-     "value": "94"
+     "value": "77"
     }
    ],
    "phrases": {}
@@ -275,17 +275,17 @@
   "anveshana": {
    "source": {
     "repo": "Samrudh2006/anveshana",
-    "commit": "f7af04b",
+    "commit": "9f4dde2",
     "path": "ACCURACY.md"
    },
    "jsonld": [
     {
      "name": "Username recall",
-     "value": "100% over 120 checks"
+     "value": "100% over 144 checks"
     },
     {
      "name": "Checks that can be scored",
-     "value": "48 of 120"
+     "value": "59 of 144"
     },
     {
      "name": "Accuracy before the fix",
@@ -439,7 +439,7 @@
   "dangle": {
    "source": {
     "repo": "Samrudh2006/dangle",
-    "commit": "4106a70",
+    "commit": "6b3e4d5",
     "path": "bench/results.json"
    },
    "jsonld": [
@@ -491,7 +491,7 @@
   "dastavej": {
    "source": {
     "repo": "Samrudh2006/dastavej",
-    "commit": "e175ff2",
+    "commit": "fda4125",
     "path": "FACTS.md"
    },
    "jsonld": [
