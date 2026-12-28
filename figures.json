@@ -297,7 +297,7 @@
     "phishscope": {
       "source": {
         "repo": "Samrudh2006/PhishScope",
-        "commit": "a1cd42d",
+        "commit": "edfbde4",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -307,7 +307,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -318,7 +318,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -329,7 +329,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -340,7 +340,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -351,7 +351,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -362,7 +362,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -373,7 +373,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/PhishScope",
-              "commit": "a1cd42d",
+              "commit": "edfbde4",
               "path": "docs/facts.html"
             }
           ]
@@ -708,7 +708,7 @@
     "keyhawk": {
       "source": {
         "repo": "Samrudh2006/keyhawk",
-        "commit": "4d8bf15",
+        "commit": "6e766d1",
         "path": "docs/index.html"
       },
       "jsonld": [
@@ -718,7 +718,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/keyhawk",
-              "commit": "4d8bf15",
+              "commit": "6e766d1",
               "path": "docs/index.html"
             }
           ]
@@ -729,7 +729,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/keyhawk",
-              "commit": "4d8bf15",
+              "commit": "6e766d1",
               "path": "docs/index.html"
             }
           ]
@@ -740,7 +740,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/keyhawk",
-              "commit": "4d8bf15",
+              "commit": "6e766d1",
               "path": "docs/index.html"
             }
           ]
@@ -751,7 +751,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/keyhawk",
-              "commit": "4d8bf15",
+              "commit": "6e766d1",
               "path": "docs/index.html"
             }
           ]
@@ -1020,7 +1020,7 @@
     "pramana": {
       "source": {
         "repo": "Samrudh2006/pramana",
-        "commit": "d2d6ec0",
+        "commit": "5ba0a6a",
         "path": "results/measurement.json"
       },
       "jsonld": [
@@ -1030,7 +1030,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/pramana",
-              "commit": "d2d6ec0",
+              "commit": "5ba0a6a",
               "path": "results/measurement.json"
             }
           ]
@@ -1041,7 +1041,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/pramana",
-              "commit": "d2d6ec0",
+              "commit": "5ba0a6a",
               "path": "results/measurement.json"
             }
           ]
@@ -1052,7 +1052,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/pramana",
-              "commit": "d2d6ec0",
+              "commit": "5ba0a6a",
               "path": "results/measurement.json"
             }
           ]
@@ -1063,7 +1063,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/pramana",
-              "commit": "d2d6ec0",
+              "commit": "5ba0a6a",
               "path": "results/measurement.json"
             }
           ]
