@@ -10,6 +10,18 @@ local run printed "all guards pass" and meant twenty-one of twenty-seven. That i
 worse than a skip: a skip appears in the output, a check that was never enumerated
 does not.
 
+Three places this reads less than it looks like, stated so nobody trusts it further
+than it goes:
+
+1. It reads workflows as text. A check CI starts running through a make target, a
+   nested script or a composite action stays invisible until a pattern names it.
+2. It imports check_all and calls guards(), so anything check_all cannot enumerate
+   is invisible to it too. That coupling is the point - it compares CI against the
+   runner's own view - but a guard whose filename does not match check_*.py has to
+   be named in the runner or it reads as CI-only and reports a false UNACCOUNTED.
+3. The invocation regex covers the directories named in DIRS. A check kept in a
+   directory nobody added there is invisible; widen DIRS when a new one appears.
+
 What counts as coverage, and why each rule is here:
 
 * the runner itself runs it - a check_*.py, or a builder the runner names;
@@ -48,7 +60,8 @@ import check_all  # noqa: E402  - the runner is the thing being compared
 ROOT = check_all.ROOT
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
 EXECUTABLE = ("tests", "scripts")
-INVOCATION = re.compile(r"python3?\s+(scripts/([A-Za-z0-9_]+)\.py)([^\n\"']*)")
+DIRS = "scripts|bench|tools|datasets"
+INVOCATION = re.compile(r"python3?\s+((?:%s)/([A-Za-z0-9_]+)\.py)([^\n\"']*)" % DIRS)
 MENTION = re.compile(r"([A-Za-z0-9_]+)\.py\"?\s*,?\s*([^\n]*)")
 EXEC_HINT = re.compile(r"subprocess|sys\.executable|Popen|check_output|\"python|'python")
 # A file that breaks an artefact on purpose proves a check can fail; it does not
@@ -182,6 +195,9 @@ def main(argv=None) -> int:
             print("UNPROVEN %s  invoked at %s with %s, not the --check CI runs; say whether it "
                   "is wired, or waived with the reason and what would settle it"
                   % (name, where["where"], ", ".join(where["flags"])), file=sys.stderr)
+        print("%d unaccounted, %d unproven, %d declared, %d stale"
+              % (len(states["unaccounted"]), len(states["unproven"]),
+                 len(report["declared"]), len(stale)))
         for name in states["unaccounted"]:
             print("UNACCOUNTED %s  run by %s, not by scripts/check_all.py and not declared"
                   % (name, ", ".join(ci[name])), file=sys.stderr)

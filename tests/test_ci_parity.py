@@ -95,3 +95,12 @@ def test_a_declaration_without_a_reason_fails(repo, capsys):
     declare(repo, {"emit_two": "cannot"})
     assert check_ci_parity.main([]) == 1
     assert "THIN emit_two" in capsys.readouterr().err
+
+
+def test_a_check_outside_scripts_is_seen(repo, capsys):
+    """bench/ and tools/ count too: a check the runner misses there must not be invisible."""
+    (repo / "bench").mkdir()
+    (repo / ".github" / "workflows" / "ci.yml").write_text(
+        "jobs:\n  x:\n    steps:\n      - run: python3 bench/render_measurements.py --check\n")
+    assert check_ci_parity.main([]) == 1
+    assert "UNACCOUNTED render_measurements" in capsys.readouterr().err
