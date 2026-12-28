@@ -314,7 +314,15 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 #                  HEAD and added scripts/check_demo_zip.py to prove it.
 #   phishscope   - held while its model was re-scored with the authentication codes excluded
 #                  from the fit; released when the owner called a1f4b61 settled.
-PIN_HOLD: dict[str, tuple[str, str, str]] = {}
+PIN_HOLD: dict[str, tuple[str, str, str]] = {
+    # loghawk committed nine times in the hour before this was written, and a re-pin
+    # needs a drive of the console first: the evidence record names the engine that
+    # produced it, so the order is drive, then pin, then record, never the reverse.
+    # Held with the reason said out loud rather than re-pinned blind, and it comes off
+    # when the lane goes quiet and the drive can be done.
+    "loghawk": ("2026-12-29", "its lane is committing every few minutes tonight; the console "
+                "drive that must precede a re-pin happens when it goes quiet"),
+}
 
 
 def check_distance(repos_root: str | None = None, pins: dict | None = None,
