@@ -1,7 +1,10 @@
 name: figures
 
 on:
-  push:
+  # Called by pages.yml on every push to main: these are the checks that decide
+  # whether the hub is allowed to publish. They also run on their own for pull
+  # requests, by hand, and nightly.
+  workflow_call:
   pull_request:
   workflow_dispatch:
   schedule:
@@ -61,12 +64,6 @@ jobs:
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
         run: python3 scripts/build_docs.py --check
-      - name: Tests
-        env:
-          SOCSUITE_REPOS: ${{ runner.temp }}/repos
-        run: |
-          python3 -m pip install --quiet pytest
-          python3 -m pytest tests -q
 
   guards:
     runs-on: ubuntu-latest

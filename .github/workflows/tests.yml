@@ -1,0 +1,34 @@
+name: tests
+
+# The unit suite lives here rather than inside the figures workflow because the
+# publish gate in pages.yml must not depend on it: a red unit test is a bug to
+# fix, a page serving a number its source no longer has is a reason to stop
+# publishing. Splitting them is what lets the gate take only the checks that
+# decide whether the hub is telling the truth.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Clone the tool repositories
+        run: |
+          mkdir -p "$RUNNER_TEMP/repos"
+          for repo in loghawk beaconhunter PhishScope sakshi ioctrace anveshana \
+                      chainfish overmatch keyhawk vajra shruti dangle; do
+            git clone --quiet "https://github.com/Samrudh2006/$repo.git" "$RUNNER_TEMP/repos/$repo"
+          done
+      - name: Tests
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest tests -q

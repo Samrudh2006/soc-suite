@@ -1,0 +1,124 @@
+"""Say, on the run summary, why the hub did not publish and what is still live.
+
+A frozen publish that looks like a broken workflow is how the next person spends
+an hour on the wrong thing. When the gate stops a deploy this writes three
+things into the run summary: which check failed, the lines that check printed
+about it, and the deployment the reader is actually getting instead.
+
+Runs in CI only, where the token and the run id exist. The markdown is built by
+summarise() so a test can check it without the network.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import urllib.error
+import urllib.request
+import zipfile
+
+API = "https://api.github.com"
+
+
+def get(url: str, token: str, raw: bool = False):
+    request = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    with urllib.request.urlopen(request, timeout=30) as response:
+        data = response.read()
+    return data if raw else json.loads(data)
+
+
+def failed_steps(jobs: dict) -> list[tuple[str, str, int]]:
+    out = []
+    for job in jobs.get("jobs", []):
+        for step in job.get("steps", []):
+            if step.get("conclusion") == "failure":
+                out.append((job.get("name", "?"), step.get("name", "?"), job.get("id", 0)))
+    return out
+
+
+def failing_lines(log_zip: bytes, limit: int = 12) -> list[str]:
+    """The last thing the failing step printed, from the job's own log."""
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(log_zip))
+    except zipfile.BadZipFile:
+        return []
+    text = ""
+    for name in archive.namelist():
+        text += archive.read(name).decode("utf-8", "replace")
+    lines = [line.rstrip() for line in text.splitlines()]
+    # The runner ends a failed step with an ##[error] line; the useful output is
+    # everything just above the last one.
+    for index in range(len(lines) - 1, -1, -1):
+        if lines[index].startswith("##[error]"):
+            tail = [l for l in lines[max(0, index - limit):index] if l.strip()]
+            return [l for l in tail if not l.startswith("##[group]")][-limit:]
+    return [l for l in lines if l.strip()][-limit:]
+
+
+def last_deploy(repo: str, token: str) -> str:
+    try:
+        deployments = get("%s/repos/%s/deployments?environment=github-pages&per_page=1"
+                           % (API, repo), token)
+        if not deployments:
+            return "no github-pages deployment is on record yet"
+        newest = deployments[0]
+        status = get("%s/repos/%s/deployments/%s/statuses?per_page=1"
+                     % (API, repo, newest["id"]), token)
+        state = status[0]["state"] if status else "unknown"
+        return "the reader is still getting `%s` from %s (deployment state: %s)" % (
+            newest.get("sha", "?")[:7], newest.get("created_at", "an earlier push"), state)
+    except (urllib.error.URLError, KeyError, ValueError) as exc:
+        return "could not read the last deployment (%s)" % exc
+
+
+def summarise(sha: str, failures: list[tuple[str, str, int]], details: dict[int, list[str]],
+              deploy: str) -> str:
+    lines = ["## Publish blocked", "",
+             "The hub was **not** deployed for `%s`. The checks below failed, so the pages "
+             "still serve the last good deploy: %s." % (sha[:7], deploy), "",
+             "### What failed", ""]
+    if not failures:
+        lines.append("- the check job failed without naming a step")
+    for job, step, job_id in failures:
+        lines.append("- `%s` :: **%s**" % (job, step))
+        tail = details.get(job_id) or []
+        if tail:
+            lines += ["", "  ```", ] + ["  " + l for l in tail] + ["  ```", ""]
+    lines += ["", "A red unit test does not block publishing; a page serving a number its "
+                  "source no longer has does. If this stays blocked for more than an hour, "
+                  "say so rather than letting it sit.", ""]
+    return "\n".join(lines)
+
+
+def main() -> int:
+    token = os.environ["GITHUB_TOKEN"]
+    repo = os.environ["GITHUB_REPOSITORY"]
+    run_id = os.environ["GITHUB_RUN_ID"]
+    sha = os.environ.get("GITHUB_SHA", "")
+    jobs = get("%s/repos/%s/actions/runs/%s/jobs?per_page=100" % (API, repo, run_id), token)
+    failures = failed_steps(jobs)
+    details = {}
+    for job, _step, job_id in failures:
+        if job_id in details:
+            continue
+        try:
+            details[job_id] = failing_lines(
+                get("%s/repos/%s/actions/jobs/%s/logs" % (API, repo, job_id), token, raw=True))
+        except urllib.error.URLError:
+            details[job_id] = []
+    text = summarise(sha, failures, details, last_deploy(repo, token))
+    print(text)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

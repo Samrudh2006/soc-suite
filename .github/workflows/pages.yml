@@ -1,0 +1,57 @@
+name: pages
+
+# Publishing the hub is a decision, not a side effect of a push. Before
+# 2026-12-28 GitHub deployed this repository on every push whether or not the
+# figures agreed with their sources: fourteen consecutive red check runs between
+# 10:48Z and 17:38Z each shipped a page carrying numbers the source tree no
+# longer had, and nothing said so. Now the deploy needs the figure checks and
+# the guards, and when it is blocked it says which check failed and what the
+# reader is getting instead.
+#
+# The unit tests are deliberately not a dependency. A red test is a bug to fix;
+# a page serving a stale number is a reason to stop publishing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/figures.yml
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  blocked:
+    needs: check
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Say what is blocked, why, and what is still live
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/report_blocked_publish.py
