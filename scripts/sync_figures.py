@@ -54,6 +54,7 @@ NAMES = {
     "dangle": "Dangle",
     "kapala": "Kapala",
     "dastavej": "Dastavej",
+    "pramana": "Pramana",
 }
 
 

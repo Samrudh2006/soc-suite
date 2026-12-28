@@ -508,6 +508,32 @@
         }
       ],
       "phrases": {}
+    },
+    "pramana": {
+      "source": {
+        "repo": "Samrudh2006/pramana",
+        "commit": "9d97523",
+        "path": "results/measurement.json"
+      },
+      "jsonld": [
+        {
+          "name": "Planted scenarios caught",
+          "value": "9 of 9"
+        },
+        {
+          "name": "Normal scenarios left clean",
+          "value": "8 of 8"
+        },
+        {
+          "name": "Checks in the policy rubric",
+          "value": "9"
+        },
+        {
+          "name": "Determinism runs with identical hashes",
+          "value": "4 runs, identical"
+        }
+      ],
+      "phrases": {}
     }
   },
   "contrast": [
