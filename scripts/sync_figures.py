@@ -332,6 +332,28 @@ def shape_of(value: str):
     return re.compile("".join(parts), re.I)
 
 
+def anchored(text: str, anchor: str, value: str) -> list[str]:
+    """Every number of this figure's shape on a line carrying the figure's anchor.
+
+    A bare number has no shape of its own - "1.7" is everywhere - so a figure may
+    name the label it sits beside instead. The anchor has to be specific enough to
+    select the right line: "alerts per 1,000 events" appears twice in loghawk's
+    measurement table, once for ATT&CK and once for the Windows corpus, so the
+    figure anchors on "ATT&CK captures" and the Windows row is never consulted.
+    """
+    # Same shape means the same number of decimal places: 1.7 and 1.0000 sit on two
+    # different rows of the same table under the same corpus, and only one of them is
+    # the alerts-per-1,000 figure.
+    decimals = len(value.split(".")[1]) if "." in value else 0
+    pattern = (re.compile(r"\d+\.\d{%d}(?!\d)" % decimals) if decimals
+               else re.compile(r"\d[\d,]*"))
+    found = []
+    for line in text.splitlines():
+        if anchor.lower() in line.lower():
+            found.extend(match.group(0) for match in pattern.finditer(line))
+    return found
+
+
 def statements(text: str, name: str, value: str) -> list[str]:
     """Every way this file states this figure, so they can be compared with each other."""
     found = []
@@ -378,6 +400,15 @@ def check_states(tools: dict, repos: str) -> list[str]:
                         tool, source["path"], source["commit"][:7], prop["name"]))
                     continue
                 said = statements(run.stdout, prop["name"], prop["value"])
+                if prop.get("anchor"):
+                    # An anchor that matches nothing is a failure, not a pass: it means
+                    # the label moved and nobody is checking this figure any more.
+                    if prop["anchor"].lower() not in run.stdout.lower():
+                        problems.append("%s: %s no longer carries the anchor %r for %r, so the "
+                                        "figure is unchecked" % (
+                                            tool, source["path"], prop["anchor"], prop["name"]))
+                        continue
+                    said += anchored(run.stdout, prop["anchor"], prop["value"])
                 # A file that states one figure two ways is a defect on its own, and it
                 # is what let loghawk's structured block and its own table disagree
                 # while the hub read the half that matched nothing.

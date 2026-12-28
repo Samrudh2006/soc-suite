@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "013430e",
+        "commit": "2c734f6",
         "path": "facts.html"
       },
       "jsonld": [
@@ -18,7 +18,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "013430e",
+              "commit": "2c734f6",
               "path": "MEASUREMENTS.md"
             }
           ]
@@ -29,7 +29,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "013430e",
+              "commit": "2c734f6",
               "path": "MEASUREMENTS.md"
             }
           ]
@@ -44,18 +44,33 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "013430e",
+              "commit": "2c734f6",
               "path": "MEASUREMENTS.md"
             }
           ]
         },
         {
           "name": "ATT&CK scenarios detected",
-          "value": "15 of 15 evaluable"
+          "value": "17 of 17 evaluable",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "2c734f6",
+              "path": "MEASUREMENTS.md"
+            }
+          ]
         },
         {
           "name": "ATT&CK alerts per 1,000 events",
-          "value": "1.6"
+          "value": "1.7",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "2c734f6",
+              "path": "MEASUREMENTS.md"
+            }
+          ],
+          "anchor": "ATT&CK captures"
         },
         {
           "name": "Windows benign alerts per 1,000 events",
@@ -63,7 +78,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "013430e",
+              "commit": "2c734f6",
               "path": "MEASUREMENTS.md"
             }
           ]
@@ -74,7 +89,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "013430e",
+              "commit": "2c734f6",
               "path": "docs/STREAMING.md"
             }
           ]
@@ -85,7 +100,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "013430e",
+              "commit": "2c734f6",
               "path": "MEASUREMENTS.md"
             }
           ]
@@ -509,7 +524,7 @@
     "kapala": {
       "source": {
         "repo": "Samrudh2006/kapala",
-        "commit": "fcf57d5",
+        "commit": "fb62252",
         "path": "results/sample-scan.json"
       },
       "jsonld": [

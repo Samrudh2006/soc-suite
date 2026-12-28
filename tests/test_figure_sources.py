@@ -63,3 +63,16 @@ def test_a_bare_number_gets_no_shape_so_it_cannot_cry_wolf():
     assert sync_figures.shape_of("13 of 23") is None
     assert sync_figures.shape_of("0.9628") is None
     assert sync_figures.shape_of("15 of 15 evaluable") is not None
+
+
+def test_an_anchor_compares_only_numbers_of_the_figures_own_shape():
+    """Under "ATT&CK captures" one row says 1.0000 coverage and the next says 1.7 alerts."""
+    table = ("| MITRE ATT&CK captures | technique coverage | 1.0000 | 18 scenarios |\n"
+             "| MITRE ATT&CK captures | alerts per 1,000 events | 1.7 | 68 alerts |\n")
+    found = sync_figures.anchored(table, "ATT&CK captures", "1.7")
+    assert found == ["1.7"], found
+
+
+def test_an_anchor_still_catches_a_figure_stated_two_ways():
+    page = "the page says 82.5 megabytes per second in one row\n"
+    assert sync_figures.anchored(page, "megabytes per second", "76.2") == ["82.5"]
