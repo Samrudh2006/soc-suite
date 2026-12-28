@@ -364,7 +364,7 @@
     "keyhawk": {
       "source": {
         "repo": "Samrudh2006/keyhawk",
-        "commit": "5a747d3fbae83c4252ad01c8c7580b296cd550f3",
+        "commit": "5a747d3",
         "path": "docs/index.html"
       },
       "jsonld": [

@@ -72,7 +72,7 @@ page states up front - about 11 MB on the first run, under a second after that.
 
 The suite used to read a file and stop. It now does four things a queue needs, and each one is measured rather than asserted.
 
-- **It runs on a stream.** LogHawk tails log files with state capped at 4,096 host-and-rule groups: ten million events across 200,000 hosts went through at **157,597 events per second** with **7.0 MB** of resident growth against a **31.3 MB** stated bound. BeaconHunter takes a live interface, a Zeek `conn.log` or replayed pcap, holds state for 256 hosts, and reads 2,156,659 flow records from seven CTU-13 scenarios.
+- **It runs on a stream.** LogHawk tails log files with state capped at 4,096 host-and-rule groups: ten million events across 200,000 hosts went through at **148,297 events per second** with **6.4 MB** of resident growth against a **31.3 MB** stated bound. BeaconHunter takes a live interface, a Zeek `conn.log` or replayed pcap, holds state for 256 hosts, and reads 2,156,659 flow records from seven CTU-13 scenarios.
 - **An analyst can write a rule.** LogHawk's console carries a rule lab that validates JSON against the engine's own loader, runs it on a capture and reports events matched, alerts after the window and the values that matched. BeaconHunter has the same thing for its detector language, and a spec that names a field the engine does not produce is refused with the known fields listed.
 - **A finding can leave.** All three export Sigma, and all three export a STIX 2.1 bundle. Every emitted rule is read back and matched against the finding that produced it: 28 of 28 BeaconHunter findings pass both validators, and PhishScope refuses to write an export that fails its own.
 - **A decision is remembered.** BeaconHunter's case panel writes to the same JSON store `beaconhunter case` reads, with the analyst, the reason and the scope on each record. PhishScope's queue keeps suppressions across restarts. Both are tested for what a wrong decision costs, not only for the happy path.
@@ -129,7 +129,7 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | Held-out ATT&CK techniques | 12 techniques frozen with no rule written for any of them, 153,834 events | coverage **0 of 12**, 32 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 31 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
-| Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **157,597 events per second**, 7.0 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
+| Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **148,297 events per second**, 6.4 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
 | Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **132,754 lines per second**, 18.6 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
 | Chainsaw with SigmaHQ, same files | 6 EVTX captures, 69 events, both tools | LogHawk **10 alerts / 9 techniques**, Chainsaw 20 / 9 | `docs/data/comparison.json` |
 

@@ -99,7 +99,18 @@ def write(html, tools):
                 raise SystemExit(
                     f'JSON-LD property {prop["name"]!r} matched {n} times, expected 1')
             changed += n
-    return html[:match.start(2)] + body + html[match.end(2):], changed
+    out = html[:match.start(2)] + body + html[match.end(2):]
+    # The hub table prints the same figure beside its label as
+    # <span class="f"><b>value</b> label</span>, outside the JSON-LD block. Rewriting
+    # only the JSON-LD left the visible number stale, and check_page.py then found a
+    # figure on the page that figures.json no longer produced.
+    for tool in tools.values():
+        for prop in tool["jsonld"]:
+            table = re.compile(
+                r'(<span class="f"><b>)([^<]*)(</b>\s*%s\s*</span>)' % re.escape(prop["name"]))
+            out, t = table.subn(lambda m: m.group(1) + prop["value"] + m.group(3), out)
+            changed += t
+    return out, changed
 
 
 def check_local(tools, problems):
