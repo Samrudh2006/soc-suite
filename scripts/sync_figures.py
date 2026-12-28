@@ -250,6 +250,74 @@ def check_live(tools, problems):
                     f"{prop['name']!r} = {prop['value']!r}")
 
 
+def figure_sources(tool: str, spec: dict, prop: dict) -> list[dict]:
+    """The files that are supposed to state one published figure.
+
+    A figure may legitimately live in more than one place - a rate in the run's
+    results file and again in a document that quotes it - so this is a list, and
+    a figure passes when any one of them states it. The default is the tool's own
+    source, which is what every figure used before this existed.
+    """
+    sources = prop.get("sources")
+    if sources:
+        return [dict(s, repo=s.get("repo") or spec["source"]["repo"],
+                     commit=s.get("commit") or spec["source"]["commit"]) for s in sources]
+    return [dict(spec["source"])]
+
+
+def states(text: str, value: str) -> bool:
+    """Whether a file literally states a published value."""
+    flat = re.sub(r"[,\s]", "", text)
+    if value in text or re.sub(r"[,\s]", "", value) in flat:
+        return True
+    numbers = re.findall(r"\d[\d,.]*", value)
+    return bool(numbers) and all(n in text or re.sub(r"[,\s]", "", n) in flat for n in numbers)
+
+
+def check_states(tools: dict, repos: str) -> list[str]:
+    """Fail when no named source states a published figure, or a named one does not."""
+    problems = []
+    for tool, spec in tools.items():
+        unvouched = []
+        for prop in spec.get("jsonld") or []:
+            sources = figure_sources(tool, spec, prop)
+            stated_by, missing = [], []
+            for source in sources:
+                repo = _repo_path(repos, source["repo"].split("/")[-1])
+                if not os.path.isdir(repo):
+                    problems.append("%s: no clone of %s to check %r against" % (
+                        tool, source["repo"], prop["name"]))
+                    continue
+                run = subprocess.run(["git", "-C", repo, "show",
+                                      "%s:%s" % (source["commit"], source["path"])],
+                                     capture_output=True, text=True)
+                if run.returncode != 0:
+                    problems.append("%s: cannot read %s at %s for %r" % (
+                        tool, source["path"], source["commit"][:7], prop["name"]))
+                    continue
+                if states(run.stdout, prop["value"]):
+                    stated_by.append(source["path"])
+                else:
+                    missing.append(source["path"])
+            if stated_by:
+                if missing:
+                    problems.append("%s: %r is stated by %s but not by %s, which is named as a "
+                                    "source" % (tool, prop["name"], ", ".join(stated_by),
+                                                ", ".join(missing)))
+                else:
+                    print("ok      %s: %r stated by %s" % (tool, prop["name"],
+                                                           ", ".join(stated_by)))
+            elif missing or sources:
+                unvouched.append((prop["name"], prop["value"],
+                                  ("not stated by " + ", ".join(missing)) if missing
+                                  else "no readable source names it"))
+        for name, value, where in unvouched:
+            print("UNVOUCHED %s: %r = %r - %s" % (tool, name, value, where))
+            problems.append("%s: no named source states %r = %r (looked at %s); the hub is the "
+                            "only thing asserting it" % (tool, name, value, where))
+    return problems
+
+
 # A figure pin records the commit a published number came from. Nothing checked
 # that the file it came from still says the same thing: the hub could publish a
 # tool's numbers from a facts page that had been rewritten three commits later,
@@ -333,7 +401,15 @@ def main():
     parser.add_argument("--verify-live", action="store_true")
     parser.add_argument("--check-drift", action="store_true",
                         help="fail when a pinned source file has changed since its pin")
+    parser.add_argument("--check-states", action="store_true",
+                        help="fail when no named source states a published figure")
     args = parser.parse_args()
+    if args.check_states:
+        problems = check_states(load(), args.verify_repos or os.environ.get("SOCSUITE_REPOS")
+                                or os.path.dirname(ROOT))
+        for problem in problems:
+            print("  -", problem)
+        return 1 if problems else 0
     if args.check_drift:
         problems = check_drift(load(), args.verify_repos or os.environ.get("SOCSUITE_REPOS")
                                or os.path.dirname(ROOT))

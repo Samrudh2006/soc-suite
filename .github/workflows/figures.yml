@@ -33,7 +33,7 @@ jobs:
           done
       - name: Figures agree with the tool repositories
         run: python3 scripts/sync_figures.py --check --verify-repos "$RUNNER_TEMP/repos"
-      - name: The published numbers still come from the file their pin names
+      - name: Every published number is stated by a file that is named for it
         # Report-only for now, and deliberately so: every figure pin in
         # figures.json predates a change to the file it came from, so making this
         # fail today would freeze the hub for every lane at once. The step prints
@@ -42,7 +42,9 @@ jobs:
         continue-on-error: true
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
-        run: python3 scripts/sync_figures.py --check-drift
+        run: |
+          python3 scripts/sync_figures.py --check-drift
+          python3 scripts/sync_figures.py --check-states
 
       - name: README charts match figures.json
         run: python3 scripts/build_readme_assets.py --check

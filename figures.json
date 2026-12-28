@@ -42,7 +42,14 @@
         },
         {
           "name": "Streaming events per second",
-          "value": "148297"
+          "value": "148297",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "37d35e6",
+              "path": "docs/STREAMING.md"
+            }
+          ]
         },
         {
           "name": "CSIC payload-bearing recall",
