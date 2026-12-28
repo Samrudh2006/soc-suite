@@ -13,7 +13,7 @@
     "9 events, 3 alerts, 1 incident INC-0001 P2 risk 79.5 (T1110.001, T1589.001, T1078)",
     "3 events, 0 alerts, 0 incidents"
    ],
-   "commit": "1887d10",
+   "commit": "0220159",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "beaconhunter": {
@@ -28,7 +28,7 @@
     "65 flows, 1 finding: beacon 69.0, method reconnect, interval 60.0s, jitter 1.0%",
     "65 flows, 0 findings above the floor, and no warning that no session boundary was visible"
    ],
-   "commit": "15a2532",
+   "commit": "c7da3b3",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "phishscope": {
@@ -43,7 +43,7 @@
     "100 malicious, top contributions risky_url and spf_fail",
     "quarantined on risky_url alone (+2.37), with the dmarc_pass inversion gone"
    ],
-   "commit": "a1f4b61",
+   "commit": "25f9551",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "ioctrace": {

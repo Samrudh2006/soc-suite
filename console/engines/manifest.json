@@ -1,28 +1,28 @@
 {
   "beaconhunter": {
-    "commit": "15a2532",
+    "commit": "c7da3b3",
     "files": [
       {
-        "bytes": 9795914,
+        "bytes": 6933596,
         "path": "beaconhunter/beaconhunter.zip",
-        "sha256": "80955bad30401a55c19304544ba61b201d20334aaaecf62506b336ff7895027f",
+        "sha256": "df499290c1c0b066e155bc9205ab370f3eb5a78b50025d4df7bf5d04963f68af",
         "source": "docs/demo/beaconhunter.zip"
       }
     ]
   },
   "loghawk": {
-    "commit": "1887d10",
+    "commit": "0220159",
     "files": [
       {
-        "bytes": 328188,
+        "bytes": 381501,
         "path": "loghawk/engine-bundle.json",
-        "sha256": "ad9a963e2699383675b3ee8773f937251eba8d58745b81da83ad153356c9050c",
+        "sha256": "a67447983500faf3e5e80d8a1b7d4953aece888f670fa390be40e4b3947ea21b",
         "source": "engine-bundle.json"
       }
     ]
   },
   "phishscope": {
-    "commit": "a1f4b61",
+    "commit": "25f9551",
     "files": [
       {
         "bytes": 393,
@@ -91,21 +91,21 @@
         "source": "docs/engine/htmlscan.py"
       },
       {
-        "bytes": 18089,
+        "bytes": 18512,
         "path": "phishscope/intel.py",
-        "sha256": "904d2449a51f9c3d0599ba48dff0713d542014103f4400fc2f54fa6ca1c39606",
+        "sha256": "6bfec39abfbf0926de52884f45978772cba7c71c5bd5d6b0c403d4ae63af4171",
         "source": "docs/engine/intel.py"
       },
       {
-        "bytes": 7875,
+        "bytes": 13077,
         "path": "phishscope/report.py",
-        "sha256": "4050d4bc4ad669fd9caa38a2942dfcdab6f87495ec758ad900772b8a00fee494",
+        "sha256": "ac161821c71b1dc9a35961f0bfb0b5b0585947792aebc161ac6fbacb7491e6f4",
         "source": "docs/engine/report.py"
       },
       {
-        "bytes": 12736,
+        "bytes": 13489,
         "path": "phishscope/scoring.py",
-        "sha256": "6a75f74657e0c786584519dfd505a537cc177456f6c8a5470543a15f17193c30",
+        "sha256": "56a1645dbd2550fe7585a2619a2ad56a850951e2dd9cdd2dc43b405fa992d0e1",
         "source": "docs/engine/scoring.py"
       },
       {
@@ -115,9 +115,9 @@
         "source": "docs/engine/urls.py"
       },
       {
-        "bytes": 2340,
+        "bytes": 2655,
         "path": "phishscope/weights.json",
-        "sha256": "74fa8aa319f170b1d605286a6368d4dd584761113e530503dcb442cf4afc7356",
+        "sha256": "fdb9dbffb55b59dfb26b20b478b33b95977f7aa7a0fad0f258b71a173b26c829",
         "source": "docs/engine/weights.json"
       }
     ]

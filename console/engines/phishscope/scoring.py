@@ -39,6 +39,22 @@ class Finding:
     category: str
     contribution: float = 0.0
 
+    @property
+    def direction(self) -> str:
+        """Which way this finding argues, in the reader's terms.
+
+        ``contribution`` is what the fitted model did with the code, so it is the
+        honest signal when there is a model. Without one, the static points are the
+        whole story. A code that carries neither is a label rather than evidence:
+        ``advance_fee_fraud`` is written as zero points on purpose, to name a message
+        without moving its verdict.
+        """
+        if self.contribution < 0 or (self.contribution == 0 and self.points < 0):
+            return "against"
+        if self.contribution == 0 and self.points == 0:
+            return "neutral"
+        return "for"
+
     def to_dict(self) -> dict:
         return {
             "code": self.code,
@@ -46,6 +62,7 @@ class Finding:
             "points": self.points,
             "category": self.category,
             "contribution": round(self.contribution, 3),
+            "direction": self.direction,
         }
 
 

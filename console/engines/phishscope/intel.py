@@ -317,12 +317,17 @@ DISPOSABLE_MAIL = {
 }
 
 # Path/query tokens that show up on credential-harvest pages.
+# Words that name a credential action. This list used to carry commerce and
+# generic page words as well - billing, invoice, payment, wallet, account, update,
+# session, alert, notice, security, identity, auth - and the cost of that was a
+# false positive on every SaaS invoice: github.com/settings/billing scored as
+# "credential-harvest wording in path: billing". A path that names a bill is not a
+# path that asks for a password, so only the credential words fire, and the kit
+# markers that identify a credential page in the wild (webscr, cmd) stay.
 CREDENTIAL_URL_TOKENS = (
     "login", "signin", "sign-in", "sign_in", "logon", "log-in", "verify",
-    "verification", "verif", "secure", "account", "update", "confirm",
-    "unlock", "password", "passwd", "billing", "invoice", "payment", "wallet",
-    "suspend", "recovery", "authenticate", "webscr", "cmd", "validate",
-    "session", "alert", "notice", "security", "identity", "auth",
+    "verification", "verif", "unlock", "password", "passwd", "credential",
+    "recovery", "authenticate", "webscr", "cmd", "validate", "otp", "2fa", "mfa",
 )
 
 # Query parameters that make a link an open redirect if the host is trusted.
