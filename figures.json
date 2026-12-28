@@ -526,7 +526,7 @@
     "pramana": {
       "source": {
         "repo": "Samrudh2006/pramana",
-        "commit": "9d97523",
+        "commit": "d2d6ec0",
         "path": "results/measurement.json"
       },
       "jsonld": [

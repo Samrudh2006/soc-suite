@@ -42,9 +42,13 @@ jobs:
         continue-on-error: true
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        # Each check is reported even when the one before it fails: a run step is
+        # bash -e, so a bare sequence stops at the first non-zero and the second
+        # report never appears. That is how the unvouched figures were invisible in
+        # the first CI run of this step.
         run: |
-          python3 scripts/sync_figures.py --check-drift
-          python3 scripts/sync_figures.py --check-states
+          python3 scripts/sync_figures.py --check-drift || echo "drift reported above"
+          python3 scripts/sync_figures.py --check-states || echo "unvouched figures reported above"
 
       - name: README charts match figures.json
         run: python3 scripts/build_readme_assets.py --check
