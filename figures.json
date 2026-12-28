@@ -14,7 +14,14 @@
         },
         {
           "name": "Web precision",
-          "value": "1.0000"
+          "value": "1.0000",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "013430e",
+              "path": "MEASUREMENTS.md"
+            }
+          ]
         },
         {
           "name": "Web recall",
@@ -33,7 +40,14 @@
         },
         {
           "name": "HDFS F1",
-          "value": "0.6602"
+          "value": "0.6602",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "013430e",
+              "path": "MEASUREMENTS.md"
+            }
+          ]
         },
         {
           "name": "ATT&CK scenarios detected",
@@ -45,7 +59,14 @@
         },
         {
           "name": "Windows benign alerts per 1,000 events",
-          "value": "0.03"
+          "value": "0.03",
+          "sources": [
+            {
+              "repo": "Samrudh2006/loghawk",
+              "commit": "013430e",
+              "path": "MEASUREMENTS.md"
+            }
+          ]
         },
         {
           "name": "Streaming events per second",

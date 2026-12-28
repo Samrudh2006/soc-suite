@@ -45,3 +45,21 @@ def test_a_sentence_counts_as_stated_when_its_numbers_are_all_there():
     page = "<td>18</td><td>12,590 files</td><td>ten repositories</td>"
     assert sync_figures.states(page, "18 on 12,590 files across ten repositories")
     assert not sync_figures.states("<td>18</td>", "18 on 12,590 files across ten repositories")
+
+
+def test_a_file_that_states_one_figure_two_ways_is_a_failure():
+    """loghawk's facts.html said 15 of 15 evaluable in its JSON-LD and 17 of 17 in its table."""
+    page = ('<script type="application/ld+json">{"@graph": [{"name": "ATT&CK scenarios '
+            'detected", "value": "15 of 15 evaluable"}]}</script>'
+            '<tr><td>17 of 17 evaluable scenarios detected, 68 alerts</td></tr>')
+    said = sync_figures.statements(page, "ATT&CK scenarios detected", "15 of 15 evaluable")
+    assert "15 of 15 evaluable" in said
+    assert any("17 of 17 evaluable" in s for s in said), said
+
+
+def test_a_bare_number_gets_no_shape_so_it_cannot_cry_wolf():
+    # "13 of 23" would match every other N of N in a file; a check that reports those
+    # is a check people turn off.
+    assert sync_figures.shape_of("13 of 23") is None
+    assert sync_figures.shape_of("0.9628") is None
+    assert sync_figures.shape_of("15 of 15 evaluable") is not None

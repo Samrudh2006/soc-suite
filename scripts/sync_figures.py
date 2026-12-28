@@ -305,6 +305,57 @@ def states(text: str, value: str) -> bool:
     return bool(numbers) and all(n in text or re.sub(r"[,\s]", "", n) in flat for n in numbers)
 
 
+def shape_of(value: str):
+    """A pattern for "the same figure said another way", or None when it cannot be one.
+
+    A figure stated as a phrase - "15 of 15 evaluable", "0.9883 of the 2,477 attacks
+    that carry a payload" - can be looked for in a file by its own shape: the numbers
+    become wildcards and the words stay. That is what catches a page that states one
+    figure twice with two different numbers, which is how loghawk's ATT&CK coverage
+    read 15 of 15 in its structured block and 17 of 17 in its own table.
+
+    A bare number gets no shape: "13 of 23" would match every other "N of N" in the
+    file, and a check that cries wolf is worse than one that only looks where it can.
+    """
+    words = re.findall(r"[A-Za-z][A-Za-z'-]+", value)
+    # "13 of 23" has one word and it is "of": a shape built from that would match every
+    # other N of N in the file. A figure needs real words around its numbers to have a
+    # shape worth searching for.
+    if not words or (len(words) == 1 and len(words[0]) < 4):
+        return None
+    parts, index = [], 0
+    for match in re.finditer(r"\d[\d,.]*", value):
+        parts.append(re.escape(value[index:match.start()]))
+        parts.append(r"\d[\d,.]*")
+        index = match.end()
+    parts.append(re.escape(value[index:]))
+    return re.compile("".join(parts), re.I)
+
+
+def statements(text: str, name: str, value: str) -> list[str]:
+    """Every way this file states this figure, so they can be compared with each other."""
+    found = []
+    for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", text, re.S):
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        stack = [data]
+        while stack:
+            node = stack.pop()
+            if isinstance(node, dict):
+                if node.get("name") == name and "value" in node:
+                    found.append(str(node["value"]))
+                stack.extend(node.values())
+            elif isinstance(node, list):
+                stack.extend(node)
+    pattern = shape_of(value)
+    if pattern:
+        for match in pattern.finditer(text):
+            found.append(match.group(0))
+    return found
+
+
 def check_states(tools: dict, repos: str) -> list[str]:
     """Fail when no named source states a published figure, or a named one does not."""
     problems = []
@@ -326,7 +377,18 @@ def check_states(tools: dict, repos: str) -> list[str]:
                     problems.append("%s: cannot read %s at %s for %r" % (
                         tool, source["path"], source["commit"][:7], prop["name"]))
                     continue
-                if states(run.stdout, prop["value"]):
+                said = statements(run.stdout, prop["name"], prop["value"])
+                # A file that states one figure two ways is a defect on its own, and it
+                # is what let loghawk's structured block and its own table disagree
+                # while the hub read the half that matched nothing.
+                disagreeing = [s for s in said if not states(s, prop["value"])]
+                if disagreeing:
+                    problems.append("%s: %s states %r as %r and also as %s; one of them is "
+                                    "wrong and the hub cannot tell which" % (
+                                        tool, source["path"], prop["name"], prop["value"],
+                                        ", ".join(repr(d) for d in disagreeing[:3])))
+                    continue
+                if said or states(run.stdout, prop["value"]):
                     stated_by.append(source["path"])
                 else:
                     missing.append(source["path"])
