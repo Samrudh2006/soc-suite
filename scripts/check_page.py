@@ -46,6 +46,8 @@ PIN = re.compile(r'<span class="pin">pinned\s+([0-9a-f]{7,40})')
 ROW = re.compile(r'<td class="nm"><b>([^<]+)</b>')
 
 ALLOWED = {
+    "1": "the stage counter in the mechanism HUD (stage 1 of 5), not a measurement. It was "
+         "passing before only because keyhawk's false-positive entry began with a 1",
     "5": "a count of tools in a sentence, not a measurement",
     "40": "an illustrative percentage in the sakshi description, not a measurement",
     "1,026,289": "stated in the page prose; figures.json does not carry it yet - debt, not a "

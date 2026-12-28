@@ -323,13 +323,13 @@
   "overmatch": {
    "source": {
     "repo": "Samrudh2006/overmatch",
-    "commit": "ef902c8",
+    "commit": "e3bcdb8",
     "path": "results/measurement.json"
    },
    "jsonld": [
     {
      "name": "Rules linted",
-     "value": "18,537 in 1,322 files"
+     "value": "18,825 in 1,322 files"
     },
     {
      "name": "Rules that fail to compile",
@@ -337,11 +337,11 @@
     },
     {
      "name": "Rules matching an ordinary file",
-     "value": "87 of 18,537 (0.5%) across 700 ordinary files - a count with its denominator, not a rate"
+     "value": "87 of 18,825 (0.5%) across 699 ordinary files - a count with its denominator, not a rate"
     },
     {
      "name": "High-or-severe rules matching an ordinary file",
-     "value": "9 of 833"
+     "value": "9 of 836"
     },
     {
      "name": "Flagged generic literals found in ordinary files",
@@ -349,25 +349,28 @@
     },
     {
      "name": "Control literals found in ordinary files",
-     "value": "14 of 150 (9.3%)"
+     "value": "9 of 150 (6.0%)"
     },
     {
      "name": "Superseded figure",
-     "value": "27 of 18,537, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules"
+     "value": "27 of 18,825, measured while a rule chunk was being skipped; that chunk held ldpreload (24 matches) and three debugger rules"
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe": [
+    "18825"
+   ]
   },
   "keyhawk": {
    "source": {
     "repo": "Samrudh2006/keyhawk",
-    "commit": "a2b2843",
+    "commit": "836f8d6",
     "path": "bench/results/public.json"
    },
    "jsonld": [
     {
      "name": "Findings on public application code",
-     "value": "17 on 11,428 files across six repositories at recorded HEADs"
+     "value": "18 on 12,590 files across ten repositories at recorded HEADs"
     },
     {
      "name": "Real credentials among them",
@@ -375,18 +378,17 @@
     },
     {
      "name": "Findings that are not secrets",
-     "value": "6: a public certificate, three documentation examples, a doctest and a docstring"
-    },
-    {
-     "name": "False positives",
-     "value": "1: django/db/models/base.py:1601, errors.setdefault(key, [])"
+     "value": "8, each with the reason recorded in the results file"
     },
     {
      "name": "Precision on this corpus",
-     "value": "10 of 17, with all seven non-hits named"
+     "value": "10 of 18"
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe": [
+    "12590"
+   ]
   },
   "vajra": {
    "source": {
