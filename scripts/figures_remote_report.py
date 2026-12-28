@@ -170,6 +170,31 @@ def agrees(published: str, computed) -> bool:
     return abs(number - float(computed)) <= tolerance
 
 
+def normalisation_kind(hub_text: str, own_text: str) -> str:
+    """Say why a hub value and an owning value that state the same number are not equal strings.
+
+    The order of the tests is the point. A percentage on the hub is a unit change only when
+    the owning field holds the fraction it came from. When the owning field already holds a
+    count, the percentage is a rate printed beside that count and the match is phrasing. A
+    classifier that tests for a percent sign first called overmatch's "87 of 18,825 (0.5%)"
+    a unit change against an owning 87, which reads as the lane having pre-multiplied its own
+    field - an accusation about a lane's work made by a string match.
+    """
+    hub_numbers, own_numbers = NUMBER.findall(hub_text), NUMBER.findall(own_text)
+    if "%" in hub_text and "%" not in own_text:
+        try:
+            fraction = float(own_numbers[0].replace(",", ""))
+        except (IndexError, ValueError):
+            fraction = None
+        if fraction is not None and abs(fraction) <= 1:
+            return ("a percentage from a fraction (the owning field holds %s, the page prints "
+                    "%s); the page does the multiplication, not the lane" % (own_text, hub_text))
+        return "compound phrasing: the page states the owning number and a rate beside it"
+    if hub_numbers and own_numbers and len(hub_numbers) == len(own_numbers):
+        return "rounding to the digits the page shows"
+    return "compound phrasing: the page states the owning number inside a sentence"
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
@@ -225,26 +250,7 @@ def main(argv=None) -> int:
                 # value disagreement, and it is normalised here rather than by the
                 # lane pre-multiplying its own field.
                 hub_text, own_text = str(figure["value"]), str(entry["value"])
-                if "%" in hub_text and not own_text.rstrip("%").endswith("%"):
-                    try:
-                        fraction = float(NUMBER.findall(own_text)[0].replace(",", ""))
-                    except (IndexError, ValueError):
-                        fraction = None
-                    if fraction is not None and abs(fraction) <= 1:
-                        kind = ("a percentage from a fraction (the owning field holds %s, the page "
-                                "prints %s); the page does the multiplication, not the lane"
-                                % (own_text, hub_text))
-                    else:
-                        # A percentage in a sentence about a count is phrasing, not a
-                        # unit change: "87 of 18,825 (0.5%) across 699 files" states
-                        # the owning 87 and adds a rate beside it.
-                        kind = ("compound phrasing: the page states the owning number and a "
-                                "rate beside it")
-                elif NUMBER.findall(hub_text) and NUMBER.findall(own_text) and \
-                        len(NUMBER.findall(hub_text)) == len(NUMBER.findall(own_text)):
-                    kind = "rounding to the digits the page shows"
-                else:
-                    kind = "compound phrasing: the page states the owning number inside a sentence"
+                kind = normalisation_kind(hub_text, own_text)
                 normalised.append("%s: %r matched after normalising %r against %r - %s"
                                   % (tool, figure["name"], hub_text, own_text, kind))
             keys = entry.get("keys") or []
