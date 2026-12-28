@@ -456,6 +456,32 @@
         }
       ],
       "phrases": {}
+    },
+    "kapala": {
+      "source": {
+        "repo": "Samrudh2006/kapala",
+        "commit": "fcf57d5",
+        "path": "results/sample-scan.json"
+      },
+      "jsonld": [
+        {
+          "name": "Findings on the sample trace",
+          "value": "7"
+        },
+        {
+          "name": "Events in the sample trace",
+          "value": "10"
+        },
+        {
+          "name": "Rules loaded",
+          "value": "18"
+        },
+        {
+          "name": "Built-in cases passing",
+          "value": "37 of 37"
+        }
+      ],
+      "phrases": {}
     }
   },
   "contrast": [
