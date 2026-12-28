@@ -1,6 +1,20 @@
 #!/usr/bin/env python3
 """Report the hub's figures against the owning repository's own figures.json.
 
+The three shapes it separates, because they are different problems and only the
+first is mechanical:
+
+  1. the same number under a different label - the owning entry carries hub_name,
+     and nothing else needs doing;
+  2. a figure the hub publishes that the owning figures.json does not carry at all
+     - the lane adds it with its file and keys, or says it is not theirs; a hub
+     figure with no machine-checkable owner is the thing this exists to end;
+  3. no figures.json in the repository at all.
+
+A hub tile that appears later with nothing behind it comes back as (2), which is
+the failure worth having: an entry left unmapped on purpose means a fifth tile
+cannot silently match something wrong.
+
 Each tool publishes results/figures.json: every figure it stands behind, with the
 file it lives in, the keys inside that file, and the value. This reads that file at
 a pinned ref and requires three things:
@@ -154,7 +168,7 @@ def main(argv=None) -> int:
     auth = token()
 
     hub = json.load(open(FIGURES, encoding="utf-8"))["tools"]
-    problems, checked, uncomputable, missing = [], 0, [], []
+    problems, checked, uncomputable, missing, normalised = [], 0, [], [], []
 
     for tool, spec in sorted(hub.items()):
         source = spec.get("source") or {}
@@ -184,6 +198,15 @@ def main(argv=None) -> int:
                                 % (tool, figure["name"], figure["value"],
                                    remote.get("tool", tool), entry["value"]))
                 continue
+            if str(figure["value"]).strip() != str(entry["value"]).strip():
+                # A match that needed a step is said out loud: a comparison that
+                # silently converts units is a comparison nobody can audit. The
+                # commonest is a fraction in the owning field and a percentage on
+                # the page (0.0179 against 1.8%), which is a form difference, not a
+                # value disagreement, and it is normalised here rather than by the
+                # lane pre-multiplying its own field.
+                normalised.append("%s: %r matched after normalising hub %r against owning %r"
+                                  % (tool, figure["name"], figure["value"], entry["value"]))
             keys = entry.get("keys") or []
             if not keys or entry.get("derivable") is False:
                 uncomputable.append("%s: %r is published but not recomputable (%s)"
@@ -204,13 +227,15 @@ def main(argv=None) -> int:
                                 % (tool, figure["name"], entry["value"], keys,
                                    entry["file"], total))
 
-    report = {"checked": checked, "problems": problems, "not_recomputable": uncomputable,
-              "not_in_owning_file": missing}
+    report = {"checked": checked, "normalised": normalised, "problems": problems,
+              "not_recomputable": uncomputable, "not_in_owning_file": missing}
     if args.json:
         print(json.dumps(report, indent=1))
     else:
         print("%d figure(s) checked against their owning repository's figures.json at the pinned ref"
               % checked)
+        for line in normalised:
+            print("norm  " + line)
         for line in uncomputable:
             print("note  " + line)
         for line in missing:
