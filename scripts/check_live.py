@@ -44,6 +44,12 @@ MARKERS = {
 
 USER_AGENT = "socsuite-link-check/1.0"
 
+# The deployed hub, asked for its pins. The repository can be right while the page a
+# visitor loads is a deploy behind, and "pinned <sha>" is the one string on that page
+# whose whole value is being fetchable - so it is read from the deployed copy, not from
+# the file, and compared with figures.json.
+HUB = "https://samrudh2006.github.io/soc-suite/"
+
 
 def tool_of(url: str) -> str:
     """The tool a console URL belongs to: the directory, not the page name.
@@ -62,6 +68,16 @@ def fetch(url: str, timeout: int = 25) -> tuple[int, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.status, response.read().decode("utf-8", "replace")
+
+
+def live_pin_problems(html: str) -> list[str]:
+    """Each deployed row's pin must be the commit figures.json records."""
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT))
+    from scripts.check_page import pin_problems
+
+    figures = json.loads((ROOT / "figures.json").read_text(encoding="utf-8"))
+    return pin_problems(html, figures)
 
 
 def hub_urls() -> list[str]:
@@ -129,6 +145,18 @@ def main() -> int:
             if markers and not any(marker.lower() in body.lower() for marker in markers):
                 problem = "page answered 200 but carries none of %s" % (markers,)
         results.append({"url": url, "status": status, "problem": problem})
+
+    # The hub's own page, for its pins.
+    import time as _time
+    try:
+        status, hub_html = fetch(HUB + "?v=" + str(int(_time.time())), timeout=args.timeout)
+    except Exception as exc:  # noqa: BLE001 - any transport failure is "cannot look"
+        results.append({"url": HUB, "status": None, "problem": "unreachable: %s" % exc})
+        network_failed = True
+    else:
+        pin_issues = live_pin_problems(hub_html) if status == 200 else ["http %d" % status]
+        results.append({"url": HUB + " (pins)", "status": status,
+                        "problem": "; ".join(pin_issues) if pin_issues else None})
 
     dead = [r for r in results if r["problem"]]
     if args.json:
