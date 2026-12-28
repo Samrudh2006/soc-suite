@@ -439,6 +439,8 @@ def build() -> tuple[str, dict]:
             comparisons.append('<p class="no">This tool has no comparison page at this pin. '
                                'Its measured baseline comparison is in its README and in '
                                '<span class="mono">docs/METHOD.md</span>.</p>')
+        comparisons.append(evidence_note(directory))
+        comparisons.append(pin_note(directory))
         comparisons.append("</div>")
 
     matrices_html = []
@@ -499,6 +501,51 @@ def build() -> tuple[str, dict]:
 </html>
 """
     return page, record
+
+
+def pin_note(directory: str) -> str:
+    """Say, beside the text itself, when this page is rendering an older file.
+
+    A comparison page is rendered from the tool's repository at the console pin,
+    not at its origin/main. While a pin is held - because the console has not
+    been driven on the engine behind it - the source tree can say something this
+    page does not yet say. On 2026-12-29 that was exactly the case: beaconhunter's
+    COMPARISON.md had been corrected in its own repo and this page still carried
+    the sentences the correction removed. A reader deserves to know which of the
+    two they are reading, so the hold is printed here, not only in a build log.
+    """
+    hold = build_console.PIN_HOLD.get(directory)
+    if not hold:
+        return ""
+    held_on, why = hold
+    return ('<p class="no">Held pin: this section is rendered from the source repository at '
+            'the console pin, and that pin has been held since %s - %s. The repository may '
+            'say something this page does not say yet, and the console is not claiming to '
+            'run the engine behind it.</p>' % (html.escape(held_on), html.escape(why)))
+
+
+def evidence_note(directory: str) -> str:
+    """What the console was driven on, straight from the record.
+
+    A comparison that only ever shows attack captures is missing the half a
+    reader needs to trust the other half, so the clean run is printed beside it
+    when PROVEN.json carries one.
+    """
+    path = os.path.join(ROOT, "console", "PROVEN.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            consoles = json.load(handle)["consoles"]
+    except (OSError, ValueError, KeyError):
+        return ""
+    entry = consoles.get(directory)
+    if not entry:
+        return ""
+    pairs = list(zip(entry.get("inputs") or [], entry.get("results") or []))
+    if len(pairs) < 2:
+        return ""
+    rows = "".join("<li>%s &rarr; %s</li>" % (html.escape(i), html.escape(r)) for i, r in pairs)
+    return ('<p class="no">Driven on %d inputs at <span class="mono">%s</span>:'
+            '<ul>%s</ul></p>' % (len(pairs), html.escape(entry.get("commit", "")), rows))
 
 
 def main() -> int:
