@@ -10,6 +10,15 @@ name: pages
 #
 # The unit tests are deliberately not a dependency. A red test is a bug to fix;
 # a page serving a stale number is a reason to stop publishing.
+#
+# The artifact upload is its own job for a reason learned the hard way on
+# 2026-12-28. While it sat inside `deploy`, re-running the failed deploy job
+# re-ran the upload too, so the run ended up with two artifacts named
+# "github-pages" and deploy-pages refused it with "Multiple artifacts named
+# github-pages were unexpectedly found... Artifact count is 2". A re-run is the
+# standard remedy for a red deploy and it is the wrong one here: it can only
+# make the failure worse. Keeping the upload in `build` means re-running
+# `deploy` reuses the one artifact that run already has.
 
 on:
   push:
@@ -33,18 +42,23 @@ jobs:
       # The live check runs after the deploy, not before it: see the note in figures.yml.
       live: false
 
-  deploy:
+  build:
     needs: check
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
 
