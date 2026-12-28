@@ -50,7 +50,7 @@ Measured results:
 - Each detector alone (same corpus): beacon 10 TP, 11 FP, precision 0.476, recall 0.409; session 18 TP, 0 FP, precision 1.000, recall 0.818.
 - Leave-one-capture-out, what the tool ships (24 folds; both thresholds chosen on the other 23 captures and applied once): 21 TP, 11 FP, 1 FN, precision 0.656, recall 0.955, F1 0.778. Each detector alone over the same folds: beacon 9 TP, 11 FP, 13 FN (0.450 / 0.409); session 18 TP, 0 FP, 4 FN (1.000 / 0.818).
 - RITA v5 scoring port on the same corpus (same labelled endpoints, different units and filtering): 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182.
-- External captures, not in the corpus (3 Malware Traffic Analysis captures measured 2026-12-23, 12 published C2 names): 3 of 12 names found: a quarter. The nine misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
+- External captures, not in the corpus (5 Malware Traffic Analysis captures measured 2026-12-29, 15 published C2 names): 4 of 15 names found (0.267). The misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
 - DNS tunnelling (The one labelled domain in the corpus, cutoff 50): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
 - Throughput (1,477.1 MB, 2,603,094 packets, one CPU, Python 3.10): 19.37 s total, 76.2 MB/s, median capture 0.24 s, peak memory 400.9 MB.
 - A capture with no TCP handshakes (three constructed fixtures, not corpus traffic; the same 65 check-ins to one address 60 s apart): no handshake, fresh port each time gives 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0.
@@ -58,7 +58,7 @@ Measured results:
 Limits:
 
 - The corpus number is tuned on the corpus: both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that one parameter.
-- On three external captures the tool finds 3 of 12 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.
+- On five external captures the tool finds 4 of 15 published names. A detector built on timing and session structure cannot reach one-shot payload delivery.
 - A capture with no TCP handshakes has no session boundaries: every check-in stays a one-packet flow and the ranking is empty, and nothing in the output warns that an empty result there is not a clean result.
 - Enrichment is free sources only: 27 of 28 flagged addresses get an ASN, 8 of 28 a name from the traffic, and reputation is 0 of 28 because no snapshot is committed, which each finding states.
 - The three negative captures are publisher traces, not a representative sample of clean workstation traffic; an unmatched flow is a candidate, not proof it is benign.
