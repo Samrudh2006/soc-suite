@@ -534,6 +534,32 @@
         }
       ],
       "phrases": {}
+    },
+    "kavacham": {
+      "source": {
+        "repo": "Samrudh2006/kavacham",
+        "commit": "73b41e1",
+        "path": "results/measurement.json"
+      },
+      "jsonld": [
+        {
+          "name": "Checks in the published rubric",
+          "value": "11"
+        },
+        {
+          "name": "Hosts reachable in the measured set",
+          "value": "22 of 24"
+        },
+        {
+          "name": "Hosts graded A+",
+          "value": "13 of 22"
+        },
+        {
+          "name": "Spot check on github.com",
+          "value": "A+, 100/100"
+        }
+      ],
+      "phrases": {}
     }
   },
   "contrast": [
