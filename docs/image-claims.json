@@ -1,23 +1,23 @@
 {
   "beaconhunter.png": {
-    "digest": "65a5196374526bc6153c8567ccbf203d84f8dd4758f87ae3fc569e73682b5e5f",
+    "digest": "2a11069a73c21cf3f0c64cf8865617e7dac1ac1a7eeb42b6f30e9e2af4942ce6",
     "figures": [
       "beaconhunter:Labelled C2 endpoints found",
       "beaconhunter:Malware captures detected",
       "beaconhunter:Combined precision"
     ],
-    "shows": "the header: 18/18 C2 endpoints, 14/14 captures, 0.86 precision",
-    "stale_since": "when beaconhunter's corpus moved to 21 of 22 and 16 of 17"
+    "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel",
+    "taken": "2026-12-29 from the live demo with the iodine capture loaded"
   },
   "card-loghawk.png": {
-    "digest": "2663ffa84f329d9371f79f2128339e42d17833fda6c566efcdb43c7d9bc677a0",
+    "digest": "a20a902aa827eac2d0499e00d9abc5415cd6f2cb82088f9f64ff7d92d84f33ed",
     "figures": [
       "loghawk:Web precision",
       "loghawk:Web recall",
       "loghawk:HDFS F1"
     ],
-    "shows": "the measured-on-labelled-data strip: P 1.000, P 0.252, F1 0.403",
-    "stale_since": "2026-12-27, when the CSIC run moved to 0.9628 recall"
+    "shows": "the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row",
+    "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
   },
   "hero-loghawk-phone.png": {
     "digest": "e0698e8e09e79132bc3778705292c535c4dc0b4132174054b5e59697801ef094",

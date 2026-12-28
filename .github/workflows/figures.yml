@@ -54,9 +54,9 @@ jobs:
         run: python3 scripts/build_reports.py --check
 
       - name: Every image that shows a number says what it was built from
-        # Report-only until the two stale images are regenerated: an image cannot be
-        # grepped, so the claim beside it is the only thing that can go stale visibly.
-        continue-on-error: true
+        # A gate now that every image is either regenerated or cropped: an image cannot
+        # be grepped, so the claim beside it is the only thing that can go stale visibly,
+        # and a stale claim means someone re-takes the picture rather than nobody noticing.
         run: python3 scripts/check_image_claims.py
 
       - name: The files behind the pins still say what they said

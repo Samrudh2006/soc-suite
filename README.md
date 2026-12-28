@@ -101,7 +101,7 @@ Real captures of the running pages, taken today from the deployed console at eac
 
 LogHawk's queue on a sample capture. Each incident carries the priority, the ATT&CK techniques behind it and a risk score, and opens into a ticket.
 
-![BeaconHunter with a real DNS-tunnel capture loaded: 18/18 endpoints, 14/14 captures and 0.86 precision in the header, and the iodine tunnel scored 76.7 with its queries](beaconhunter.png)
+![BeaconHunter with a real DNS-tunnel capture loaded: 21/22 endpoints, 16/17 captures and 0.66 precision in the header, and the iodine tunnel scored 76.7 with its queries](beaconhunter.png)
 
 BeaconHunter replaying a published DNS-tunnel capture. The header counts the whole corpus, and the console rounds precision to two places.
 
