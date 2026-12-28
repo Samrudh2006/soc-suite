@@ -174,7 +174,7 @@ def main(argv=None) -> int:
     auth = token()
 
     hub = json.load(open(FIGURES, encoding="utf-8"))["tools"]
-    problems, checked, uncomputable, missing, normalised = [], 0, [], [], []
+    problems, checked, uncomputable, missing, normalised, hub_owned = [], 0, [], [], [], []
 
     for tool, spec in sorted(hub.items()):
         source = spec.get("source") or {}
@@ -193,6 +193,14 @@ def main(argv=None) -> int:
         remote = json.loads(remote_text)
         by_name = {entry["name"]: entry for entry in remote.get("figures") or []}
         for figure in spec["jsonld"]:
+            if figure.get("hub_owned"):
+                # The hub's own measurement, run here rather than published by the
+                # tool: dastavej's independent memory re-run is the case. It is not
+                # a missing entry and must not be counted as one - it is a different
+                # kind of number and the page should show whose it is.
+                hub_owned.append("%s: %r is the hub's own measurement (%s)"
+                                 % (tool, figure["name"], figure.get("how") or "run here"))
+                continue
             entry = by_name.get(figure["name"])
             if entry is None:
                 missing.append("%s: %r is on the hub but not in %s's figures.json"
@@ -233,13 +241,16 @@ def main(argv=None) -> int:
                                 % (tool, figure["name"], entry["value"], keys,
                                    entry["file"], total))
 
-    report = {"checked": checked, "normalised": normalised, "problems": problems,
-              "not_recomputable": uncomputable, "not_in_owning_file": missing}
+    report = {"checked": checked, "normalised": normalised, "hub_owned": hub_owned,
+              "problems": problems, "not_recomputable": uncomputable,
+              "not_in_owning_file": missing}
     if args.json:
         print(json.dumps(report, indent=1))
     else:
         print("%d figure(s) checked against their owning repository's figures.json at the pinned ref"
               % checked)
+        for line in hub_owned:
+            print("hub   " + line)
         for line in normalised:
             print("norm  " + line)
         for line in uncomputable:

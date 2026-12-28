@@ -976,7 +976,9 @@
               "commit": "103a45d",
               "path": "FACTS.md"
             }
-          ]
+          ],
+          "hub_owned": true,
+          "how": "run by the hub with scripts/check_cli_memory.py on a different machine from dastavej's own measurement; the tool's figures.json does not and should not carry it"
         },
         {
           "name": "Case size both figures were measured on",
