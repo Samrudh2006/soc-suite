@@ -14,6 +14,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 import zipfile
@@ -41,16 +42,24 @@ def failed_steps(jobs: dict) -> list[tuple[str, str, int]]:
     return out
 
 
-def failing_lines(log_zip: bytes, limit: int = 12) -> list[str]:
-    """The last thing the failing step printed, from the job's own log."""
+def failing_lines(log_bytes: bytes, limit: int = 12) -> list[str]:
+    """The last thing the failing step printed, from the job's own log.
+
+    GitHub answers this endpoint with a zip for a whole-run log and with plain
+    text for a single job, so both shapes are read here. A summary that says
+    which check failed but not what it printed is the half of the job that
+    leaves the next person guessing.
+    """
     try:
-        archive = zipfile.ZipFile(io.BytesIO(log_zip))
+        archive = zipfile.ZipFile(io.BytesIO(log_bytes))
     except zipfile.BadZipFile:
-        return []
-    text = ""
-    for name in archive.namelist():
-        text += archive.read(name).decode("utf-8", "replace")
-    lines = [line.rstrip() for line in text.splitlines()]
+        text = log_bytes.decode("utf-8", "replace")
+    else:
+        text = ""
+        for name in archive.namelist():
+            text += archive.read(name).decode("utf-8", "replace")
+    lines = [re.sub(r"^\d{4}-\d\d-\d\dT[\d:.]+Z ", "", line).rstrip()
+             for line in text.splitlines()]
     # The runner ends a failed step with an ##[error] line; the useful output is
     # everything just above the last one.
     for index in range(len(lines) - 1, -1, -1):

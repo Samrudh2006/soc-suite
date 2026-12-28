@@ -48,3 +48,19 @@ def test_a_failure_with_no_named_step_still_says_something():
     text = rbp.summarise("abcdef1", [], {}, "no deployment on record")
     assert "failed without naming a step" in text
     assert "no deployment on record" in text
+
+
+def test_a_plain_text_job_log_is_read_as_well_as_a_zip():
+    # GitHub answers this endpoint with a zip for a whole run and with plain text
+    # for one job. The first version of this only understood the zip, so the
+    # summary named the check and threw away what it printed.
+    log = (
+        "2026-12-28T18:06:24.7552920Z ##[group]Run python3 scripts/check_page.py\n"
+        "2026-12-28T18:06:24.7552920Z FAIL the page states '61,066' and figures.json "
+        "does not produce it\n"
+        "2026-12-28T18:06:24.7552920Z 2 of 162 checks failed\n"
+        "2026-12-28T18:06:24.7552920Z ##[error]Process completed with exit code 1.\n"
+    ).encode("utf-8")
+    lines = rbp.failing_lines(log)
+    assert "FAIL the page states '61,066' and figures.json does not produce it" in lines
+    assert all(not line.startswith("2026-12-28T") for line in lines)
