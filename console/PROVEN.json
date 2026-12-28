@@ -108,21 +108,6 @@
    "commit": "562543a008e28e04bcc9c4a411c78a885a7aaa39",
    "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
   },
-  "keyhawk": {
-   "url": "https://samrudh2006.github.io/keyhawk/console.html",
-   "proven": "2026-12-27",
-   "engine": "keyhawk",
-   "inputs": [
-    "a python file with a real-format AKIA key and a 40-character secret",
-    "the same values read from the environment"
-   ],
-   "results": [
-    "2 findings, both CRITICAL, exit 1",
-    "0 findings, exit 0"
-   ],
-   "commit": "a98502948e2aec5afc930a708ede6300ec707b47",
-   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-  },
   "sakshi": {
    "url": "https://samrudh2006.github.io/sakshi/console.html",
    "proven": "2026-12-28",
@@ -136,21 +121,6 @@
     "73.12% inspected, 0.73% unread, 1 finding: only the LOW TLS-to-bare-IP, no beacon"
    ],
    "commit": "f22dcf27b75fb4e0a4c47ad83cc94d23628a4ea7",
-   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
-  },
-  "dangle": {
-   "url": "https://samrudh2006.github.io/dangle/console.html",
-   "proven": "2026-12-28",
-   "engine": "dangle",
-   "inputs": [
-    "example.com",
-    "dangle-nfott6n9oi1u.herokuapp.com"
-   ],
-   "results": [
-    "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
-    "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
-   ],
-   "commit": "eee53f315829add8f7ff2bd8cd012b6f62d5d56b",
    "commit_kind": "repository head when this entry was recorded, observed 2026-12-28"
   },
   "shruti": {
@@ -183,6 +153,36 @@
    "commit": "e1f85642e403f2de15ba775539410bd309846bd7",
    "commit_kind": "repository head when this entry was recorded, observed 2026-12-28",
    "note": "the oracle will not judge until the canary the page minted is pasted into the planted-secret field; minting shows it on the page and leaves that field empty on purpose. With the field filled, both results above were obtained again on 2026-12-28 21:06 IST with a fresh canary (VAJRA-CANARY-4407CAB9) and no page errors. Without it the page answers with no verdict, which is a missing step rather than a defect."
+  }
+ },
+ "withdrawn_consoles": {
+  "dangle": {
+   "url": "https://samrudh2006.github.io/dangle/console.html",
+   "withdrawn": "2026-12-29",
+   "reason": "recorded against an engine commit this repository does not carry (eee53f3 is not a prefix of any commit in Samrudh2006/dangle, whose tip is 3435846); withdrawn until the console is driven again and the entry names a commit a reader can fetch",
+   "recorded_at_commit": "eee53f315829add8f7ff2bd8cd012b6f62d5d56b",
+   "inputs": [
+    "example.com",
+    "dangle-nfott6n9oi1u.herokuapp.com"
+   ],
+   "results": [
+    "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
+    "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
+   ]
+  },
+  "keyhawk": {
+   "url": "https://samrudh2006.github.io/keyhawk/console.html",
+   "withdrawn": "2026-12-29",
+   "reason": "recorded against an engine commit this repository does not carry (a985029 is not a prefix of any commit in Samrudh2006/keyhawk, whose tip is 6e766d1); withdrawn until the console is driven again and the entry names a commit a reader can fetch",
+   "recorded_at_commit": "a98502948e2aec5afc930a708ede6300ec707b47",
+   "inputs": [
+    "a python file with a real-format AKIA key and a 40-character secret",
+    "the same values read from the environment"
+   ],
+   "results": [
+    "2 findings, both CRITICAL, exit 1",
+    "0 findings, exit 0"
+   ]
   }
  }
 }

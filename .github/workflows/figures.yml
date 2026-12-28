@@ -23,6 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history. A shallow clone has a commit's tree but not its commit
+          # object, so a pinned commit reads as unreachable: on 2026-12-29 this job
+          # was default-depth and five repositories' pins read as "not reachable
+          # from any ref" while every one of them was an ancestor of main.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

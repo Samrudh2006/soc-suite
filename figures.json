@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "be02307",
+        "commit": "7cbbf51",
         "path": "facts.html"
       },
       "jsonld": [
@@ -14,7 +14,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "be02307",
+              "commit": "7cbbf51",
               "path": "facts.html"
             }
           ]
@@ -47,7 +47,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "be02307",
+              "commit": "7cbbf51",
               "path": "facts.html"
             }
           ]
@@ -527,7 +527,7 @@
       "jsonld": [
         {
           "name": "Username recall",
-          "value": "100% over 144 checks",
+          "value": "100.0% over 59 scored checks of 144",
           "sources": [
             {
               "repo": "Samrudh2006/anveshana",
@@ -592,12 +592,12 @@
         },
         {
           "name": "True positives at threshold 15",
-          "value": "29 of 29 kits",
+          "value": "10 of 29",
           "sources": [
             {
               "repo": "Samrudh2006/chainfish",
-              "commit": "0a0c4d8",
-              "path": "eval/labelled-summary.json"
+              "commit": "0cce251",
+              "path": "eval/results.json"
             }
           ]
         },

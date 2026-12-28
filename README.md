@@ -21,7 +21,7 @@ Measured: precision **1.0000** at recall **0.2804** on 61,065 labelled web reque
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
-Measured: **21 of 22** labelled C2 endpoints, precision **0.656**, recall **0.955** on 24 public captures, a leave-one-capture-out F1 of **0.778**, and **3 of 12** published C2 names on three external captures.
+Measured: **21 of 22** labelled C2 endpoints, precision **0.656**, recall **0.955** on 24 public captures, a leave-one-capture-out F1 of **0.778**, and **4 of 15** published C2 names on three external captures.
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
@@ -141,7 +141,7 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 | --- | --- | --- | --- |
 | Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.656**, recall **0.955** (21 TP, 11 FP, 1 FN) | `results/eval.json` → `combined` |
 | Leave-one-capture-out, what the tool ships | 24 folds, both cutoffs chosen on the other 23 captures | 21 TP, 11 FP, 1 FN: precision **0.656**, recall **0.955**, F1 **0.778** | `results/holdout.json` |
-| External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **3 of 12** names found | `docs/EXTERNAL.md` |
+| External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
 | Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **76.2 MB/s**, 19.37 s total, median capture 0.24 s, peak memory 400.9 MB | `results/bench.json` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
 | A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/handshake.json` |
@@ -163,7 +163,7 @@ The per-source table, the ablation against a TF-IDF baseline and the calibration
 Four things worth knowing before quoting any of it:
 
 - **LogHawk's 15 of 15 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques were frozen with no rule written for them, and on 153,834 events the engine raised 32 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score.
-- **BeaconHunter's corpus number is tuned on the corpus, and one parameter is not held out.** Both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that parameter; the tool's own facts page says so. The leave-one-capture-out folds (F1 **0.778**) and the three external captures (3 of 12) are the counterweight.
+- **BeaconHunter's corpus number is tuned on the corpus, and one parameter is not held out.** Both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that parameter; the tool's own facts page says so. The leave-one-capture-out folds (F1 **0.778**) and the three external captures (4 of 15) are the counterweight.
 - **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.998 on this corpus, because the ham is 2002-2005 mail and the phishing is modern, and on 581 modern legitimate messages it flags 78% against PhishScope's 2.62%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.413 and 0.259.
 - **The new detection families are negatives, and they stay published.** LogHawk's per-host baseline family raised 0 alerts on 11,158 benign Windows events, fired on 2 of 13 attack captures, and added no coverage the match rules did not already have, so it is written, tested and not shipped in `rules/`. BeaconHunter's anomaly family costs four false positives and finds no endpoint the other two miss.
 
@@ -298,6 +298,10 @@ A held pin is a record, not a log line. `console/pin-holds.json` is generated by
 
 That count has been revised. An earlier count of this page said 11 behavioural claims across the comparison; recounted on 29 December 2026 it is 16 non-numeric sentences across 50, and the RITA block holds 11 of them. A count that widens its own scope on a second look is worth more than one that was right the first time, and the next reader deserves to see which they are reading.
 
+### Two console records are withdrawn tonight
+
+`console/PROVEN.json` records, for every console the hub links, the two inputs it was driven on and the two different results they produced. Two of those entries were written against an engine commit that the repository does not carry: dangle's `eee53f3` and keyhawk's `a985029` are not prefixes of any commit in their repositories, so the record claimed a drive against an engine a reader cannot fetch. They are withdrawn, with that reason recorded beside them, until each console is driven again and the entry names a commit that exists. `scripts/check_pins.py` prints both on every run, which is how this was found: it resolves every commit a console claims to have been proven against, and a hash nobody can resolve is exactly the failure it exists to catch.
+
 ## The twelve tool names, and where each one lives
 
 This suite is one of several projects. These twelve names come up when the set is
@@ -327,7 +331,7 @@ built, and no page here should imply otherwise.
 - **It is not a SIEM.** LogHawk reads files and follows text logs. It does not speak syslog or OTLP, does not read the EVTX binary while Windows is writing it, and carries no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.
 - **LogHawk's Windows precision is measured on one benign corpus, not on an estate.** 31 of its 57 rules are Windows rules; on 1,026,289 events of ordinary Windows activity 34 alerts fired, and 11 of the 34 fired at least once. That is a trade-off rather than a clean pass.
 - **The streaming bound has a detection cost.** When LogHawk's live table is full the least recently seen host-and-rule group is evicted with its window, so a slow attack on an evicted host restarts from nothing. In the ten-million-event run that happened 9,995,904 times, which is what 200,000 hosts against 4,096 slots looks like.
-- **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 3 of 12 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
+- **BeaconHunter cannot see one-shot delivery.** A detector built on timing and session structure reaches 4 of 15 published names on captures it was not tuned on. Its three negative captures are publisher traces, not a sample of clean workstation traffic.
 - **BeaconHunter cannot see a capture with no TCP handshakes.** Every check-in stays a one-packet flow, the ranking comes back empty, and nothing in the output warns that an empty result there is not a clean one.
 - **Its enrichment is free sources only.** 27 of 28 flagged addresses get an ASN and organisation, 8 of 28 get a name from the traffic itself, and reputation is 0 of 28 because no snapshot is committed; the finding says no reputation was checked rather than implying a clean verdict.
 - **PhishScope does not open anything.** It never fetches a link or detonates an attachment, it recomputes the DKIM body hash rather than verifying the signature cryptographically, and it is a triage layer for a human, not a gateway or a spam filter.

@@ -39,13 +39,17 @@ def linked_consoles() -> dict[str, str]:
 
 
 def proven() -> dict:
-    return json.loads(PROVEN.read_text(encoding="utf-8"))["consoles"]
+    document = json.loads(PROVEN.read_text(encoding="utf-8"))
+    return document["consoles"]
 
 
 class HubConsoleLinkTests(unittest.TestCase):
     def test_every_linked_console_has_a_proven_record(self):
         records = {key.lower() for key in proven()}
+        withdrawn = set(json.loads(PROVEN.read_text(encoding="utf-8")).get("withdrawn_consoles") or {})
         for tool, url in linked_consoles().items():
+            if tool in withdrawn:
+                continue
             self.assertIn(tool, records,
                           "%s links %s, but console/PROVEN.json has no run behind it" % (tool, url))
 

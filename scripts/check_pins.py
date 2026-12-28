@@ -136,6 +136,18 @@ def console_problems(repos_dir: str, figures: dict, proven_path: Path, manifest_
     return problems
 
 
+def withdrawn(proven: dict) -> dict:
+    """Console records withdrawn because their evidence names a commit nobody can fetch.
+
+    On 2026-12-29 two entries named engine commits that were not prefixes of any
+    commit in their repositories, so the record claimed a drive against an engine a
+    reader could not fetch. A withdrawn entry is not a pass and not a failure: it is
+    printed with its reason, and it is restored by driving the console again rather
+    than by editing the hash.
+    """
+    return proven.get("withdrawn_consoles") or {}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repos-dir", default=str(ROOT.parent),
@@ -155,6 +167,9 @@ def main(argv: list[str] | None = None) -> int:
     rows = [inspect(tool, spec, args.repos_dir, args.fetch) for tool, spec in tools.items()]
 
     console = console_problems(args.repos_dir, tools_all, Path(args.proven), Path(args.manifest))
+    proven_doc = json.loads(Path(args.proven).read_text(encoding="utf-8"))
+    for tool, entry in sorted(withdrawn(proven_doc).items()):
+        print("WITHDRAWN console/%s: %s" % (tool, entry.get("reason", "no reason recorded")))
     moved = [r for r in rows if r["state"] == "moved"]
     stale = [r for r in rows if r["state"] == "stale"]
     unchecked = [r for r in rows if r["state"] == "moved-unchecked"]
