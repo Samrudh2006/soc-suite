@@ -4,7 +4,7 @@
     "loghawk": {
       "source": {
         "repo": "Samrudh2006/loghawk",
-        "commit": "7cbbf51",
+        "commit": "4fb6eda",
         "path": "facts.html"
       },
       "jsonld": [
@@ -14,7 +14,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "7cbbf51",
+              "commit": "4fb6eda",
               "path": "facts.html"
             }
           ]
@@ -47,7 +47,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/loghawk",
-              "commit": "7cbbf51",
+              "commit": "4fb6eda",
               "path": "facts.html"
             }
           ]

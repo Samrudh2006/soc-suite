@@ -13,9 +13,9 @@
     "300 events parsed, 4 alerts, 2 incidents (INC-0001 P2 risk 62.0, INC-0002 P2 risk 66.0), 2 ATT&CK techniques, 2 rules fired",
     "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
    ],
-   "commit": "7cbbf51",
+   "commit": "4fb6eda",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "engine-bundle.json is byte-identical at 0f627ab, fb37464 and 7cbbf51 (sha256 531636f572d3c56199cabbd8a45b4d48220b25c6a81661a4e5196c117a9c9b28); the changes since the drive are docs/COMPARISON.md, README.md, docs/data/comparison.json and the script that generates it, so the two-input drive at 0f627ab is evidence for the same engine bytes"
+   "commit_note": "engine-bundle.json is byte-identical at 0f627ab, fb37464, 7cbbf51 and 4fb6eda (sha256 531636f572d3c56199cabbd8a45b4d48220b25c6a81661a4e5196c117a9c9b28); the later commits touch README.md, docs and results/figures.json, so the two-input drive still describes the same engine bytes"
   },
   "beaconhunter": {
    "url": "https://samrudh2006.github.io/beaconhunter/demo/",
@@ -153,36 +153,36 @@
    "commit": "e1f85642e403f2de15ba775539410bd309846bd7",
    "commit_kind": "repository head when this entry was recorded, observed 2026-12-28",
    "note": "the oracle will not judge until the canary the page minted is pasted into the planted-secret field; minting shows it on the page and leaves that field empty on purpose. With the field filled, both results above were obtained again on 2026-12-28 21:06 IST with a fresh canary (VAJRA-CANARY-4407CAB9) and no page errors. Without it the page answers with no verdict, which is a missing step rather than a defect."
-  }
- },
- "withdrawn_consoles": {
+  },
   "dangle": {
    "url": "https://samrudh2006.github.io/dangle/console.html",
-   "withdrawn": "2026-12-29",
-   "reason": "recorded against an engine commit this repository does not carry (eee53f3 is not a prefix of any commit in Samrudh2006/dangle, whose tip is 3435846); withdrawn until the console is driven again and the entry names a commit a reader can fetch",
-   "recorded_at_commit": "eee53f315829add8f7ff2bd8cd012b6f62d5d56b",
+   "proven": "2026-12-29",
+   "engine": "dangle",
    "inputs": [
-    "example.com",
-    "dangle-nfott6n9oi1u.herokuapp.com"
+    "example.com typed into the console at b3c4ccb",
+    "dangle-nfott6n9oi1u.herokuapp.com typed into the console at b3c4ccb"
    ],
    "results": [
-    "not_a_candidate, reason no_cname_into_a_takeover_prone_provider",
-    "unverifiable, provider heroku claimable, with the zone probe that says why the chain alone cannot decide"
-   ]
+    "not_a_candidate, reason no_cname_into_a_takeover_prone_provider, resolver cloudflare, 83 ms in the tab",
+    "candidate, provider heroku (claimable), zone probed herokuapp.com, reason 'the chain points into herokuapp.com, which answers a name nobody registered, so DNS alone cannot confirm it; only the provider reply can decide a finding', 627 ms in the tab"
+   ],
+   "commit": "b3c4ccb",
+   "commit_kind": "commit the deployed console was built from, confirmed by its pages run"
   },
   "keyhawk": {
    "url": "https://samrudh2006.github.io/keyhawk/console.html",
-   "withdrawn": "2026-12-29",
-   "reason": "recorded against an engine commit this repository does not carry (a985029 is not a prefix of any commit in Samrudh2006/keyhawk, whose tip is 6e766d1); withdrawn until the console is driven again and the entry names a commit a reader can fetch",
-   "recorded_at_commit": "a98502948e2aec5afc930a708ede6300ec707b47",
+   "proven": "2026-12-29",
+   "engine": "keyhawk",
    "inputs": [
-    "a python file with a real-format AKIA key and a 40-character secret",
-    "the same values read from the environment"
+    "a pasted config.py holding a real-format AKIA access key and a 40-character secret",
+    "a pasted config.py with no secrets in it"
    ],
    "results": [
-    "2 findings, both CRITICAL, exit 1",
-    "0 findings, exit 0"
-   ]
+    "2 findings, both CRITICAL: aws-access-key-id 0.93 and aws-secret-access-key 0.92, 1 file read, exit 1",
+    "No findings. 0 findings, 1 file considered, 1 read, 0 skipped, 76 bytes inspected, exit 0"
+   ],
+   "commit": "d18dd38",
+   "commit_kind": "commit the deployed console was built from, confirmed by its pages run"
   }
  }
 }
