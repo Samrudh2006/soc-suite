@@ -510,7 +510,7 @@
           "sources": [
             {
               "repo": "Samrudh2006/ioctrace",
-              "commit": "7aead90",
+              "commit": "63c3c4473d71d4a777d4cbdd1a95d53d63310902",
               "path": "bench/results/summary.json"
             }
           ]
@@ -564,8 +564,8 @@
     "chainfish": {
       "source": {
         "repo": "Samrudh2006/chainfish",
-        "commit": "0a0c4d8",
-        "path": "eval/labelled-summary.json"
+        "commit": "4b01126",
+        "path": "results/figures.json"
       },
       "jsonld": [
         {
@@ -589,21 +589,32 @@
               "path": "eval/labelled-summary.json"
             }
           ]
-        }
-      ],
-      "phrases": {},
-      "withheld": [
+        },
         {
           "name": "True positives at threshold 15",
-          "value": "10 of 29",
-          "reason": "no threshold-15 curve exists in chainfish's current results: its two candidate curves are the kit/legit one (10 of 29 kit pages detected without a URL, 9 of 41 real login pages flagged) and the PhreshPhish 40/40 one (1 of 40 and 4 of 40). The label names a cutoff the tool no longer reports against, so the hub stops publishing it rather than restating it under a new name."
+          "value": "27 of 29",
+          "sources": [
+            {
+              "repo": "Samrudh2006/chainfish",
+              "commit": "4b01126",
+              "path": "eval/thresholds.json"
+            }
+          ]
         },
         {
           "name": "False positives at threshold 15",
-          "value": "36",
-          "reason": "no threshold-15 curve exists in chainfish's current results: its two candidate curves are the kit/legit one (10 of 29 kit pages detected without a URL, 9 of 41 real login pages flagged) and the PhreshPhish 40/40 one (1 of 40 and 4 of 40). The label names a cutoff the tool no longer reports against, so the hub stops publishing it rather than restating it under a new name."
+          "value": "36 of 41",
+          "sources": [
+            {
+              "repo": "Samrudh2006/chainfish",
+              "commit": "4b01126",
+              "path": "eval/thresholds.json"
+            }
+          ]
         }
-      ]
+      ],
+      "phrases": {},
+      "withheld": []
     },
     "overmatch": {
       "source": {
