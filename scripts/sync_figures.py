@@ -230,15 +230,98 @@ def check_live(tools, problems):
                     f"{prop['name']!r} = {prop['value']!r}")
 
 
+# A figure pin records the commit a published number came from. Nothing checked
+# that the file it came from still says the same thing: the hub could publish a
+# tool's numbers from a facts page that had been rewritten three commits later,
+# which is the same silent drift as a console pin nobody measures. The budget is
+# not a commit count - a tool may commit code all day without touching its facts -
+# it is whether the source file itself changed after the pin.
+# A hold is a stale pin that is knowingly stale, with the reason and the date.
+PIN_HOLD: dict[str, tuple[str, str]] = {}
+
+
+def _repo_path(repos: str, name: str) -> str:
+    for candidate in (name, name.lower(), name.capitalize()):
+        path = os.path.join(repos, candidate)
+        if os.path.isdir(path):
+            return path
+    return os.path.join(repos, name)
+
+
+def check_drift(tools: dict, repos: str) -> list[str]:
+    """Fail when the file a published number came from has changed since its pin."""
+    problems = []
+    for tool, spec in tools.items():
+        source = spec.get("source") or {}
+        repo_name = (source.get("repo") or "").split("/")[-1]
+        path, commit = source.get("path"), source.get("commit")
+        if not (repo_name and path and commit):
+            print("%s: no source pin to check" % tool)
+            continue
+        repo = _repo_path(repos, repo_name)
+        if not os.path.isdir(repo):
+            problems.append("%s: no clone of %s to check the pin against" % (tool, repo_name))
+            continue
+        # CI fetches; a local run can set SOCSUITE_NO_FETCH=1 and use the ref it
+        # already has, so sixteen clones are not sixteen network round trips.
+        if os.environ.get("SOCSUITE_NO_FETCH"):
+            head = subprocess.run(["git", "-C", repo, "rev-parse", "origin/main"],
+                                  capture_output=True)
+            if head.returncode == 0:
+                subprocess.run(["git", "-C", repo, "update-ref", "FETCH_HEAD",
+                                head.stdout.decode().strip()], capture_output=True)
+        fetch = subprocess.run(["git", "-C", repo, "fetch", "-q", "origin", "main"],
+                               capture_output=True) if not os.environ.get("SOCSUITE_NO_FETCH") \
+            else subprocess.CompletedProcess(args=[], returncode=0, stderr=b"")
+        if fetch.returncode != 0:
+            problems.append("%s: cannot read origin/main in %s (%s)" % (
+                tool, repo_name, fetch.stderr.decode().strip()[:120]))
+            continue
+        behind = subprocess.run(["git", "-C", repo, "rev-list", "--count",
+                                 "%s..FETCH_HEAD" % commit], capture_output=True)
+        count = int(behind.stdout.decode().strip() or 0) if behind.returncode == 0 else -1
+        diff = subprocess.run(["git", "-C", repo, "diff", "--quiet", commit, "FETCH_HEAD",
+                               "--", path], capture_output=True)
+        # git diff --quiet answers 1 for "these differ" and >1 for "I could not
+        # compare". Reading any non-zero as "changed" reported every tool stale
+        # on the first run, which is the failure mode this check exists to avoid.
+        if diff.returncode > 1:
+            problems.append("%s: cannot compare %s at %s with origin/main (%s)" % (
+                tool, path, commit[:7], diff.stderr.decode().strip()[:120]))
+            continue
+        changed = diff.returncode == 1
+        line = "%s: pin %s is %d commit%s behind, %s %s" % (
+            tool, commit[:7], count, "" if count == 1 else "s", path,
+            "has CHANGED since the pin" if changed else "is unchanged")
+        if not changed:
+            print("ok      " + line)
+        elif tool in PIN_HOLD:
+            held_on, why = PIN_HOLD[tool]
+            print("held    " + line + " - held since %s: %s" % (held_on, why))
+        else:
+            print("STALE   " + line)
+            problems.append("%s: the published figures came from %s at %s, and that file has "
+                            "changed since; re-derive and re-pin" % (tool, path, commit[:7]))
+    return problems
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--verify-repos")
     parser.add_argument("--verify-live", action="store_true")
+    parser.add_argument("--check-drift", action="store_true",
+                        help="fail when a pinned source file has changed since its pin")
     args = parser.parse_args()
+    if args.check_drift:
+        problems = check_drift(load(), args.verify_repos or os.environ.get("SOCSUITE_REPOS")
+                               or os.path.dirname(ROOT))
+        for problem in problems:
+            print("  -", problem)
+        return 1 if problems else 0
     if not (args.write or args.check):
-        parser.error("pass --write or --check")
+        parser.error("pass --write, --check or --check-drift")
 
     tools = load()
     if args.write:
