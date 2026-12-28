@@ -146,7 +146,7 @@
     "beaconhunter": {
       "source": {
         "repo": "Samrudh2006/beaconhunter",
-        "commit": "34bd7a6",
+        "commit": "47109f5",
         "path": "docs/facts.html"
       },
       "jsonld": [
@@ -240,12 +240,12 @@
         },
         {
           "name": "Throughput megabytes per second",
-          "value": "76.2",
+          "value": "82.5",
           "sources": [
             {
               "repo": "Samrudh2006/beaconhunter",
-              "commit": "34bd7a6",
-              "path": "docs/facts.html"
+              "commit": "47109f5",
+              "path": "results/bench.json"
             }
           ]
         },
