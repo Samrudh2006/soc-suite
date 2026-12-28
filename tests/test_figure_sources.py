@@ -77,3 +77,17 @@ def test_an_anchor_compares_only_numbers_of_the_figures_own_shape():
 def test_an_anchor_still_catches_a_figure_stated_two_ways():
     page = "the page says 82.5 megabytes per second in one row\n"
     assert sync_figures.anchored(page, "megabytes per second", "76.2") == ["82.5"]
+
+
+def test_a_rounded_figure_is_not_agreement_with_a_precise_one():
+    # beaconhunter's README said 82 beside a run that states 82.5, and 342 beside 342.3.
+    assert not sync_figures.states("throughput 82 MB/s", "82.5")
+    assert not sync_figures.states("throughput 82.5 MB/s", "82")
+    assert not sync_figures.states("peak memory 342 MB", "342.3")
+    assert sync_figures.states("throughput 82.5 MB/s", "82.5")
+
+
+def test_thousands_separators_are_the_same_number_either_way():
+    assert sync_figures.states("148,297 events per second", "148297")
+    assert sync_figures.states("148297 events per second", "148,297")
+    assert not sync_figures.states("148,2971 events", "148,297")

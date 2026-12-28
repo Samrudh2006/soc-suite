@@ -300,12 +300,37 @@ def figure_sources(tool: str, spec: dict, prop: dict) -> list[dict]:
 
 
 def states(text: str, value: str) -> bool:
-    """Whether a file literally states a published value."""
-    flat = re.sub(r"[,\s]", "", text)
-    if value in text or re.sub(r"[,\s]", "", value) in flat:
+    """Whether a file states this value, number by number and on its own boundaries.
+
+    The boundaries are the point. A plain substring test says 82.5 states 82 and that
+    82 states 82.5 - both wrong, and the first one is how a rounded figure beside a
+    precise one would pass as agreement. Each number is matched as a whole token, with
+    and without its thousands separators, so 148,297 states 148297 and 82.5 states
+    neither 82 nor 825.
+    """
+    # A bare number is never taken on a substring: "82" sits inside "82.5" and
+    # "148,297" sits inside "148,2971", and both of those are the failure this is for.
+    if not re.fullmatch(r"[\d,.]+", value) and value in text:
         return True
     numbers = re.findall(r"\d[\d,.]*", value)
-    return bool(numbers) and all(n in text or re.sub(r"[,\s]", "", n) in flat for n in numbers)
+    if not numbers:
+        return False
+    for number in numbers:
+        number = number.rstrip(".")
+        plain = number.replace(",", "")
+        forms = {number, plain}
+        # 148297 and 148,297 are the same number, and a file may write either: the
+        # comma form is generated from the digits rather than assumed.
+        if plain.isdigit() and len(plain) > 3:
+            groups = []
+            while plain:
+                groups.insert(0, plain[-3:])
+                plain = plain[:-3]
+            forms.add(",".join(groups))
+        pattern = "|".join(r"(?<![\d.,])" + re.escape(f) + r"(?![\d]|\.\d)" for f in forms)
+        if not re.search(pattern, text):
+            return False
+    return True
 
 
 def shape_of(value: str):
