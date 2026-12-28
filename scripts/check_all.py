@@ -51,9 +51,23 @@ def _supports(path: str, flag: str) -> bool:
 
 
 def guards() -> list:
-    """Every check script, plus every renderer that can verify without writing."""
+    """Every check script, plus every builder that can verify without writing.
+
+    Named for what they check rather than what they build: on 2026-12-28 this
+    enumerated check_*.py and render_*.py only, while CI also ran
+    `build_console.py --check`, `build_docs.py --check`, `build_coverage.py
+    --check`, `build_readme_assets.py --check`, `build_reports.py --check` and
+    `sync_figures.py --check`. Six checks that CI ran were invisible here, and
+    "all guards pass" was true and narrower than it looked. scripts/check_ci_parity.py
+    now fails when that happens again, so the fix is not this list getting longer
+    by hand - it is that the list can no longer quietly fall behind.
+    """
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
-    for path in _python_files("render_*.py"):
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
+    for path in _python_files("sync_figures.py"):
         if _supports(path, "--check"):
             found.append((path, ["--check"]))
     return found

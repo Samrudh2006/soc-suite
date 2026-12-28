@@ -1,4 +1,5 @@
 {
  "self_test_floor": 5,
- "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build"
+ "note": "self_test_floor: broken figures the self-test proves today; ci_parity_exceptions: checks CI runs that this runner cannot, each with the reason - check_ci_parity.py fails when one of those is stale or unexplained",
+ "ci_parity_exceptions": {}
 }
