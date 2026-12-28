@@ -47,6 +47,12 @@ jobs:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
         run: python3 scripts/sync_figures.py --check-states
 
+      - name: The technical reports are what the figures build
+        # The hardest surface to guard is the one nothing reads: a PDF cannot be
+        # grepped, so a hand-made one stays wrong forever. These are generated from
+        # figures.json, and this fails when the file on disk is not what the data says.
+        run: python3 scripts/build_reports.py --check
+
       - name: The files behind the pins still say what they said
         # Report-only, and deliberately: a pin that is behind because a lane committed
         # is staleness, not a wrong number, and gating on it would freeze the hub every

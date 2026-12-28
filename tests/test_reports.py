@@ -1,0 +1,42 @@
+"""The technical report PDFs are generated, and a stale one fails.
+
+They used to be hand-made snapshots: nine pages of prose with numbers typed into them,
+dated 2026-12-23 and written from that week's run. Nothing read them - a guard cannot
+grep a page image - so they would have stayed wrong for as long as the site existed.
+These tests hold the two properties that make a generated report worth having: it
+carries the figures figures.json states, and it says when it is out of date.
+"""
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+
+from scripts import build_reports  # noqa: E402
+
+
+def test_every_published_figure_appears_in_its_report():
+    tools = build_reports.load()
+    for tool in ("loghawk", "beaconhunter", "phishscope"):
+        table = build_reports.rows(tool, tools[tool])
+        names = {row[0] for row in table}
+        for prop in tools[tool]["jsonld"]:
+            assert prop["name"] in names, "%s is not in the %s report" % (prop["name"], tool)
+        for figure in tools[tool].get("withheld") or []:
+            assert figure["name"] in names, "a withheld figure must be named, not dropped silently"
+
+
+def test_a_withheld_figure_appears_as_withheld_with_its_reason():
+    tools = build_reports.load()
+    rows = {row[0]: row for row in build_reports.rows("kapala", tools["kapala"])}
+    assert rows["Built-in cases passing"][1] == "withheld"
+    assert "no file states it" in rows["Built-in cases passing"][2]
+
+
+def test_the_digest_moves_when_a_figure_moves():
+    tools = build_reports.load()
+    before = build_reports.digest("loghawk", tools["loghawk"])
+    tools["loghawk"]["jsonld"][0]["value"] = "0"
+    assert build_reports.digest("loghawk", tools["loghawk"]) != before
