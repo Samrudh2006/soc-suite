@@ -224,8 +224,29 @@ def main(argv=None) -> int:
                 # the page (0.0179 against 1.8%), which is a form difference, not a
                 # value disagreement, and it is normalised here rather than by the
                 # lane pre-multiplying its own field.
-                normalised.append("%s: %r matched after normalising hub %r against owning %r"
-                                  % (tool, figure["name"], figure["value"], entry["value"]))
+                hub_text, own_text = str(figure["value"]), str(entry["value"])
+                if "%" in hub_text and not own_text.rstrip("%").endswith("%"):
+                    try:
+                        fraction = float(NUMBER.findall(own_text)[0].replace(",", ""))
+                    except (IndexError, ValueError):
+                        fraction = None
+                    if fraction is not None and abs(fraction) <= 1:
+                        kind = ("a percentage from a fraction (the owning field holds %s, the page "
+                                "prints %s); the page does the multiplication, not the lane"
+                                % (own_text, hub_text))
+                    else:
+                        # A percentage in a sentence about a count is phrasing, not a
+                        # unit change: "87 of 18,825 (0.5%) across 699 files" states
+                        # the owning 87 and adds a rate beside it.
+                        kind = ("compound phrasing: the page states the owning number and a "
+                                "rate beside it")
+                elif NUMBER.findall(hub_text) and NUMBER.findall(own_text) and \
+                        len(NUMBER.findall(hub_text)) == len(NUMBER.findall(own_text)):
+                    kind = "rounding to the digits the page shows"
+                else:
+                    kind = "compound phrasing: the page states the owning number inside a sentence"
+                normalised.append("%s: %r matched after normalising %r against %r - %s"
+                                  % (tool, figure["name"], hub_text, own_text, kind))
             keys = entry.get("keys") or []
             if not keys or entry.get("derivable") is False:
                 uncomputable.append("%s: %r is published but not recomputable (%s)"
