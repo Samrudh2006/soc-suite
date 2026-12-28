@@ -39,21 +39,24 @@ jobs:
       - name: Figures agree with the tool repositories
         run: python3 scripts/sync_figures.py --check --verify-repos "$RUNNER_TEMP/repos"
       - name: Every published number is stated by a file that is named for it
-        # Report-only for now, and deliberately so: every figure pin in
-        # figures.json predates a change to the file it came from, so making this
-        # fail today would freeze the hub for every lane at once. The step prints
-        # each tool's state - pin, commits behind, changed or not - and the owner
-        # decides whether it becomes a gate.
+        # The gate. A figure is published only if a file named for it states it, in
+        # every place that file states it. This is the rule that stops the hub being
+        # the only witness to a number, which is how three of loghawk's came to be
+        # published by nobody.
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/sync_figures.py --check-states
+
+      - name: The files behind the pins still say what they said
+        # Report-only, and deliberately: a pin that is behind because a lane committed
+        # is staleness, not a wrong number, and gating on it would freeze the hub every
+        # time anyone pushes. What decides a publish is whether the figures are stated,
+        # above. This step says which pins have fallen behind a changed file so the
+        # staleness is visible rather than silent.
         continue-on-error: true
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
-        # Each check is reported even when the one before it fails: a run step is
-        # bash -e, so a bare sequence stops at the first non-zero and the second
-        # report never appears. That is how the unvouched figures were invisible in
-        # the first CI run of this step.
-        run: |
-          python3 scripts/sync_figures.py --check-drift || echo "drift reported above"
-          python3 scripts/sync_figures.py --check-states || echo "unvouched figures reported above"
+        run: python3 scripts/sync_figures.py --check-drift
 
       - name: README charts match figures.json
         run: python3 scripts/build_readme_assets.py --check
