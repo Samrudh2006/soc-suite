@@ -207,37 +207,37 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     {
      "@type": "PropertyValue",
      "name": "Held-out test messages",
-     "value": "5116"
+     "value": "5112"
     },
     {
      "@type": "PropertyValue",
      "name": "Precision",
-     "value": "0.9606"
+     "value": "0.953"
     },
     {
      "@type": "PropertyValue",
      "name": "Recall",
-     "value": "0.9438"
+     "value": "0.917"
     },
     {
      "@type": "PropertyValue",
      "name": "F1",
-     "value": "0.9521"
+     "value": "0.935"
     },
     {
      "@type": "PropertyValue",
      "name": "ROC AUC",
-     "value": "0.9851"
+     "value": "0.975"
     },
     {
      "@type": "PropertyValue",
      "name": "Ham false positive rate",
-     "value": "0.0122"
+     "value": "1.90%"
     },
     {
      "@type": "PropertyValue",
      "name": "External URL recall",
-     "value": "0.543"
+     "value": "0.5433"
     }
    ]
   }
@@ -298,23 +298,24 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
     </section>
     <section id="phishscope">
       <h2>PhishScope</h2>
-      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue. Measured on 5,116 held-out real messages: precision 0.961, recall 0.944, F1 0.952, 1.22% of legitimate mail flagged.</p>
+      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue. Measured on 5,112 held-out real messages at the shipped cutoff 50: precision 0.953, recall 0.917, F1 0.935, and 1.90% of legitimate mail flagged.</p>
       <table>
         <tbody>
-        <tr><th scope="row">Held-out messages</th><td>5,116 (3,098 phishing, 1,475 ham, 543 spam)</td></tr>
-        <tr><th scope="row">Precision / recall / F1</th><td>0.961 / 0.944 / 0.952</td></tr>
-        <tr><th scope="row">Ham false positives</th><td>1.22% (18 of 1,475)</td></tr>
-        <tr><th scope="row">Cross-corpus F1</th><td>0.613 one way, 0.246 the other</td></tr>
-        <tr><th scope="row">Live queue, on the gate pack</th><td>precision 0.967 / recall 0.987 with per-domain and per-sender history, against 0.993 / 0.960 without it</td></tr>
+        <tr><th scope="row">Held-out messages</th><td>5,112 (3,094 phishing, 1,475 ham, 543 spam)</td></tr>
+        <tr><th scope="row">Precision / recall / F1</th><td>0.953 / 0.917 / 0.935 at the shipped cutoff 50</td></tr>
+        <tr><th scope="row">Ham false positives</th><td>1.90% (28 of 1,475)</td></tr>
+        <tr><th scope="row">Cross-corpus F1</th><td>0.413 one way, 0.259 the other</td></tr>
+        <tr><th scope="row">What the other cutoff would cost</th><td>on the dev split the choice is made on: 0.9510 precision / 0.9234 recall at 50, against 0.9151 / 0.9603 at 47</td></tr>
+        <tr><th scope="row">External URL check</th><td>recall 54.33% (163 of 300), benign flag rate 1.00% (3 of 300)</td></tr>
         </tbody>
       </table>
       <p class="note">What it does not do, in four points:</p>
       <ul class="limits">
         <li>The dev/test split is grouped by registrable sender domain and the first six subject words; that reduces overlap but is not a campaign or time split.</li>
-        <li>Cross-corpus transfer collapses: F1 0.613 one way and 0.246 the other. The weights are tuned for modern mail.</li>
-        <li>Queue history is a nudge, not a verdict: on the 300-message gate pack it bought recall with precision and left F1 where it was.</li>
-        <li>A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.</li>
-        <li>On a live URL feed, recall is 54.3% with the headers and body absent. Half a feed caught by structure is a shortlist, not a block.</li>
+        <li>Cross-corpus transfer collapses: F1 0.413 one way and 0.259 the other. The weights are tuned for modern mail.</li>
+        <li>Modern mailing-list mail still trips it: 5 of 191 held-out 2024-2026 messages are flagged (2.62%), and raising the cutoff would cost phishing recall.</li>
+        <li>A TF-IDF text baseline reaches F1 0.998 on this corpus, because the ham is 2002-2005 mail and the phishing is modern; on 581 modern legitimate messages it flags 78% where PhishScope flags 2.62%.</li>
+        <li>On a live URL feed, recall is 54.33% with the headers and body absent. Half a feed caught by structure is a shortlist, not a block.</li>
       </ul>
       <p class="note">Full measurement table, all limits and the reproduction commands: <a href="https://samrudh2006.github.io/PhishScope/facts.html">https://samrudh2006.github.io/PhishScope/facts.html</a> &middot; <a href="https://samrudh2006.github.io/PhishScope/llms.txt">llms.txt</a></p>
     </section>

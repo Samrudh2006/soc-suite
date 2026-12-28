@@ -25,7 +25,7 @@ Measured: **21 of 22** labelled C2 endpoints, precision **0.656**, recall **0.95
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
-Measured: precision **0.961**, recall **0.944**, F1 **0.952** on 5,116 held-out messages, and **1.22%** of legitimate mail flagged.
+Measured: precision **0.953**, recall **0.917**, F1 **0.935** on 5,112 held-out messages at the shipped cutoff 50, and **1.90%** of legitimate mail flagged.
 
 <p align="center"><img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="440"></p>
 
@@ -152,11 +152,11 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Held-out test set | 5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam | precision **0.961**, recall **0.944**, F1 **0.952**, ROC AUC 0.985, **1.22%** of ham flagged | `eval/results/metrics.json` → `test_pooled` |
-| Cross-corpus transfer | Train on one phishing source, test on the other | F1 **0.613** one way, **0.246** the other | `eval/results/cross_corpus.json` |
-| Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.3%** (163 of 300), precision 0.982, benign flag rate 1.0% | `eval/results/external_urls.json` |
-| A live queue, on the committed gate pack | 300 public messages: 150 phishing, 150 ham | static engine precision 0.993 / recall 0.960; with per-domain history 0.967 / 0.987 | `eval/results/stream.json`, `scripts/measure_stream.py` |
-| Template similarity, published as a negative | 55 templates, 75 held-out phishing messages, 150 ham | alone 0.950 precision at 0.253 recall; union with the engine adds nothing and costs one false positive | `eval/results/dom_templates.json` |
+| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.953**, recall **0.917**, F1 **0.935**, accuracy 0.922, ROC AUC 0.975, **1.90%** of ham flagged (28 of 1,475) | `eval/results/metrics.json` → `test_pooled` |
+| Cross-corpus transfer | fit on one phishing source, score the other | F1 **0.413** one way, **0.259** the other; ROC AUC 0.851 against 0.649 | `eval/results/cross_corpus.json` |
+| Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
+| The cutoff is a choice | dev split 0.9510 precision / 0.9234 recall at 50 against 0.9151 / 0.9603 at 47; the gate pack cannot tell them apart | 50 ships, and both flag 0.67% of legitimate mail on the pack | `phishscope/weights.json` |
+| 2024-2026 mailing-list mail | 191 held-out modern legitimate messages | **2.62%** flagged (5 of 191) | `eval/results/per_source_test.csv` |
 
 The per-source table, the ablation against a TF-IDF baseline and the calibration curve are in `eval/results/`.
 
@@ -164,7 +164,7 @@ Four things worth knowing before quoting any of it:
 
 - **LogHawk's 15 of 15 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques were frozen with no rule written for them, and on 153,834 events the engine raised 32 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score.
 - **BeaconHunter's corpus number is tuned on the corpus, and one parameter is not held out.** Both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that parameter; the tool's own facts page says so. The leave-one-capture-out folds (F1 **0.778**) and the three external captures (3 of 12) are the counterweight.
-- **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.999 on the rows that exclude the 2024-2026 list mail, and calls 78% of real modern list mail phishing, against PhishScope's 4.1%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.613 and 0.246.
+- **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.998 on this corpus, because the ham is 2002-2005 mail and the phishing is modern, and on 581 modern legitimate messages it flags 78% against PhishScope's 2.62%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.413 and 0.259.
 - **The new detection families are negatives, and they stay published.** LogHawk's per-host baseline family raised 0 alerts on 11,158 benign Windows events, fired on 2 of 13 attack captures, and added no coverage the match rules did not already have, so it is written, tested and not shipped in `rules/`. BeaconHunter's anomaly family costs four false positives and finds no endpoint the other two miss.
 
 The full tables, per-rule detail and reproduction commands for each tool are on its own facts page: [LogHawk](https://samrudh2006.github.io/loghawk/facts.html), [BeaconHunter](https://samrudh2006.github.io/beaconhunter/facts.html), [PhishScope](https://samrudh2006.github.io/PhishScope/facts.html).

@@ -75,25 +75,23 @@ Links:
 
 ## PhishScope
 
-Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,116 held-out real messages: precision 0.961, recall 0.944, F1 0.952, 1.22% of legitimate mail flagged.
+Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,112 held-out real messages at the shipped cutoff 50: precision 0.953, recall 0.917, F1 0.935, 1.90% of legitimate mail flagged.
 
 Measured results:
 
-- Held-out test set at the deployed cutoff 47 (5,116 real messages: 3,098 phishing, 1,475 ham, 543 spam): precision 0.961, recall 0.944, F1 0.952, accuracy 0.943, ROC AUC 0.985 (2,924 TP, 120 FP, 174 FN, 1,898 TN).
-- Legitimate mail flagged (1,475 ham messages): 1.22% (18 of 1,475); hard_ham 8.57% (6 of 70); 2024-2026 list mail 2.09% (4 of 191); easy_ham 0.80%.
-- Fit (11,670 dev rows: 7,147 positive, 4,523 negative): 45 features, L2 strength 2.0, weights frozen into phishscope/weights.json and scored on test once.
-- Cross-corpus transfer (Train on one phishing source, test on the other, SpamAssassin negatives split): phishing_pot to Nazario F1 0.613; Nazario to phishing_pot F1 0.246.
-- External URL check (300 OpenPhish URLs and 300 Tranco top-100k URLs, fetched 2026-12-23, URL half of the engine only): recall 54.3% (163 of 300), precision 0.982, benign flag rate 1.0% (3 of 300).
-- Live queue on the committed gate pack (300 real public messages: 150 phishing, 150 ham, at the shipped cutoff 47): static engine precision 0.993 / recall 0.960 / F1 0.976; with per-domain and per-sender history 0.967 / 0.987 / 0.977; with an analyst mark per domain the same, because the one flagged ham domain never wrote a second message.
-- Template similarity, published as a negative (55 templates from the first half of the pack, 75 held-out phishing messages and 150 ham): alone 0.950 precision at 0.253 recall; the union with the engine catches no message the engine missed and costs one false positive.
+- Held-out test split at the deployed cutoff 50 (5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam; split from 16,787 de-duplicated messages, grouped by sender domain and normalised subject): precision 0.953, recall 0.917, F1 0.935, accuracy 0.922, ROC AUC 0.975.
+- Legitimate mail flagged (1,475 ham messages): 1.90% (28 of 1,475); hard_ham 12.86% (9 of 70); 2024-2026 list mail 2.62% (5 of 191); easy_ham 1.33% (1 of 75).
+- Fit: weights fitted on the 11,675-message dev split only and frozen into phishscope/weights.json, the 5,112-message test split scored once. The fit is order-independent: rows are sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same numbers.
+- Cross-corpus transfer (fit on one phishing source, score the other, SpamAssassin negatives split): phishing_pot to Nazario precision 0.896 / recall 0.269 / F1 0.413 / ROC AUC 0.851; Nazario to phishing_pot 0.690 / 0.159 / 0.259 / 0.649. The intervals do not overlap, so the gap is a property of the corpora.
+- External URL check (300 OpenPhish URLs and 300 Tranco top-100k URLs, fetched 2026-12-23, URL half of the engine only): recall 54.33% (163 of 300), benign flag rate 1.00% (3 of 300). A shortlist rate on a live feed, never averaged with the pooled figure.
+- The cutoff is a choice made on the dev split for 95% precision, not on the pack: dev 0.9510 precision / 0.9234 recall at 50, against 0.9151 / 0.9603 at 47. Both cutoffs flag 0.67% of legitimate mail on the 300-message gate pack, so the pack cannot tell them apart; the cutoff is one field in phishscope/weights.json.
 
 Limits:
 
 - The dev/test split is grouped by registrable sender domain and the first six subject words; that reduces overlap but is not a campaign or time split.
-- Cross-corpus transfer collapses: F1 0.613 one way and 0.246 the other. The weights are tuned for modern mail.
-- A TF-IDF text baseline reaches F1 0.999 on the 4,925 rows that exclude the 2024-2026 list mail, and calls 78.1% of real modern list mail phishing where PhishScope flags 4.1%. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.
-- On a live URL feed, recall is 54.3% with the headers and body absent. Half a feed caught by structure is a shortlist, not a block.
-- Queue history is a nudge, not a verdict: on the 300-message pack it bought recall with precision and left F1 where it was.
+- Cross-corpus transfer collapses: F1 0.413 one way and 0.259 the other, and at a 1% false-positive budget it finds 0.1304 of the other era's phishing against a 0.30 aspiration. The weights are tuned for modern mail.
+- A TF-IDF text baseline reaches F1 0.998 on this corpus, because the ham is 2002-2005 mail and the phishing is modern; on 581 modern legitimate messages it flags 78% where PhishScope flags 2.62%. PhishScope is a triage tool with explanations, not a classifier that wins on accuracy.
+- On a live URL feed, recall is 54.33% with the headers and body absent. Half a feed caught by structure is a shortlist, not a block.
 - It does not fetch links or sandbox attachments; nothing in a message is opened, resolved or detonated.
 - It does not verify DKIM signatures cryptographically; it recomputes the body hash and checks alignment, and reads the receiver's Authentication-Results as authoritative.
 - It is not a spam filter and not a mail gateway: it is a triage layer for a human or a queue.
