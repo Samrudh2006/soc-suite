@@ -65,7 +65,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # check cannot see any of the three; only loading the thing can.
 PINS = {
     "loghawk": ("loghawk", "fb37464", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "c7da3b3", ["docs/demo/beaconhunter.zip"]),
+    "beaconhunter": ("beaconhunter", "8682a8d", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "25f9551", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/campaign.py", "docs/engine/content.py",
@@ -315,16 +315,14 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 #   phishscope   - held while its model was re-scored with the authentication codes excluded
 #                  from the fit; released when the owner called a1f4b61 settled.
 PIN_HOLD: dict[str, tuple[str, str, str]] = {
-    # loghawk's hold came off on 2026-12-29: its lane went quiet, the console was driven
-    # on two inputs of different kinds, and the pin moved to 0f627ab with the evidence
-    # in PROVEN.json.
-    # beaconhunter is held for the opposite reason: its page bundles one capture, a DNS
-    # tunnel, and every benign capture in its corpus is pre-analysed rather than run in
-    # the tab. A pin whose engine has only been driven on attack traffic has not been
-    # driven, so it stays where the last two-input evidence put it.
-    "beaconhunter": ("2026-12-29", "the in-tab drive has attack traffic only: its page bundles one "
-                     "sample and its benign captures are pre-analysed, so the benign half of the "
-                     "pair needs an uploaded pcap before the pin moves"),
+    # Both holds came off on 2026-12-29 after a two-input drive each, of different
+    # kinds, with the evidence in PROVEN.json:
+    #   loghawk      - attack (300-line OpenSSH auth.log) and clean (73-event Windows
+    #                  Security capture); released at 0f627ab, now pinned at fb37464.
+    #   beaconhunter - attack (the DNS tunnel, 76.7) and clean (587 packets of mDNS,
+    #                  0 findings, uploaded through Load pcap because its corpus benign
+    #                  captures are pre-analysed rather than run in the tab); released
+    #                  at c735858, now pinned at 8682a8d, whose demo zip is byte-identical.
 }
 
 

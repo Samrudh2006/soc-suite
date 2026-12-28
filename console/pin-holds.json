@@ -5,11 +5,5 @@
   "loghawk": 15,
   "phishscope": 15
  },
- "holds": {
-  "beaconhunter": {
-   "budget": 15,
-   "held_since": "2026-12-29",
-   "reason": "the in-tab drive has attack traffic only: its page bundles one sample and its benign captures are pre-analysed, so the benign half of the pair needs an uploaded pcap before the pin moves"
-  }
- }
+ "holds": {}
 }

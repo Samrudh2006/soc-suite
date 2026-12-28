@@ -19,18 +19,19 @@
   },
   "beaconhunter": {
    "url": "https://samrudh2006.github.io/beaconhunter/demo/",
-   "proven": "2026-12-28",
+   "proven": "2026-12-29",
    "engine": "BeaconHunter",
    "inputs": [
-    "Load sample capture: dns-tunnel-iodine.pcap published by Elastic, 438 frames",
-    "a rule typed into the Detector lab and run on that capture: score >= 50, severity high"
+    "Load sample capture: dns-tunnel-iodine.pcap published by Elastic, 438 frames, run in the tab",
+    "Load pcap: dns-mdns.pcap from the Wireshark sample captures, 587 packets of ordinary local mDNS and DNS chatter over 60 s, no C2 - uploaded because this page's corpus benign captures are pre-analysed rather than run in the tab"
    ],
    "results": [
-    "1 flow (0 TCP, 1 UDP), 222 DNS queries, 4 of 438 frames not scored (4 ARP), 1 finding from 0 candidate destinations, score 76.7 on the dns detector",
-    "Valid. 1 match in this capture - the lab ran the rule and counted, which it did not do before commit a0ef708"
+    "packets 438, flows 1 (0 TCP, 1 UDP), 222 DNS queries, 4 of 438 frames not scored (4 ARP), 1 finding at 76.7 on 10.0.2.30 -> pirate.sea, 222 queries for 222 unique names",
+    "packets 587, flows 147 (2 TCP, 145 UDP), duration 60s, hosts 192.168.100.1 and 192.168.100.150, findings 0 - 0 findings from 1 candidate destination, 32 DNS queries, 369 of 587 frames not scored (294 ICMP)"
    ],
-   "commit": "c7da3b3",
-   "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
+   "commit": "8682a8d",
+   "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
+   "commit_note": "docs/demo/beaconhunter.zip is byte-identical at c735858 and 8682a8d (sha256 240051892fc8b359627b07122f569a037850bfa6d18aad7f9664c1a5f5b97140); the drive ran against the site deployed from c735858, which is the same demo bytes"
   },
   "phishscope": {
    "url": "https://samrudh2006.github.io/PhishScope/console.html",
