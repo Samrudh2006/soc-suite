@@ -80,6 +80,21 @@ def in_index(path: str) -> bool:
     return bool(listed.strip())
 
 
+def mode_at_head(path: str) -> str | None:
+    out = git("ls-tree", "HEAD", "--", path).split()
+    return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
+
+
+def mode_in_index(path: str) -> str | None:
+    out = git("ls-files", "-s", "--", path).split()
+    return out[0] if len(out) >= 1 and out[0] in ("100644", "100755", "120000") else None
+
+
+def mode_worktree(path: str) -> str:
+    full = os.path.join(REPO, path)
+    return "100755" if os.access(full, os.X_OK) else "100644"
+
+
 def staged_deletion(path: str) -> bool:
     """A file HEAD has, the index has dropped, and the working tree no longer carries.
 
@@ -195,6 +210,17 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append("%s is new and not staged" % path)
             continue
         elif working == head:
+            # A chmod keeps the blob identical, so a mode-only change is invisible to a hash
+            # comparison. Compare the mode too, or the guard blocks a commit that only sets a
+            # file executable - which is exactly how a hook arrives non-executable.
+            head_mode = mode_at_head(path)
+            work_mode = mode_worktree(path)
+            if head_mode and work_mode != head_mode:
+                if mode_in_index(path) != work_mode:
+                    problems.append(
+                        "%s changed mode only (%s -> %s) and that mode is not staged"
+                        % (path, head_mode, work_mode))
+                continue
             problems.append(
                 "%s is byte-identical to HEAD, so the commit cannot change it - if you edited "
                 "it, git's stat cache skipped it: run touch %s and stage it again" % (path, path))
@@ -209,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     note = ""
     if deletions:
         note = ", %d staged deletion(s): %s" % (len(deletions), ", ".join(deletions[:5]))
-    print("%d file(s) intended, each staged with a different blob than HEAD%s"
+    print("%d file(s) intended, each staged with a different blob or mode than HEAD%s"
           % (len(intended), note))
     return 0
 
