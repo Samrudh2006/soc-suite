@@ -213,7 +213,7 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 /* The hero strip was a 940px drawing: its 11.5px labels arrived at about 4px on a phone, which
    is the downscaled-capture fault even in vector. As real text it reflows and stays readable at
    every width. */
-.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 0}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 0;align-items:start}
 .tile{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
 .tile b{font:700 34px/1 var(--display);letter-spacing:-.02em}
 .tile span{font:11.5px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
