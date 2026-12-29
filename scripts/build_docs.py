@@ -575,9 +575,13 @@ def main() -> int:
         return 2
 
     sources_text = json.dumps(record, indent=1, sort_keys=True) + "\n"
+    # The page that lands on disk is the scrollable one; comparing --check against
+    # the unwrapped render made this guard fail on every correct state after the
+    # tables were given their own scroll boxes. One variable, both branches.
+    final = _scrollable(page)
     if args.check:
         stale = []
-        for path, fresh in ((OUT, page), (SOURCES, sources_text)):
+        for path, fresh in ((OUT, final), (SOURCES, sources_text)):
             current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
             if current != fresh:
                 stale.append(os.path.relpath(path, ROOT))
@@ -589,7 +593,7 @@ def main() -> int:
         return 0
 
     with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(_scrollable(page))
+        handle.write(final)
     os.makedirs(os.path.dirname(SOURCES), exist_ok=True)
     with open(SOURCES, "w", encoding="utf-8") as handle:
         handle.write(sources_text)
