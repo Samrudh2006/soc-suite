@@ -256,6 +256,9 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             notes.append("NOTE %r: %s - not compared against a result file" %
                          (label, not_figures[label.lower()]))
             continue
+        # "per 1,000 events" is a scale, not a measurement: 1,000 appears in every row that
+        # states a rate, so it says nothing about where a number belongs.
+        body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
                   if len(norm(n)) > 1}
         found = SOURCE.findall(cells[column])
