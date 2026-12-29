@@ -79,8 +79,12 @@ def svgs_of(repo: str) -> list[str]:
     return sorted(p for p in out.splitlines() if p.lower().endswith(".svg"))
 
 
+def svg_raw(repo: str, path: str) -> str:
+    return git(repo, "show", "origin/main:%s" % path)
+
+
 def svg_text(repo: str, path: str) -> str:
-    raw = git(repo, "show", "origin/main:%s" % path)
+    raw = svg_raw(repo, path)
     raw = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
     return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
 
@@ -144,6 +148,23 @@ def claim_of(entry) -> tuple[str, str | None, float]:
     label = entry.get("label")
     scale = float(entry.get("scale", 1.0) or 1.0)
     return name, label, scale
+
+
+def same_number(drawn: str, expected: str) -> bool:
+    """Is the drawn number the expected value, as far as the places it was drawn to tell?
+
+    A value of 2,161.4 ms claimed at a scale of 0.001 is 2.1614 s, and a picture that draws
+    2.16 is drawing it. Comparing the strings calls that wrong.
+    """
+    if norm(drawn) == norm(expected):
+        return True
+    try:
+        left = float(str(drawn).replace(",", ""))
+        right = float(str(expected))
+    except ValueError:
+        return False
+    places = len(str(drawn).split(".")[1]) if "." in str(drawn) else 0
+    return abs(round(right, places) - left) < 1e-9
 
 
 def scaled_value(value, scale: float) -> str | None:
@@ -232,7 +253,8 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                                 % (path, len(drawn), drawn[0][0]))
             continue
         shown = set()
-        groups = groups_of(text)
+        expecteds: list[str] = []
+        groups = groups_of(svg_raw(repo, path))
         examined += len(named) + len(drawn)
         for claim in named:
             name, label, scale = claim_of(claim)
@@ -254,6 +276,7 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                                 % (path, name, entry["value"]))
                 continue
             shown.add(norm(expected))
+            expecteds.append(expected)
             if label:
                 # The number must sit in the same group as the label it is claimed under. A
                 # figure found elsewhere in the picture is drawn away from its label, which is
@@ -264,7 +287,7 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                     problems.append("UNLABELLED %s: claims %r under the label %r, which the "
                                     "picture does not draw" % (path, name, label))
                     continue
-                if not any(norm(expected) in {norm(n) for n, _ in drawn_numbers(g)}
+                if not any(any(same_number(n, expected) for n, _ in drawn_numbers(g))
                            for g in holding):
                     elsewhere = norm(expected) in drawn_set
                     problems.append(
@@ -273,12 +296,14 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                            " - it sits under a different label" if elsewhere
                            else " - the picture draws something else there"))
                     continue
-            elif norm(expected) not in drawn_set:
+            elif not any(same_number(n, expected) for n, _ in drawn):
                 problems.append("STALE %s: claims %r = %r and does not draw %r"
                                 % (path, name, entry["value"], expected))
             shown |= want
         for number, context in drawn:
-            if norm(number) not in shown:
+            if norm(number) in shown or any(same_number(number, e) for e in expecteds):
+                continue
+            if True:
                 problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
                                 % (path, number, context))
     return problems, len(svgs), bool(claims), examined

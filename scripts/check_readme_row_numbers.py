@@ -199,6 +199,21 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     return cache[key]
 
 
+COMMAND = re.compile(r"^(?:\$\s*)?(?:npm|npx|node|python3?|pytest|make|cargo|go|dotnet|ruby|"
+                     r"bash|sh|curl|docker|git|uv|poetry|pip)\b", re.I)
+
+
+def index_snapshot(repo: str) -> str:
+    """A commit made from the index, so the rows checked are the rows this commit carries.
+
+    Checking the working tree tests what is on disk; checking HEAD tests yesterday's file. A row
+    changed in the commit under test has to be read from the index snapshot or it passes for the
+    wrong reason.
+    """
+    tree = git(repo, "write-tree").strip()
+    return git(repo, "commit-tree", tree, "-p", "HEAD", "-m", "index snapshot").strip()
+
+
 def rows_of(text: str):
     """(row label, cells, header cells) for every markdown table row with a source column."""
     header = None
@@ -275,6 +290,14 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
     owned: list[tuple[str, set[str]]] = []
     for label, stated, matches in parsed:
         if not matches:
+            cell = cells[column].strip().strip("`")
+            if cell and COMMAND.match(cell):
+                # A table that tells a reader "npm test" is more useful than one naming a JSON
+                # pointer, and making every README machine-shaped to satisfy a checker is the
+                # wrong trade. A command is reported and not failed.
+                problems.append("NOTE %r: names the command %r, not a file - it cannot be "
+                                "checked here and this is not a defect" % (label, cell))
+                continue
             if stated:
                 problems.append("UNOWNED %r: states %s and names no source file, so nothing can "
                                 "check it" % (label, ", ".join(sorted(stated)[:4])))
@@ -356,11 +379,14 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
     ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--index", action="store_true",
+                    help="read the index snapshot, which is what a commit would carry")
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
     try:
-        problems, rows, checked = check(repo, args.ref)
+        ref = index_snapshot(repo) if args.index else args.ref
+        problems, rows, checked = check(repo, ref)
     except SystemExit as exc:
         print("skip  %s: %s" % (name, exc))
         return 0

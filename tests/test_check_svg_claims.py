@@ -100,3 +100,33 @@ def test_a_trailing_zero_value_matches_the_zero_it_draws(tmp_path):
                      {"docs/header.svg": ["Held-out techniques caught"]})
     result = check(repo)
     assert result.returncode == 0, result.stdout
+
+
+def test_a_number_drawn_under_another_label_fails(tmp_path):
+    # The failure the README check calls "right number, wrong column", one layer out: the figure
+    # exists and the picture draws it, but not with the label the claim names.
+    svg = ('<svg><g><text>29 of 29</text><text>KITS DETECTED</text></g>'
+           '<g><text>12 of 29</text><text>CASE PACKS VERIFY</text></g></svg>')
+    repo = make_repo(tmp_path, svg, [{"name": "Packs verified", "value": "12 of 29"}],
+                     {"docs/header.svg": [{"figure": "Packs verified", "label": "KITS DETECTED"}]})
+    result = check(repo)
+    assert result.returncode != 0
+    assert "WRONG LABEL" in result.stdout
+
+
+def test_a_number_with_its_label_passes(tmp_path):
+    svg = ('<svg><g><text>29 of 29</text><text>KITS DETECTED</text></g>'
+           '<g><text>12 of 29</text><text>CASE PACKS VERIFY</text></g></svg>')
+    repo = make_repo(tmp_path, svg, [{"name": "Packs verified", "value": "12 of 29"}],
+                     {"docs/header.svg": [{"figure": "Packs verified", "label": "CASE PACKS VERIFY"}]})
+    result = check(repo)
+    assert result.returncode == 0, result.stdout
+
+
+def test_a_scale_lets_milliseconds_be_claimed_as_seconds(tmp_path):
+    svg = '<svg><g><text>2.16</text><text>LOAD TIME</text></g></svg>'
+    repo = make_repo(tmp_path, svg, [{"name": "Load time", "value": "2161.4 ms"}],
+                     {"docs/header.svg": [{"figure": "Load time", "label": "LOAD TIME",
+                                           "scale": 0.001}]})
+    result = check(repo)
+    assert result.returncode == 0, result.stdout
