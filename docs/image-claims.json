@@ -20,20 +20,20 @@
   "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row"
  },
  "hero-loghawk-phone.png": {
-  "digest": "0ef5f6cc20c3fac47aab04dabf449c6a6e646b758512b8948640cc4e533f4ac0",
+  "digest": "c653cd18718417dbc3572da808f15c5c48eca1b204edd9b9bbfe7e22f79c0a97",
   "engine": "loghawk",
   "figures": [],
   "shows": "the same five tiles, phone layout",
   "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did",
-  "taken": "2026-12-29, re-confirmed after the console pin moved to 880db9b: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the same five tiles, phone layout"
+  "taken": "2026-12-29, re-confirmed after the loghawk console pin moved to b201562: the engine bundle hash is unchanged (ae2b6493184f), so the console renders the same numbers"
  },
  "hero-loghawk-wide.png": {
-  "digest": "0ef5f6cc20c3fac47aab04dabf449c6a6e646b758512b8948640cc4e533f4ac0",
+  "digest": "c653cd18718417dbc3572da808f15c5c48eca1b204edd9b9bbfe7e22f79c0a97",
   "engine": "loghawk",
   "figures": [],
   "shows": "the console's five tiles and two incident risk scores",
   "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did",
-  "taken": "2026-12-29, re-confirmed after the console pin moved to 880db9b: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the console's five tiles and two incident risk scores"
+  "taken": "2026-12-29, re-confirmed after the loghawk console pin moved to b201562: the engine bundle hash is unchanged (ae2b6493184f), so the console renders the same numbers"
  },
  "phishscope.png": {
   "digest": "711732a8606a846394f36f3170955562758809ce38de24b65c7448994b9a7a57",
