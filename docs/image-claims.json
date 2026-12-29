@@ -20,14 +20,14 @@
   "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
  },
  "hero-loghawk-phone.png": {
-  "digest": "1ec52c5055298c2765fa751da2a883b9a7b7db9e12be041d7aca879079ad2553",
+  "digest": "524f3db59c2cb08abb1dc5ee66d479454edd62af7380bb69c97a8ca10bf33b0e",
   "engine": "loghawk",
   "figures": [],
   "shows": "the same five tiles, phone layout",
   "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did"
  },
  "hero-loghawk-wide.png": {
-  "digest": "1ec52c5055298c2765fa751da2a883b9a7b7db9e12be041d7aca879079ad2553",
+  "digest": "524f3db59c2cb08abb1dc5ee66d479454edd62af7380bb69c97a8ca10bf33b0e",
   "engine": "loghawk",
   "figures": [],
   "shows": "the console's five tiles and two incident risk scores",
