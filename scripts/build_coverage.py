@@ -222,10 +222,23 @@ def render(tools: list) -> str:
 
 
 def _scrollable(page: str) -> str:
-    """Every table scrolls in its own box; at 390 the page itself was scrolling 485px wide."""
+    """Every table scrolls in its own box; at 390 the page itself was scrolling 485px wide.
+
+    The rule goes in with a regex, not a string replace. The first version replaced
+    "table{" and this page's stylesheet writes "table {" - the wrapper landed, the
+    rule did not, overflow-x computed to visible, and the served page still scrolled
+    485px wide at 390 while --check passed, because --check compares the page against
+    the same render that omitted the rule. The assert below is the part that would
+    have caught it here rather than on a phone.
+    """
     page = page.replace("<table>", '<div class="tscroll"><table>')
     page = page.replace("</table>", "</table></div>")
-    return page.replace("table{", ".tscroll{overflow-x:auto}\n.tscroll table{min-width:520px}\ntable{", 1)
+    page, count = re.subn(r"^\s*table\s*\{",
+                          "  .tscroll{overflow-x:auto}\n  .tscroll table{min-width:520px}\n  table {",
+                          page, count=1, flags=re.M)
+    if not count:
+        raise RuntimeError("no table rule in the coverage stylesheet; the scroll box has no overflow")
+    return page
 
 
 def main() -> int:

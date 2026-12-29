@@ -139,6 +139,12 @@ jobs:
         run: python scripts/check_no_raw_hex.py
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
+      - name: a table's scroll box is only a scroll box when its rule survived the build
+        # coverage.html wrapped both tables and still scrolled 485px wide at 390, because
+        # the builder inserted the .tscroll rule with a string replace that never matched
+        # its own stylesheet, and --check compared the page against the same broken render.
+        # This reads the built HTML instead: wrapper, rule and min-width, or it fails.
+        run: python3 scripts/check_table_scroll.py
       - name: every check CI runs is a check the local runner runs
         # This guard accounts for itself: it is one of the checks in the list it
         # compares, so if it is dropped from here the count it prints is one short.

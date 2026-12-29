@@ -557,10 +557,13 @@ def _scrollable(page: str) -> str:
     """
     page = page.replace("<table>", '<div class="tscroll"><table>')
     page = page.replace("</table>", "</table></div>")
-    return page.replace("table { width:100%;",
-                        ".tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}\n"
-                        "  .tscroll table{min-width:520px}\n"
-                        "  table { width:100%;", 1)
+    page, count = re.subn(r"^\s*table\s*\{",
+                          "  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}\n"
+                          "  .tscroll table{min-width:520px}\n"
+                          "  table {", page, count=1, flags=re.M)
+    if not count:
+        raise RuntimeError("no table rule in the docs stylesheet; the scroll box has no overflow")
+    return page
 
 
 def main() -> int:
