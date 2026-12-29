@@ -212,9 +212,20 @@ def evidence_ceiling(findings, model: dict | None = None) -> int | None:
     if model and "thresholds" in model:
         malicious = int(model["thresholds"].get("malicious", VERDICT_MALICIOUS))
         suspicious = int(model["thresholds"].get("suspicious", VERDICT_SUSPICIOUS))
-    if not findings:
+    # A finding that carries no weight either way is a label, not evidence: bulk_marketing
+    # names a kind of mail, advance_fee_fraud names a pattern, and neither is something an
+    # analyst can act on. Counting them as evidence let the fitted intercept - which carries
+    # the corpus's phishing-heavy base rate - put a fully authenticated release notice at 41
+    # and read it as suspicious. The ceiling looks at what argues, not at what is named.
+    # "Suspicious" has to mean that something argues for risk. Evidence that argues against
+    # it - a passing DMARC, a signed body, a link on the sender's own domain - is not a
+    # reason to hold a message, and a label like bulk_marketing is not evidence at all. So
+    # the ceiling applies unless some finding points at the message, which is what a clean
+    # authenticated notice and a 41 inherited from the corpus prior had in common.
+    substantive = [finding for finding in findings if finding.direction == "for"]
+    if not substantive:
         return max(suspicious - 1, 0)
-    if all(finding.code in NO_EVIDENCE_CODES for finding in findings):
+    if all(finding.code in NO_EVIDENCE_CODES for finding in substantive):
         return max(malicious - 1, 0)
     return None
 

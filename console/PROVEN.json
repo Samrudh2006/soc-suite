@@ -45,7 +45,7 @@
     "malicious 100/100; riskiest link named as the bare-IP plain-http host with credential wording in the path",
     "suspicious 43/100 on a message with every authentication check passing - a false positive worth reporting to the tool lane"
    ],
-   "commit": "25f9551",
+   "commit": "4bf7327",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json"
   },
   "ioctrace": {

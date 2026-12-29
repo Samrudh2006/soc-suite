@@ -34,11 +34,11 @@
   "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did"
  },
  "phishscope.png": {
-  "digest": "5b0793341ee7211c5de5fcdb35712d13b6d926243692c17093fd35f3fbcc2c06",
+  "digest": "711732a8606a846394f36f3170955562758809ce38de24b65c7448994b9a7a57",
   "engine": "phishscope",
   "figures": [],
   "shows": "queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
-  "taken": "2026-12-29 from the live console with the sample message analysed",
+  "taken": "2026-12-29, re-confirmed after the console pin moved to 4bf7327: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
   "was": "queue 93, malicious 56, suspicious 17, benign 20 - the counts had moved"
  }
 }
