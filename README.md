@@ -144,7 +144,7 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
 | Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **82.5 MB/s**, 17.9 s total, median capture 0.234 s, peak memory 342.3 MB | `results/bench.json` -> `totals` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
-| A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/handshake.json` |
+| A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/no_handshake.json` |
 
 The RITA v5 port on the same corpus is in `comparison/results.json`, written up in `docs/COMPARISON.md`; the per-capture table is in `results/captures/`.
 

@@ -331,7 +331,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             if unit is None:
                 scale = scaled(number, known)
                 if scale is not None:
-                    problems.append("UNIT %r: states %s, and the source carries %g - %s" %
+                    problems.append("NOTE UNIT %r: states %s, and the source carries %g - %s" %
                                     (label, number, scale[0], scale[1]))
                     continue
             if unit is not None:
@@ -346,7 +346,9 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             else:
                 problems.append("STALE %r: states %s and %s does not carry it" %
                                 (label, number, ", ".join(names)))
-    problems = notes + problems
+    # A unit mismatch is information, not a defect: the row states the right number in the unit
+    # a reader wants and the file stores it in another. It is printed as a note and does not fail.
+    problems = notes + [("NOTE " + p if p.startswith("UNIT ") else p) for p in problems]
     return problems, len(parsed), checked
 
 
@@ -362,6 +364,8 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         print("skip  %s: %s" % (name, exc))
         return 0
+    # A unit note is not a defect: the row states the right number in the unit a reader wants,
+    # and the file stores it in another. It is worth printing and not worth failing.
     notes = [p for p in problems if p.startswith("NOTE")]
     failures = [p for p in problems if not p.startswith("NOTE")]
     for note in notes:

@@ -1,6 +1,6 @@
 # What the README row check said, before it was tuned
 
-The first run of `scripts/readme_numbers_report.py` on this README reported 37 problems across
+The first run of `scripts/check_readme_numbers.py` on this README reported 37 problems across
 20 rows and 121 checked numbers. This file records every one of them and which kind it is,
 written before any tuning, because a check about to be made quieter is the moment to read what
 it was saying. Twelve of the 37 are real drift in sections this repository quotes.
