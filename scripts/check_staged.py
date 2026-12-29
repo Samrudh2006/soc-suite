@@ -98,7 +98,10 @@ def main(argv: list[str] | None = None) -> int:
         head = at_head(path)
         working = blob(path)
         if head is None:
-            problems.append("%s is new; make sure it is staged" % path)
+            # A new file has no HEAD blob to differ from; it is either staged or it is not.
+            if not staged(path):
+                problems.append("%s is new and not staged" % path)
+            continue
         elif working == head:
             problems.append(
                 "%s is byte-identical to HEAD, so the commit cannot change it - if you edited "

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Fail when a README table row states a number its own named source file does not carry.
+"""Report README table rows that state a number their own named source file does not carry.
+
+This is a report, not a guard, until it has been refined and tested: its resolver is still
+naive about percentages stored as fractions, JSON pointers that stop short of the node holding
+the number, and a source cell that is prose. A guard that reports 37 problems, most of them
+noise, is one people switch off. docs/readme-check-findings.md records the first run.
 
 A README row is a claim with a footnote: "Read from `eval/results.json` -> `suites[0]`".
 The page guards check the built pages; this checks the markdown the pages are built from,
@@ -19,8 +24,8 @@ Such a source is read at the commit this repository pins that repository at, not
 origin/main, because a number checked against a newer commit than the one drawn is stale in
 the way the pin exists to prevent.
 
-    python3 scripts/check_readme_numbers.py --repo .
-    python3 scripts/check_readme_numbers.py --repo ../loghawk --readme README.md
+    python3 scripts/readme_numbers_report.py --repo .
+    python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main
 """
 
 from __future__ import annotations
