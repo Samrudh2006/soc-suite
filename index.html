@@ -210,6 +210,16 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 /* On a phone the four-column table renders 560px wide and scrolls sideways inside its
    container, so a phone reader sees a cut card. The link column is the one to drop - the pin
    column is the evidence and stays - so the table fits 375px without horizontal scroll. */
+/* The hero strip was a 940px drawing: its 11.5px labels arrived at about 4px on a phone, which
+   is the downscaled-capture fault even in vector. As real text it reflows and stays readable at
+   every width. */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0 0}
+.tile{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.tile b{font:700 34px/1 var(--display);letter-spacing:-.02em}
+.tile span{font:11.5px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile .sub{text-transform:none;letter-spacing:0;color:var(--soft)}
+.tile.accent b{color:var(--accent)}
+@media (max-width:640px){.strip{grid-template-columns:1fr}.tile b{font-size:26px}}
 .chart{margin:26px 0 0;max-width:440px}
 .chart img{width:100%;height:auto;display:block;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}
 .chart figcaption{margin-top:8px}
@@ -333,10 +343,12 @@ html[data-theme="dark"]{--bg:#111820;--bg2:#16202a;--panel:#1a2530;--fg:#e6eef4;
   captures, published phishing corpora, an independent transcription set. Each one prints the number it is bad at
   on its own page, and the page links the file that number came from. No tool here claims a detection it has not
   measured.</p>
-  <figure style="margin:26px 0 0">
-    <img src="docs/img/soc-suite-header.svg" width="940" height="240" alt="The suite's measured strip: 49,144 web requests evaluated, 39,339 ATT&amp;CK capture events, web precision 1.0000 at recall 0.9628, and 0 of 11 held-out techniques caught" style="max-width:100%;height:auto;border:1px solid var(--rule);border-radius:8px">
-    <figcaption class="k" style="margin-top:8px">the strip every page in this suite is measured against</figcaption>
-  </figure>
+  <div class="strip" role="list">
+    <div class="tile" role="listitem"><b>49,144</b><span>web requests evaluated</span><span class="sub">the labelled corpus is 61,065; these are the ones evaluated</span></div>
+    <div class="tile" role="listitem"><b>1.0000</b><span>web precision</span><span class="sub">at recall 0.9628</span></div>
+    <div class="tile accent" role="listitem"><b>0 of 11</b><span>held-out techniques caught</span><span class="sub">the honest breadth number</span></div>
+  </div>
+  <p class="k" style="margin-top:8px">the strip every page in this suite is measured against</p>
   <div class="cta">
     <p class="acts"><a class="btn" href="./console.html?sample=loghawk">Use now</a><a class="btn" href="#tools">Pick a tool</a>
   <a class="btn alt" href="https://github.com/Samrudh2006">Read the source</a></p>
