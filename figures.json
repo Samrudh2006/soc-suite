@@ -1279,14 +1279,14 @@
    "measure": "ATT&CK technique coverage",
    "bars": [
     {
-     "label": "rules written on these captures",
+     "label": "captures the rules were written on",
      "value": 100,
-     "display": "12 of 12"
+     "display": "17 of 17"
     },
     {
      "label": "techniques with no rule written",
      "value": 0,
-     "display": "0 of 12"
+     "display": "0 of 11"
     }
    ],
    "source": "eval/results.json suites[2], suites[3]"
@@ -1298,12 +1298,12 @@
    "bars": [
     {
      "label": "corpus the cutoffs were tuned on",
-     "value": 100,
-     "display": "18 of 19"
+     "value": 95.45,
+     "display": "21 of 22"
     },
     {
      "label": "three external captures",
-     "value": 25,
+     "value": 26.67,
      "display": "4 of 15"
     }
    ],
@@ -1316,13 +1316,13 @@
    "bars": [
     {
      "label": "held-out test, same corpora",
-     "value": 95.21,
-     "display": "0.9521"
+     "value": 93.48,
+     "display": "0.935"
     },
     {
      "label": "cross-corpus transfer",
-     "value": 61.28,
-     "display": "0.613"
+     "value": 41.34,
+     "display": "0.413"
     }
    ],
    "source": "eval/results/metrics.json\neval/results/cross_corpus.json"
