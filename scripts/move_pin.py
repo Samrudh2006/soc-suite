@@ -141,6 +141,23 @@ def main(argv: list[str] | None = None) -> int:
     run(sys.executable, "scripts/check_image_claims.py")
     run(sys.executable, "-m", "pytest", "tests/", "-q")
 
+    # The two fixes for the stat-cache trap, applied where the trap bites: touch every file
+    # the generators changed, stage them, then prove the index holds a different blob from
+    # HEAD for each. A restored file with an old mtime is otherwise skipped by git add and
+    # reported clean while the working tree holds the edit.
+    changed = []
+    for line in show("git", "status", "--porcelain").splitlines():
+        path = line[3:].strip()
+        if path and " -> " in path:
+            path = path.split(" -> ")[-1]
+        if path:
+            changed.append(path)
+    for path in changed:
+        os.utime(os.path.join(ROOT, path), None)
+    if changed:
+        run("git", "add", *changed)
+        run(sys.executable, "scripts/check_staged.py", "--intends", *changed)
+
     print("pin moved: %s -> %s" % (args.tool, args.commit))
     if console_note:
         print(console_note)

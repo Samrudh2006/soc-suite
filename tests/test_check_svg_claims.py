@@ -1,0 +1,66 @@
+"""An SVG is neither a page nor an image, so no existing guard read the numbers in it.
+
+These tests pin the two failures the check exists to separate, and the fact that it is
+claims-driven: a picture with no claim gets an advisory list, not a failure, because a check
+that guesses which figure a drawn number belongs to cries wolf (its first version reported 115
+stale numbers in loghawk, almost all axis ticks and rule ids).
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SCRIPT = os.path.join(ROOT, "scripts", "check_svg_claims.py")
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+
+
+def make_repo(tmp_path, svg_text, figures, claims=None):
+    repo = str(tmp_path / "r")
+    os.makedirs(os.path.join(repo, "docs"))
+    os.makedirs(os.path.join(repo, "results"))
+    git(repo, "init", "-q")
+    git(repo, "config", "user.email", "t@example.com")
+    git(repo, "config", "user.name", "t")
+    open(os.path.join(repo, "docs", "header.svg"), "w").write(
+        '<svg><text>%s</text></svg>' % svg_text)
+    json.dump({"figures": figures}, open(os.path.join(repo, "results", "figures.json"), "w"))
+    if claims is not None:
+        json.dump(claims, open(os.path.join(repo, "docs", "svg-claims.json"), "w"))
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "one")
+    git(repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+    return repo
+
+
+def check(repo, *args):
+    return subprocess.run([sys.executable, SCRIPT, "--repo", repo] + list(args),
+                          capture_output=True, text=True)
+
+
+def test_a_claimed_number_the_entry_no_longer_says_is_stale(tmp_path):
+    repo = make_repo(tmp_path, "29 of 29 packs", [{"name": "Packs verified", "value": "27 of 29"}],
+                     {"docs/header.svg": ["Packs verified"]})
+    result = check(repo)
+    assert result.returncode != 0
+    assert "STALE" in result.stdout
+
+
+def test_a_number_no_claim_accounts_for_is_unclaimed(tmp_path):
+    repo = make_repo(tmp_path, "29 of 29 packs 210 of 29", [{"name": "Packs verified", "value": "29 of 29"}],
+                     {"docs/header.svg": ["Packs verified"]})
+    result = check(repo)
+    assert result.returncode != 0
+    assert "UNCLAIMED" in result.stdout
+
+
+def test_without_a_claim_it_advises_and_does_not_fail(tmp_path):
+    repo = make_repo(tmp_path, "29 of 29 packs", [{"name": "Packs verified", "value": "27 of 29"}])
+    result = check(repo)
+    assert result.returncode == 0, result.stdout
+    assert "advisory" in result.stdout

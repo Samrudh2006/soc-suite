@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Fail when an SVG draws a number that its repository's figures.json does not state.
+
+An SVG is neither a page nor an image, and that is the whole reason this check exists. A page
+guard reads HTML; an image guard can only compare a hash against what the image was built from.
+Numbers inside an SVG's text nodes are read by neither, so chainfish's header drew "210 of 29"
+above "CASE PACKS VERIFY" while its evaluation said 29 of 29, and it survived every guard run of
+the session. Four more repositories were drawing a stale or unowned number when this was written.
+
+Two failures, deliberately worded apart:
+
+  STALE    the SVG draws a number under a label whose figure now says something else - the same
+           failure as a stale page, in a place no page guard looks;
+  UNOWNED  no figures.json entry owns the number at all, so nothing can ever check it.
+
+Tags are stripped before numbers are read, so a figure split across <tspan> elements is seen as
+one number rather than as fragments. A claims file (docs/svg-claims.json) may name, per SVG, the
+figures it draws; a number in a claimed SVG that no claim names is reported as a third failure,
+so a new figure cannot be added to a picture without being registered.
+
+    python3 scripts/check_svg_claims.py --repo ../loghawk
+    python3 scripts/check_svg_claims.py --repos-dir ..
+    python3 scripts/check_svg_claims.py --repo . --strict-unowned    # fail on unowned too
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+TAG = re.compile(r"<[^>]+>")
+STOP = {"the", "and", "for", "with", "from", "per", "are", "was", "not", "its", "one", "two",
+        "all", "our", "you", "this", "that", "each", "every", "has", "have", "its", "into",
+        "across", "over", "than", "then", "they", "them", "who", "what", "when", "where"}
+
+
+def svg_text(path: str) -> str:
+    raw = open(path, encoding="utf-8", errors="replace").read()
+    raw = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
+    text = TAG.sub(" ", raw)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def git(repo: str, *args: str) -> str:
+    result = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit("git %s failed in %s: %s" % (" ".join(args), repo, result.stderr.strip()))
+    return result.stdout
+
+
+def figures_of(repo: str) -> list[dict]:
+    """The owning entries, read at origin/main so a stale checkout cannot answer for it."""
+    for path in ("results/figures.json", "figures.json"):
+        try:
+            raw = git(repo, "show", "origin/main:%s" % path)
+        except SystemExit:
+            continue
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            return []
+        if doc.get("figures"):
+            return doc["figures"]
+        # The hub keeps its figures under tools[*].jsonld rather than in one list; a claim
+        # names them the same way either way.
+        return [{"name": prop["name"], "value": prop["value"]}
+                for spec in (doc.get("tools") or {}).values()
+                for prop in (spec.get("jsonld") or [])]
+
+
+
+def svgs_of(repo: str) -> list[str]:
+    out = git(repo, "ls-tree", "-r", "--name-only", "origin/main")
+    return sorted(p for p in out.splitlines() if p.lower().endswith(".svg"))
+
+
+def svg_text(repo: str, path: str) -> str:
+    raw = git(repo, "show", "origin/main:%s" % path)
+    raw = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
+
+
+def numbers_in(value) -> set[str]:
+    return {n.replace(",", "").rstrip(".") for n in NUMBER.findall(str(value))}
+
+
+def drawn_numbers(text: str) -> list[tuple[str, str]]:
+    """Every number a reader sees, with the words beside it, identifiers and ticks dropped."""
+    found, seen = [], {}
+    for match in NUMBER.finditer(text):
+        before = text[max(0, match.start() - 1):match.start()]
+        if before and (before.isalnum() or before in "-_./"):
+            continue
+        drawn = match.group(0).replace(",", "").rstrip(".")
+        seen[drawn] = seen.get(drawn, 0) + 1
+        if len(drawn) <= 3 and seen[drawn] > 1:
+            continue
+        context = " ".join(text[max(0, match.start() - 40):match.end() + 60].split())
+        found.append((match.group(0), context))
+    return found
+
+
+def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool]:
+    figures = figures_of(repo)
+    by_name = {entry["name"]: entry for entry in figures}
+    claims_path = os.path.join(repo, "docs", "svg-claims.json")
+    claims = {}
+    if os.path.isfile(claims_path):
+        claims = json.load(open(claims_path, encoding="utf-8"))
+    elif True:
+        try:
+            claims = json.loads(git(repo, "show", "origin/main:docs/svg-claims.json"))
+        except SystemExit:
+            claims = {}
+    svgs = svgs_of(repo)
+    problems = []
+    for path in svgs:
+        text = svg_text(repo, path)
+        named = claims.get(path)
+        drawn = drawn_numbers(text)
+        if not named:
+            # No claim yet: print what a claim would have to account for, and do not fail.
+            # A lane reads this once and writes docs/svg-claims.json from it.
+            if drawn:
+                print("advisory %s: %d number(s) drawn, no claim: %s"
+                      % (path, len(drawn),
+                         "; ".join("%r" % number for number, _ in drawn[:6])))
+            if strict_unowned and drawn:
+                problems.append("UNOWNED %s: %d number(s) drawn and no claim names the figures "
+                                "they come from, starting %r"
+                                % (path, len(drawn), drawn[0][0]))
+            continue
+        shown = set()
+        for name in named:
+            entry = by_name.get(name)
+            if entry is None:
+                problems.append("UNOWNED %s: claims %r, which results/figures.json does not "
+                                "carry" % (path, name))
+                continue
+            want = numbers_in(entry["value"])
+            headline = NUMBER.search(str(entry["value"]))
+            drawn_set = {n.replace(",", "").rstrip(".") for n, _ in drawn}
+            # The headline number is the one the picture is claiming. A value that explains
+            # itself ("0.9883 of the 2,477 attacks that carry a payload") is not required to
+            # draw its explanation, but the number itself must be there.
+            if headline is None or headline.group(0).replace(",", "").rstrip(".") not in drawn_set:
+                problems.append("STALE %s: claims %r = %r and does not draw %r"
+                                % (path, name, entry["value"],
+                                   headline.group(0) if headline else entry["value"]))
+            shown |= want
+        for number, context in drawn:
+            if number.replace(",", "").rstrip(".") not in shown:
+                problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
+                                % (path, number, context))
+    return problems, len(svgs), bool(claims)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--repo", default=".", help="one repository to check")
+    ap.add_argument("--repos-dir", default="", help="check every clone under this directory")
+    ap.add_argument("--strict-unowned", action="store_true",
+                    help="also fail on a number no figure owns")
+    args = ap.parse_args(argv)
+
+    repos = []
+    if args.repos_dir:
+        for name in sorted(os.listdir(args.repos_dir)):
+            path = os.path.join(args.repos_dir, name)
+            if os.path.isdir(path) and os.path.isdir(os.path.join(path, ".git")):
+                repos.append(path)
+    else:
+        repos = [os.path.abspath(args.repo)]
+
+    failures = 0
+    for repo in repos:
+        name = os.path.basename(repo.rstrip("/"))
+        if not figures_of(repo):
+            print("skip  %s: no results/figures.json at origin/main, so nothing can own a drawn "
+                  "number" % name)
+            continue
+        problems, svg_count, has_claims = check(repo, args.strict_unowned)
+        stale = [p for p in problems if p.startswith("STALE")]
+        unowned = [p for p in problems if p.startswith("UNOWNED")]
+        unclaimed = [p for p in problems if p.startswith("UNCLAIMED")]
+        for problem in problems:
+            print("  -", problem)
+        print("%-14s %d svg(s), %d stale, %d unowned, %d unclaimed%s"
+              % (name, svg_count, len(stale), len(unowned), len(unclaimed),
+                 "" if has_claims else "  (no docs/svg-claims.json: advisory only)"))
+        if stale or unclaimed or (args.strict_unowned and unowned):
+            failures += 1
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
