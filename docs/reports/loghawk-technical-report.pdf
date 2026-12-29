@@ -68,7 +68,7 @@ endobj
 endobj
 11 0 obj
 <<
-/Length 5898
+/Length 6509
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -116,7 +116,7 @@ q
 1 0 0 1 57.02362 555.8504 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3.5 Tm /F1 9.5 Tf 13 TL (content digest fb6590a52cd41a6b6e8987cd59e034fe) Tj T* ET
+BT 1 0 0 1 0 3.5 Tm /F1 9.5 Tf 13 TL (content digest e0e66a2672c2ead26d44e50ca80ce8ad) Tj T* ET
 Q
 Q
 q
@@ -130,239 +130,260 @@ BT 1 0 0 1 0 4 Tm /F1 11 Tf 15 TL (Every figure this site publishes for LogHawk,
 Q
 Q
 q
-1 0 0 1 56.69291 322.6772 cm
+1 0 0 1 56.69291 256.6772 cm
 q
 .92 .92 .92 rg
-n 0 196 481.8898 -16 re f*
+n 0 262 481.8898 -16 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 4 183 cm
+1 0 0 1 4 249 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (figure) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 183 cm
+1 0 0 1 151.4016 249 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (value) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 183 cm
+1 0 0 1 298.8031 249 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (stated by) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 167 cm
+1 0 0 1 4 233 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Web requests evaluated) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 167 cm
+1 0 0 1 151.4016 233 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (49,144) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 167 cm
+1 0 0 1 298.8031 233 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (eval/results.json at 4fb6eda) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 151 cm
+1 0 0 1 4 217 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Web precision) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 151 cm
+1 0 0 1 151.4016 217 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (1.0000) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 151 cm
+1 0 0 1 298.8031 217 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 135 cm
+1 0 0 1 4 201 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Web recall) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 135 cm
+1 0 0 1 151.4016 201 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.9628) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 135 cm
+1 0 0 1 298.8031 201 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 119 cm
+1 0 0 1 4 185 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (HDFS test blocks) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 119 cm
+1 0 0 1 151.4016 185 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (1,561) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 119 cm
+1 0 0 1 298.8031 185 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (facts.html at 4fb6eda) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 103 cm
+1 0 0 1 4 169 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (HDFS F1) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 103 cm
+1 0 0 1 151.4016 169 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.6602) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 103 cm
+1 0 0 1 298.8031 169 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 87 cm
+1 0 0 1 4 153 cm
 q
 BT 1 0 0 1 0 2 Tm 10 TL /F1 8 Tf 0 0 0 rg (ATT) Tj (&CK; scenarios detected) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 87 cm
+1 0 0 1 151.4016 153 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (17 of 17 evaluable) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 87 cm
+1 0 0 1 298.8031 153 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 71 cm
+1 0 0 1 4 137 cm
 q
 BT 1 0 0 1 0 2 Tm 10 TL /F1 8 Tf 0 0 0 rg (ATT) Tj (&CK; alerts per 1,000 events) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 71 cm
+1 0 0 1 151.4016 137 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (1.7) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 71 cm
+1 0 0 1 298.8031 137 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 45 cm
+1 0 0 1 4 111 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 12 Tm /F1 8 Tf 10 TL (Windows benign alerts per 1,000) Tj T* (events) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 55 cm
+1 0 0 1 151.4016 121 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.03) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 55 cm
+1 0 0 1 298.8031 121 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 29 cm
+1 0 0 1 4 95 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Streaming events per second) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 29 cm
+1 0 0 1 151.4016 95 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (148297) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 29 cm
+1 0 0 1 298.8031 95 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (docs/STREAMING.md at be02307) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 13 cm
+1 0 0 1 4 79 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (CSIC payload-bearing recall) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 3 cm
+1 0 0 1 151.4016 69 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 12 Tm /F1 8 Tf 10 TL (0.9883 of the 2,477 attacks that carry a) Tj T* (payload) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 13 cm
+1 0 0 1 298.8031 79 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (MEASUREMENTS.md at be02307) Tj T* ET
+Q
+Q
+q
+1 0 0 1 4 43 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 12 Tm /F1 8 Tf 10 TL (Many files, one file: the same 200,000) Tj T* (lines) Tj T* ET
+Q
+Q
+q
+1 0 0 1 151.4016 3 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 52 Tm /F1 8 Tf 10 TL (199,672 events and 4 alerts the same) Tj T* (both ways; one file 16.67 s \(11,997) Tj T* (lines/s\), 1,000 files 16.75 s \(11,942) Tj T* (lines/s\), 77.0 us per file, on the first) Tj T* (200,000 lines of the NASA Kennedy) Tj T* (access log) Tj T* ET
+Q
+Q
+q
+1 0 0 1 298.8031 53 cm
+q
+0 0 0 rg
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (docs/MANY-FILES.md at 22afe21) Tj T* ET
 Q
 Q
 q
@@ -370,22 +391,23 @@ q
 1 j
 .6 .6 .6 RG
 .4 w
-n 0 196 m 481.8898 196 l S
+n 0 262 m 481.8898 262 l S
 n 0 0 m 481.8898 0 l S
-n 0 0 m 0 196 l S
-n 481.8898 0 m 481.8898 196 l S
-n 0 180 m 481.8898 180 l S
-n 0 164 m 481.8898 164 l S
-n 0 148 m 481.8898 148 l S
-n 0 132 m 481.8898 132 l S
-n 0 116 m 481.8898 116 l S
-n 0 100 m 481.8898 100 l S
-n 0 84 m 481.8898 84 l S
-n 0 68 m 481.8898 68 l S
-n 0 42 m 481.8898 42 l S
-n 0 26 m 481.8898 26 l S
-n 147.4016 0 m 147.4016 196 l S
-n 294.8031 0 m 294.8031 196 l S
+n 0 0 m 0 262 l S
+n 481.8898 0 m 481.8898 262 l S
+n 0 246 m 481.8898 246 l S
+n 0 230 m 481.8898 230 l S
+n 0 214 m 481.8898 214 l S
+n 0 198 m 481.8898 198 l S
+n 0 182 m 481.8898 182 l S
+n 0 166 m 481.8898 166 l S
+n 0 150 m 481.8898 150 l S
+n 0 134 m 481.8898 134 l S
+n 0 108 m 481.8898 108 l S
+n 0 92 m 481.8898 92 l S
+n 0 66 m 481.8898 66 l S
+n 147.4016 0 m 147.4016 262 l S
+n 294.8031 0 m 294.8031 262 l S
 Q
 Q
 Q
@@ -455,8 +477,8 @@ xref
 0000001132 00000 n 
 0000001444 00000 n 
 0000001516 00000 n 
-0000007466 00000 n 
-0000014414 00000 n 
+0000008077 00000 n 
+0000015025 00000 n 
 trailer
 <<
 /ID 
@@ -468,5 +490,5 @@ trailer
 /Size 14
 >>
 startxref
-21144
+21755
 %%EOF

@@ -103,6 +103,23 @@ def write(html, tools):
             if len(kept) != len(props):
                 node["additionalProperty"] = kept
         body = json.dumps(data, ensure_ascii=False, separators=(", ", ": "))
+    # A figure the page has never carried has no property to rewrite, so it is added to
+    # its tool's node first and the substitution below then finds it. Until this, a new
+    # row could only be published by hand-editing the block, which is the one thing the
+    # generator exists to prevent.
+    missing_props = {}
+    for key, tool in tools.items():
+        node_name = NAMES.get(key, key)
+        for prop in tool["jsonld"]:
+            if ('"name": %s' % json.dumps(prop["name"])) not in body:
+                missing_props.setdefault(node_name, []).append(prop)
+    if missing_props:
+        data = json.loads(body)
+        for node in data.get("@graph", []):
+            for prop in missing_props.get(node.get("name"), []):
+                node.setdefault("additionalProperty", []).append(
+                    {"@type": "PropertyValue", "name": prop["name"], "value": prop["value"]})
+        body = json.dumps(data, ensure_ascii=False, separators=(", ", ": "))
     for tool in tools.values():
         for prop in tool["jsonld"]:
             pattern = re.compile(
@@ -118,7 +135,7 @@ def write(html, tools):
     # <span class="f"><b>value</b> label</span>, outside the JSON-LD block. Rewriting
     # only the JSON-LD left the visible number stale, and check_page.py then found a
     # figure on the page that figures.json no longer produced.
-    for tool in tools.values():
+    for key, tool in tools.items():
         for prop in tool["jsonld"]:
             # A row's label may carry a tail after the figure's name ("Independently
             # reproduced peak resident set, re-run on a different machine"), so the
@@ -129,6 +146,20 @@ def write(html, tools):
                 r'(<span class="f"><b>)([^<]*)(</b>\s*%s[^<]*</span>)' % re.escape(prop["name"]))
             out, t = table.subn(lambda m: m.group(1) + prop["value"] + m.group(3), out)
             changed += t
+            if t:
+                continue
+            # A figure the row has never carried is appended before the pin, so the
+            # page shows it and check_page finds it, rather than the generator writing
+            # the JSON-LD and leaving the visible row a figure short.
+            span = ('<span class="f"><b>%s</b> %s</span>'
+                    % (prop["value"].replace("&", "&amp;").replace("<", "&lt;"),
+                       prop["name"]))
+            row = re.compile(r'(<td class="nm"><b>%s</b>.*?)(<span class="pin">)'
+                             % re.escape(NAMES.get(key, key)), re.S)
+            out, n = row.subn(lambda m: m.group(1) + span + m.group(2), out, count=1)
+            if n != 1:
+                raise SystemExit("no row for %r to add %r to" % (key, prop["name"]))
+            changed += n
     # A withheld figure is not published at all. Dropping it from the JSON-LD is not
     # enough: the visible row would stay on the page carrying the number nobody can
     # vouch for, which is the exact thing being withheld. The row goes with it.

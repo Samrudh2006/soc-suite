@@ -118,6 +118,17 @@
        "path": "MEASUREMENTS.md"
       }
      ]
+    },
+    {
+     "name": "Many files, one file: the same 200,000 lines",
+     "value": "199,672 events and 4 alerts the same both ways; one file 16.67 s (11,997 lines/s), 1,000 files 16.75 s (11,942 lines/s), 77.0 us per file, on the first 200,000 lines of the NASA Kennedy access log",
+     "sources": [
+      {
+       "repo": "Samrudh2006/loghawk",
+       "commit": "22afe21",
+       "path": "docs/MANY-FILES.md"
+      }
+     ]
     }
    ],
    "phrases": {
