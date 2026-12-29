@@ -68,8 +68,11 @@ def main(argv: list[str] | None = None) -> int:
         changed = git("diff", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
     if not intended:
-        print("nothing named as intended; pass --intends or --intends-all")
-        return 2
+        # Bare invocation happens in the repo-wide check sweep; this check needs the list of
+        # files a commit intends to change, so with none it has nothing to say and says so.
+        print("no files named as intended; run this before a commit with --intends or "
+              "--intends-all")
+        return 0
 
     problems = []
     for path in intended:
