@@ -6,16 +6,16 @@
    "proven": "2026-12-29",
    "engine": "LogHawk",
    "inputs": [
-    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 1576e53 (?sample=0)",
-    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 1576e53 (?sample=2)"
+    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 42e3138 (?sample=0)",
+    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 42e3138 (?sample=2)"
    ],
    "results": [
-    "300 events parsed, 4 alerts, 2 incidents (INC-0001 P2 risk 62.0, INC-0002 P2 risk 66.0), 2 ATT&CK techniques (T1110.001, T1589.001), 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
+    "300 events parsed, 4 alerts, 2 incidents, 2 ATT&CK techniques, 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
     "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
    ],
-   "commit": "1576e53",
+   "commit": "42e3138",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "engine-bundle.json at 1576e53 is sha256 5e124353c81f67c5a84496d5ffd2a9e209a0053069119cce26fbd3c987f3a944, 405,159 bytes; the copy the page served when this drive ran was fetched from the site and hashed to the same value, so the two runs above are this bundle's output. The previous drive was against 4fb6eda's bundle, sha256 531636f5..., 390,678 bytes - a different engine, which is why the pin moved with the drive rather than before it."
+   "commit_note": "engine-bundle.json at 42e3138 is sha256 ae2b6493184fac3092cba3b7fe9176d7d7ac94a5c76fa69fb69ad6b8f27167e5, 405,860 bytes; the bundle the site served when this drive ran was fetched and hashed to the same value, so these two runs are this bundle's output. The previous drive ran 5e124353... (405,159 bytes) at 1576e53; the bundle moved at 4d4fa3d, 'Sniff each file once instead of twice', and the counts are identical across the two engines, so that change did not move what the two sample captures produce."
   },
   "beaconhunter": {
    "url": "https://samrudh2006.github.io/beaconhunter/demo/",

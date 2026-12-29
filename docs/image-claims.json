@@ -20,18 +20,18 @@
   "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
  },
  "hero-loghawk-phone.png": {
-  "digest": "121bd780eb6c374207633b3caae5a16535cada078e4c749b718fa1eb81d054f3",
+  "digest": "1ec52c5055298c2765fa751da2a883b9a7b7db9e12be041d7aca879079ad2553",
   "engine": "loghawk",
   "figures": [],
   "shows": "the same five tiles, phone layout",
-  "reconfirmed": "2026-12-29: re-driven at 1576e53 (bundle sha256 5e124353...); the tiles and the two incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents at 62.0 and 66.0 - so the image states the current engine's numbers. The digest moved because the engine pin moved, not because a number did"
+  "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did"
  },
  "hero-loghawk-wide.png": {
-  "digest": "121bd780eb6c374207633b3caae5a16535cada078e4c749b718fa1eb81d054f3",
+  "digest": "1ec52c5055298c2765fa751da2a883b9a7b7db9e12be041d7aca879079ad2553",
   "engine": "loghawk",
   "figures": [],
   "shows": "the console's five tiles and two incident risk scores",
-  "reconfirmed": "2026-12-29: re-driven at 1576e53 (bundle sha256 5e124353...); the tiles and the two incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents at 62.0 and 66.0 - so the image states the current engine's numbers. The digest moved because the engine pin moved, not because a number did"
+  "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did"
  },
  "phishscope.png": {
   "digest": "5b0793341ee7211c5de5fcdb35712d13b6d926243692c17093fd35f3fbcc2c06",
