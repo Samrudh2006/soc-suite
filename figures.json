@@ -747,52 +747,52 @@
    "jsonld": [
     {
      "name": "Findings on public application code",
-     "value": "18 on 12,590 files across ten repositories at recorded HEADs",
+     "value": "6 on 12,623 files across ten repositories at recorded HEADs",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "6e766d1",
-       "path": "docs/index.html"
+       "commit": "5a64c5e",
+       "path": "bench/results/public.json"
       }
      ]
     },
     {
      "name": "Real credentials among them",
-     "value": "10, each judged by opening the file",
+     "value": "6, each judged by opening the file",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "6e766d1",
-       "path": "docs/index.html"
+       "commit": "5a64c5e",
+       "path": "bench/labels.json"
       }
      ]
     },
     {
      "name": "Findings that are not secrets",
-     "value": "8, each with the reason recorded in the results file",
+     "value": "0",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "6e766d1",
-       "path": "docs/index.html"
+       "commit": "5a64c5e",
+       "path": "bench/labels.json"
       }
      ]
     },
     {
      "name": "Precision on this corpus",
-     "value": "10 of 18",
+     "value": "6 of 6",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "6e766d1",
-       "path": "docs/index.html"
+       "commit": "5a64c5e",
+       "path": "bench/results/public.json"
       }
      ]
     }
    ],
    "phrases": {},
    "probe": [
-    "12,590"
+    "12,623"
    ]
   },
   "vajra": {
