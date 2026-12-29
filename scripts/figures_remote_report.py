@@ -106,20 +106,56 @@ def head(repo: str, auth: str) -> str:
         return json.load(response)[0]["sha"]
 
 
-def resolve(document, keys):
-    """Every key in the entry, as a list of values."""
-    values = []
-    for key in keys:
-        node = document
-        for part in key.split("."):
-            if isinstance(node, dict) and part in node:
-                node = node[part]
-            elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
-                node = node[int(part)]
+def _walk(document, segments):
+    """Follow one path through a document, or None when it does not lead anywhere."""
+    node = document
+    for part in segments:
+        if isinstance(part, dict):
+            # A selector, for a row in a list of rows: {"where": {...}, "take": "field"}.
+            where, take = part.get("where") or {}, part.get("take")
+            if not isinstance(node, list) or take is None:
+                return None
+            for row in node:
+                if isinstance(row, dict) and all(row.get(k) == v for k, v in where.items()):
+                    node = row.get(take)
+                    break
             else:
                 return None
-        values.append(node)
-    return values
+            continue
+        if isinstance(node, dict) and part in node:
+            node = node[part]
+        elif isinstance(node, list) and str(part).isdigit() and int(part) < len(node):
+            node = node[int(part)]
+        else:
+            return None
+    return node
+
+
+def resolve(document, keys):
+    """Every key in the entry, as a list of values.
+
+    Two shapes are in use across the lanes and both are read here, because a reader that
+    understands only its author's shape reports every other lane as broken. ioctrace and
+    kavacham write one dotted key per value - ["hosts.reachable", "hosts.listed"] - and
+    the values are summed. dangle writes the path as its segments, one key that happens
+    to be a list - ["summary", "entries"], or a row selected out of a list. The dotted
+    reading is tried first because it is the one that can carry several values; when it
+    does not lead anywhere, the whole list is read as one path.
+    """
+    values = []
+    for key in keys:
+        if isinstance(key, str):
+            node = _walk(document, key.split("."))
+            if node is None:
+                break
+            values.append(node)
+        else:
+            break
+    else:
+        if values:
+            return values
+    single = _walk(document, keys)
+    return [single] if single is not None else None
 
 
 def states(hub_value: str, owning_value: str) -> bool:
@@ -138,12 +174,28 @@ def states(hub_value: str, owning_value: str) -> bool:
     if not owning:
         return owning_value.strip() in hub_value
     shown = NUMBER.findall(hub_value)
+    shown_floats = [float(t.replace(",", "")) for t in shown]
+
+    def close(text: str, value: float) -> bool:
+        decimals = len(text.split(".")[1]) if "." in text else 0
+        return abs(float(text.replace(",", "")) - value) <= 0.5 * (10 ** -decimals)
+
+    # One owning number can be the total the hub spells out in parts: vajra publishes
+    # 56 and the hub writes "50 attack probes plus 6 controls".
+    if len(owning) == 1 and shown:
+        want = float(owning[0].replace(",", ""))
+        if abs(sum(shown_floats) - want) <= 0.5 * (10 ** -(len(owning[0].split(".")[1])
+                                                     if "." in owning[0] else 0)):
+            return True
     for want in owning:
-        if not any(agrees(text, float(want.replace(",", ""))) and
-                   abs(float(text.replace(",", "")) - float(want.replace(",", ""))) <=
-                   0.5 * (10 ** -(len(text.split(".")[1]) if "." in text else 0))
-                   for text in shown):
-            return False
+        value = float(want.replace(",", ""))
+        if any(close(text, value) for text in shown):
+            continue
+        # A percentage where the owning field keeps the fraction it came from: shruti's
+        # 0.0179 against "1.8% on 12 FLEURS-en clips". The multiplication is the page's.
+        if abs(value) <= 1 and "%" in hub_value and any(close(text, value * 100) for text in shown):
+            continue
+        return False
     return True
 
 
@@ -195,6 +247,42 @@ def normalisation_kind(hub_text: str, own_text: str) -> str:
     return "compound phrasing: the page states the owning number inside a sentence"
 
 
+def number_of(value):
+    """The number a value holds, when it holds one.
+
+    Lanes store a rate as a string - anveshana writes "100.0%" - and a reader that
+    only accepts int and float sums those to zero and then calls the figure wrong.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return value
+    if isinstance(value, str):
+        found = NUMBER.findall(value)
+        if len(found) == 1:
+            try:
+                return float(found[0].replace(",", ""))
+            except ValueError:
+                return None
+    return None
+
+
+def states_value(entry_value: str, total: float) -> bool:
+    """Does the owning entry's own value agree with the number its keys resolve to?
+
+    A percentage over a fraction is the one unit difference that occurs: phishscope
+    publishes "1.90%" against a field holding 0.019, and both state the same rate.
+    """
+    shown = NUMBER.findall(entry_value)
+    if "%" in entry_value and len(shown) == 1 and abs(total) <= 1:
+        try:
+            decimals = len(shown[0].split(".")[1]) if "." in shown[0] else 0
+            return abs(float(shown[0].replace(",", "")) / 100 - total) <= 0.5 * (10 ** -(decimals + 2))
+        except ValueError:
+            return agrees(entry_value, total)
+    return agrees(entry_value, total)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
@@ -221,7 +309,15 @@ def main(argv=None) -> int:
             problems.append(error)
             continue
         remote = json.loads(remote_text)
-        by_name = {entry["name"]: entry for entry in remote.get("figures") or []}
+        by_name = {}
+        for entry in remote.get("figures") or []:
+            by_name[entry["name"]] = entry
+            # The hub keeps its own labels and a lane names the mapping: the owning entry
+            # carries hub_name and the lookup answers to either name. Without this the
+            # lane's answer to a naming list changed nothing, because the reader only
+            # ever looked for the hub's label.
+            if entry.get("hub_name"):
+                by_name.setdefault(entry["hub_name"], entry)
         for figure in spec["jsonld"]:
             if figure.get("hub_owned"):
                 # The hub's own measurement, run here rather than published by the
@@ -267,11 +363,11 @@ def main(argv=None) -> int:
                 problems.append("%s: %r names %s in %s, and that key no longer resolves"
                                 % (tool, figure["name"], keys, entry["file"]))
                 continue
-            total = sum(v for v in values if isinstance(v, (int, float)))
-            if not agrees(str(entry["value"]), total):
+            total = sum(number_of(v) for v in values if number_of(v) is not None)
+            if not states_value(str(entry["value"]), total):
                 problems.append("%s: %r publishes %r; %s resolves %s in %s to %s"
-                                % (tool, figure["name"], entry["value"], keys,
-                                   entry["file"], total))
+                                % (tool, figure["name"], entry["value"],
+                                   repo.split("/")[-1], keys, entry["file"], total))
 
     report = {"checked": checked, "normalised": normalised, "hub_owned": hub_owned,
               "problems": problems, "not_recomputable": uncomputable,
