@@ -138,6 +138,18 @@ def walk(doc, pointer: str):
     return node
 
 
+def default_ref(repo: str) -> str:
+    """origin/main when the clone has it, HEAD when it does not.
+
+    A fresh clone, a shallow one, or one whose remote refs were pruned has no origin/main, and
+    every row then failed to resolve against a file that was right there at HEAD - reported as
+    UNOWNED for the whole table, which reads like a broken README rather than a missing ref.
+    """
+    result = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", "origin/main"],
+                            capture_output=True, text=True)
+    return "origin/main" if result.returncode == 0 else "HEAD"
+
+
 def pin_of(repo: str, other: str) -> str | None:
     for path in ("figures.json", "results/figures.json"):
         try:
@@ -156,7 +168,7 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    ref = default_ref(repo)
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -235,7 +247,8 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
+    ref = ref or default_ref(repo)
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
@@ -378,7 +391,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default="", help="git ref to read (default origin/main, else HEAD)")
     ap.add_argument("--index", action="store_true",
                     help="read the index snapshot, which is what a commit would carry")
     args = ap.parse_args(argv)

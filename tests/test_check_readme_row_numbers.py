@@ -123,3 +123,15 @@ def test_a_row_declared_not_a_detection_figure_is_a_note_not_a_failure(tmp_path)
     assert "NOTE" in out.stdout
     assert "STALE" not in out.stdout, out.stdout
     assert out.returncode == 0, out.stdout
+
+
+def test_a_clone_without_origin_main_reads_head_instead(tmp_path):
+    # A fresh or shallow clone has no origin/main. Every row then failed to resolve against a
+    # file that was right there at HEAD, and the whole table read as UNOWNED.
+    repo = make_repo(tmp_path, table("precision **0.9628**"),
+                     {"eval/results.json": {"suite": {"precision": 0.9628}}})
+    git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+    out = run(repo)
+    assert "UNOWNED" not in out.stdout, out.stdout
+    assert "STALE" not in out.stdout, out.stdout
+    assert "number(s) checked" in out.stdout
