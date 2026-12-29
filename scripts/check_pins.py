@@ -46,6 +46,27 @@ def head_of(local: str) -> str | None:
     return None
 
 
+def walk_json(text: str, path: str):
+    """The value at a dotted path in a JSON document, or a marker when it is not there.
+
+    A missing key returns a string, never None: a document that no longer has the field
+    and one that holds a null must not read the same, because the first is the file
+    moving under the pin and the second is a value.
+    """
+    try:
+        node = json.loads(text)
+    except ValueError:
+        return "<not JSON>"
+    for part in path.split("."):
+        if isinstance(node, dict) and part in node:
+            node = node[part]
+        elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
+            node = node[int(part)]
+        else:
+            return "<absent>"
+    return node
+
+
 def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     """One row's answer: current, moved, off-branch, or cannot look."""
     src = spec["source"]
@@ -90,7 +111,18 @@ def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     if missing:
         return {**row, "state": "stale",
                 "why": f"{src['path']} at {head[:7]} no longer shows {', '.join(map(repr, missing))}"}
-    probes = len(spec.get("probe") or [])
+    # A probe written as a JSON path, for the files whose numbers are values rather than
+    # text: a substring probe on a JSON document is a check that a reformat can break, and
+    # a substring like "114" matches far more than the field it was meant to watch.
+    bad = []
+    for probe in spec.get("probe_json") or []:
+        got = walk_json(shown.stdout, probe["path"])
+        if got != probe["equals"]:
+            bad.append("%s is %r, not %r" % (probe["path"], got, probe["equals"]))
+    if bad:
+        return {**row, "state": "stale",
+                "why": f"{src['path']} at {head[:7]}: {'; '.join(bad)}"}
+    probes = len(spec.get("probe") or []) + len(spec.get("probe_json") or [])
     if not probes:
         # Saying "every shown value is still in it" with no recorded value would be a
         # claim the check did not make. Eight tools were in this state tonight, and two

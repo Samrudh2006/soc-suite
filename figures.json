@@ -462,7 +462,21 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "totals.captures",
+     "equals": 8
+    },
+    {
+     "path": "totals.packets",
+     "equals": 177737
+    },
+    {
+     "path": "totals.indicators_surfaced",
+     "equals": 38
+    }
+   ]
   },
   "ioctrace": {
    "source": {
@@ -516,7 +530,21 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "source_availability.source_errors",
+     "equals": 118
+    },
+    {
+     "path": "detection.benign_flagged",
+     "equals": 0
+    },
+    {
+     "path": "detection.malicious_flagged",
+     "equals": 50
+    }
+   ]
   },
   "anveshana": {
    "source": {
@@ -559,7 +587,11 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe": [
+    "59 of 144",
+    "95.0%"
+   ]
   },
   "chainfish": {
    "source": {
@@ -614,7 +646,11 @@
     }
    ],
    "phrases": {},
-   "withheld": []
+   "withheld": [],
+   "probe": [
+    "27 of 29",
+    "36 of 41"
+   ]
   },
   "overmatch": {
    "source": {
@@ -800,7 +836,21 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "summary.attacks",
+     "equals": 50
+    },
+    {
+     "path": "summary.controls",
+     "equals": 6
+    },
+    {
+     "path": "summary.landed",
+     "equals": 26
+    }
+   ]
   },
   "shruti": {
    "source": {
@@ -854,7 +904,21 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "runs.0.aggregate.wer_median",
+     "equals": 0.017857142857142856
+    },
+    {
+     "path": "runs.0.aggregate.wer_mean",
+     "equals": 0.10418589086352244
+    },
+    {
+     "path": "config.budget_ms",
+     "equals": 800.0
+    }
+   ]
   },
   "dangle": {
    "source": {
@@ -908,7 +972,21 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "fingerprint_liveness.matched",
+     "equals": 65
+    },
+    {
+     "path": "fingerprint_liveness.entries",
+     "equals": 66
+    },
+    {
+     "path": "sensitivity.labelled_positives",
+     "equals": 66
+    }
+   ]
   },
   "kapala": {
    "source": {
@@ -957,6 +1035,20 @@
      "name": "Built-in cases passing",
      "value": "37 of 37",
      "reason": "no file states it: results/sample-scan.json at fcf57d5 does not carry '37 of 37', and kapala has no lane to ask, so the hub stops publishing it"
+    }
+   ],
+   "probe_json": [
+    {
+     "path": "summary.events",
+     "equals": 10
+    },
+    {
+     "path": "summary.rules",
+     "equals": 18
+    },
+    {
+     "path": "summary.findings",
+     "equals": 7
     }
    ]
   },
@@ -1014,7 +1106,11 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe": [
+    "18.6 MB",
+    "200 MB"
+   ]
   },
   "pramana": {
    "source": {
@@ -1068,7 +1164,21 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "labelled_corpus.summary.caught",
+     "equals": 10
+    },
+    {
+     "path": "labelled_corpus.summary.planted",
+     "equals": 10
+    },
+    {
+     "path": "checks",
+     "equals": 10
+    }
+   ]
   },
   "kavacham": {
    "source": {
@@ -1122,7 +1232,33 @@
      ]
     }
    ],
-   "phrases": {}
+   "phrases": {},
+   "probe_json": [
+    {
+     "path": "hosts.reachable",
+     "equals": 24
+    },
+    {
+     "path": "hosts.listed",
+     "equals": 24
+    },
+    {
+     "path": "grades.A+",
+     "equals": 13
+    },
+    {
+     "path": "rubric_checks",
+     "equals": 11
+    },
+    {
+     "path": "spot_check.grade",
+     "equals": "A+"
+    },
+    {
+     "path": "spot_check.score",
+     "equals": 100
+    }
+   ]
   }
  },
  "contrast": [

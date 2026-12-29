@@ -1,0 +1,44 @@
+"""A pin probe has to be able to answer, and to answer about the field it names.
+
+Six of the sixteen rows carried no probe value until tonight, so when their source file
+moved the check said "no value is recorded to check it against" and the summary line read
+0 stale. Three numbers had moved inside those six rows. These tests pin the two things
+that made the probes usable: a JSON path resolves to a value, and a path that is not
+there says so instead of reading as a null.
+"""
+
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+from check_pins import walk_json  # noqa: E402
+
+DOC = '{"hosts": {"reachable": 24, "listed": 24}, "grades": {"A+": 13}, "rows": [{"n": 1}]}'
+
+
+def test_a_path_resolves_to_its_value():
+    assert walk_json(DOC, "hosts.reachable") == 24
+    assert walk_json(DOC, "grades.A+") == 13
+    assert walk_json(DOC, "rows.0.n") == 1
+
+
+def test_a_missing_path_is_not_a_null():
+    # The distinction the check turns on: a field that moved is stale, a null is a value.
+    assert walk_json(DOC, "hosts.gone") == "<absent>"
+    assert walk_json(DOC, "no.such.path") == "<absent>"
+    assert walk_json('{"a": null}', "a") is None
+
+
+def test_a_file_that_is_not_json_says_so():
+    assert walk_json("# a markdown file\n", "a.b") == "<not JSON>"
+
+
+def test_every_row_can_now_be_checked():
+    import json
+    figures = json.load(open(os.path.join(ROOT, "figures.json"), encoding="utf-8"))
+    silent = [tool for tool, spec in figures["tools"].items()
+              if not spec.get("probe") and not spec.get("probe_json")]
+    assert silent == [], "rows with no probe value: %s" % (silent,)
