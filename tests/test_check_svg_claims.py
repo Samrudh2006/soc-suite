@@ -64,3 +64,29 @@ def test_without_a_claim_it_advises_and_does_not_fail(tmp_path):
     result = check(repo)
     assert result.returncode == 0, result.stdout
     assert "advisory" in result.stdout
+
+
+def test_the_pass_line_states_how_many_numbers_it_compared(tmp_path):
+    repo = make_repo(tmp_path, "29 of 29 packs", [{"name": "Packs verified", "value": "29 of 29"}],
+                     {"docs/header.svg": ["Packs verified"]})
+    result = check(repo)
+    assert result.returncode == 0, result.stdout
+    assert "number(s) checked" in result.stdout
+    assert " 0 number(s) checked" not in result.stdout
+
+
+def test_a_claims_file_that_compares_nothing_fails(tmp_path):
+    # A claims file that names no drawn number (here it claims a different SVG) is a guard
+    # watching nothing, and it must fail rather than print ok.
+    repo = make_repo(tmp_path, "no figures here", [{"name": "Packs verified", "value": "29 of 29"}],
+                     {"docs/other.svg": ["Packs verified"]})
+    result = check(repo)
+    assert result.returncode != 0
+    assert "EXAMINED NOTHING" in result.stdout
+
+
+def test_no_claims_file_advises_and_says_it_is_not_a_pass(tmp_path):
+    repo = make_repo(tmp_path, "29 of 29 packs", [{"name": "Packs verified", "value": "27 of 29"}])
+    result = check(repo)
+    assert result.returncode == 0, result.stdout
+    assert "not a pass" in result.stdout

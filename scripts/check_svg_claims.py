@@ -105,7 +105,26 @@ def drawn_numbers(text: str) -> list[tuple[str, str]]:
     return found
 
 
-def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool]:
+def resolve_claim(name: str, by_name: dict, repo: str) -> dict | None:
+    """A claim names a figure here, or another repository's with "repo:Figure name".
+
+    The hub's header draws loghawk's held-out coverage and its held-out request count,
+    which are loghawk's measurements and not the hub's. Naming them across repositories
+    keeps one owner per number instead of copying them into the hub to satisfy a check.
+    """
+    if name in by_name:
+        return by_name[name]
+    if ":" in name:
+        other, figure = name.split(":", 1)
+        sibling = os.path.join(os.path.dirname(repo.rstrip("/")), other)
+        if os.path.isdir(sibling):
+            for entry in figures_of(sibling):
+                if entry["name"] == figure:
+                    return entry
+    return None
+
+
+def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
     figures = figures_of(repo)
     by_name = {entry["name"]: entry for entry in figures}
     claims_path = os.path.join(repo, "docs", "svg-claims.json")
@@ -119,6 +138,7 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool]:
             claims = {}
     svgs = svgs_of(repo)
     problems = []
+    examined = 0
     for path in svgs:
         text = svg_text(repo, path)
         named = claims.get(path)
@@ -136,8 +156,9 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool]:
                                 % (path, len(drawn), drawn[0][0]))
             continue
         shown = set()
+        examined += len(named) + len(drawn)
         for name in named:
-            entry = by_name.get(name)
+            entry = resolve_claim(name, by_name, repo)
             if entry is None:
                 problems.append("UNOWNED %s: claims %r, which results/figures.json does not "
                                 "carry" % (path, name))
@@ -157,7 +178,7 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool]:
             if number.replace(",", "").rstrip(".") not in shown:
                 problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
                                 % (path, number, context))
-    return problems, len(svgs), bool(claims)
+    return problems, len(svgs), bool(claims), examined
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -184,16 +205,26 @@ def main(argv: list[str] | None = None) -> int:
             print("skip  %s: no results/figures.json at origin/main, so nothing can own a drawn "
                   "number" % name)
             continue
-        problems, svg_count, has_claims = check(repo, args.strict_unowned)
+        problems, svg_count, has_claims, examined = check(repo, args.strict_unowned)
         stale = [p for p in problems if p.startswith("STALE")]
         unowned = [p for p in problems if p.startswith("UNOWNED")]
         unclaimed = [p for p in problems if p.startswith("UNCLAIMED")]
         for problem in problems:
             print("  -", problem)
-        print("%-14s %d svg(s), %d stale, %d unowned, %d unclaimed%s"
-              % (name, svg_count, len(stale), len(unowned), len(unclaimed),
+        print("%-14s %d svg(s), %d number(s) checked, %d stale, %d unowned, %d unclaimed%s"
+              % (name, svg_count, examined, len(stale), len(unowned), len(unclaimed),
                  "" if has_claims else "  (no docs/svg-claims.json: advisory only)"))
-        if stale or unclaimed or (args.strict_unowned and unowned):
+        if examined == 0 and not has_claims:
+            # No claims file yet: this run advises a lane that has not written one, and says in
+            # its own line that it is not a pass. It compared nothing, so it cannot pass.
+            print("  ADVISORY %s: 0 number(s) checked - no docs/svg-claims.json, so this is not "
+                  "a pass; write the claims file and re-run" % name)
+        elif examined == 0:
+            # A claims file exists and nothing was compared: the check watched nothing.
+            print("  - EXAMINED NOTHING %s: %d svg(s) and not one claimed number compared; "
+                  "a pass here would be green while watching nothing" % (name, svg_count))
+            failures += 1
+        elif stale or unclaimed or (args.strict_unowned and unowned):
             failures += 1
     return 1 if failures else 0
 

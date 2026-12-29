@@ -1,0 +1,20 @@
+{
+ "_comment": "The figures each SVG draws, by name. An entry may name another repository's figure as \"repo:Figure name\" - the hub's header draws loghawk's ATT&CK capture events and held-out coverage, which are loghawk's measurements. Written against the corrected header: 49,144 requests evaluated (not the 61,065 labelled corpus), 0 of 11 held-out techniques, web recall 0.9628 in place of a 0.2804 no file owns, and an owned figure in place of 13,144, which no figures.json carries.",
+ "docs/img/soc-suite-header.svg": [
+  "Web requests evaluated",
+  "Web precision",
+  "Web recall",
+  "loghawk:ATT&CK capture events",
+  "loghawk:Held-out technique coverage"
+ ],
+ "docs/charts/alerts-by-capture.svg": [
+  "ATT&CK alerts per 1,000 events"
+ ],
+ "docs/charts/attack-coverage.svg": [
+  "ATT&CK scenarios detected"
+ ],
+ "docs/charts/comparison.svg": [],
+ "docs/charts/architecture.svg": [],
+ "docs/charts/header.svg": [],
+ "docs/charts/results.svg": []
+}
