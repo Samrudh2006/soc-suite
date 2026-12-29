@@ -758,12 +758,12 @@
     },
     {
      "name": "Real credentials among them",
-     "value": "6, each judged by opening the file",
+     "value": "6",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
        "commit": "5a64c5e",
-       "path": "bench/labels.json"
+       "path": "results/figures.json"
       }
      ]
     },
@@ -774,7 +774,7 @@
       {
        "repo": "Samrudh2006/keyhawk",
        "commit": "5a64c5e",
-       "path": "bench/labels.json"
+       "path": "results/figures.json"
       }
      ]
     },
