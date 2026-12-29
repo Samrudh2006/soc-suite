@@ -548,6 +548,21 @@ def evidence_note(directory: str) -> str:
             '<ul>%s</ul></p>' % (len(pairs), html.escape(entry.get("commit", "")), rows))
 
 
+def _scrollable(page: str) -> str:
+    """Put every table in its own scroll container.
+
+    Measured at a 390 layout viewport, docs.html scrolled 1002px wide and fifteen tables rendered
+    up to 982px, so a phone reader got a page that slides sideways. A table cannot reflow into
+    390px without losing its columns; it can scroll inside its own box while the page stays put.
+    """
+    page = page.replace("<table>", '<div class="tscroll"><table>')
+    page = page.replace("</table>", "</table></div>")
+    return page.replace("table { width:100%;",
+                        ".tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}\n"
+                        "  .tscroll table{min-width:520px}\n"
+                        "  table { width:100%;", 1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -574,7 +589,7 @@ def main() -> int:
         return 0
 
     with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(page)
+        handle.write(_scrollable(page))
     os.makedirs(os.path.dirname(SOURCES), exist_ok=True)
     with open(SOURCES, "w", encoding="utf-8") as handle:
         handle.write(sources_text)

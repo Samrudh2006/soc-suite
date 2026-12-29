@@ -187,6 +187,13 @@ def render(tools: list) -> str:
     return page
 
 
+def _scrollable(page: str) -> str:
+    """Every table scrolls in its own box; at 390 the page itself was scrolling 485px wide."""
+    page = page.replace("<table>", '<div class="tscroll"><table>')
+    page = page.replace("</table>", "</table></div>")
+    return page.replace("table{", ".tscroll{overflow-x:auto}\n.tscroll table{min-width:520px}\ntable{", 1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -217,7 +224,7 @@ def main() -> int:
         return 0
 
     with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(page)
+        handle.write(_scrollable(page))
     print("wrote coverage.html")
     return 0
 
