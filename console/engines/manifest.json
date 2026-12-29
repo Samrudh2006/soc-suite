@@ -11,12 +11,12 @@
     ]
   },
   "loghawk": {
-    "commit": "b201562",
+    "commit": "0d9a585",
     "files": [
       {
-        "bytes": 405860,
+        "bytes": 407531,
         "path": "loghawk/engine-bundle.json",
-        "sha256": "ae2b6493184fac3092cba3b7fe9176d7d7ac94a5c76fa69fb69ad6b8f27167e5",
+        "sha256": "397388eab4f1d6591eec7893aa45f887618569bd657fae29a35f7eacbbd480ad",
         "source": "engine-bundle.json"
       }
     ]

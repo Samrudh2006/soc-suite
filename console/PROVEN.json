@@ -93,9 +93,9 @@
    "url": "https://samrudh2006.github.io/keyhawk/console.html"
   },
   "loghawk": {
-   "commit": "b201562",
+   "commit": "0d9a585",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "the drive ran the bundle the site served at 42e3138, sha256 ae2b6493184fac3092cba3b7fe9176d7d7ac94a5c76fa69fb69ad6b8f27167e5 (405,860 bytes); engine-bundle.json at 22afe21 hashes to the same value, so the pin moved to 22afe21 without a second drive - the engine bytes are unchanged and only docs, bench data and the many-files guard moved. The previous drive ran 5e124353... at 1576e53 and produced the same two counts.",
+   "commit_note": "driven in the cloud browser on 2026-12-29 at 11:53 IST against the deployed console, which serves engine-bundle.json sha256 397388eab4f1... (407,531 bytes; the page's own fetch of the bundle hashed to that value). Both samples below were run in the tab at that bundle and read the same as the previous drive: 300 events, 4 alerts, 2 incidents, 2 techniques with risks 62 and 66, and 73 events with nothing matched. The bundle is identical at every commit from 6d68c46 to 0d9a585, so this pin covers that whole range",
    "engine": "LogHawk",
    "inputs": [
     "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 42e3138 (?sample=0)",
