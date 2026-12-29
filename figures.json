@@ -752,7 +752,7 @@
   "keyhawk": {
    "source": {
     "repo": "Samrudh2006/keyhawk",
-    "commit": "9590cd5",
+    "commit": "f12469b",
     "path": "docs/index.html"
    },
    "jsonld": [
@@ -1126,7 +1126,7 @@
   "pramana": {
    "source": {
     "repo": "Samrudh2006/pramana",
-    "commit": "8ed93b8",
+    "commit": "25f3454",
     "path": "results/measurement.json"
    },
    "jsonld": [
