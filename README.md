@@ -152,7 +152,7 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.953**, recall **0.917**, F1 **0.935**, accuracy 0.922, ROC AUC 0.975, **1.90%** of ham flagged (28 of 1,475) | `eval/results/metrics.json` → `test_pooled` |
+| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.953**, recall **0.917**, F1 **0.935**, accuracy 0.922, ROC AUC 0.975, **1.90%** of ham flagged (28 of 1,475) | `eval/results/metrics.json` → `test_pooled`; corpus total from `docs/facts.html` |
 | Cross-corpus transfer | fit on one phishing source, score the other | F1 **0.413** one way, **0.259** the other; ROC AUC 0.851 against 0.649 | `eval/results/cross_corpus.json` |
 | Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
 | The cutoff is a choice | dev split precision **0.9500** / recall **0.9404** at the shipped 49.5 cutoff, against **0.9562** / **0.9334** at the 95%-dev-precision alternative of 50.5 | 49.5 ships: the alternative trades recall for precision, and the gate pack cannot tell the two apart | `phishscope/weights.json` |

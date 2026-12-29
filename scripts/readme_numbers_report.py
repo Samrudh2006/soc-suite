@@ -59,6 +59,50 @@ def norm(number: str) -> str:
     return number
 
 
+def rounds_to(stated: str, known: set[str]) -> bool:
+    """Does a number written to fewer places match a source value written to more?
+
+    A row says 0.413 and the file says 0.4134. Comparing the strings calls that stale, and it
+    is not: the row rounded. Only the places the row actually wrote are compared.
+    """
+    try:
+        value = float(stated.replace(",", ""))
+    except ValueError:
+        return False
+    places = len(stated.split(".")[1]) if "." in stated else 0
+    if places == 0:
+        return False
+    for other in known:
+        try:
+            theirs = float(other)
+        except ValueError:
+            continue
+        if abs(round(theirs, places) - value) < 1e-9:
+            return True
+    return False
+
+
+def scaled(stated: str, known: set[str]) -> tuple[float, str] | None:
+    """A row in MB against a file in bytes, or the reverse."""
+    try:
+        value = float(stated.replace(",", ""))
+    except ValueError:
+        return None
+    # Only a byte count against a megabyte count, and only when the byte count is large enough
+    # that the conversion is unambiguous. A "1 against 1004" match is arithmetic, not a unit.
+    for factor, name in ((1e6, "bytes against MB"), (1e-6, "MB against bytes")):
+        for other in known:
+            try:
+                theirs = float(other)
+            except ValueError:
+                continue
+            if abs(theirs) < 1e5 and factor < 1:
+                continue
+            if theirs and abs(theirs * factor - value) <= max(abs(value) * 0.001, 0.05):
+                return (theirs, name)
+    return None
+
+
 def numbers_of(node) -> set[str]:
     """Every number in a pointed node, including numbers inside strings."""
     out: set[str] = set()
@@ -189,7 +233,10 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             continue
         label = cells[0].replace("*", "").strip()
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
-        stated = {norm(n) for cell in body for n in NUMBER.findall(cell)}
+        # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
+        # page; it cannot be evidence that a row is stale or in the wrong column.
+        stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
+                  if len(norm(n)) > 1}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
@@ -239,7 +286,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         name = names[0]
         for number in sorted(stated):
             checked += 1
-            if number in known:
+            if number in known or rounds_to(number, known):
                 continue
             # A small integer turns up in half the files on a page: 5 and 50 are not evidence
             # that a number sat under the wrong header. Only a distinctive number - three or
@@ -257,6 +304,12 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
                     if ("%g" % other_unit) in known:
                         unit = (other_unit, label_unit)
                         break
+            if unit is None:
+                scale = scaled(number, known)
+                if scale is not None:
+                    problems.append("UNIT %r: states %s, and the source carries %g - %s" %
+                                    (label, number, scale[0], scale[1]))
+                    continue
             if unit is not None:
                 problems.append("UNIT %r: states %s, and the source carries %g - the row says a "
                                 "percentage where the file stores %s, or the reverse"
