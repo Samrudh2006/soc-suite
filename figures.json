@@ -157,7 +157,7 @@
   "beaconhunter": {
    "source": {
     "repo": "Samrudh2006/beaconhunter",
-    "commit": "a865888",
+    "commit": "26d6704",
     "path": "docs/facts.html"
    },
    "jsonld": [
@@ -308,7 +308,7 @@
   "phishscope": {
    "source": {
     "repo": "Samrudh2006/PhishScope",
-    "commit": "edfbde4",
+    "commit": "4bf7327",
     "path": "docs/facts.html"
    },
    "jsonld": [
@@ -492,7 +492,7 @@
   "ioctrace": {
    "source": {
     "repo": "Samrudh2006/ioctrace",
-    "commit": "7aead90",
+    "commit": "685408c",
     "path": "bench/results/summary.json"
    },
    "jsonld": [
@@ -607,7 +607,7 @@
   "chainfish": {
    "source": {
     "repo": "Samrudh2006/chainfish",
-    "commit": "4b01126",
+    "commit": "98baa4c",
     "path": "results/figures.json"
    },
    "jsonld": [
@@ -934,7 +934,7 @@
   "dangle": {
    "source": {
     "repo": "Samrudh2006/dangle",
-    "commit": "3435846",
+    "commit": "6b24e0f",
     "path": "bench/results.json"
    },
    "jsonld": [
@@ -1066,7 +1066,7 @@
   "dastavej": {
    "source": {
     "repo": "Samrudh2006/dastavej",
-    "commit": "103a45d",
+    "commit": "af2655f",
     "path": "FACTS.md"
    },
    "jsonld": [
@@ -1126,7 +1126,7 @@
   "pramana": {
    "source": {
     "repo": "Samrudh2006/pramana",
-    "commit": "5ba0a6a",
+    "commit": "c5ad81c",
     "path": "results/measurement.json"
    },
    "jsonld": [
@@ -1194,7 +1194,7 @@
   "kavacham": {
    "source": {
     "repo": "Samrudh2006/kavacham",
-    "commit": "00a38b8",
+    "commit": "2d7b210",
     "path": "results/measurement.json"
    },
    "jsonld": [
