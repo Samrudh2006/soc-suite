@@ -16,12 +16,27 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import os
 import re
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
+
+
+def _pins() -> dict:
+    path = os.path.join(ROOT, "figures.json")
+    try:
+        doc = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {name.lower(): (spec.get("source") or {}).get("commit", "")
+            for name, spec in (doc.get("tools") or {}).items()}
+
+
+PINS = _pins()
 OUT = os.path.join(ROOT, "coverage.html")
 
 TOOLS = [
@@ -51,15 +66,34 @@ HEADINGS = (
 ROW = re.compile(r"^\|\s*(?:\[)?(T\d{4}(?:\.\d{3})?)(?:\])?[^|]*\|")
 
 
+def pinned_text(directory: str, relpath: str) -> str | None:
+    """The file at the commit this repository pins, not at whatever the clone happens to be on.
+
+    The matrix used to be read from the sibling clone's working tree. In CI the clone is fresh at
+    the pin; on a box where the clone has moved on it is not, so the page built locally and the
+    page built in CI disagreed and the check said "coverage.html is stale" with nothing wrong
+    with the commit. Reading at the pin makes the build reproducible and the check meaningful.
+    """
+    pin = PINS.get(directory.lower(), "")
+    repo = os.path.join(SIBLING, directory)
+    if not pin or not os.path.isdir(os.path.join(repo, ".git")):
+        path = os.path.join(repo, relpath)
+        return open(path, encoding="utf-8").read() if os.path.exists(path) else None
+    result = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (pin, relpath)],
+                            capture_output=True, text=True)
+    return result.stdout if result.returncode == 0 else None
+
+
 def read_matrix(directory: str) -> dict:
     """Techniques per claim, read off a repository's generated matrix page."""
+    text = pinned_text(directory, "docs/ATTACK-MATRIX.md")
     path = os.path.join(SIBLING, directory, "docs", "ATTACK-MATRIX.md")
-    if not os.path.exists(path):
+    if text is None:
         return {"missing": True, "path": path}
     claim = None
     found = {"covered": {}, "partial": {}, "not covered": {}, "missing": False}
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
+    if True:
+        for line in text.splitlines():
             if line.startswith("## "):
                 lowered = line.strip().lower()
                 claim = None
@@ -207,7 +241,9 @@ def main() -> int:
               % (", ".join(missing), SIBLING), file=sys.stderr)
         return 2
 
-    page = render(tools)
+    # The check has to compare what the writer would write, wrapper included, or it reports the
+    # page stale every time the table wrapper changes.
+    page = _scrollable(render(tools))
     if args.check:
         try:
             with open(OUT, encoding="utf-8") as handle:
@@ -224,7 +260,7 @@ def main() -> int:
         return 0
 
     with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(_scrollable(page))
+        handle.write(page)
     print("wrote coverage.html")
     return 0
 
