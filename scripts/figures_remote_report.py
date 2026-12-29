@@ -122,7 +122,22 @@ def _walk(document, segments):
             else:
                 return None
             continue
-        if isinstance(node, dict) and part in node:
+        if isinstance(part, str) and "#count:" in part:
+            # keyhawk names a count of judgements rather than a field: labels.json maps a
+            # finding's path to its label, and "labels#count:known-real" is how many of
+            # those carry that label. The number is nowhere in the file as a number, so a
+            # path alone cannot find it and a reader that only walks paths calls the entry
+            # broken.
+            base, wanted = part.split("#count:", 1)
+            node = _walk(node, [base]) if base else node
+            if isinstance(node, dict):
+                rows = node.values()
+            elif isinstance(node, list):
+                rows = node
+            else:
+                return None
+            node = sum(1 for row in rows if isinstance(row, dict) and row.get("label") == wanted)
+        elif isinstance(node, dict) and part in node:
             node = node[part]
         elif isinstance(node, list) and str(part).isdigit() and int(part) < len(node):
             node = node[int(part)]

@@ -69,3 +69,21 @@ def test_a_percentage_beside_a_count_is_still_phrasing():
     # The classifier's own regression, kept here so the two files tell one story.
     kind = normalisation_kind("87 of 18,825 (0.5%) across 699 ordinary files", "87")
     assert kind.startswith("compound phrasing"), kind
+
+
+def test_a_count_of_labelled_entries():
+    """keyhawk writes "labels#count:known-real": the number is a count of judgements.
+
+    labels.json maps each finding's path to its label and never writes the count down, so
+    a path alone cannot find it. Before this the two keyhawk count rows came back as "that
+    key no longer resolves" and printed as drift against a hub that was right.
+    """
+    document = {"labels": {
+        "a/x.py": {"label": "known-real"},
+        "b/y.py": {"label": "known-real"},
+        "c/z.py": {"label": "not-a-secret"},
+    }}
+    assert resolve(document, ["labels#count:known-real"]) == [2]
+    assert resolve(document, ["labels#count:not-a-secret"]) == [1]
+    assert resolve(document, ["labels#count:false-positive"]) == [0]
+    assert resolve(document, ["missing#count:known-real"]) is None
