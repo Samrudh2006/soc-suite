@@ -1126,17 +1126,17 @@
   "pramana": {
    "source": {
     "repo": "Samrudh2006/pramana",
-    "commit": "c5ad81c",
+    "commit": "8ed93b8",
     "path": "results/measurement.json"
    },
    "jsonld": [
     {
      "name": "Planted scenarios caught",
-     "value": "10 of 10",
+     "value": "11 of 11",
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "ff2ded9",
+       "commit": "8ed93b8",
        "path": "results/measurement.json"
       }
      ]
@@ -1179,11 +1179,11 @@
    "probe_json": [
     {
      "path": "labelled_corpus.summary.caught",
-     "equals": 10
+     "equals": 11
     },
     {
      "path": "labelled_corpus.summary.planted",
-     "equals": 10
+     "equals": 11
     },
     {
      "path": "checks",
