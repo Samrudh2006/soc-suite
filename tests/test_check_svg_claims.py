@@ -90,3 +90,13 @@ def test_no_claims_file_advises_and_says_it_is_not_a_pass(tmp_path):
     result = check(repo)
     assert result.returncode == 0, result.stdout
     assert "not a pass" in result.stdout
+
+
+def test_a_trailing_zero_value_matches_the_zero_it_draws(tmp_path):
+    # loghawk's coverage figure says 0.000 and its picture says "0 of 11": one number, two
+    # spellings. Comparing literals called it stale and unclaimed in the same run.
+    repo = make_repo(tmp_path, "0 of 11 held-out techniques caught",
+                     [{"name": "Held-out techniques caught", "value": "0 of 11"}],
+                     {"docs/header.svg": ["Held-out techniques caught"]})
+    result = check(repo)
+    assert result.returncode == 0, result.stdout

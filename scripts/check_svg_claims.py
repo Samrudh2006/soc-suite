@@ -85,8 +85,20 @@ def svg_text(repo: str, path: str) -> str:
     return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
 
 
+def norm(number: str) -> str:
+    """The number as a value, so 0.000 and 0 are the same number.
+
+    A figure says "0.000" and its picture says "0 of 11"; both draw a zero. Comparing the
+    literal strings called that stale and unclaimed at once.
+    """
+    number = str(number).replace(",", "").rstrip(".")
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    return number
+
+
 def numbers_in(value) -> set[str]:
-    return {n.replace(",", "").rstrip(".") for n in NUMBER.findall(str(value))}
+    return {norm(n) for n in NUMBER.findall(str(value))}
 
 
 def drawn_numbers(text: str) -> list[tuple[str, str]]:
@@ -165,17 +177,17 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
                 continue
             want = numbers_in(entry["value"])
             headline = NUMBER.search(str(entry["value"]))
-            drawn_set = {n.replace(",", "").rstrip(".") for n, _ in drawn}
+            drawn_set = {norm(n) for n, _ in drawn}
             # The headline number is the one the picture is claiming. A value that explains
             # itself ("0.9883 of the 2,477 attacks that carry a payload") is not required to
             # draw its explanation, but the number itself must be there.
-            if headline is None or headline.group(0).replace(",", "").rstrip(".") not in drawn_set:
+            if headline is None or norm(headline.group(0)) not in drawn_set:
                 problems.append("STALE %s: claims %r = %r and does not draw %r"
                                 % (path, name, entry["value"],
                                    headline.group(0) if headline else entry["value"]))
             shown |= want
         for number, context in drawn:
-            if number.replace(",", "").rstrip(".") not in shown:
+            if norm(number) not in shown:
                 problems.append("UNCLAIMED %s: draws %r in %r and no claim accounts for it"
                                 % (path, number, context))
     return problems, len(svgs), bool(claims), examined

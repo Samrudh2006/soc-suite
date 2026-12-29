@@ -5,7 +5,7 @@
   "Web precision",
   "Web recall",
   "loghawk:ATT&CK capture events",
-  "loghawk:Held-out technique coverage"
+  "loghawk:Held-out techniques caught"
  ],
  "docs/charts/alerts-by-capture.svg": [
   "ATT&CK alerts per 1,000 events"
