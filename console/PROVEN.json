@@ -29,9 +29,9 @@
     "packets 438, flows 1 (0 TCP, 1 UDP), 222 DNS queries, 4 of 438 frames not scored (4 ARP), 1 finding at 76.7 on 10.0.2.30 -> pirate.sea, 222 queries for 222 unique names",
     "packets 587, flows 147 (2 TCP, 145 UDP), duration 60s, hosts 192.168.100.1 and 192.168.100.150, findings 0 - 0 findings from 1 candidate destination, 32 DNS queries, 369 of 587 frames not scored (294 ICMP)"
    ],
-   "commit": "a865888",
+   "commit": "bdfc79ddacb9e75db266bdfefe71a390117154e2",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "docs/demo/beaconhunter.zip is byte-identical at c735858, 8682a8d and a865888 (sha256 240051892fc8b359627b07122f569a037850bfa6d18aad7f9664c1a5f5b97140); the later commits change the facts page and the static build, not the demo engine, so the two-input drive stands"
+   "commit_note": "driven in the cloud browser on 2026-12-29 at 09:37 IST against the deployed demo, which is built from 7cb8472: clicked Load sample capture, the engine came up, and the bundled DNS-tunnel capture ran in the tab - 438 packets, 1 flow, 25s, host 10.0.2.30, 1 finding, ingest 0.01s and scoring 0.01s, labelled C2 none expected. The engine bundle at 7cb8472 hashes to ca8745897d984ed0b331c167888c4a0bc77aaf1dff8ef242b0ca4b33045b5ca1 (it was 240051892fc8 at a865888), so the previous drive did not describe this engine and a new one was owed."
   },
   "phishscope": {
    "url": "https://samrudh2006.github.io/PhishScope/console.html",
