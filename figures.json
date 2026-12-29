@@ -741,17 +741,17 @@
   "keyhawk": {
    "source": {
     "repo": "Samrudh2006/keyhawk",
-    "commit": "5a64c5e",
+    "commit": "04ade59",
     "path": "docs/index.html"
    },
    "jsonld": [
     {
      "name": "Findings on public application code",
-     "value": "6 on 12,623 files across ten repositories at recorded HEADs",
+     "value": "6 on 12,625 files across ten repositories at recorded HEADs",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "5a64c5e",
+       "commit": "04ade59",
        "path": "bench/results/public.json"
       }
      ]
@@ -792,7 +792,7 @@
    ],
    "phrases": {},
    "probe": [
-    "12,623"
+    "12,625"
    ]
   },
   "vajra": {
