@@ -1,42 +1,44 @@
 {
-  "beaconhunter.png": {
-    "digest": "2a11069a73c21cf3f0c64cf8865617e7dac1ac1a7eeb42b6f30e9e2af4942ce6",
-    "figures": [
-      "beaconhunter:Labelled C2 endpoints found",
-      "beaconhunter:Malware captures detected",
-      "beaconhunter:Combined precision"
-    ],
-    "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel",
-    "taken": "2026-12-29 from the live demo with the iodine capture loaded"
-  },
-  "card-loghawk.png": {
-    "digest": "a20a902aa827eac2d0499e00d9abc5415cd6f2cb82088f9f64ff7d92d84f33ed",
-    "figures": [
-      "loghawk:Web precision",
-      "loghawk:Web recall",
-      "loghawk:HDFS F1"
-    ],
-    "shows": "the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row",
-    "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
-  },
-  "hero-loghawk-phone.png": {
-    "digest": "1e957628bced30d5cdd1d613884f28cda6011477d32286ebb82c1bb27761e99e",
-    "engine": "loghawk",
-    "figures": [],
-    "shows": "the same five tiles, phone layout"
-  },
-  "hero-loghawk-wide.png": {
-    "digest": "1e957628bced30d5cdd1d613884f28cda6011477d32286ebb82c1bb27761e99e",
-    "engine": "loghawk",
-    "figures": [],
-    "shows": "the console's five tiles and two incident risk scores"
-  },
-  "phishscope.png": {
-    "digest": "5b0793341ee7211c5de5fcdb35712d13b6d926243692c17093fd35f3fbcc2c06",
-    "engine": "phishscope",
-    "figures": [],
-    "shows": "queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
-    "taken": "2026-12-29 from the live console with the sample message analysed",
-    "was": "queue 93, malicious 56, suspicious 17, benign 20 - the counts had moved"
-  }
+ "beaconhunter.png": {
+  "digest": "2a11069a73c21cf3f0c64cf8865617e7dac1ac1a7eeb42b6f30e9e2af4942ce6",
+  "figures": [
+   "beaconhunter:Labelled C2 endpoints found",
+   "beaconhunter:Malware captures detected",
+   "beaconhunter:Combined precision"
+  ],
+  "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel",
+  "taken": "2026-12-29 from the live demo with the iodine capture loaded"
+ },
+ "card-loghawk.png": {
+  "digest": "a20a902aa827eac2d0499e00d9abc5415cd6f2cb82088f9f64ff7d92d84f33ed",
+  "figures": [
+   "loghawk:Web precision",
+   "loghawk:Web recall",
+   "loghawk:HDFS F1"
+  ],
+  "shows": "the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row",
+  "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
+ },
+ "hero-loghawk-phone.png": {
+  "digest": "121bd780eb6c374207633b3caae5a16535cada078e4c749b718fa1eb81d054f3",
+  "engine": "loghawk",
+  "figures": [],
+  "shows": "the same five tiles, phone layout",
+  "reconfirmed": "2026-12-29: re-driven at 1576e53 (bundle sha256 5e124353...); the tiles and the two incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents at 62.0 and 66.0 - so the image states the current engine's numbers. The digest moved because the engine pin moved, not because a number did"
+ },
+ "hero-loghawk-wide.png": {
+  "digest": "121bd780eb6c374207633b3caae5a16535cada078e4c749b718fa1eb81d054f3",
+  "engine": "loghawk",
+  "figures": [],
+  "shows": "the console's five tiles and two incident risk scores",
+  "reconfirmed": "2026-12-29: re-driven at 1576e53 (bundle sha256 5e124353...); the tiles and the two incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents at 62.0 and 66.0 - so the image states the current engine's numbers. The digest moved because the engine pin moved, not because a number did"
+ },
+ "phishscope.png": {
+  "digest": "5b0793341ee7211c5de5fcdb35712d13b6d926243692c17093fd35f3fbcc2c06",
+  "engine": "phishscope",
+  "figures": [],
+  "shows": "queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
+  "taken": "2026-12-29 from the live console with the sample message analysed",
+  "was": "queue 93, malicious 56, suspicious 17, benign 20 - the counts had moved"
+ }
 }

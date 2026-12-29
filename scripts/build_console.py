@@ -64,7 +64,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # fix), and a short file list (the PhishScope copy that could not import). A hash
 # check cannot see any of the three; only loading the thing can.
 PINS = {
-    "loghawk": ("loghawk", "4fb6eda", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "1576e53", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "a865888", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "25f9551", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
@@ -315,14 +315,7 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 #   phishscope   - held while its model was re-scored with the authentication codes excluded
 #                  from the fit; released when the owner called a1f4b61 settled.
 PIN_HOLD: dict[str, tuple[str, str]] = {
-    # loghawk went past its budget on 2026-12-29 while its lane was still pushing. It is
-    # held rather than re-pinned because the engine bundle moved: 390,678 bytes at the
-    # pin, 398,728 at origin/main. A re-pin without a drive would publish, beside a new
-    # commit, results the new engine did not produce. The drive is the next piece of work
-    # and the hold comes off with it.
-    "loghawk": ("2026-12-29",
-                "engine bundle moved at HEAD (390,678 bytes at 4fb6eda, 398,728 at "
-                "origin/main), so the console needs a fresh drive before the pin moves"),
+
     # Both holds came off on 2026-12-29 after a two-input drive each, of different
     # kinds, with the evidence in PROVEN.json:
     #   loghawk      - attack (300-line OpenSSH auth.log) and clean (73-event Windows

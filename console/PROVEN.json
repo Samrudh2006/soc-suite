@@ -6,16 +6,16 @@
    "proven": "2026-12-29",
    "engine": "LogHawk",
    "inputs": [
-    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 0f627ab",
-    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 0f627ab"
+    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 1576e53 (?sample=0)",
+    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 1576e53 (?sample=2)"
    ],
    "results": [
-    "300 events parsed, 4 alerts, 2 incidents (INC-0001 P2 risk 62.0, INC-0002 P2 risk 66.0), 2 ATT&CK techniques, 2 rules fired",
+    "300 events parsed, 4 alerts, 2 incidents (INC-0001 P2 risk 62.0, INC-0002 P2 risk 66.0), 2 ATT&CK techniques (T1110.001, T1589.001), 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
     "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
    ],
-   "commit": "4fb6eda",
+   "commit": "1576e53",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "engine-bundle.json is byte-identical at 0f627ab, fb37464, 7cbbf51 and 4fb6eda (sha256 531636f572d3c56199cabbd8a45b4d48220b25c6a81661a4e5196c117a9c9b28); the later commits touch README.md, docs and results/figures.json, so the two-input drive still describes the same engine bytes"
+   "commit_note": "engine-bundle.json at 1576e53 is sha256 5e124353c81f67c5a84496d5ffd2a9e209a0053069119cce26fbd3c987f3a944, 405,159 bytes; the copy the page served when this drive ran was fetched from the site and hashed to the same value, so the two runs above are this bundle's output. The previous drive was against 4fb6eda's bundle, sha256 531636f5..., 390,678 bytes - a different engine, which is why the pin moved with the drive rather than before it."
   },
   "beaconhunter": {
    "url": "https://samrudh2006.github.io/beaconhunter/demo/",
