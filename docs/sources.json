@@ -47,11 +47,11 @@
    "label": "BeaconHunter"
   },
   "loghawk": {
-   "commit": "22afe21",
+   "commit": "880db9b",
    "files": {
     "README.md": {
      "bytes": 48330,
-     "sha256": "ddf81a49e41f65d1d518ea7de6e9fab24f159cf94ee4a962a6a7aecc2b211e67"
+     "sha256": "0b661f16e9e8f4c414ebcdce7a72dd93b38786b0c08d62db1d41905fdeccde48"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 11282,

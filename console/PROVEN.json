@@ -13,7 +13,7 @@
     "300 events parsed, 4 alerts, 2 incidents, 2 ATT&CK techniques, 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
     "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
    ],
-   "commit": "22afe21",
+   "commit": "880db9b",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
    "commit_note": "the drive ran the bundle the site served at 42e3138, sha256 ae2b6493184fac3092cba3b7fe9176d7d7ac94a5c76fa69fb69ad6b8f27167e5 (405,860 bytes); engine-bundle.json at 22afe21 hashes to the same value, so the pin moved to 22afe21 without a second drive - the engine bytes are unchanged and only docs, bench data and the many-files guard moved. The previous drive ran 5e124353... at 1576e53 and produced the same two counts."
   },

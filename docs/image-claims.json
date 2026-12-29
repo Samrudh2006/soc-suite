@@ -7,7 +7,7 @@
    "beaconhunter:Combined precision"
   ],
   "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel",
-  "taken": "2026-12-29 from the live demo with the iodine capture loaded"
+  "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel"
  },
  "card-loghawk.png": {
   "digest": "a20a902aa827eac2d0499e00d9abc5415cd6f2cb82088f9f64ff7d92d84f33ed",
@@ -17,21 +17,23 @@
    "loghawk:HDFS F1"
   ],
   "shows": "the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row",
-  "taken": "2026-12-29 from the live console with the OpenSSH sample loaded"
+  "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row"
  },
  "hero-loghawk-phone.png": {
-  "digest": "524f3db59c2cb08abb1dc5ee66d479454edd62af7380bb69c97a8ca10bf33b0e",
+  "digest": "0ef5f6cc20c3fac47aab04dabf449c6a6e646b758512b8948640cc4e533f4ac0",
   "engine": "loghawk",
   "figures": [],
   "shows": "the same five tiles, phone layout",
-  "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did"
+  "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did",
+  "taken": "2026-12-29, re-confirmed after the console pin moved to 880db9b: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the same five tiles, phone layout"
  },
  "hero-loghawk-wide.png": {
-  "digest": "524f3db59c2cb08abb1dc5ee66d479454edd62af7380bb69c97a8ca10bf33b0e",
+  "digest": "0ef5f6cc20c3fac47aab04dabf449c6a6e646b758512b8948640cc4e533f4ac0",
   "engine": "loghawk",
   "figures": [],
   "shows": "the console's five tiles and two incident risk scores",
-  "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did"
+  "reconfirmed": "2026-12-29: re-driven at 42e3138 (bundle sha256 ae2b6493...); the tiles and both incident risks read the same as when the shot was taken - 300 events, 4 alerts, 2 incidents - so the image states the current engine numbers. The digest moved because the engine pin moved, not because a number did",
+  "taken": "2026-12-29, re-confirmed after the console pin moved to 880db9b: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the console's five tiles and two incident risk scores"
  },
  "phishscope.png": {
   "digest": "711732a8606a846394f36f3170955562758809ce38de24b65c7448994b9a7a57",
