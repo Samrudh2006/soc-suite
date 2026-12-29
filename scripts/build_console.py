@@ -64,7 +64,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # fix), and a short file list (the PhishScope copy that could not import). A hash
 # check cannot see any of the three; only loading the thing can.
 PINS = {
-    "loghawk": ("loghawk", "0d9a585", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "be9de3c", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "83dfa476697239d42eb7c374d82375ed4f869d75", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "8bb23c1", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
