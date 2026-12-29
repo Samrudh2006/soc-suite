@@ -114,8 +114,10 @@ def test_a_row_declared_not_a_detection_figure_is_a_note_not_a_failure(tmp_path)
     # ioctrace's README states a self-test count "25 of 25"; a resolver that cannot tell that
     # from a detection figure would fail it and push the lane to reword a correct sentence.
     readme = ("# Results\n\n| Row | Result | Read from |\n| --- | --- | --- |\n"
+              "| Web requests | precision **0.9628** | `eval/results.json` -> `web` |\n"
               "| Generator cases | 25 of 25 | `eval/results.json` -> `suite` |\n")
-    repo = make_repo(tmp_path, readme, {"eval/results.json": {"suite": {"cases": 0}}},
+    repo = make_repo(tmp_path, readme,
+                     {"eval/results.json": {"web": {"precision": 0.9628}, "suite": {"cases": 0}}},
                      {"not_detection_figures": {"generator cases": "self-test case count, not a result"}})
     out = run(repo)
     assert "NOTE" in out.stdout
