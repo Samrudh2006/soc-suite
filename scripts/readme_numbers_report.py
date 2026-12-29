@@ -113,7 +113,13 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
         return cache[key]
     target = repo
     ref = "origin/main"
-    if name and name != os.path.basename(repo.rstrip("/")):
+    # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
+    # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
+    own = os.path.basename(repo.rstrip("/"))
+    strip = (name or own).lower()
+    if path.lower().startswith(strip + "/"):
+        path = path[len(strip) + 1:]
+    if name and name != own:
         target = os.path.join(os.path.dirname(os.path.abspath(repo)), name)
         if not os.path.isdir(target):
             cache[key] = None
@@ -219,6 +225,22 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             distinctive = len(number.split(".")[0]) >= 3 or "." in number
             elsewhere = [other for other, theirs in owned
                          if other != label and number in theirs] if distinctive else []
+            unit = None
+            try:
+                value = float(number)
+            except ValueError:
+                value = None
+            if value is not None and ("." in number or value != int(value)):
+                for other_unit, label_unit in ((value / 100, "a fraction"), (value * 100, "a percentage")):
+                    if ("%g" % other_unit) in known:
+                        unit = (other_unit, label_unit)
+                        break
+            if unit is not None:
+                problems.append("UNIT %r: states %s, and the source carries %g - the row says a "
+                                "percentage where the file stores %s, or the reverse"
+                                % (label, number, unit[0], "a fraction" if unit[1] == "a fraction"
+                                   else "a percentage"))
+                continue
             if elsewhere:
                 problems.append("RIGHT NUMBER, WRONG COLUMN %r: states %s, which is real but belongs "
                                 "to %r" % (label, number, elsewhere[0]))
@@ -242,8 +264,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     for problem in problems:
         print("  -", problem)
-    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s)"
-          % (name, rows, checked, len(problems)))
+    kinds = {}
+    for problem in problems:
+        kinds[problem.split(" ")[0].rstrip(":")] = kinds.get(problem.split(" ")[0].rstrip(":"), 0) + 1
+    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s)%s"
+          % (name, rows, checked, len(problems),
+             "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "
               "not a pass" % name)
