@@ -161,17 +161,27 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
     strip = (name or own).lower()
+    # A path may repeat the repository it is already in ("phishscope/weights.json" inside
+    # phishscope) or may genuinely live in a subdirectory of that name. Try the path as written
+    # first, then the stripped one, so neither reading is lost.
+    candidates = [path]
     if path.lower().startswith(strip + "/"):
-        path = path[len(strip) + 1:]
+        candidates.append(path[len(strip) + 1:])
     if name and name != own:
         target = os.path.join(os.path.dirname(os.path.abspath(repo)), name)
         if not os.path.isdir(target):
             cache[key] = None
             return None
         ref = pin_of(repo, name) or "origin/main"
-    try:
-        raw = git(target, "show", "%s:%s" % (ref, path))
-    except SystemExit:
+    raw = None
+    for candidate in candidates:
+        result = subprocess.run(["git", "-C", target, "show", "%s:%s" % (ref, candidate)],
+                                capture_output=True, text=True)
+        if result.returncode == 0:
+            raw = result.stdout
+            path = candidate
+            break
+    if raw is None:
         cache[key] = None
         return None
     if path.endswith(".json"):
