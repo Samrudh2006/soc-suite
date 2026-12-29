@@ -224,13 +224,20 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
+    notes: list[str] = []
     claims = {}
     try:
         claims = json.loads(git(repo, "show", "%s:docs/readme-claims.json" % ref))
     except (SystemExit, ValueError):
         claims = {}
     sections = {k.lower(): v for k, v in (claims.get("sections") or {}).items()}
+    # A row can be declared not-a-detection-figure - a self-test count, a generator case count -
+    # in docs/readme-claims.json. Such a row is reported as a NOTE, not as stale: a check that
+    # cannot tell a self-test count from a detection figure must say so rather than make a lane
+    # reword a correct sentence to get past it.
+    not_figures = {k.lower(): v for k, v in (claims.get("not_detection_figures") or {}).items()}
     parsed = []
+    notes: list[str] = []
     section = ""
     for kind, header, cells in rows_of(text):
         if kind == "section":
@@ -245,6 +252,10 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
+        if label.lower() in not_figures:
+            notes.append("NOTE %r: %s - not compared against a result file" %
+                         (label, not_figures[label.lower()]))
+            continue
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
                   if len(norm(n)) > 1}
         found = SOURCE.findall(cells[column])
@@ -332,6 +343,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             else:
                 problems.append("STALE %r: states %s and %s does not carry it" %
                                 (label, number, ", ".join(names)))
+    problems = notes + problems
     return problems, len(parsed), checked
 
 
@@ -347,19 +359,23 @@ def main(argv: list[str] | None = None) -> int:
     except SystemExit as exc:
         print("skip  %s: %s" % (name, exc))
         return 0
-    for problem in problems:
+    notes = [p for p in problems if p.startswith("NOTE")]
+    failures = [p for p in problems if not p.startswith("NOTE")]
+    for note in notes:
+        print("  .", note)
+    for problem in failures:
         print("  -", problem)
     kinds = {}
-    for problem in problems:
+    for problem in failures:
         kinds[problem.split(" ")[0].rstrip(":")] = kinds.get(problem.split(" ")[0].rstrip(":"), 0) + 1
-    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s)%s"
-          % (name, rows, checked, len(problems),
+    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s)%s"
+          % (name, rows, checked, len(failures), len(notes),
              "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "
               "not a pass" % name)
         return 1
-    return 1 if problems else 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

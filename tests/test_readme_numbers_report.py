@@ -108,3 +108,16 @@ def test_the_pass_line_states_how_many_numbers_it_checked(tmp_path):
     assert out.returncode == 0, out.stdout
     assert "number(s) checked" in out.stdout
     assert " 0 number(s) checked" not in out.stdout
+
+
+def test_a_row_declared_not_a_detection_figure_is_a_note_not_a_failure(tmp_path):
+    # ioctrace's README states a self-test count "25 of 25"; a resolver that cannot tell that
+    # from a detection figure would fail it and push the lane to reword a correct sentence.
+    readme = ("# Results\n\n| Row | Result | Read from |\n| --- | --- | --- |\n"
+              "| Generator cases | 25 of 25 | `eval/results.json` -> `suite` |\n")
+    repo = make_repo(tmp_path, readme, {"eval/results.json": {"suite": {"cases": 0}}},
+                     {"not_detection_figures": {"generator cases": "self-test case count, not a result"}})
+    out = run(repo)
+    assert "NOTE" in out.stdout
+    assert "STALE" not in out.stdout, out.stdout
+    assert out.returncode == 0, out.stdout
