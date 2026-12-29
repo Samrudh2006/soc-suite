@@ -138,7 +138,10 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
             return None
         cache[key] = numbers_of(node) if node is not None else None
     else:
-        cache[key] = {norm(n) for n in NUMBER.findall(raw)}
+        # In a CSV a comma separates fields, so it is not a thousands separator: reading
+        # "191,0,191,0.0" as one number hid 191 entirely and reported the row as stale.
+        text = raw.replace(",", " ") if path.endswith(".csv") else raw
+        cache[key] = {norm(n) for n in NUMBER.findall(text)}
     return cache[key]
 
 
