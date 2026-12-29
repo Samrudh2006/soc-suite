@@ -74,6 +74,21 @@ def main(argv: list[str] | None = None) -> int:
               "--intends-all")
         return 0
 
+    # core.checkStat=false is the setting that makes this environment dangerous: git stops
+    # comparing file sizes when it looks at the stat cache, so a same-size edit is invisible to
+    # `git add` and `git status` reports the tree clean. Name the setting rather than only the
+    # symptom, so a reader knows which edits are at risk.
+    stat_check = subprocess.run(["git", "-C", REPO, "config", "--get", "core.checkStat"],
+                                capture_output=True, text=True).stdout.strip()
+    if stat_check.lower() == "false":
+        print("note  core.checkStat=false in this repository: a same-size edit is invisible to "
+              "git add and git status reports the tree clean. Blob hashes below are the evidence, "
+              "not the status output. To stage a file git skipped, "
+              "git update-index --cacheinfo 100644,$(git hash-object FILE),FILE")
+    else:
+        print("note  core.checkStat is %s here; blob hashes below are the evidence either way, "
+              "never the status output" % (stat_check or "unset (git's default)"))
+
     problems = []
     for path in intended:
         full = os.path.join(REPO, path)
