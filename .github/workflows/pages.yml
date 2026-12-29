@@ -48,6 +48,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # The served page names the commit it was built from. Without this, a measurement cannot
+      # say which build it saw, and Pages serves HTML with max-age=600, so a crawl inside ten
+      # minutes of a deploy reads the previous page. Written into the artifact only - the repo
+      # keeps its own index.html - so a reader can check `meta[name=build]` and know.
+      - name: stamp the build commit into the served pages
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re, os
+          sha = os.environ.get("GITHUB_SHA", "unknown")
+          for path in ["index.html", "docs.html", "coverage.html", "facts.html", "console.html"]:
+              p = pathlib.Path(path)
+              if not p.is_file():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              if 'name="build"' in text:
+                  text = re.sub(r'<meta name="build" content="[^"]*">',
+                                '<meta name="build" content="%s">' % sha, text)
+              else:
+                  text = re.sub(r"<head([^>]*)>",
+                                r'<head\1><meta name="build" content="%s">' % sha, text, count=1)
+              p.write_text(text, encoding="utf-8")
+          pathlib.Path("build.txt").write_text(sha + "\n", encoding="utf-8")
+          print("stamped", sha)
+          EOF
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
