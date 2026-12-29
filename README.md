@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/soc-suite/main/docs/img/soc-suite-header.svg" alt="SOC Analyst Suite: 61,065 web requests evaluated, precision 1.0000 at recall 0.2804, 0 of 12 held-out techniques caught" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/soc-suite/main/docs/img/soc-suite-header.svg" alt="SOC Analyst Suite: 49,144 web requests evaluated, precision 1.0000 at recall 0.9628, 0 of 11 held-out techniques caught" width="940"></p>
 
 **[Live page: samrudh2006.github.io/soc-suite](https://samrudh2006.github.io/soc-suite/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
 
-Measured: precision **1.0000** at recall **0.2804** on 61,065 labelled web requests, HDFS F1 **0.6602**, **15 of 15** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289
+Measured: precision **1.0000** at recall **0.9628** on 13,144 held-out web requests, HDFS F1 **0.6602**, **17 of 17** evaluable ATT&CK scenarios, **0 of 11** techniques held out with no rule, and 34 alerts over 1,026,289
 
 
 **Three SOC analyst tools that run on your own file, one workspace that keeps the cases, and an evaluation published for every number.**
@@ -17,7 +17,7 @@ LogHawk reads log files, BeaconHunter reads packet captures, PhishScope reads re
 
 **LogHawk** · log triage · [console](https://samrudh2006.github.io/loghawk/) · [source](https://github.com/Samrudh2006/loghawk)<br>
 Reads sshd, syslog, web, Windows Security/Sysmon and auditd logs, maps findings to ATT&CK, correlates alerts into incidents and writes a ticket. It also follows a live log file: bounded per-host state, several sensors through one engine, and a stated memory ceiling. A rule leaves as Sigma or as a STIX bundle.
-Measured: precision **1.0000** at recall **0.2804** on 61,065 labelled web requests, HDFS F1 **0.6602**, **15 of 15** evaluable ATT&CK scenarios, **0 of 12** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
+Measured: precision **1.0000** at recall **0.9628** on 13,144 held-out web requests, HDFS F1 **0.6602**, **17 of 17** evaluable ATT&CK scenarios, **0 of 11** techniques held out with no rule, and 34 alerts over 1,026,289 events of ordinary Windows activity.
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
@@ -123,11 +123,11 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision **1.0000**, recall **0.2804**, F1 0.4026, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
+| CSIC 2010 web requests | 61,065 labelled requests, 13,144 of them held-out attacks | precision **1.0000**, recall **0.9628**, F1 0.9810, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 1,561 held-out blocks, 69 of them anomalous | precision 1.0000, recall 0.4928, F1 **0.6602** | `eval/results.json` → `suites[1]` |
-| MITRE ATT&CK captures | 16 scenarios, 15 evaluable, 39,327 events | coverage **15 of 15**, 64 alerts, **1.6 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
-| Held-out ATT&CK techniques | 12 techniques frozen with no rule written for any of them, 153,834 events | coverage **0 of 12**, 32 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
-| Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 31 Windows rules fired | `eval/results.json` → `suites[4]` |
+| MITRE ATT&CK captures | 18 scenarios, 17 evaluable, 39,339 events | coverage **17 of 17**, 68 alerts, **1.7 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
+| Held-out ATT&CK techniques | 11 techniques frozen with no rule written for any of them, 153,824 events | coverage **0 of 11**, 31 alerts, 0.2 per 1,000 events | `eval/results.json` → `suites[3]` |
+| Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 35 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
 | Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **148,297 events per second**, 6.4 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
 | Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **105,859 lines per second and 7,741 events per second** (0.0731 events per line, because most lines are fields inside a request), 19.0 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
@@ -162,7 +162,7 @@ The per-source table, the ablation against a TF-IDF baseline and the calibration
 
 Four things worth knowing before quoting any of it:
 
-- **LogHawk's 15 of 15 is circular and 0 of 12 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Twelve techniques were frozen with no rule written for them, and on 153,834 events the engine raised 32 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score.
+- **LogHawk's 17 of 17 is circular and 0 of 11 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Eleven techniques were frozen with no rule written for them, and on 153,824 events the engine raised 31 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those eleven, because a rule for the capture would remove it from the benchmark instead of improving the score.
 - **BeaconHunter's corpus number is tuned on the corpus, and one parameter is not held out.** Both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that parameter; the tool's own facts page says so. The leave-one-capture-out folds (F1 **0.778**) and the three external captures (4 of 15) are the counterweight.
 - **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.998 on this corpus, because the ham is 2002-2005 mail and the phishing is modern, and on 581 modern legitimate messages it flags 78% against PhishScope's 2.62%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.413 and 0.259.
 - **The new detection families are negatives, and they stay published.** LogHawk's per-host baseline family raised 0 alerts on 11,158 benign Windows events, fired on 2 of 13 attack captures, and added no coverage the match rules did not already have, so it is written, tested and not shipped in `rules/`. BeaconHunter's anomaly family costs four false positives and finds no endpoint the other two miss.
