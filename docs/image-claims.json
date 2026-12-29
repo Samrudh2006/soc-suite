@@ -36,11 +36,11 @@
   "taken": "2026-12-29, re-confirmed after the console pin moved to eb2ce64: driven in the cloud browser on 2026-12-29 at 19:29 IST against the deployed console, which serves engine-bundle.json sha256 d5e2eefca7986117788d48983d6416328297f9abf9c1f130877297f1c7c9cfbe (432,727 bytes, 35 files, hashed from the page's own fetch): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
  },
  "phishscope.png": {
-  "digest": "2f0d30bfee5a41d179e88754c3e8253e5a5e9c089323dfbeec648e0c316be5b9",
+  "digest": "84127eb0abb2555590581ba56d7051ffb3359c1f93d891ce395add85bab51fd7",
   "engine": "phishscope",
   "figures": [],
-  "shows": "queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
-  "taken": "2026-12-29, re-confirmed after the console pin moved to 8bb23c1: all 16 engine files the console runs are byte-identical between 4bf7327 and 8bb23c1 (weights.json e1761ad33716 and the other fifteen unchanged), so the console renders the same numbers and the shot still shows queue 93, malicious 52, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict",
-  "was": "queue 93, malicious 56, suspicious 17, benign 20 - the counts had moved"
+  "shows": "queue 92, malicious 51, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict with its evidence contribution listed",
+  "taken": "2026-12-29, re-shot in the cloud browser at 1600x813 against the deployed console, which reports engine v1.0.2 ready and renders queue 92, malicious 51, suspicious 18, benign 23, closed 0; the selected message scores 100 MALICIOUS. The engine changed at 66a7643 (docs/engine/scoring.py), so the previous shot's counts no longer described it",
+  "was": "queue 93, malicious 52, suspicious 18, benign 23 - the queue lost one message and one malicious verdict when the engine moved to 66a7643, whose scoring.py changed"
  }
 }

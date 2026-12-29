@@ -7,11 +7,11 @@
  },
  "tools": {
   "PhishScope": {
-   "commit": "8bb23c1",
+   "commit": "66a7643",
    "files": {
     "README.md": {
-     "bytes": 59782,
-     "sha256": "cd09367f2cdc8153bf9d37e811ebede06cf18669e11806550c4f020840c4673c"
+     "bytes": 59781,
+     "sha256": "e82c6a7d8afef9c1429a1fd4063551253365ae9dfae3b6d27515d88a1d43fda6"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 4239,

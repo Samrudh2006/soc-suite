@@ -124,15 +124,15 @@
    "url": "https://samrudh2006.github.io/overmatch/console.html"
   },
   "phishscope": {
-   "commit": "8bb23c1",
+   "commit": "66a7643",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "moved to 8bb23c1 on 2026-12-29 without a new drive: the 16 engine files the console copies are byte-identical between the driven copy at 4bf7327 and 8bb23c1, so the numbers below are the ones this engine renders. A move over changed bytes needs a drive first",
+   "commit_note": "driven in the cloud browser on 2026-12-29 at 21:52 IST against the deployed console, which reports engine v1.0.2 ready: the precomputed queue renders 92 messages - malicious 51, suspicious 18, benign 23, closed 0 - and the selected Huntington Bank notice scores 100 MALICIOUS with its evidence contribution listed (+14.86 URL: riskiest link 203.198.164.122, a bare IP with credential-harvest wording in the path). The engine moved at 66a7643, whose docs/engine/scoring.py changed; the queue lost one message and one malicious verdict against the previous drive, so the hub's screenshot was re-shot rather than re-confirmed. The two pasted inputs recorded below were not re-run: their text is not in this repository",
    "engine": "PhishScope",
    "inputs": [
     "a spoofed PayPal notice: SPF fail, DMARC fail, reply-to on another domain, a plain-http link to a bare IP whose path says login",
     "a real GitHub release notice: SPF, DKIM and DMARC all pass, one link to github.com"
    ],
-   "proven": "2026-12-28",
+   "proven": "2026-12-29",
    "results": [
     "malicious 100/100; riskiest link named as the bare-IP plain-http host with credential wording in the path",
     "suspicious 43/100 on a message with every authentication check passing - a false positive worth reporting to the tool lane"

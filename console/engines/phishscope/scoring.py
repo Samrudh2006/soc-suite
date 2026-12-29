@@ -139,10 +139,11 @@ ANCHOR_CODES = {
 
 
 # Advance-fee fraud (419) is language and nothing else: no link, no spoofed
-# header, no attachment. The score already escalates a lot of it - 14.4% of a
+# header, no attachment. The score already escalates a lot of it - 54.4% of a
 # 3,332-message corpus reaches the engine's own malicious line - and also
-# escalates 6.16% of ordinary 2008 list mail, so what is missing is not reach but
-# a name. Measured on 3,332 419 messages against 17,312 legitimate messages and
+# escalates 6.33% of ordinary 2008 list mail, so what is missing is not reach but
+# a name. Both rates are re-measured on every run by
+# scripts/external_messages.py into eval/results/external_messages.json. Measured on 3,332 419 messages against 17,312 legitimate messages and
 # 251 modern list messages (docs/EXTERNAL.md, eval/results/fraud_separation.json):
 # two of the four markers is 45% of the fraud corpus at 0.35% of the legitimate
 # mail, precision 0.961 on the half the rule was not fitted on.

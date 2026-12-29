@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "8bb23c1",
+    "commit": "66a7643",
     "files": [
       {
         "bytes": 393,
@@ -103,9 +103,9 @@
         "source": "docs/engine/report.py"
       },
       {
-        "bytes": 14479,
+        "bytes": 14595,
         "path": "phishscope/scoring.py",
-        "sha256": "3b797e01f4502ce03737c9980ce1b6f539b04331b3459df1fdc6ab33b6b2c5de",
+        "sha256": "5793d65c6e8aeb67d244056d7812bdb849e08360e8555a8428f97f9217f07e15",
         "source": "docs/engine/scoring.py"
       },
       {
