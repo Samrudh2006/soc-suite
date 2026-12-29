@@ -1,0 +1,8 @@
+{
+ "_comment": "Which repository each README section's rows are read from, when the row's source cell does not name one. The hub's README quotes each lane's own result files; naming the lane per section is what lets the check read the number at the file it came from. Add a section here before adding rows under it, or its rows report as unowned.",
+ "sections": {
+  "LogHawk": "loghawk",
+  "BeaconHunter": "beaconhunter",
+  "PhishScope": "phishscope"
+ }
+}

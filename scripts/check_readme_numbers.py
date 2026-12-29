@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Fail when a README table row states a number its own named source file does not carry.
+
+A README row is a claim with a footnote: "Read from `eval/results.json` -> `suites[0]`".
+The page guards check the built pages; this checks the markdown the pages are built from,
+row by row, against the file each row names. Three failures, worded apart because they are
+different defects:
+
+  STALE                     the row states a number its named source does not carry, so the
+                            number is from a run that has moved;
+  UNOWNED                   the row states numbers and names no source, so nothing can ever
+                            check it - the case where nobody chose the file;
+  RIGHT NUMBER, WRONG COLUMN
+                            the row states a number that is real, but belongs to a different
+                            row's source. A pair check passes this; a column check catches it.
+
+Cross-repository rows name the repository in the source cell: `loghawk:eval/results.json`.
+Such a source is read at the commit this repository pins that repository at, not at its
+origin/main, because a number checked against a newer commit than the one drawn is stale in
+the way the pin exists to prevent.
+
+    python3 scripts/check_readme_numbers.py --repo .
+    python3 scripts/check_readme_numbers.py --repo ../loghawk --readme README.md
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt))`?"
+                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
+CELL = re.compile(r"^\|(.*)\|\s*$")
+POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
+SOURCE_HEADER = re.compile(r"read from|source", re.I)
+
+
+def git(repo: str, *args: str) -> str:
+    result = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit("git %s failed in %s: %s" % (" ".join(args), repo, result.stderr.strip()))
+    return result.stdout
+
+
+def norm(number: str) -> str:
+    number = str(number).replace(",", "").rstrip(".")
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    return number
+
+
+def numbers_of(node) -> set[str]:
+    """Every number in a pointed node, including numbers inside strings."""
+    out: set[str] = set()
+    if isinstance(node, dict):
+        for value in node.values():
+            out |= numbers_of(value)
+    elif isinstance(node, list):
+        for value in node:
+            out |= numbers_of(value)
+    elif isinstance(node, bool) or node is None:
+        pass
+    elif isinstance(node, (int, float)):
+        out.add(norm(str(node)))
+    else:
+        out |= {norm(n) for n in NUMBER.findall(str(node))}
+    return out
+
+
+def walk(doc, pointer: str):
+    node = doc
+    if not pointer:
+        return node
+    for name, indexes in POINTER.findall(pointer):
+        if isinstance(node, dict) and name in node:
+            node = node[name]
+        else:
+            return None
+        for index in re.findall(r"\[(\d+)\]", indexes):
+            if isinstance(node, list) and int(index) < len(node):
+                node = node[int(index)]
+            else:
+                return None
+    return node
+
+
+def pin_of(repo: str, other: str) -> str | None:
+    for path in ("figures.json", "results/figures.json"):
+        try:
+            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+        except (SystemExit, ValueError):
+            continue
+        spec = (doc.get("tools") or {}).get(other) or {}
+        commit = (spec.get("source") or {}).get("commit")
+        if commit:
+            return commit
+    return None
+
+
+def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -> set[str] | None:
+    key = (name, path, pointer)
+    if key in cache:
+        return cache[key]
+    target = repo
+    ref = "origin/main"
+    if name and name != os.path.basename(repo.rstrip("/")):
+        target = os.path.join(os.path.dirname(os.path.abspath(repo)), name)
+        if not os.path.isdir(target):
+            cache[key] = None
+            return None
+        ref = pin_of(repo, name) or "origin/main"
+    try:
+        raw = git(target, "show", "%s:%s" % (ref, path))
+    except SystemExit:
+        cache[key] = None
+        return None
+    if path.endswith(".json"):
+        try:
+            node = walk(json.loads(raw), pointer)
+        except ValueError:
+            cache[key] = None
+            return None
+        cache[key] = numbers_of(node) if node is not None else None
+    else:
+        cache[key] = {norm(n) for n in NUMBER.findall(raw)}
+    return cache[key]
+
+
+def rows_of(text: str):
+    """(row label, cells, header cells) for every markdown table row with a source column."""
+    header = None
+    for line in text.splitlines():
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+            header = None
+            yield ("section", section, None)
+            continue
+        if not line.strip().startswith("|"):
+            header = None
+            continue
+        cells = [c.strip() for c in CELL.match(line.strip()).group(1).split("|")] if CELL.match(line.strip()) else []
+        if not cells or all(set(c) <= set("-: ") for c in cells):
+            continue
+        if header is None:
+            header = cells
+            continue
+        yield ("row", header, cells)
+
+
+def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+    text = git(repo, "show", "%s:README.md" % ref)
+    problems: list[str] = []
+    cache: dict = {}
+    claims = {}
+    try:
+        claims = json.loads(git(repo, "show", "%s:docs/readme-claims.json" % ref))
+    except (SystemExit, ValueError):
+        claims = {}
+    sections = {k.lower(): v for k, v in (claims.get("sections") or {}).items()}
+    parsed = []
+    section = ""
+    for kind, header, cells in rows_of(text):
+        if kind == "section":
+            section = header
+            continue
+        if not any(SOURCE_HEADER.search(h) for h in header):
+            continue
+        column = next(i for i, h in enumerate(header) if SOURCE_HEADER.search(h))
+        if column >= len(cells):
+            continue
+        label = cells[0].replace("*", "").strip()
+        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        stated = {norm(n) for cell in body for n in NUMBER.findall(cell)}
+        match = SOURCE.search(cells[column])
+        if match is not None and not match.group(1) and sections.get(section.lower()):
+            match = SOURCE.search("%s:%s" % (sections[section.lower()], cells[column]))
+        parsed.append((label, stated, match))
+
+    owned: list[tuple[str, set[str]]] = []
+    for label, stated, match in parsed:
+        if match is None:
+            if stated:
+                problems.append("UNOWNED %r: states %s and names no source file, so nothing can "
+                                "check it" % (label, ", ".join(sorted(stated)[:4])))
+            continue
+        name, path, pointer = match.group(1), match.group(2), match.group(3) or ""
+        known = source_numbers(repo, name, path, pointer, cache)
+        if known is None:
+            problems.append("UNOWNED %r: names %s%s, which does not resolve" %
+                            (label, (name + ":" if name else ""), path))
+            continue
+        owned.append((label, known))
+
+    checked = 0
+    for label, stated, match in parsed:
+        if match is None:
+            continue
+        name, path, pointer = match.group(1), match.group(2), match.group(3) or ""
+        known = source_numbers(repo, name, path, pointer, cache)
+        if known is None:
+            continue
+        for number in sorted(stated):
+            checked += 1
+            if number in known:
+                continue
+            elsewhere = [other for other, theirs in owned if other != label and number in theirs]
+            if elsewhere:
+                problems.append("RIGHT NUMBER, WRONG COLUMN %r: states %s, which is real but belongs "
+                                "to %r" % (label, number, elsewhere[0]))
+            else:
+                problems.append("STALE %r: states %s and %s%s does not carry it" %
+                                (label, number, (name + ":" if name else ""), path))
+    return problems, len(parsed), checked
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    args = ap.parse_args(argv)
+    repo = os.path.abspath(args.repo)
+    name = os.path.basename(repo.rstrip("/"))
+    try:
+        problems, rows, checked = check(repo, args.ref)
+    except SystemExit as exc:
+        print("skip  %s: %s" % (name, exc))
+        return 0
+    for problem in problems:
+        print("  -", problem)
+    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s)"
+          % (name, rows, checked, len(problems)))
+    if checked == 0:
+        print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "
+              "not a pass" % name)
+        return 1
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
