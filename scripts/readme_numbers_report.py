@@ -38,7 +38,7 @@ import subprocess
 import sys
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
-SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt))`?"
+SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
                     r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
 CELL = re.compile(r"^\|(.*)\|\s*$")
 POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
@@ -187,34 +187,53 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         label = cells[0].replace("*", "").strip()
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)}
-        match = SOURCE.search(cells[column])
-        if match is not None and not match.group(1) and sections.get(section.lower()):
-            match = SOURCE.search("%s:%s" % (sections[section.lower()], cells[column]))
-        parsed.append((label, stated, match))
+        found = SOURCE.findall(cells[column])
+        matches = []
+        for name, path, pointer in found:
+            if not name and sections.get(section.lower()):
+                name = sections[section.lower()]
+            matches.append((name, path, pointer))
+        # A row may name more than one file - the metrics in one, the corpus total in another.
+        # Every named file is read and their numbers are unioned; a row is only unowned when it
+        # names none.
+        parsed.append((label, stated, matches))
 
     owned: list[tuple[str, set[str]]] = []
-    for label, stated, match in parsed:
-        if match is None:
+    for label, stated, matches in parsed:
+        if not matches:
             if stated:
                 problems.append("UNOWNED %r: states %s and names no source file, so nothing can "
                                 "check it" % (label, ", ".join(sorted(stated)[:4])))
             continue
-        name, path, pointer = match.group(1), match.group(2), match.group(3) or ""
-        known = source_numbers(repo, name, path, pointer, cache)
-        if known is None:
-            problems.append("UNOWNED %r: names %s%s, which does not resolve" %
-                            (label, (name + ":" if name else ""), path))
+        known: set[str] = set()
+        resolved = False
+        for name, path, pointer in matches:
+            numbers = source_numbers(repo, name, path, pointer or "", cache)
+            if numbers is None:
+                problems.append("UNOWNED %r: names %s%s, which does not resolve" %
+                                (label, (name + ":" if name else ""), path))
+                continue
+            resolved = True
+            known |= numbers
+        if not resolved:
             continue
         owned.append((label, known))
 
     checked = 0
-    for label, stated, match in parsed:
-        if match is None:
+    for label, stated, matches in parsed:
+        if not matches:
             continue
-        name, path, pointer = match.group(1), match.group(2), match.group(3) or ""
-        known = source_numbers(repo, name, path, pointer, cache)
-        if known is None:
+        known = set()
+        names = []
+        for name, path, pointer in matches:
+            numbers = source_numbers(repo, name, path, pointer or "", cache)
+            if numbers is None:
+                continue
+            known |= numbers
+            names.append("%s%s" % (name + ":" if name else "", path))
+        if not names:
             continue
+        name = names[0]
         for number in sorted(stated):
             checked += 1
             if number in known:
@@ -245,8 +264,8 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
                 problems.append("RIGHT NUMBER, WRONG COLUMN %r: states %s, which is real but belongs "
                                 "to %r" % (label, number, elsewhere[0]))
             else:
-                problems.append("STALE %r: states %s and %s%s does not carry it" %
-                                (label, number, (name + ":" if name else ""), path))
+                problems.append("STALE %r: states %s and %s does not carry it" %
+                                (label, number, ", ".join(names)))
     return problems, len(parsed), checked
 
 

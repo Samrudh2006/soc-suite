@@ -251,11 +251,11 @@
     },
     {
      "name": "Throughput megabytes per second",
-     "value": "82.9",
+     "value": "82.5",
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "48c5033",
+       "commit": "a865888",
        "path": "results/bench.json"
       }
      ]
@@ -277,7 +277,7 @@
      "21 of 22",
      "16 of 17",
      "0.955",
-     "76.2 MB/s",
+     "82.5 MB/s",
      "4 of 15",
      "0.778"
     ],
@@ -285,7 +285,7 @@
      "21 of 22",
      "16 of 17",
      "0.955",
-     "76.2 MB/s",
+     "82.5 MB/s",
      "4 of 15",
      "0.778"
     ],
@@ -293,7 +293,7 @@
      "21 of 22",
      "16 of 17",
      "0.955",
-     "76.2 MB/s",
+     "82.5 MB/s",
      "4 of 15",
      "0.778"
     ]

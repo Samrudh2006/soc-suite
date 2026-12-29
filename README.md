@@ -142,7 +142,7 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 | Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.656**, recall **0.955** (21 TP, 11 FP, 1 FN) | `results/eval.json` → `combined` |
 | Leave-one-capture-out, what the tool ships | 24 folds, both cutoffs chosen on the other 23 captures | 21 TP, 11 FP, 1 FN: precision **0.656**, recall **0.955**, F1 **0.778** | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
-| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **76.2 MB/s**, 19.37 s total, median capture 0.24 s, peak memory 400.9 MB | `results/bench.json` |
+| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **82.5 MB/s**, 17.9 s total, median capture 0.234 s, peak memory 342.3 MB | `results/bench.json` -> `totals` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
 | A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/handshake.json` |
 
@@ -155,7 +155,7 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 | Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.953**, recall **0.917**, F1 **0.935**, accuracy 0.922, ROC AUC 0.975, **1.90%** of ham flagged (28 of 1,475) | `eval/results/metrics.json` → `test_pooled` |
 | Cross-corpus transfer | fit on one phishing source, score the other | F1 **0.413** one way, **0.259** the other; ROC AUC 0.851 against 0.649 | `eval/results/cross_corpus.json` |
 | Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
-| The cutoff is a choice | dev split 0.9510 precision / 0.9234 recall at 50 against 0.9151 / 0.9603 at 47; the gate pack cannot tell them apart | 50 ships, and both flag 0.67% of legitimate mail on the pack | `phishscope/weights.json` |
+| The cutoff is a choice | dev split precision **0.9500** / recall **0.9404** at the shipped 49.5 cutoff, against **0.9562** / **0.9334** at the 95%-dev-precision alternative of 50.5 | 49.5 ships: the alternative trades recall for precision, and the gate pack cannot tell the two apart | `phishscope/weights.json` |
 | 2024-2026 mailing-list mail | 191 held-out modern legitimate messages | **2.62%** flagged (5 of 191) | `eval/results/per_source_test.csv` |
 
 The per-source table, the ablation against a TF-IDF baseline and the calibration curve are in `eval/results/`.
