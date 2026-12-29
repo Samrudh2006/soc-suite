@@ -42,3 +42,20 @@ def test_every_row_can_now_be_checked():
     silent = [tool for tool, spec in figures["tools"].items()
               if not spec.get("probe") and not spec.get("probe_json")]
     assert silent == [], "rows with no probe value: %s" % (silent,)
+
+
+def test_a_probe_on_a_data_file_is_not_fetched_from_pages():
+    """The live check fetches a tool's page only when the page is the pinned source.
+
+    chainfish's row was the first to carry a probe against a data file
+    (results/figures.json), and the next deploy gate failed on that file's 404 from
+    Pages. A data file is read out of git by --verify-repos; asking Pages for it is
+    asking for something that was never published.
+    """
+    import json
+    figures = json.load(open(os.path.join(ROOT, "figures.json"), encoding="utf-8"))
+    live = [tool for tool, spec in figures["tools"].items()
+            if (spec.get("probe") or spec.get("probe_json"))
+            and spec["source"]["path"].lower().endswith((".html", ".md"))]
+    assert "chainfish" not in live, "chainfish's source is a data file, not a page"
+    assert "loghawk" in live, "loghawk's source is a published page and must stay checked"

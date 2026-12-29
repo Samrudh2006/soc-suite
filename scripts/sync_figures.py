@@ -259,7 +259,12 @@ def check_live(tools, problems):
         # Pages never serves; --verify-repos already reads those out of git, so
         # fetching them here would only produce a 404 and hide the real checks.
         probes = spec.get("probe") or []
-        if not probes:
+        # A probe on a data file is checked from git by --verify-repos; Pages does not
+        # serve results/figures.json or bench/results.json, so fetching it here asks for
+        # a page that was never published and turns a 404 into a failed deploy gate.
+        # chainfish's row was the first to carry a probe against a data file, and this
+        # step failed on its 404 on the next run.
+        if not probes or not spec["source"]["path"].lower().endswith((".html", ".md")):
             continue
         page = fetch(live_url(spec["source"]["repo"], spec["source"]["path"]), stamp)
         for value in probes:
