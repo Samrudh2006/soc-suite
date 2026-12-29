@@ -17,9 +17,9 @@
    "url": "https://samrudh2006.github.io/anveshana/app.html"
   },
   "beaconhunter": {
-   "commit": "83dfa476697239d42eb7c374d82375ed4f869d75",
+   "commit": "edc08da1f65c24453480efff2cc5ccd59e34ce14",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "driven in the cloud browser on 2026-12-29 at 09:37 IST against the deployed demo, which is built from 7cb8472: clicked Load sample capture, the engine came up, and the bundled DNS-tunnel capture ran in the tab - 438 packets, 1 flow, 25s, host 10.0.2.30, 1 finding, ingest 0.01s and scoring 0.01s, labelled C2 none expected. The engine bundle at 7cb8472 hashes to ca8745897d984ed0b331c167888c4a0bc77aaf1dff8ef242b0ca4b33045b5ca1 (it was 240051892fc8 at a865888), so the previous drive did not describe this engine and a new one was owed.",
+   "commit_note": "driven in the cloud browser on 2026-12-29 at 09:37 IST against the deployed demo at 7cb8472: clicked Load sample capture, the engine came up, and the bundled DNS-tunnel capture ran in the tab - 438 packets, 1 flow, 25s, host 10.0.2.30, 1 finding, ingest 0.01s and scoring 0.01s, labelled C2 none expected. The pin moved to edc08da on 2026-12-29 without a new drive because docs/demo/beaconhunter.zip is byte-identical between 7cb8472, 83dfa47 and edc08da - all three hash to ca8745897d984ed0b331c167888c4a0bc77aaf1dff8ef242b0ca4b33045b5ca1 - so the console still runs the engine that was driven. What did change is the measurement: docs/facts.html at edc08da re-measures throughput at 94.6 MB/s over 15.61 s (it was 82.9 over 17.82 s), so the hub's figures moved with it.",
    "engine": "BeaconHunter",
    "inputs": [
     "Load sample capture: dns-tunnel-iodine.pcap published by Elastic, 438 frames, run in the tab",

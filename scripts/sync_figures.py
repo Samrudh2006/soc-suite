@@ -103,6 +103,27 @@ def write(html, tools):
             if len(kept) != len(props):
                 node["additionalProperty"] = kept
         body = json.dumps(data, ensure_ascii=False, separators=(", ", ": "))
+    # A figure that leaves figures.json must leave the page with it. Renaming one -
+    # beaconhunter's "External captures, published C2 names found" became "published names
+    # found" at edc08da - used to leave the old property in the block, so the page carried
+    # both names for one number and the check could only report the names as changed. The
+    # generator is the authority for this block: anything it does not declare is pruned.
+    declared = {NAMES.get(key, key): {prop["name"] for prop in tool["jsonld"]}
+                for key, tool in tools.items()}
+    if declared:
+        data = json.loads(body)
+        pruned = 0
+        for node in data.get("@graph", []):
+            names = declared.get(node.get("name"))
+            if names is None:
+                continue
+            props = node.get("additionalProperty") or []
+            kept = [p for p in props if p.get("name") in names]
+            if len(kept) != len(props):
+                pruned += len(props) - len(kept)
+                node["additionalProperty"] = kept
+        if pruned:
+            body = json.dumps(data, ensure_ascii=False, separators=(", ", ": "))
     # A figure the page has never carried has no property to rewrite, so it is added to
     # its tool's node first and the substitution below then finds it. Until this, a new
     # row could only be published by hand-editing the block, which is the one thing the
@@ -160,6 +181,24 @@ def write(html, tools):
             if n != 1:
                 raise SystemExit("no row for %r to add %r to" % (key, prop["name"]))
             changed += n
+    # A rename leaves the visible row behind for the same reason: the label is how the
+    # span is found, so a property that changed name matches nothing and its old span
+    # stays beside the new one. Anything in a tool's figure cell that does not begin with
+    # a declared figure name is removed; the generator is the authority for that cell.
+    for key, tool in tools.items():
+        node = NAMES.get(key, key)
+        names = [prop["name"] for prop in tool["jsonld"]]
+        cell = re.compile(r'(<td class="nm"><b>%s</b>.*?<td class="lk">)' % re.escape(node), re.S)
+        found = cell.search(out)
+        if not found:
+            continue
+        original = found.group(1)
+        kept = re.sub(
+            r'<span class="f"><b>[^<]*</b>([^<]*)</span>',
+            lambda m: m.group(0) if any(m.group(1).strip().startswith(n) for n in names) else "",
+            original)
+        if kept != original:
+            out = out[:found.start(1)] + kept + out[found.end(1):]
     # A withheld figure is not published at all. Dropping it from the JSON-LD is not
     # enough: the visible row would stay on the page carrying the number nobody can
     # vouch for, which is the exact thing being withheld. The row goes with it.

@@ -142,7 +142,7 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 | Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.656**, recall **0.955** (21 TP, 11 FP, 1 FN) | `results/eval.json` → `combined`; capture count from `results/eval.json` → `captures`; packets and flows from `results/bench.json` → `totals` |
 | Leave-one-capture-out, what the tool ships | 24 folds, each cutoff chosen on the other captures | 21 TP, 11 FP, 1 FN: precision **0.656**, recall **0.955**, F1 **0.778** | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
-| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **82.5 MB/s**, 17.9 s total, median capture 0.234 s, peak memory 342.3 MB | `results/bench.json` -> `totals` |
+| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **94.6 MB/s**, 15.61 s total, median capture 0.20 s, peak memory 345.3 MB | `results/bench.json` -> `totals` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
 | A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/no_handshake.json` |
 

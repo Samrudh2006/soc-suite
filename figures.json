@@ -157,7 +157,7 @@
   "beaconhunter": {
    "source": {
     "repo": "Samrudh2006/beaconhunter",
-    "commit": "83dfa476697239d42eb7c374d82375ed4f869d75",
+    "commit": "edc08da1f65c24453480efff2cc5ccd59e34ce14",
     "path": "docs/facts.html"
    },
    "jsonld": [
@@ -167,7 +167,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -178,7 +178,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -189,7 +189,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -200,7 +200,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -211,7 +211,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -222,7 +222,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -233,7 +233,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
@@ -244,29 +244,29 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Throughput megabytes per second",
-     "value": "82.5",
+     "value": "94.6",
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "results/bench.json"
       }
      ]
     },
     {
-     "name": "External captures, published C2 names found",
+     "name": "External captures, published names found",
      "value": "4 of 15",
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "a865888",
+       "commit": "edc08da",
        "path": "docs/facts.html"
       }
      ]
