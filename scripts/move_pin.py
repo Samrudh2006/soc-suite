@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import os
 import subprocess
 import sys
@@ -86,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
         if not source:
             raise SystemExit("%s has no engine copy in the manifest" % args.tool)
         was = (entry.get("files") or [{}])[0].get("sha256")
+        # Capture the pin before anything is written: `entry` is a reference into `manifest`, so
+        # reading it after the write returns the new commit and the pin table never matches.
+        old_pin = entry.get("commit") or ""
         now = bundle_sha(repo, args.commit, source)
         if args.sha and now != args.sha:
             raise SystemExit("the bundle at %s is %s, not the %s you drove against"
@@ -110,20 +114,36 @@ def main(argv: list[str] | None = None) -> int:
                               ensure_ascii=False)
                     open(PROVEN, "a", encoding="utf-8").write("\n")
                 text = open(BUILD_CONSOLE, encoding="utf-8").read()
-                old = entry.get("commit") or ""
-                if old:
-                    text = text.replace('("%s", "%s"' % (args.tool, old),
-                                        '("%s", "%s"' % (args.tool, args.commit))
+                if old_pin:
+                    text = re.sub(r'("%s":\s*\(\s*"[^"]+",\s*")%s(")'
+                                  % (args.tool, old_pin),
+                                  r'\g<1>%s\g<2>' % args.commit, text)
                 open(BUILD_CONSOLE, "w", encoding="utf-8").write(text)
                 console_note = "console pin moved to %s over the bytes driven (%s)" % (
                     args.commit, now[:12])
         else:
+            # Bytes unchanged, so the recorded drive still describes the engine and the pin can
+            # move. It has to move in all three places the console pin lives - the manifest, the
+            # proven record, and the pin table build_console.py regenerates the manifest from.
+            # Writing only the manifest looked like a move and was undone by the next build.
             manifest[args.tool]["commit"] = args.commit
             json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=1,
                       ensure_ascii=False)
             open(MANIFEST, "a", encoding="utf-8").write("\n")
+            proven = json.load(open(PROVEN, encoding="utf-8"))
+            if args.tool in proven.get("consoles", {}):
+                proven["consoles"][args.tool]["commit"] = args.commit
+                json.dump(proven, open(PROVEN, "w", encoding="utf-8"), indent=1,
+                          ensure_ascii=False)
+                open(PROVEN, "a", encoding="utf-8").write("\n")
+            text = open(BUILD_CONSOLE, encoding="utf-8").read()
+            if old_pin:
+                text = re.sub(r'("%s":\s*\(\s*"[^"]+",\s*")%s(")'
+                              % (args.tool, old_pin),
+                              r'\g<1>%s\g<2>' % args.commit, text)
+            open(BUILD_CONSOLE, "w", encoding="utf-8").write(text)
             console_note = ("engine bytes unchanged (%s), so the drive still describes this "
-                            "engine" % now[:12])
+                            "engine; console pin moved to %s" % (now[:12], args.commit))
 
     spec["source"]["commit"] = args.commit
     json.dump(figures, open(FIGURES, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
