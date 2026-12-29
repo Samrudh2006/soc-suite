@@ -70,8 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     if not intended:
         # Bare invocation happens in the repo-wide check sweep; this check needs the list of
         # files a commit intends to change, so with none it has nothing to say and says so.
-        print("no files named as intended; run this before a commit with --intends or "
-              "--intends-all")
+        print("no files named as intended, so nothing was compared - this is not coverage; run "
+              "it before a commit with --intends or --intends-all")
         return 0
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops

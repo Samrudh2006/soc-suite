@@ -13,7 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SCRIPT = os.path.join(ROOT, "scripts", "check_readme_numbers.py")
+SCRIPT = os.path.join(ROOT, "scripts", "check_readme_row_numbers.py")
 
 
 def git(repo, *args):
