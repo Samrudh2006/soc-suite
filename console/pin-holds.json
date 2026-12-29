@@ -5,5 +5,11 @@
   "loghawk": 15,
   "phishscope": 15
  },
- "holds": {}
+ "holds": {
+  "loghawk": {
+   "budget": 15,
+   "held_since": "2026-12-29",
+   "reason": "engine bundle moved at HEAD (390,678 bytes at 4fb6eda, 398,728 at origin/main), so the console needs a fresh drive before the pin moves"
+  }
+ }
 }

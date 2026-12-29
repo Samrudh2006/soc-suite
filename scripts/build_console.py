@@ -314,7 +314,15 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 #                  HEAD and added scripts/check_demo_zip.py to prove it.
 #   phishscope   - held while its model was re-scored with the authentication codes excluded
 #                  from the fit; released when the owner called a1f4b61 settled.
-PIN_HOLD: dict[str, tuple[str, str, str]] = {
+PIN_HOLD: dict[str, tuple[str, str]] = {
+    # loghawk went past its budget on 2026-12-29 while its lane was still pushing. It is
+    # held rather than re-pinned because the engine bundle moved: 390,678 bytes at the
+    # pin, 398,728 at origin/main. A re-pin without a drive would publish, beside a new
+    # commit, results the new engine did not produce. The drive is the next piece of work
+    # and the hold comes off with it.
+    "loghawk": ("2026-12-29",
+                "engine bundle moved at HEAD (390,678 bytes at 4fb6eda, 398,728 at "
+                "origin/main), so the console needs a fresh drive before the pin moves"),
     # Both holds came off on 2026-12-29 after a two-input drive each, of different
     # kinds, with the evidence in PROVEN.json:
     #   loghawk      - attack (300-line OpenSSH auth.log) and clean (73-event Windows
