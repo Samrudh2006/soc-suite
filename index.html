@@ -207,6 +207,15 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 .hub td.nm{white-space:nowrap;font-size:13.5px}
 .hub td.lk{white-space:nowrap;font-size:13.5px}
 .hub td.fg{font:11.5px/1.5 var(--mono);color:var(--soft);min-width:200px}
+/* On a phone the four-column table renders 560px wide and scrolls sideways inside its
+   container, so a phone reader sees a cut card. The link column is the one to drop - the pin
+   column is the evidence and stays - so the table fits 375px without horizontal scroll. */
+@media (max-width:640px){
+  .hub th:nth-child(4), .hub td:nth-child(4){display:none}
+  .hub th, .hub td{padding:8px 6px}
+  .hub td.fg{min-width:0}
+  .hub td.nm, .hub td.lk{white-space:normal}
+}
 .hub td.fg .f{display:block}
 .hub td.fg .f b{color:var(--fg)}
 .hub td.fg .pin{display:block;margin-top:4px;color:var(--muted);font-size:11.5px;letter-spacing:.04em}
