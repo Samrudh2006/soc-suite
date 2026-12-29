@@ -208,7 +208,12 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
             checked += 1
             if number in known:
                 continue
-            elsewhere = [other for other, theirs in owned if other != label and number in theirs]
+            # A small integer turns up in half the files on a page: 5 and 50 are not evidence
+            # that a number sat under the wrong header. Only a distinctive number - three or
+            # more digits, or a decimal - is worth calling a column error.
+            distinctive = len(number.split(".")[0]) >= 3 or "." in number
+            elsewhere = [other for other, theirs in owned
+                         if other != label and number in theirs] if distinctive else []
             if elsewhere:
                 problems.append("RIGHT NUMBER, WRONG COLUMN %r: states %s, which is real but belongs "
                                 "to %r" % (label, number, elsewhere[0]))
