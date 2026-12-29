@@ -53,11 +53,11 @@ def git(repo: str, *args: str) -> str:
     return result.stdout
 
 
-def figures_of(repo: str) -> list[dict]:
-    """The owning entries, read at origin/main so a stale checkout cannot answer for it."""
+def figures_of(repo: str, ref: str = "origin/main") -> list[dict]:
+    """The owning entries, read at a ref so a stale checkout cannot answer for it."""
     for path in ("results/figures.json", "figures.json"):
         try:
-            raw = git(repo, "show", "origin/main:%s" % path)
+            raw = git(repo, "show", "%s:%s" % (ref, path))
         except SystemExit:
             continue
         try:
@@ -117,6 +117,25 @@ def drawn_numbers(text: str) -> list[tuple[str, str]]:
     return found
 
 
+def pin_of(repo: str, other: str) -> str | None:
+    """The commit this repository pins `other` at, when its figures record one.
+
+    A cross-repository claim must be read at the pin, not at the sibling's origin/main: a
+    number checked against a newer commit than the one drawn is the same staleness the pin
+    exists to prevent.
+    """
+    for path in ("figures.json", "results/figures.json"):
+        try:
+            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+        except (SystemExit, ValueError):
+            continue
+        spec = (doc.get("tools") or {}).get(other) or {}
+        commit = (spec.get("source") or {}).get("commit")
+        if commit:
+            return commit
+    return None
+
+
 def resolve_claim(name: str, by_name: dict, repo: str) -> dict | None:
     """A claim names a figure here, or another repository's with "repo:Figure name".
 
@@ -130,7 +149,9 @@ def resolve_claim(name: str, by_name: dict, repo: str) -> dict | None:
         other, figure = name.split(":", 1)
         sibling = os.path.join(os.path.dirname(repo.rstrip("/")), other)
         if os.path.isdir(sibling):
-            for entry in figures_of(sibling):
+            pin = pin_of(repo, other)
+            entries = (figures_of(sibling, pin) if pin else []) or figures_of(sibling) or []
+            for entry in entries:
                 if entry["name"] == figure:
                     return entry
     return None
