@@ -4,7 +4,7 @@
   "loghawk": {
    "source": {
     "repo": "Samrudh2006/loghawk",
-    "commit": "a4f22d2",
+    "commit": "be38709",
     "path": "facts.html"
    },
    "jsonld": [
@@ -121,11 +121,11 @@
     },
     {
      "name": "Many files, one file: the same 200,000 lines",
-     "value": "199,672 events and 4 alerts the same both ways; one file 16.67 s (11,997 lines/s), 1,000 files 16.75 s (11,942 lines/s), 77.0 us per file, on the first 200,000 lines of the NASA Kennedy access log",
+     "value": "199,672 events and 4 alerts the same both ways; one file 16.76 s (11,936 lines/s), 1,000 files 16.99 s (11,774 lines/s), and 17.0 ms per file end to end in the split run, on the first 200,000 lines of the NASA Kennedy access log. The per-file cost is measured in the split run, not subtracted from the two wall times: they differ by 0.23 s against a run-to-run spread of 0.14 s",
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "22afe21",
+       "commit": "be38709",
        "path": "docs/MANY-FILES.md"
       }
      ]
