@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Move a pin and run everything a pin move touches, in the order it has to happen.
+
+A pin move is four generators and four checks, and doing them by memory has already cost two
+red runs tonight: a moved pin left the hub table's pin cell and the built report stating the
+old commit, and `check_all` stops at the first failing check while `check_live` cannot pass
+before a deploy, so a local run reported that one and never reached the report check.
+
+    python3 scripts/move_pin.py loghawk 22afe21                 # figures pin only
+    python3 scripts/move_pin.py loghawk 22afe21 --console       # figures pin and console pin
+    python3 scripts/move_pin.py loghawk 22afe21 --console --sha ae2b6493...
+
+The console pin is refused when the engine bytes at the new commit differ from the copy the
+console was driven against. That is the rule this script exists for: a pin is a pointer and the
+hash is the evidence, so a moved pin over changed bytes publishes an old engine's results beside
+a new commit. Pass --sha with the hash you drove against to move it after a drive; pass
+--expect-changed when the bytes are meant to differ and the drive is still owed, and the script
+will say so and leave the console pin alone.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGURES = os.path.join(ROOT, "figures.json")
+MANIFEST = os.path.join(ROOT, "console", "engines", "manifest.json")
+PROVEN = os.path.join(ROOT, "console", "PROVEN.json")
+BUILD_CONSOLE = os.path.join(ROOT, "scripts", "build_console.py")
+
+
+def run(*command: str) -> None:
+    result = subprocess.run(list(command), cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout + result.stderr)
+        raise SystemExit("%s failed" % " ".join(command))
+
+
+def show(*command: str) -> str:
+    result = subprocess.run(list(command), cwd=ROOT, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout + result.stderr)
+        raise SystemExit("%s failed" % " ".join(command))
+    return result.stdout
+
+
+def bundle_sha(repo: str, commit: str, path: str) -> str:
+    blob = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (commit, path)],
+                          capture_output=True)
+    if blob.returncode != 0:
+        raise SystemExit("%s does not carry %s at %s" % (repo, path, commit))
+    return hashlib.sha256(blob.stdout).hexdigest()
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("tool")
+    ap.add_argument("commit")
+    ap.add_argument("--console", action="store_true",
+                    help="move the console engine pin as well as the figures pin")
+    ap.add_argument("--sha", default="", help="the bundle hash the console was driven against")
+    ap.add_argument("--expect-changed", action="store_true",
+                    help="the engine bytes moved and the drive is still owed")
+    ap.add_argument("--repos", default=os.path.dirname(ROOT), help="where the clones are")
+    args = ap.parse_args(argv)
+
+    figures = json.load(open(FIGURES, encoding="utf-8"))
+    spec = figures["tools"].get(args.tool)
+    if spec is None:
+        raise SystemExit("no tool %r in figures.json" % args.tool)
+    repo = os.path.join(args.repos, spec["source"]["repo"].split("/")[-1])
+    if not os.path.isdir(repo):
+        raise SystemExit("no clone of %s at %s" % (spec["source"]["repo"], repo))
+    run("git", "-C", repo, "cat-file", "-e", "%s^{commit}" % args.commit)
+
+    console_note = ""
+    if args.console:
+        manifest = json.load(open(MANIFEST, encoding="utf-8"))
+        entry = manifest.get(args.tool) or {}
+        source = (entry.get("files") or [{}])[0].get("source")
+        if not source:
+            raise SystemExit("%s has no engine copy in the manifest" % args.tool)
+        was = (entry.get("files") or [{}])[0].get("sha256")
+        now = bundle_sha(repo, args.commit, source)
+        if args.sha and now != args.sha:
+            raise SystemExit("the bundle at %s is %s, not the %s you drove against"
+                             % (args.commit, now, args.sha))
+        if now != was:
+            if not args.sha and not args.expect_changed:
+                raise SystemExit(
+                    "the engine bundle changed (%s -> %s). Drive the console, then pass --sha %s"
+                    % (was[:12], now[:12], now))
+            if args.expect_changed and not args.sha:
+                console_note = ("engine bytes moved (%s -> %s); the console pin is NOT moved, "
+                                "a drive is owed" % (was[:12], now[:12]))
+            else:
+                manifest[args.tool]["commit"] = args.commit
+                json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=1,
+                          ensure_ascii=False)
+                open(MANIFEST, "a", encoding="utf-8").write("\n")
+                proven = json.load(open(PROVEN, encoding="utf-8"))
+                if args.tool in proven.get("consoles", {}):
+                    proven["consoles"][args.tool]["commit"] = args.commit
+                    json.dump(proven, open(PROVEN, "w", encoding="utf-8"), indent=1,
+                              ensure_ascii=False)
+                    open(PROVEN, "a", encoding="utf-8").write("\n")
+                text = open(BUILD_CONSOLE, encoding="utf-8").read()
+                old = entry.get("commit") or ""
+                if old:
+                    text = text.replace('("%s", "%s"' % (args.tool, old),
+                                        '("%s", "%s"' % (args.tool, args.commit))
+                open(BUILD_CONSOLE, "w", encoding="utf-8").write(text)
+                console_note = "console pin moved to %s over the bytes driven (%s)" % (
+                    args.commit, now[:12])
+        else:
+            manifest[args.tool]["commit"] = args.commit
+            json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=1,
+                      ensure_ascii=False)
+            open(MANIFEST, "a", encoding="utf-8").write("\n")
+            console_note = ("engine bytes unchanged (%s), so the drive still describes this "
+                            "engine" % now[:12])
+
+    spec["source"]["commit"] = args.commit
+    json.dump(figures, open(FIGURES, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    open(FIGURES, "a", encoding="utf-8").write("\n")
+
+    # The order matters: the page and the reports are generated from figures.json, and the
+    # checks that compare them to it can only pass after both have run.
+    run(sys.executable, "scripts/sync_figures.py", "--write")
+    run(sys.executable, "scripts/build_console.py")
+    run(sys.executable, "scripts/build_reports.py")
+    run(sys.executable, "scripts/build_docs.py")
+    run(sys.executable, "scripts/sync_figures.py", "--check", "--verify-repos", args.repos)
+    run(sys.executable, "scripts/build_reports.py", "--check")
+    run(sys.executable, "scripts/check_page.py")
+    run(sys.executable, "scripts/check_image_claims.py")
+    run(sys.executable, "-m", "pytest", "tests/", "-q")
+
+    print("pin moved: %s -> %s" % (args.tool, args.commit))
+    if console_note:
+        print(console_note)
+    print("generated and checked: hub table and JSON-LD, console page, reports, docs, tests")
+    print("still to do by hand: commit, push, and read the run back; re-confirm any image the "
+          "image-claims check names rather than recomputing its digest")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,58 @@
+"""A pin move is a routine, and the routine refuses the one move that publishes a lie.
+
+The rule: a pin is a pointer, the bundle hash is the evidence. Moving a console pin over
+engine bytes that changed publishes the old engine's results beside a new commit, which is
+what the pin exists to prevent - so the script refuses it and names the hash to drive against.
+"""
+
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SCRIPT = os.path.join(ROOT, "scripts", "move_pin.py")
+
+
+def run(*args):
+    return subprocess.run([sys.executable, SCRIPT] + list(args),
+                          capture_output=True, text=True, cwd=ROOT)
+
+
+def test_an_unknown_tool_is_named_not_guessed():
+    result = run("nosuchtool", "abc1234")
+    assert result.returncode != 0
+    assert "no tool 'nosuchtool'" in result.stderr + result.stdout
+
+
+def test_a_console_move_over_changed_bytes_is_refused():
+    """The refusal is the point, so it is tested with the real repository state."""
+    import json
+    manifest = json.load(open(os.path.join(ROOT, "console", "engines", "manifest.json")))
+    tool = "beaconhunter"
+    entry = manifest[tool]
+    repo = os.path.join(os.path.dirname(ROOT), tool)
+    if not os.path.isdir(repo):
+        import pytest
+        pytest.skip("no clone of %s to compare against" % tool)
+    head = subprocess.run(["git", "-C", repo, "rev-parse", "origin/main"],
+                          capture_output=True, text=True).stdout.strip()
+    if not head:
+        import pytest
+        pytest.skip("no origin/main in the %s clone" % tool)
+    result = run(tool, head, "--console", "--repos", os.path.dirname(ROOT))
+    source = entry["files"][0]["source"]
+    blob = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (head, source)],
+                          capture_output=True)
+    if blob.returncode != 0:
+        import pytest
+        pytest.skip("%s is not at %s" % (source, head))
+    import hashlib
+    if hashlib.sha256(blob.stdout).hexdigest() == entry["files"][0]["sha256"]:
+        # The bundle has not moved since the drive, so the move is legitimate and there is
+        # nothing to refuse; the assertion below would be about a different day's state.
+        import pytest
+        pytest.skip("the bundle has not moved since the drive, so nothing should be refused")
+    assert result.returncode != 0
+    assert "the engine bundle changed" in result.stderr + result.stdout
+    assert "--sha" in result.stderr + result.stdout
