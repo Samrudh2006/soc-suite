@@ -170,6 +170,9 @@ def test_a_dry_run_writes_nothing_at_all(tmp_path):
     watched = [_Path(ROOT) / name for name in ("figures.json", "console/PROVEN.json",
                                                "console/engines/manifest.json",
                                                "scripts/build_console.py")]
+    import pytest
+    if not os.path.isdir(os.path.join(os.path.dirname(ROOT), "loghawk")):
+        pytest.skip("no loghawk clone to drive a move against")
     before = {path: path.read_bytes() for path in watched}
     try:
         # Its own journal path: the real one belongs to whichever move is running this suite.

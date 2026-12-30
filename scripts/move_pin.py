@@ -187,10 +187,6 @@ def main(argv: list[str] | None = None) -> int:
     spec = figures["tools"].get(args.tool)
     if spec is None:
         raise SystemExit("no tool %r in figures.json" % args.tool)
-    repo = os.path.join(args.repos, spec["source"]["repo"].split("/")[-1])
-    if not os.path.isdir(repo):
-        raise SystemExit("no clone of %s at %s" % (spec["source"]["repo"], repo))
-    run("git", "-C", repo, "cat-file", "-e", "%s^{commit}" % args.commit)
 
     # A move writes four records that must agree. An interrupted one leaves some moved and
     # others not - three times on 2026-12-30 - and the next reader cannot tell which. The
@@ -214,6 +210,11 @@ def main(argv: list[str] | None = None) -> int:
                    " --console" if pending.get("console") else "",
                    (" --sha " + pending["sha"]) if pending.get("sha") else ""))
 
+
+    repo = os.path.join(args.repos, spec["source"]["repo"].split("/")[-1])
+    if not os.path.isdir(repo):
+        raise SystemExit("no clone of %s at %s" % (spec["source"]["repo"], repo))
+    run("git", "-C", repo, "cat-file", "-e", "%s^{commit}" % args.commit)
 
     console_note = ""
     if args.console:

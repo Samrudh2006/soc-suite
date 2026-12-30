@@ -373,14 +373,10 @@ PIN_HOLD: dict[str, dict] = {
     #                  Security capture); released at 0f627ab.
     #   beaconhunter - attack (the DNS tunnel, 76.7) and clean (587 packets of mDNS,
     #                  0 findings, uploaded through Load pcap); released at c735858.
-    "loghawk": {
-        "held_since": "2026-12-30",
-        "reason": "the pin move is blocked on re-capturing two hero images whose numbers "
-                  "changed with the row; the engine bundle is unchanged at 90c12b9f, so the "
-                  "drive still describes the engine",
-        "unblocked_by": "the next change to loghawk's engine bundle, which re-captures the "
-                        "hero images as part of its drive",
-    },
+    # The loghawk hold of 2026-12-30 came off the same day: it existed because the pin move
+    # looked blocked on re-capturing two hero images, and the image claims now compare the
+    # pinned files' hashes rather than the commit name, so there was nothing to re-capture.
+    # Its pin moved to 4d2ce74f over the same bundle and sat 1 commit behind, inside budget.
 }
 
 
