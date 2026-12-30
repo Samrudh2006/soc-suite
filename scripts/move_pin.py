@@ -28,6 +28,7 @@ import re
 import os
 import subprocess
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGURES = os.path.join(ROOT, "figures.json")
@@ -296,19 +297,35 @@ def main(argv: list[str] | None = None) -> int:
             path = path.split(" -> ")[-1]
         if path:
             changed.append(path)
-    for path in changed:
-        os.utime(os.path.join(ROOT, path), None)
     if changed:
-        run("git", "add", *changed)
+        # Staging a file the generators just wrote is a race this box loses often: the index
+        # keeps the pre-generation blob when stat info does not move, and a second writer in
+        # the same clone can rewrite a generated file between the add and the check. So refresh
+        # the stat cache, add, and look; add again if the index still disagrees, a bounded
+        # number of times, because the failure this guards against is silent and the retry is
+        # cheap. Only a mismatch that survives every attempt is a refusal.
+        problems = []
+        for _attempt in range(3):
+            for path in changed:
+                os.utime(os.path.join(ROOT, path), None)
+            # --really-refresh exits 1 when the index "needs update", which is the signal that
+            # it did its job, not a failure. Its effect is wanted, its status is not.
+            subprocess.run(["git", "-C", ROOT, "update-index", "--really-refresh", "-q"],
+                           capture_output=True, text=True)
+            run("git", "add", *changed)
+            problems = index_problems(ROOT, changed)
+            if not problems:
+                break
+            time.sleep(0.3)
         run(sys.executable, "scripts/check_staged.py", "--intends", *changed)
-        problems = index_problems(ROOT, changed)
         if problems:
             raise SystemExit(
                 "move_pin: the index does not hold the working tree's bytes for:\n"
                 + "\n".join(problems)
                 + "\n  A NUL blob of the right size passes every size check and every staging "
-                  "check; this is the comparison that sees it. Touch the files, re-stage them, "
-                  "and run the move again.")
+                  "check; this is the comparison that sees it. The files were re-staged three "
+                  "times, so something else is writing them - check for a second process in "
+                  "this clone before running the move again.")
 
     print("pin moved: %s -> %s" % (args.tool, args.commit))
     if resourced:
