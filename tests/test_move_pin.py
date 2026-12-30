@@ -58,3 +58,54 @@ def test_a_console_move_over_changed_bytes_is_refused():
     assert result.returncode != 0
     assert "the engine bundle changed" in result.stderr + result.stdout
     assert "--sha" in result.stderr + result.stdout
+
+
+def load_move_pin():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("move_pin_under_test", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_nul_blob_in_the_index_is_named(tmp_path):
+    """The corruption this box produces: every byte NUL, right size, and staged.
+
+    A staged file is not a checked file. git status shows the path staged, check_staged sees
+    a blob different from HEAD and passes, and the commit carries NULs. Four files went in
+    that way on 2026-12-30 and push.sh caught them, not the script that staged them.
+    """
+    repo = str(tmp_path / "repo")
+    os.makedirs(repo)
+
+    def git(*args):
+        return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    page = os.path.join(repo, "page.html")
+    with open(page, "w", encoding="utf-8") as handle:
+        handle.write("<p>first</p>\n")
+    git("add", "page.html")
+    git("commit", "-q", "-m", "one")
+    with open(page, "w", encoding="utf-8") as handle:
+        handle.write("<p>second, and longer than before</p>\n")
+    git("add", "page.html")
+
+    move_pin = load_move_pin()
+    assert move_pin.index_problems(repo, ["page.html"]) == []
+
+    size = os.path.getsize(page)
+    nul = tmp_path / "nul.bin"
+    nul.write_bytes(b"\x00" * size)
+    blob = git("hash-object", "-w", str(nul)).stdout.strip()
+    assert git("update-index", "--cacheinfo", "100644,%s,page.html" % blob).returncode == 0
+
+    problems = move_pin.index_problems(repo, ["page.html"])
+    assert len(problems) == 1
+    assert "page.html" in problems[0]
+    assert blob in problems[0]
+
+    git("add", "page.html")
+    assert move_pin.index_problems(repo, ["page.html"]) == []

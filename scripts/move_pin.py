@@ -51,6 +51,33 @@ def show(*command: str) -> str:
     return result.stdout
 
 
+def index_problems(root: str, paths: list) -> list:
+    """Paths whose staged blob is not the working file's bytes.
+
+    move_pin stages what it generated, and a staged file is not a checked file. This box
+    has produced a NUL blob of exactly the right size at a sandbox pause: the index holds
+    it, git status shows the path as staged, check_staged sees a blob different from HEAD
+    and passes, and the commit carries NULs where a page should be. Four files went into
+    the index that way on 2026-12-30 and push.sh caught them, not this script - so the
+    writer now makes the comparison push.sh makes: the index blob against
+    `git hash-object` of the working file.
+    """
+    problems = []
+    for path in paths:
+        full = os.path.join(root, path)
+        if not os.path.isfile(full):
+            continue
+        staged = subprocess.run(["git", "-C", root, "rev-parse", ":" + path],
+                                capture_output=True, text=True)
+        working = subprocess.run(["git", "-C", root, "hash-object", full],
+                                 capture_output=True, text=True)
+        staged_hash = staged.stdout.strip() if staged.returncode == 0 else "no blob"
+        if staged_hash != working.stdout.strip():
+            problems.append("  %s: index has %s, working tree has %s"
+                            % (path, staged_hash, working.stdout.strip()))
+    return problems
+
+
 def bundle_sha(repo: str, commit: str, sources: list) -> str:
     """The engine's bytes at a commit, as one hash.
 
@@ -219,6 +246,14 @@ def main(argv: list[str] | None = None) -> int:
     if changed:
         run("git", "add", *changed)
         run(sys.executable, "scripts/check_staged.py", "--intends", *changed)
+        problems = index_problems(ROOT, changed)
+        if problems:
+            raise SystemExit(
+                "move_pin: the index does not hold the working tree's bytes for:\n"
+                + "\n".join(problems)
+                + "\n  A NUL blob of the right size passes every size check and every staging "
+                  "check; this is the comparison that sees it. Touch the files, re-stage them, "
+                  "and run the move again.")
 
     print("pin moved: %s -> %s" % (args.tool, args.commit))
     if console_note:
