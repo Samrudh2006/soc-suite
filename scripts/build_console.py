@@ -368,11 +368,19 @@ HOLD_MAX_AGE_DAYS = 14
 PIN_HOLD: dict[str, dict] = {
 
     "loghawk": {
+        # Re-made against b0ffcc3 on 2026-12-30, after the tool moved past the commit the hold
+        # was first written against (6fb21f1). The decision is the same one, argued again: the
+        # page states 1.7 while the tool's head states 1.8, so the hub keeps serving the pinned
+        # commit rather than a number the tool no longer produces. What makes this a hold rather
+        # than a waiver is this paragraph - the gate is red for a reason someone wrote down, not
+        # green because the field was moved.
         "held_since": "2026-12-30",
-        "against": "6fb21f155b4593c9a69758a16ce2079f8940b16b",
+        "against": "b0ffcc35d17e3144a6c16988781f764661c50b0c",
         "reason": "loghawk is moving several commits an hour while it reconciles its ATT&CK "
                   "figures after adding a rule; the pin is held until a sha is green with all "
-                  "surfaces agreeing, rather than pinning to a red commit",
+                  "surfaces agreeing, rather than pinning to a red commit. Re-affirmed against "
+                  "b0ffcc3 on 2026-12-30: the tool still states a different figure from the "
+                  "pinned copy, so nothing about the reason changed when the commit did",
         "unblocked_by": "a green loghawk sha whose facts page, MEASUREMENTS.md and "
                         "eval/results.json all state the same alerts-per-1,000 figure",
     },
