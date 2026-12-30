@@ -77,6 +77,13 @@ def ci_checks() -> dict:
             for line in handle:
                 for match in INVOCATION.finditer(line):
                     name, rest = match.group(2), match.group(3)
+                    if name == "check_all":
+                        # The runner is not a check. A workflow that calls it runs whatever
+                        # the runner enumerates, which is the local set this file already
+                        # compares against, so counting it as a CI-only check reported a
+                        # false UNACCOUNTED the first time a workflow called it by name
+                        # (tests.yml, 2026-12-30).
+                        continue
                     if "--check" in rest or name.startswith("check_"):
                         found.setdefault(name, set()).add(os.path.basename(path))
     return {name: sorted(where) for name, where in found.items()}

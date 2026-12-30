@@ -32,3 +32,14 @@ jobs:
         run: |
           python3 -m pip install --quiet pytest
           python3 -m pytest tests -q
+
+      # The guards a push does not reach. Until 2026-12-30 this workflow ran the unit
+      # suite and nothing else, so six guards that check this repository's own pages
+      # (credit phrases, README rendering, row numbers, SVG claims, tool counts, browser
+      # teardown) ran nowhere but on a developer's machine. check_all --profile ci runs
+      # every guard that can run in a build, prints the ones it skips by name with the
+      # route they run by instead, and fails if an exclusion names a guard that is gone.
+      - name: Guards the other workflows do not run
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/check_all.py --profile ci

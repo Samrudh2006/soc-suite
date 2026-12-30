@@ -88,3 +88,42 @@ and the working tree, the index, HEAD and `origin/main` are four different answe
 only about the commit if it reads what the commit will contain. So stage first, then check, then
 commit - and when a guard must read a ref, say which one in its failure message, because "the
 file does not say X" is unusable without knowing which file was read.
+
+## The build says which guards it did not run
+
+A workflow runs the checks someone remembered to wire into it. `scripts/check_all.py` runs
+every guard that exists, which is a different set - on 2026-12-30 it enumerated 25 guards in
+this repository and a push reached 14 of them. The other 11 were not failing and not passing;
+nothing ran them, and "all guards pass" was true and narrower than it looked.
+
+The fix is one entry point with two profiles:
+
+- **Full profile** (no flag) runs every guard: `check_*.py`, `render_*.py`, every
+  `build_*.py --check`, `sync_figures.py --check`, then the test suite. This is what a push
+  runs, and what a developer runs before saying a change is green.
+- **`--profile ci`** runs every guard that can run in a build, and skips the rest *by name*.
+  Each skip is an entry in `CI_EXCLUSIONS` holding two strings: why the guard cannot run in
+  the build, and the route it runs by instead - a workflow job, the hourly sweep, or a script
+  that runs before every commit. The skipped guards print by name before the run and are
+  counted in the verdict line:
+
+  `all guards pass (20 run, 5 excluded from this profile by name above)`
+
+- **An exclusion that names no guard fails the run.** Without that, the list rots: entries
+  survive the guard they described, and the verdict keeps counting a skip for something that
+  no longer exists. `tests/test_check_all_profile.py` holds both directions - a stale
+  exclusion fails, and an excluded guard is skipped and counted.
+
+The five exclusions here as of 2026-12-30, each with the route that runs it: `check_live`
+(the deployed site does not exist until after the build deploys; runs in the `pages.yml` live
+job), `check_build_stamp` (fetches each site's `build.json`; runs in the hourly sweep),
+`check_pins` and `check_quotable` (need the tool repositories cloned; run in `figures.yml`),
+and `check_staged` (reads the git index, which a fresh checkout does not have; runs in
+`push.sh` before every commit).
+
+Two rules make it worth copying rather than re-inventing:
+
+1. A guard that is wired nowhere is a failure of the repository, not of the guard. Count the
+   guards that exist, not the guards a workflow names.
+2. Never let a profile skip something silently. A skip that is not printed and counted is
+   indistinguishable from a pass, which is the fault this section exists to remove.

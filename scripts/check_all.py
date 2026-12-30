@@ -96,12 +96,60 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+# A guard that cannot run in the build has to say so, by name and with the route it runs by
+# instead. Without this the profile is a list of what someone remembered to wire: 25 guards
+# here, 14 reached by a push, and "all guards pass" true and narrower than it looked - the same
+# fault the enumeration comment above records, one layer up.
+#
+# An entry is (why it cannot run in the build, the route it runs by instead). An entry naming a
+# guard that does not exist fails the run: an exclusion that outlives its guard is a claim about
+# coverage nobody is checking.
+CI_EXCLUSIONS = {
+    "scripts/check_live.py": (
+        "needs the deployed site, which does not exist until after this build deploys",
+        "pages.yml, live job: sync_figures --check --verify-live, after deploy-pages"),
+    "scripts/check_build_stamp.py": (
+        "fetches each site's build.json over the network; a build has no deploy to read",
+        "the sweep, hourly, against the live hub"),
+    "scripts/check_pins.py": (
+        "compares each tool repository's head with the pin, and the build checks out one repository",
+        "figures.yml, which clones the three tool repositories"),
+    "scripts/check_quotable.py": (
+        "reads each cited results.json at a pinned commit from a tool repository's clone",
+        "figures.yml, which clones the three tool repositories"),
+    "scripts/check_staged.py": (
+        "reads the git index for staged changes; a fresh checkout has none, so it would pass "
+        "without testing anything",
+        "push.sh, before every commit"),
+}
+
+
+def ci_excluded(found: list) -> tuple:
+    """Which guards this profile skips, and whether an exclusion names a guard that is gone."""
+    names = {os.path.relpath(path, ROOT) for path, _ in found}
+    skipped = {name: CI_EXCLUSIONS[name] for name in CI_EXCLUSIONS if name in names}
+    stale = sorted(name for name in CI_EXCLUSIONS if name not in names)
+    return skipped, stale
+
+
+def run_all(verbose: bool = True, profile: str = "") -> int:
     failures = 0
     before = _tree_state()
-    for path, extra in guards():
-        result = _run(path, *extra)
+    found = guards()
+    skipped = {}
+    if profile == "ci":
+        skipped, stale = ci_excluded(found)
+        for name in stale:
+            print("EXCLUSION %s is excluded from the ci profile and no longer exists: delete the "
+                  "entry or restore the guard" % name, file=sys.stderr)
+            failures += 1
+        for name, (why, route) in sorted(skipped.items()):
+            print("excluded %s  %s; runs in %s" % (name, why, route))
+    for path, extra in found:
         name = os.path.relpath(path, ROOT)
+        if name in skipped:
+            continue
+        result = _run(path, *extra)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
@@ -154,6 +202,10 @@ def run_all(verbose: bool = True) -> int:
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1
+    if skipped:
+        print("\nall guards pass (%d run, %d excluded from this profile by name above)"
+              % (len(found) - len(skipped), len(skipped)))
+        return 0
     print("\nall guards pass")
     return 0
 
@@ -341,10 +393,13 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", default="", choices=["", "ci"],
+                        help="ci skips the guards that cannot run in a build, by name, and "
+                             "counts them in the verdict")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":
