@@ -26,6 +26,14 @@ check differs between attempts, look at the box before the code.
 `/workspace/gate_preflight.sh` prints both and refuses under a threshold, and
 `ps -o stat=` is the only honest way to count browsers, because a `Z` row is a corpse.
 
+**Leftover profile directories are their own contribution.** This box carried 12
+`/tmp/cdp-console-*` directories, 351 MB of them, written at 22:36 and 23:37 - before the
+changes below - and no repository in this suite creates that name, so they are orphans from
+ad-hoc browser runs rather than from a gate. They were removed and the box went from 12
+directories to 0. Any lane whose driver sets its own `--user-data-dir` must remove it when it
+reaps: a profile directory is a few hundred megabytes of a two-gigabyte box, and the next
+lane pays for it.
+
 That said, the teardown below is still owed, for the case the same measurement found:
 a close that throws, or a run killed between launch and close, leaves a live tree behind
 that lands on whichever lane runs next. So is the profile directory: 261 `/tmp/cdp-console-*`
