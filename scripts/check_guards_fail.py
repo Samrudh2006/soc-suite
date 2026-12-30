@@ -62,7 +62,11 @@ KNOWN_GAPS = {
     "check_svg_claims.py": "the guard reads each SVG with git show HEAD, so a mutation in the "
                            "working tree is invisible to it - the case passes because the guard "
                            "never sees the fault. Proving it needs a temporary repository with "
-                           "the fault committed, which is the copy this harness avoids",
+                           "the fault committed, which is the copy this harness avoids. Its "
+                           "coverage is therefore conditional on the commit: .github/workflows/"
+                           "tests.yml runs check_all --profile ci, so a committed fault is "
+                           "caught by CI, and a fault sitting uncommitted in the working tree "
+                           "is caught by nobody until it is committed",
     "check_image_claims.py": "changing a figure value did not change what the guard compares; "
                              "it digests the claim against the pinned engine bytes, so the "
                              "fault has to move a pin rather than a number",

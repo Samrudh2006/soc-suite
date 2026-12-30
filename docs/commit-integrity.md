@@ -171,3 +171,20 @@ nothing has moved since. What the days budget deliberately does not catch is a r
 moved at all while its pin is ancient: if the tool has not changed, the published numbers are
 still its numbers, and whether those numbers are still current is the staleness checks' question,
 not this one's.
+
+
+## The record names the figure; the label is for readers
+
+Hit twice on 2026-12-30, in two different checks, on the same shape.
+
+`collect_figure_notes.py` matches a hub row to a record entry by `hub_name`, then by the record's
+own `name`, then by value - because a row's label is prose written for a reader ("Probes that
+landed (bare model)") and the record's name is what the tool calls it. `docs/svg-claims.json`
+records the same thing for the charts, and claiming beaconhunter's "External captures, published
+C2 names found" - the hub row's label - was rejected with `which results/figures.json does not
+carry`, because the record calls it "External published names found".
+
+The rule: **when a check matches a name across the hub and a tool, the tool's record is the
+authority for the name and the hub row's label is prose.** A check that treats the label as an
+identifier works until someone edits the label, and then reports a missing figure rather than a
+renamed one - the expensive kind of wrong, because it points at the record.
