@@ -87,11 +87,17 @@ def problems() -> list:
                     found.append("%s %r: no note and no stated gap, so the row says nothing "
                                  "about what the figure is out of" % (tool, figure["name"]))
                     continue
-                span = '<span class="f"><b>%s</b> %s' % (figure["value"], figure["name"])
-                start = html.find(span)
-                if start < 0 or gap not in html[start:html.index("</span>", start)]:
-                    found.append("%s %r: the stated gap is not rendered in the hub row"
-                                 % (tool, figure["name"]))
+            span = '<span class="f"><b>%s</b> %s' % (figure["value"], figure["name"])
+            start = html.find(span)
+            if start < 0:
+                found.append("%s %r: the hub row does not carry this figure" % (tool, figure["name"]))
+                continue
+            row_html = html[start:html.index("</span>", start)]
+            for field, what in (("gap", "the stated gap"), ("divergence", "the divergence from the tool's HEAD")):
+                value = figure.get(field)
+                if value and value not in row_html:
+                    found.append("%s %r: %s is not rendered beside the figure" % (tool, figure["name"], what))
+            if not note:
                 continue
             noted += 1
             if text is None:

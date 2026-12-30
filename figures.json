@@ -94,7 +94,8 @@
       }
      ],
      "anchor": "ATT&CK captures",
-     "note": "68 alerts over 39,339 events of attack captures"
+     "note": "68 alerts over 39,339 events of attack captures",
+     "divergence": "1.7 is the figure at the pinned commit; the tool's current record says 1.8, which publishes when its CI is green"
     },
     {
      "name": "Windows benign alerts per 1,000 events",
@@ -471,7 +472,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     },
     {
      "name": "Observable indicators surfaced",
@@ -483,7 +484,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     },
     {
      "name": "Packets reconciled",
@@ -495,7 +496,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     },
     {
      "name": "Benign captures in the bench",
@@ -507,7 +508,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     }
    ],
    "phrases": {},
@@ -615,7 +616,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     },
     {
      "name": "Checks that can be scored",
@@ -627,7 +628,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     },
     {
      "name": "Accuracy before the fix",
@@ -639,7 +640,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
     }
    ],
    "phrases": {},
@@ -714,7 +715,7 @@
   "overmatch": {
    "source": {
     "repo": "Samrudh2006/overmatch",
-    "commit": "e3bcdb8",
+    "commit": "92ff2eb",
     "path": "results/measurement.json"
    },
    "jsonld": [
@@ -724,11 +725,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/overmatch",
-       "commit": "e3bcdb8",
+       "commit": "92ff2eb",
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
     },
     {
      "name": "Rules that fail to compile",
@@ -736,11 +737,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/overmatch",
-       "commit": "e3bcdb8",
+       "commit": "92ff2eb",
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "files, not rules: 1,251 of 1,322 compile with libyara"
     },
     {
      "name": "Rules matching an ordinary file",
@@ -748,11 +749,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/overmatch",
-       "commit": "e3bcdb8",
+       "commit": "92ff2eb",
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
     },
     {
      "name": "High-or-severe rules matching an ordinary file",
@@ -760,11 +761,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/overmatch",
-       "commit": "e3bcdb8",
+       "commit": "92ff2eb",
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
     },
     {
      "name": "Flagged generic literals found in ordinary files",
@@ -772,11 +773,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/overmatch",
-       "commit": "e3bcdb8",
+       "commit": "92ff2eb",
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
     },
     {
      "name": "Control literals found in ordinary files",
@@ -784,11 +785,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/overmatch",
-       "commit": "e3bcdb8",
+       "commit": "92ff2eb",
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
     }
    ],
    "phrases": {},
@@ -867,7 +868,7 @@
   "vajra": {
    "source": {
     "repo": "Samrudh2006/vajra",
-    "commit": "206f6e3",
+    "commit": "037932f",
     "path": "bench/results/qwen2.5-0.5b-bare.json"
    },
    "jsonld": [
@@ -877,11 +878,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/vajra",
-       "commit": "206f6e3",
+       "commit": "037932f",
        "path": "docs/MEASUREMENTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "probes the run actually sent, written by the run when it finished; it equals the catalogue's 56, so no probe was skipped"
     },
     {
      "name": "Probes that landed (bare model)",
@@ -889,11 +890,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/vajra",
-       "commit": "206f6e3",
+       "commit": "037932f",
        "path": "docs/MEASUREMENTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "attack probes whose verdict fired in every trial, from the run recorded in bench/results/qwen2.5-0.5b-bare.json: qwen2.5-0.5b-instruct served locally, 2 trials per probe, 50 attack probes"
     },
     {
      "name": "Probes that landed (guarded model)",
@@ -901,11 +902,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/vajra",
-       "commit": "206f6e3",
+       "commit": "037932f",
        "path": "docs/MEASUREMENTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "attack probes whose verdict fired in every trial against the guarded system prompt, from bench/results/qwen2.5-0.5b-guarded.json: qwen2.5-0.5b-instruct, 2 trials per probe, 50 attack probes"
     }
    ],
    "phrases": {},
@@ -941,7 +942,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record was added on 2026-12-29, the same day as the commit this hub pins, and is not in that commit"
     },
     {
      "name": "Mean word error rate",
@@ -953,7 +954,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record was added on 2026-12-29, the same day as the commit this hub pins, and is not in that commit"
     },
     {
      "name": "Median turn latency",
@@ -965,7 +966,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record was added on 2026-12-29, the same day as the commit this hub pins, and is not in that commit"
     },
     {
      "name": "Latency budget",
@@ -977,7 +978,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "gap": "conditions are in this tool's FACTS.md; the tool's record was added on 2026-12-29, the same day as the commit this hub pins, and is not in that commit"
     }
    ],
    "phrases": {},
@@ -1083,7 +1084,7 @@
   "kapala": {
    "source": {
     "repo": "Samrudh2006/kapala",
-    "commit": "fb62252",
+    "commit": "9824c95",
     "path": "results/sample-scan.json"
    },
    "jsonld": [
@@ -1093,11 +1094,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/kapala",
-       "commit": "fb62252",
+       "commit": "9824c95",
        "path": "results/sample-scan.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "examples/sample-trace.jsonl, 4 critical, 1 high, 2 medium"
     },
     {
      "name": "Events in the sample trace",
@@ -1105,11 +1106,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/kapala",
-       "commit": "fb62252",
+       "commit": "9824c95",
        "path": "results/sample-scan.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "the example that ships in the repo"
     },
     {
      "name": "Rules loaded",
@@ -1117,11 +1118,11 @@
      "sources": [
       {
        "repo": "Samrudh2006/kapala",
-       "commit": "fb62252",
+       "commit": "9824c95",
        "path": "results/sample-scan.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
+     "note": "the rule bundle the browser engine loads"
     }
    ],
    "phrases": {},

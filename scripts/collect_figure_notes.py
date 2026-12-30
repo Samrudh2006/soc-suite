@@ -64,6 +64,51 @@ def repo_for(tool: str) -> str | None:
     return None
 
 
+_added_cache: dict = {}
+
+
+def record_added(tool: str) -> str | None:
+    """The date the tool's record first appeared, or None if it never did.
+
+    A row that says "the tool publishes no figure record" describes the tool; the true
+    statement describes the pin - the record exists now, it did not at the commit the hub
+    pins. Saying when it appeared and what the pin is turns a vague gap into a dated one.
+    """
+    if tool in _added_cache:
+        return _added_cache[tool]
+    repo = repo_for(tool)
+    added = None
+    if repo:
+        out = git(repo, "log", "--all", "--diff-filter=A", "--format=%cs", "--", *RECORD_PATHS)
+        dates = [line.strip() for line in out.splitlines() if line.strip()]
+        added = dates[-1] if dates else None
+    _added_cache[tool] = added
+    return added
+
+
+def pin_date(tool: str, spec: dict) -> str | None:
+    repo = repo_for(tool)
+    if not repo:
+        return None
+    out = git(repo, "show", "-s", "--format=%cs", spec["source"]["commit"]).strip()
+    return out or None
+
+
+def gap_sentence(tool: str, spec: dict, has_record: bool) -> str:
+    if has_record:
+        return ("the tool's record carries no note for this figure; its conditions are in "
+                "FACTS.md")
+    added, pinned = record_added(tool), pin_date(tool, spec)
+    if added and pinned and added == pinned:
+        return ("conditions are in this tool's FACTS.md; the tool's record was added on %s, "
+                "the same day as the commit this hub pins, and is not in that commit" % added)
+    if added and pinned and added > pinned:
+        return ("conditions are in this tool's FACTS.md; the tool's record first appears %s "
+                "and this hub pins %s, before the record existed" % (added, pinned))
+    return ("conditions are in this tool's FACTS.md; the tool publishes no figure record "
+            "at the commit this hub pins")
+
+
 def record(tool: str, spec: dict) -> dict | None:
     repo = repo_for(tool)
     if not repo:
@@ -152,10 +197,7 @@ def main(argv=None) -> int:
             if figure.get("note"):
                 figure.pop("gap", None)
                 continue
-            gap = ("conditions are in this tool's FACTS.md; the tool publishes no figure record "
-                   "at the commit this hub pins" if not has_record else
-                   "the tool's record carries no note for this figure; its conditions are in "
-                   "FACTS.md")
+            gap = gap_sentence(tool, spec, has_record)
             if figure.get("gap") != gap:
                 figure["gap"] = gap
                 gaps += 1
