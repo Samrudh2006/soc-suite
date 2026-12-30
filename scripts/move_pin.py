@@ -180,6 +180,10 @@ def main(argv: list[str] | None = None) -> int:
     run(sys.executable, "scripts/sync_figures.py", "--write")
     run(sys.executable, "scripts/build_console.py")
     run(sys.executable, "scripts/build_reports.py")
+    # coverage.html is built from the same figures, and docs.html is built after both: running
+    # docs first left coverage stale and docs describing the pre-coverage state, which the checks
+    # caught only after the move had been written.
+    run(sys.executable, "scripts/build_coverage.py")
     run(sys.executable, "scripts/build_docs.py")
     run(sys.executable, "scripts/sync_figures.py", "--check", "--verify-repos", args.repos)
     run(sys.executable, "scripts/build_reports.py", "--check")
