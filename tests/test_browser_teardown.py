@@ -157,35 +157,72 @@ def test_the_reference_reaps_a_grandchild_that_left_the_process_group(tmp_path):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node for the .mjs reference")
 def test_the_node_reference_reaps_a_grandchild_that_left_the_process_group(tmp_path):
+    """The same property as the Python test, and this one had to be fixed to test anything.
+
+    The first version ran `node -e <script> --socsuite-reaper=<tag>`, and node rejects a
+    switch it does not recognise, so the fake browser died at startup and every "is it gone"
+    assertion passed for the wrong reason. kapala found it by running the driver by hand and
+    looking for survivors. Now the switch comes after a script path - where node passes
+    arguments through instead of parsing them - and the driver refuses to call the teardown a
+    success unless it first saw the browser alive in a second process group.
+    """
     marker = "SOCSUITE_REAP_JS_%d" % os.getpid()
+    fake = tmp_path / "fake-browser.mjs"
+    fake.write_text(
+        "import { spawn } from 'node:child_process';\n"
+        "const switchArg = process.argv.find((a) => a.startsWith('--socsuite-reaper='));\n"
+        "if (!switchArg) { console.log('NO SWITCH'); process.exit(2); }\n"
+        "// A grandchild in its own session: the case a process-group kill cannot reach.\n"
+        "spawn(process.execPath, ['-e', 'setTimeout(()=>{},60000)', '--', switchArg],\n"
+        "      { detached: true, stdio: 'ignore' }).unref();\n"
+        "setTimeout(() => {}, 60000);\n",
+        encoding="utf-8")
     driver = tmp_path / "drive.mjs"
     driver.write_text(
-        "import { spawn } from 'node:child_process';\n"
         "import { browserProcess, reap } from %r;\n"
+        "import { readdirSync, readFileSync } from 'node:fs';\n"
         "const tag = %r;\n"
-        "const inner = \"const {spawn}=require('child_process');\" +\n"
-        "  \"spawn(process.execPath,['-e','require(\\\"child_process\\\").execSync(\\\"ps\\\");\" +\n"
-        "  \"setTimeout(()=>{},60000)',process.argv[1]],{detached:true,stdio:'ignore'}).unref();\" +\n"
-        "  \"setTimeout(()=>{},60000);\";\n"
-        "const chrome = browserProcess(process.execPath, ['-e', inner], tag);\n"
-        "setTimeout(() => { reap(tag); }, 900);\n"
-        % (os.path.join(ROOT, "scripts", "browser_session.mjs"), marker),
+        "const marked = () => {\n"
+        "  const rows = [];\n"
+        "  for (const entry of readdirSync('/proc')) {\n"
+        "    if (!/^\\d+$/.test(entry)) continue;\n"
+        "    try {\n"
+        "      const argv = readFileSync(`/proc/${entry}/cmdline`).toString().split('\\0');\n"
+        "      if (!argv.includes('--socsuite-reaper=' + tag)) continue;\n"
+        "      const stat = readFileSync(`/proc/${entry}/stat`, 'utf8').split(') ')[1].split(' ');\n"
+        "      rows.push({ pid: Number(entry), pgid: Number(stat[2]) });\n"
+        "    } catch { /* gone between listing and reading */ }\n"
+        "  }\n"
+        "  return rows;\n"
+        "};\n"
+        "const waitFor = async (predicate, ms) => {\n"
+        "  const until = Date.now() + ms;\n"
+        "  while (Date.now() < until) {\n"
+        "    if (predicate()) return true;\n"
+        "    await new Promise((r) => setTimeout(r, 100));\n"
+        "  }\n"
+        "  return false;\n"
+        "};\n"
+        "const twoInTwoGroups = () => {\n"
+        "  const rows = marked();\n"
+        "  return rows.length >= 2 && new Set(rows.map((row) => row.pgid)).size >= 2;\n"
+        "};\n"
+        "const chrome = browserProcess(process.execPath, [%r], tag);\n"
+        "if (!(await waitFor(twoInTwoGroups, 10000))) {\n"
+        "  const rows = marked();\n"
+        "  console.log(`PRECHECK FAILED rows=${rows.length} groups=` +\n"
+        "              `${new Set(rows.map((row) => row.pgid)).size} exit=${chrome.exitCode}`);\n"
+        "  process.exit(1);\n"
+        "}\n"
+        "reap(tag);\n"
+        "const gone = await waitFor(() => marked().length === 0, 5000);\n"
+        "console.log(`AFTER ${marked().length}`);\n"
+        "process.exit(gone ? 0 : 1);\n"
+        % (os.path.join(ROOT, "scripts", "browser_session.mjs"), marker, str(fake)),
         encoding="utf-8")
-    run = subprocess.run(["node", str(driver)], capture_output=True, text=True, timeout=60)
-    assert run.returncode == 0, run.stderr
-    time.sleep(0.5)
-    assert not _marked(marker), "a process carrying the tag survived the node teardown"
-
-
-def test_a_zombie_is_not_a_live_process():
-    """The measurement error that started this: a Z row is dead and cannot be killed."""
-    listing = subprocess.run(["ps", "-eo", "stat=,pid="], capture_output=True, text=True)
-    zombies = [line.split() for line in listing.stdout.splitlines() if line.split()[0].startswith("Z")]
-    live = [line.split() for line in listing.stdout.splitlines()
-            if line.split()[0][:1] in ("R", "S")]
-    assert all(row[0].startswith("Z") for row in zombies)
-    assert live, "there is always at least this test process in R or S"
-    assert not any(row[0].startswith("Z") for row in live)
+    run = subprocess.run(["node", str(driver)], capture_output=True, text=True, timeout=90)
+    assert "AFTER 0" in run.stdout, run.stdout + run.stderr
+    assert run.returncode == 0, run.stdout + run.stderr
 
 
 @pytest.mark.skipif(not shutil.which("python3"), reason="needs python3 to stand in for a browser")
@@ -233,10 +270,14 @@ def test_a_signalled_harness_reaps_in_its_signal_handler(tmp_path):
         "from browser_session import browser_process\n"
         "with browser_process(sys.executable, ['-c', 'import time; time.sleep(60)'], tag=%r):\n"
         "    time.sleep(60)\n" % (os.path.join(ROOT, "scripts"), marker), encoding="utf-8")
-    proc = subprocess.Popen([sys.executable, str(harness)],
+    # The harness carries the tag as well, so two marked processes is the proof that the
+    # browser actually started - without that, "gone afterwards" would pass for nothing.
+    proc = subprocess.Popen([sys.executable, str(harness), "--socsuite-reaper=" + marker],
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        assert _wait_marked(marker, timeout=10), "the fake browser did not start"
+        rows = _wait_count(marker, 2)
+        assert len(rows) >= 2, ("the harness and its browser did not both start, so a later "
+                               "'gone' assertion would prove nothing: %r" % (rows,))
         proc.terminate()     # SIGTERM: the handler reaps, then re-raises
         proc.wait(timeout=15)
         time.sleep(0.5)
@@ -245,3 +286,14 @@ def test_a_signalled_harness_reaps_in_its_signal_handler(tmp_path):
         browser_session.sweep(marker)
         if proc.poll() is None:
             proc.kill()
+
+
+def test_a_zombie_is_not_a_live_process():
+    """The measurement error that started this: a Z row is dead and cannot be killed."""
+    listing = subprocess.run(["ps", "-eo", "stat="], capture_output=True, text=True)
+    states = [line.strip() for line in listing.stdout.splitlines() if line.strip()]
+    zombies = [state for state in states if state.startswith("Z")]
+    live = [state for state in states if state[0] in ("R", "S")]
+    assert live, "there is always at least this test process in R or S"
+    assert not any(state.startswith("Z") for state in live)
+    assert all(state.startswith("Z") for state in zombies)

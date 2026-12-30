@@ -21,7 +21,7 @@
 // measurement; ask whether any matching process is in state R or S.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 
 export function marker() {
   return 'socsuite-reap-' + process.pid + '-' + Date.now();
@@ -72,8 +72,16 @@ export function reap(tag) {
     try { execFileSync('pkill', ['-KILL', '-P', String(pid)]); } catch { /* no children */ }
     try { process.kill(pid, 'SIGKILL'); } catch { /* already gone */ }
   }
-  if (pids.length) {
-    console.error(`browser_session: reaped ${pids.length} browser process(es) left by ${tag}`);
+  // The profile directory is how the sweep finds the tree, and leaving it behind is how this
+  // box reached 261 /tmp/cdp-console-* directories and 34 MB free.
+  let removed = false;
+  try {
+    rmSync(profileDir(tag), { recursive: true, force: true });
+    removed = true;
+  } catch { /* nothing to remove */ }
+  if (pids.length || removed) {
+    console.error(`browser_session: reaped ${pids.length} browser process(es) left by ${tag}` +
+                  (removed ? '; removed its profile directory' : ''));
   }
   return pids.length;
 }

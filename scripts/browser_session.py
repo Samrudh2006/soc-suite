@@ -29,6 +29,7 @@ from __future__ import annotations
 import contextlib
 import os
 import signal
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -122,8 +123,17 @@ def reap(tag: str) -> int:
             pass
         except PermissionError:
             pass
-    if pids:
-        print("browser_session: reaped %d browser process(es) left by %s" % (len(pids), tag),
+    # The profile directory is how the sweep finds the tree, and leaving it behind is how this
+    # box reached 261 /tmp/cdp-console-* directories and 34 MB free: a run that reaps its
+    # processes still contributes to the next run's failure. Remove it after the kill.
+    profile = profile_dir(tag)
+    removed = False
+    if os.path.isdir(profile):
+        shutil.rmtree(profile, ignore_errors=True)
+        removed = True
+    if pids or removed:
+        print("browser_session: reaped %d browser process(es) left by %s%s"
+              % (len(pids), tag, "; removed its profile directory" if removed else ""),
               file=sys.stderr)
     return len(pids)
 

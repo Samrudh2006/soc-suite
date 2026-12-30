@@ -10,16 +10,27 @@ only question worth asking is `ps -o stat= -p <pid>`: **Z** is dead and waiting,
 matches on a `ps` grep can miss the process it is looking for. Read `/proc/<pid>/cmdline`
 when the answer matters.
 
-**A hung browser check on a busy box is most often another gate running at the same
-time.** dangle measured it: guard alone, fresh sandbox, zero chrome, passed in 26 seconds
-with Chrome live for the first twelve. It hung twice at a hundred seconds while another
-`check_all` was running on the same box, because two Chrome-driven checks compete for a
-socket neither of them owns. Killing the concurrent run fixed it; the chrome count was
-noise that happened to sit next to the symptom.
+**The root cause is memory.** This box has 1.99 GB of RAM. At the moment two of its lanes
+failed, it held 125 live chrome processes, 458 zombies and 261 `/tmp/cdp-console-*`
+directories, with 34 MB available. Killing the live chrome freed 1447 MB, and the gate
+then ran green in 110 seconds. Concurrency and the leak are both true observations that
+point at that: two gates at once, or one gate that leaves browsers behind, and the box runs
+out. Every browser-driven check in every lane on this box inherits the constraint.
+
+**Telling a starved box from a broken guard takes one attempt.** A broken guard fails the
+same way every time. A starved box fails wherever it happens to be: dangle saw
+`check_grid_display` fail, then `check_console_offline`, on the same tree. If the failing
+check differs between attempts, look at the box before the code.
+
+**Before a gate run, not after it fails:** check available memory and the live chrome count.
+`/workspace/gate_preflight.sh` prints both and refuses under a threshold, and
+`ps -o stat=` is the only honest way to count browsers, because a `Z` row is a corpse.
 
 That said, the teardown below is still owed, for the case the same measurement found:
 a close that throws, or a run killed between launch and close, leaves a live tree behind
-that lands on whichever lane runs next.
+that lands on whichever lane runs next. So is the profile directory: 261 `/tmp/cdp-console-*`
+directories were part of how the box reached 34 MB free, which is why the references here
+remove theirs when they reap.
 
 ## What actually leaks: the harness dying, not a careless close
 
