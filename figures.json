@@ -318,7 +318,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
@@ -329,29 +329,29 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Recall",
-     "value": "0.917",
+     "value": "0.915",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "F1",
-     "value": "0.935",
+     "value": "0.934",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
@@ -362,7 +362,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
@@ -373,7 +373,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
@@ -384,7 +384,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "66a7643",
+       "commit": "b3e6569",
        "path": "docs/facts.html"
       }
      ]
@@ -393,22 +393,22 @@
    "phrases": {
     "facts.html": [
      "0.953",
-     "0.917",
-     "0.935",
+     "0.915",
+     "0.934",
      "1.90%",
      "0.413"
     ],
     "llms.txt": [
      "0.953",
-     "0.917",
-     "0.935",
+     "0.915",
+     "0.934",
      "1.90%",
      "0.413"
     ],
     "README.md": [
      "0.953",
-     "0.917",
-     "0.935",
+     "0.915",
+     "0.934",
      "1.90%",
      "0.413",
      "54.33%",
@@ -418,7 +418,9 @@
    "probe": [
     "5,112",
     "0.953",
-    "1.90%"
+    "1.90%",
+    "0.915",
+    "0.934"
    ]
   },
   "sakshi": {
@@ -1316,8 +1318,8 @@
    "bars": [
     {
      "label": "held-out test, same corpora",
-     "value": 93.48,
-     "display": "0.935"
+     "value": 93.36,
+     "display": "0.934"
     },
     {
      "label": "cross-corpus transfer",

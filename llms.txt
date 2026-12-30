@@ -75,11 +75,11 @@ Links:
 
 ## PhishScope
 
-Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,112 held-out real messages at the shipped cutoff 50: precision 0.953, recall 0.917, F1 0.935, 1.90% of legitimate mail flagged.
+Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,112 held-out real messages at the shipped cutoff 50: precision 0.953, recall 0.915, F1 0.934, 1.90% of legitimate mail flagged.
 
 Measured results:
 
-- Held-out test split at the deployed cutoff 50 (5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam; split from 16,787 de-duplicated messages, grouped by sender domain and normalised subject): precision 0.953, recall 0.917, F1 0.935, accuracy 0.922, ROC AUC 0.975.
+- Held-out test split at the deployed cutoff 50 (5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam; split from 16,787 de-duplicated messages, grouped by sender domain and normalised subject): precision 0.953, recall 0.915, F1 0.934, accuracy 0.921, ROC AUC 0.975.
 - Legitimate mail flagged (1,475 ham messages): 1.90% (28 of 1,475); hard_ham 12.86% (9 of 70); 2024-2026 list mail 2.62% (5 of 191); easy_ham 1.33% (1 of 75).
 - Fit: weights fitted on the 11,675-message dev split only and frozen into phishscope/weights.json, the 5,112-message test split scored once. The fit is order-independent: rows are sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same numbers.
 - Cross-corpus transfer (fit on one phishing source, score the other, SpamAssassin negatives split): phishing_pot to Nazario precision 0.896 / recall 0.269 / F1 0.413 / ROC AUC 0.851; Nazario to phishing_pot 0.690 / 0.159 / 0.259 / 0.649. The intervals do not overlap, so the gap is a property of the corpora.

@@ -25,7 +25,7 @@ Measured: **21 of 22** labelled C2 endpoints, precision **0.656**, recall **0.95
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
-Measured: precision **0.953**, recall **0.917**, F1 **0.935** on 5,112 held-out messages at the shipped cutoff 50, and **1.90%** of legitimate mail flagged.
+Measured: precision **0.953**, recall **0.915**, F1 **0.934** on 5,112 held-out messages at the shipped cutoff 50, and **1.90%** of legitimate mail flagged.
 
 <p align="center"><img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="440"></p>
 
@@ -130,7 +130,7 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 35 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
 | Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **148,297 events per second**, 6.4 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
-| Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **105,859 lines per second and 7,741 events per second** (0.0731 events per line, because most lines are fields inside a request), 19.0 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
+| Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **174,372 lines per second and 12,751 events per second** (0.0731 events per line, because most lines are fields inside a request), 57.8 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
 | Chainsaw with SigmaHQ, same files | 6 EVTX captures, 69 events, both tools | LogHawk **10 alerts / 9 techniques**, Chainsaw 20 / 9 | `docs/data/comparison.json` |
 
 Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/RESULTS.md`. The per-rule false-positive table is in `docs/RULE-FALSE-POSITIVES.md`.
@@ -152,7 +152,7 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.953**, recall **0.917**, F1 **0.935**, accuracy 0.922, ROC AUC 0.975, **1.90%** of ham flagged (28 of 1,475) | `eval/results/metrics.json` → `test_pooled`; corpus total from `docs/facts.html` |
+| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.953**, recall **0.915**, F1 **0.934**, accuracy 0.921, ROC AUC 0.975, **1.90%** of ham flagged (28 of 1,475) | `eval/results/metrics.json` → `test_pooled`; corpus total from `docs/facts.html` |
 | Cross-corpus transfer | fit on one phishing source, score the other | F1 **0.413** one way, **0.259** the other; ROC AUC 0.851 against 0.649 | `eval/results/cross_corpus.json` |
 | Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
 | The cutoff is a choice | dev split precision **0.9500** / recall **0.9404** at the shipped 49.5 cutoff, against **0.9562** / **0.9334** at the 95%-dev-precision alternative of 50.5 | 49.5 ships: the alternative trades recall for precision, and the gate pack cannot tell the two apart | `phishscope/weights.json` |

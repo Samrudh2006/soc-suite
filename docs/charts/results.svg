@@ -29,9 +29,9 @@
 <text x="42" y="420" font-size="18" fill="#e9e2d2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">PhishScope</text>
 <text x="42" y="442" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">F1 on real mail</text>
 <text x="42" y="464" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">held-out test, same corpora</text>
-<text x="398" y="464" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.935</text>
+<text x="398" y="464" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.934</text>
 <rect x="42" y="472" width="356" height="8" rx="3" fill="#181b20"/>
-<rect x="42" y="472" width="332.8" height="8" rx="3" fill="#e9e2d2" opacity="0.9"/>
+<rect x="42" y="472" width="332.4" height="8" rx="3" fill="#e9e2d2" opacity="0.9"/>
 <text x="42" y="498" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">cross-corpus transfer</text>
 <text x="398" y="498" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.413</text>
 <rect x="42" y="506" width="356" height="8" rx="3" fill="#181b20"/>
