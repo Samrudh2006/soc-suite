@@ -1,5 +1,6 @@
 import { chromium } from 'playwright-core';
 import { existsSync } from 'node:fs';
+import { marker, reap } from '../scripts/browser_session.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,7 +9,18 @@ const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/goo
   '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => p && existsSync(p));
 const SHOTS = process.env.SCREENSHOT_DIR || tmpdir();
 const slug = (name) => String(name).replace(/[^a-z0-9]+/gi, '_').slice(0, 60);
-const browser = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox'] });
+// The tag is how this run finds its own browser again after the harness dies, and the
+// profile directory is what it carries into the tree. scripts/browser_session.mjs reaps
+// whatever still carries it, children first, and removes the directory.
+const tag = marker();
+const browser = await chromium.launch({
+  ...(CHROME ? { executablePath: CHROME } : {}),
+  // Only the tag: playwright refuses --user-data-dir in launch() and wants
+  // launchPersistentContext for it. The tag is enough to find this run's browser, and
+  // Chrome's children exit when the browser does.
+  args: ['--no-sandbox', '--socsuite-reaper=' + tag],
+});
+try {
 const specs = JSON.parse(process.argv[2]); // [[name, regexSource, waitMs], ...]
 const out = [];
 for (const [name, reSrc, wait] of specs) {
@@ -46,4 +58,9 @@ for (const [name, reSrc, wait] of specs) {
   out.push(rec);
 }
 console.log(JSON.stringify(out, null, 1));
-await browser.close();
+} finally {
+  // Both: close ends the session, reap takes the process tree and the profile directory.
+  // A harness killed at its deadline runs neither, which is why the tag exists.
+  await browser.close().catch(() => {});
+  reap(tag);
+}

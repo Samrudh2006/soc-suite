@@ -92,6 +92,10 @@ passing**, and the same is true of a guard whose failure path nobody has ever se
 Both are the same fault as the zombie count and the vacuous node test: the check's answer was
 fixed before it ran.
 
+The commit path has its own version of this - a stale index entry that ships a message the
+diff does not show - and `docs/commit-integrity.md` carries it, because it is the fault that
+happens most often and is the least visible.
+
 ## What the seventeen clones do
 
 Eleven files in five repositories start a browser from inside a check. Before 2026-12-30

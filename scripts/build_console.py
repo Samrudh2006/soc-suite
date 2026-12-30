@@ -65,7 +65,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # check cannot see any of the three; only loading the thing can.
 PINS = {
     "loghawk": ("loghawk", "071a8c2", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "0162b993e89b5746e75be9cb646f44aeb5e9c414", ["docs/demo/beaconhunter.zip"]),
+    "beaconhunter": ("beaconhunter", "671a83778c3e8abefcf856b33f3a278f06c08a67", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "b3e6569", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/campaign.py", "docs/engine/content.py",
