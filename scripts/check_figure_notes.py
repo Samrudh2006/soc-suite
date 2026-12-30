@@ -65,8 +65,21 @@ def problems() -> list:
         text = record_text(tool, spec["source"]["commit"])
         for figure in spec.get("jsonld") or []:
             note = figure.get("note")
+            gap = figure.get("gap")
             qualifier = figure.get("qualifier")
             if not note:
+                # No note and no stated gap is the silent case: a figure with nothing beside
+                # it, which is what this check exists to end. A gap is a statement that the
+                # conditions live in the tool's FACTS.md, so the reader knows what is missing.
+                if not gap:
+                    found.append("%s %r: no note and no stated gap, so the row says nothing "
+                                 "about what the figure is out of" % (tool, figure["name"]))
+                    continue
+                span = '<span class="f"><b>%s</b> %s' % (figure["value"], figure["name"])
+                start = html.find(span)
+                if start < 0 or gap not in html[start:html.index("</span>", start)]:
+                    found.append("%s %r: the stated gap is not rendered in the hub row"
+                                 % (tool, figure["name"]))
                 continue
             noted += 1
             if text is None:
@@ -90,8 +103,9 @@ def problems() -> list:
             if note not in html[start:end]:
                 found.append("%s %r: the note is in figures.json and not in the hub row"
                              % (tool, figure["name"]))
-    print("ok   %d figure(s) carry a note, every one of them the tool's own words"
-          % noted if not found else "checked %d noted figure(s)" % noted)
+    gaps = sum(1 for spec in doc.values() for f in (spec.get("jsonld") or []) if f.get("gap"))
+    print("ok   %d figure(s) carry the tool's own note, %d state where their conditions are"
+          % (noted, gaps) if not found else "checked %d noted figure(s)" % noted)
     return found
 
 

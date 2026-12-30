@@ -91,7 +91,7 @@ def render(doc: dict, html: str) -> tuple:
     changed = 0
     for tool, spec in doc["tools"].items():
         for figure in spec.get("jsonld") or []:
-            note = figure.get("note")
+            note = figure.get("note") or figure.get("gap")
             if not note:
                 continue
             value, name = figure["value"], figure["name"]
@@ -130,6 +130,25 @@ def main(argv=None) -> int:
           % (added, unchanged, len(missing)))
     for line in missing:
         print("  no note: " + line)
+    # A figure whose tool publishes no note cannot be given one - authoring it here is the
+    # fault this work exists to remove. It is not left bare either: the row says where the
+    # conditions are, so the gap is stated rather than silent.
+    gaps = 0
+    for tool, spec in doc["tools"].items():
+        has_record = record(tool, spec) is not None
+        for figure in spec.get("jsonld") or []:
+            if figure.get("note"):
+                figure.pop("gap", None)
+                continue
+            gap = ("conditions are in this tool's FACTS.md, which publishes no machine-readable "
+                   "figure record" if not has_record else
+                   "the tool's record carries no note for this figure; its conditions are in "
+                   "FACTS.md")
+            if figure.get("gap") != gap:
+                figure["gap"] = gap
+                gaps += 1
+    print("stated a gap for %d figure(s) whose tool publishes no note" % gaps)
+
     if args.dry_run:
         print("dry run: nothing written")
         return 0

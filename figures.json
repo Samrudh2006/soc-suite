@@ -470,7 +470,8 @@
        "commit": "f22dcf2",
        "path": "bench/results.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Observable indicators surfaced",
@@ -481,7 +482,8 @@
        "commit": "f22dcf2",
        "path": "bench/results.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Packets reconciled",
@@ -492,7 +494,8 @@
        "commit": "f22dcf2",
        "path": "bench/results.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Benign captures in the bench",
@@ -503,7 +506,8 @@
        "commit": "f22dcf2",
        "path": "bench/results.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     }
    ],
    "phrases": {},
@@ -610,7 +614,8 @@
        "commit": "9f4dde2",
        "path": "ACCURACY.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Checks that can be scored",
@@ -621,7 +626,8 @@
        "commit": "9f4dde2",
        "path": "ACCURACY.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Accuracy before the fix",
@@ -632,7 +638,8 @@
        "commit": "9f4dde2",
        "path": "ACCURACY.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     }
    ],
    "phrases": {},
@@ -720,7 +727,8 @@
        "commit": "e3bcdb8",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Rules that fail to compile",
@@ -731,7 +739,8 @@
        "commit": "e3bcdb8",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Rules matching an ordinary file",
@@ -742,7 +751,8 @@
        "commit": "e3bcdb8",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "High-or-severe rules matching an ordinary file",
@@ -753,7 +763,8 @@
        "commit": "e3bcdb8",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Flagged generic literals found in ordinary files",
@@ -764,7 +775,8 @@
        "commit": "e3bcdb8",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Control literals found in ordinary files",
@@ -775,7 +787,8 @@
        "commit": "e3bcdb8",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     }
    ],
    "phrases": {},
@@ -867,7 +880,8 @@
        "commit": "206f6e3",
        "path": "docs/MEASUREMENTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Probes that landed (bare model)",
@@ -878,7 +892,8 @@
        "commit": "206f6e3",
        "path": "docs/MEASUREMENTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Probes that landed (guarded model)",
@@ -889,7 +904,8 @@
        "commit": "206f6e3",
        "path": "docs/MEASUREMENTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     }
    ],
    "phrases": {},
@@ -924,7 +940,8 @@
        "commit": "ebdf957",
        "path": "docs/FACTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Mean word error rate",
@@ -935,7 +952,8 @@
        "commit": "ebdf957",
        "path": "docs/FACTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Median turn latency",
@@ -946,7 +964,8 @@
        "commit": "ebdf957",
        "path": "docs/FACTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Latency budget",
@@ -957,7 +976,8 @@
        "commit": "ebdf957",
        "path": "docs/FACTS.md"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     }
    ],
    "phrases": {},
@@ -1064,7 +1084,8 @@
        "commit": "fb62252",
        "path": "results/sample-scan.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Events in the sample trace",
@@ -1075,7 +1096,8 @@
        "commit": "fb62252",
        "path": "results/sample-scan.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     },
     {
      "name": "Rules loaded",
@@ -1086,7 +1108,8 @@
        "commit": "fb62252",
        "path": "results/sample-scan.json"
       }
-     ]
+     ],
+     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
     }
    ],
    "phrases": {},
@@ -1142,7 +1165,8 @@
       }
      ],
      "hub_owned": true,
-     "how": "run by the hub with scripts/check_cli_memory.py on a different machine from dastavej's own measurement; the tool's figures.json does not and should not carry it"
+     "how": "run by the hub with scripts/check_cli_memory.py on a different machine from dastavej's own measurement; the tool's figures.json does not and should not carry it",
+     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
     },
     {
      "name": "Case size both figures were measured on",
