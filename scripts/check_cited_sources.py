@@ -85,23 +85,37 @@ def main() -> int:
             print("FAIL %s is listed in PAGES but the repository does not carry it; either the "
                   "page was renamed or it was never written, and either way this check is not reading it" % rel)
             return 1
-        section_tool = False
-        for line_no, line in enumerate(open(fp, encoding="utf-8", errors="ignore"), 1):
-            heading = re.match(r"\s*#{2,4}\s+(.+)$", line)
-            if heading:
-                section_tool = heading.group(1).strip().lower() in tools
-            for m in PATH.findall(line):
+        with open(fp, encoding="utf-8", errors="ignore") as fh:
+            text = fh.read()
+        # The unit is the row, not the page and not the file: a citation belongs to a tool when
+        # it sits in that tool's README section or in its row of the hub table. Both are per-path
+        # exemptions. The rule this replaces was per page - one cross-repo citation anywhere in
+        # the pages switched the whole check off - so the guard could be disabled by the data it
+        # was checking, and the more the hub cited other repositories the less it verified.
+        if rel.endswith((".html", ".htm")):
+            segments = [(i, part) for i, part in enumerate(re.split(r"(?=<tr)", text))]
+        else:
+            segments, heading_tool = [], False
+            for i, line in enumerate(text.splitlines(), 1):
+                heading = re.match(r"\s*#{2,4}\s+(.+)$", line)
+                if heading:
+                    heading_tool = heading.group(1).strip().lower() in tools
+                segments.append((i, line, heading_tool))
+        for segment in segments:
+            if len(segment) == 2:
+                where, body = segment
+                tool_owns = any(tool in body.lower() for tool in tools)
+            else:
+                where, body, tool_owns = segment
+            for m in PATH.findall(body):
                 if not any(k in m.lower() for k in RESULTISH):
                     continue
-                # A path after "->" or "#" is where a command writes, not a citation.
-                before = line[:line.find(m)]
+                before = body[:body.find(m)]
                 if "->" in before[-40:] or before.rstrip().endswith("#"):
                     continue
-                # the hub's own table names its tool in the row, so a citation inside that row
-                # is that tool's file just as a README section's is
-                if section_tool or any(tool in line.lower() for tool in tools):
+                if tool_owns:
                     continue
-                cited.setdefault(m, []).append(f"{rel}:{line_no}")
+                cited.setdefault(m, []).append("%s:%s" % (rel, where))
 
     elsewhere = cross_repo_paths(root)
     # The exemption is per path, not per page. It used to be `not (cross or p in elsewhere)`:

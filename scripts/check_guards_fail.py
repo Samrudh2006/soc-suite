@@ -59,9 +59,6 @@ EXCEPTIONS = {
 # case is kept here with the reason rather than deleted, because the honest state is "not proved
 # yet", not "no case". Each run prints it. A guard leaves this list when its case catches.
 KNOWN_GAPS = {
-    "check_cited_sources.py": "the guard exempts every cited path when the page cites one "
-                              "cross-repo path, so a path planted to be untracked cannot fail "
-                              "it here - the mutation lands and the guard passes",
     "check_image_claims.py": "changing a figure value did not change what the guard compares; "
                              "it digests the claim against the pinned engine bytes, so the "
                              "fault has to move a pin rather than a number",
@@ -251,15 +248,18 @@ def m_sync_figures():
 
 
 def m_cited_path():
-    """Cite a result-shaped path that git does not track, in a page that cites real ones."""
-    path = os.path.join(ROOT, "index.html")
+    """Cite a result path git does not track, outside any tool's section or row.
+
+    Inside a tool's section the path is that tool's file and the guard is right to excuse it, so
+    the fault has to be planted where the hub is claiming a result file of its own - the top of
+    the README, above the first heading.
+    """
+    path = os.path.join(ROOT, "README.md")
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    for match in re.finditer(r"(?:[\w.-]+/){1,3}[\w.-]+\.(?:json|jsonl|csv)", text):
-        cited = match.group(0)
-        if any(word in cited for word in ("result", "measure", "bench", "eval")):
-            return edit("index.html", cited, cited.replace(".", "-not-there.", 1), count=1)
-    raise AssertionError("no result-shaped path cited in index.html to break")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("The summary table is built from `results/not-there.json`.\n\n" + text)
+    return [path]
 
 
 def m_image_claim():
@@ -335,7 +335,7 @@ CASES = [
     Case("sync_figures.py", "the served page states a number the record does not",
          ["index.html"], m_sync_figures, ""),
     Case("check_cited_sources.py", "a page cites a result path git does not track",
-         ["index.html"], m_cited_path, ""),
+         ["README.md"], m_cited_path, "not-there"),
     Case("check_image_claims.py", "an image's claim disagrees with the record",
          ["figures.json"], m_image_claim, ""),
     Case("check_svg_claims.py", "a chart draws a number no figure states",
