@@ -122,7 +122,22 @@ def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     if bad:
         return {**row, "state": "stale",
                 "why": f"{src['path']} at {head[:7]}: {'; '.join(bad)}"}
+    # The row's recorded probes are a handful of values; the tool's published figures are more.
+    # "Every value the row shows is still in the new copy" was true and narrower than it read: a
+    # figure whose value changed in the JSON-LD while the probes stayed put was reported as
+    # harmless drift. Compare the published values too, and say which ones the new copy does not
+    # state - the states check will refuse the pin move, but this line must not promise more
+    # than it checked.
+    # A number is the same number with or without its thousands separators, and a file that
+    # reformats must not read as a changed figure: compare on the digits.
+    def stated(value) -> bool:
+        text = str(value)
+        return text in shown.stdout or text.replace(",", "") in shown.stdout.replace(",", "")
+
+    unstated = [p.get("name", "?") for p in (spec.get("jsonld") or []) if not stated(p.get("value", ""))]
     probes = len(spec.get("probe") or []) + len(spec.get("probe_json") or [])
+    if unstated:
+        return {**row, "state": "moved-values", "probes": probes, "unstated": unstated}
     if not probes:
         # Saying "every shown value is still in it" with no recorded value would be a
         # claim the check did not make. Eight tools were in this state tonight, and two
@@ -203,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     for tool, entry in sorted(withdrawn(proven_doc).items()):
         print("WITHDRAWN console/%s: %s" % (tool, entry.get("reason", "no reason recorded")))
     moved = [r for r in rows if r["state"] == "moved"]
+    moved_values = [r for r in rows if r["state"] == "moved-values"]
     stale = [r for r in rows if r["state"] == "stale"]
     unchecked = [r for r in rows if r["state"] == "moved-unchecked"]
     off = [r for r in rows if r["state"] == "off-branch"]
@@ -219,7 +235,8 @@ def main(argv: list[str] | None = None) -> int:
             behind = "" if r.get("behind") is None else f"{r['behind']} behind"
             note = {"current": "at HEAD",
                     "current-file": f"{behind}, source file unchanged",
-                    "moved": f"{behind}, file moved, {r.get('probes', 0)} shown value(s) still in it",
+                    "moved": f"{behind}, file moved, {r.get('probes', 0)} recorded value(s) still in it",
+                    "moved-values": f"{behind}, file moved, {len(r.get('unstated') or [])} published figure(s) no longer stated",
                     "moved-unchecked": f"{behind}, file moved, NO VALUE RECORDED to check",
                     "stale": f"{behind}, STALE: {r.get('why', '')}",
                     "off-branch": r.get("why", "off branch"),
@@ -227,7 +244,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{r['tool']:<{width}}  {r['pinned']}  {r.get('head', '?'):<8}  {note}")
         print()
         print(f"{looked} of {len(rows)} tools looked at; {len(stale)} stale, {len(moved)} file(s) "
-              f"moved with the shown values still in them, {len(unchecked)} moved with no value "
+              f"moved with the recorded values still in them, {len(moved_values)} moved with a "
+              f"published figure no longer stated, {len(unchecked)} moved with no value "
               f"recorded to check, {len(off)} pin(s) off the branch, {len(blind)} could not be "
               f"looked at; {len(console)} console pin problem(s)")
 
@@ -236,13 +254,18 @@ def main(argv: list[str] | None = None) -> int:
     for r in stale:
         print(f"STALE   {r['repo']}: {r['why']}; the row's figure came from the pinned copy, so "
               f"re-pin it or say on the row that it has moved.", file=sys.stderr)
+    for r in moved_values:
+        print(f"VALUES  {r['repo']}: {r['path']} changed between {r['pinned']} and {r['head']}, and "
+              f"the new copy no longer states: {', '.join(r.get('unstated') or [])}. Re-pin and "
+              f"regenerate those figures from the file; do not hand-type the new numbers.",
+              file=sys.stderr)
     for r in unchecked:
         print(f"UNCHECKED {r['repo']}: {r['why']}. Record a probe value for this row or it cannot "
               f"be checked at HEAD.", file=sys.stderr)
     for r in moved:
         print(f"MOVED   {r['repo']}: {r['path']} changed between {r['pinned']} and {r['head']}, "
-              f"and every value the row shows is still in the new copy - drift to re-pin, not a "
-              f"wrong number.", file=sys.stderr)
+              f"and all {r.get('probes', 0)} value(s) recorded for this row are still in the new "
+              f"copy - drift to re-pin, not a wrong number.", file=sys.stderr)
     for r in off:
         print(f"OFF     {r['repo']}: {r['why']}; a clone cannot reach the pin from the branch, "
               f"so the row cites a commit main does not carry.", file=sys.stderr)
