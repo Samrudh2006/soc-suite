@@ -322,6 +322,14 @@ SVG. `touch` then `git add` exposes both. `git update-index --really-refresh` di
 it in one of them. The reliable check is the blob hash, not the status output - which is what
 `scripts/check_staged.py` compares, and what `push.sh` runs before it commits.
 
+The same pause has a worse symptom: a commit whose blob is NUL bytes of exactly the right
+size. Git accepts it, the size checks pass, `git status` is clean, and nothing downstream
+notices until a test file fails to parse or a page ships empty. The only comparison that sees
+it is the committed blob against the working file - `git rev-parse HEAD:<file>` against
+`git hash-object <file>`, for every file the commit carries - and it must stop the push rather
+than warn. `push.sh` runs it twice, against the index before the commit and against HEAD after
+it, and refuses with the file and both hashes named.
+
 So: after an edit that does not change a file's length, touch it before staging. Version bumps
 and single-number edits in SVGs and JSON are most of what these repositories do on a release,
 which is exactly the shape that hides.

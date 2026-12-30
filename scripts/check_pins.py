@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -134,10 +135,19 @@ def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
         text = str(value)
         return text in shown.stdout or text.replace(",", "") in shown.stdout.replace(",", "")
 
-    unstated = [p.get("name", "?") for p in (spec.get("jsonld") or []) if not stated(p.get("value", ""))]
+    # Only a value that is a number can be looked for in the file as text. A published value
+    # written as prose - "11 of 11", "4 runs, identical" - is derived from a list of passes, and
+    # searching for that phrase in the JSON would report every one of them as unstated. Those are
+    # counted and named as not compared rather than guessed at, which is the difference between a
+    # check that cannot decide and one that decides wrongly.
+    numeric = re.compile(r"^[0-9][0-9,.]*$")
+    comparable = [p for p in (spec.get("jsonld") or []) if numeric.match(str(p.get("value", "")).strip())]
+    not_comparable = [p.get("name", "?") for p in (spec.get("jsonld") or []) if p not in comparable]
+    unstated = [p.get("name", "?") for p in comparable if not stated(p.get("value", ""))]
     probes = len(spec.get("probe") or []) + len(spec.get("probe_json") or [])
     if unstated:
-        return {**row, "state": "moved-values", "probes": probes, "unstated": unstated}
+        return {**row, "state": "moved-values", "probes": probes, "unstated": unstated,
+                "not_compared": not_comparable}
     if not probes:
         # Saying "every shown value is still in it" with no recorded value would be a
         # claim the check did not make. Eight tools were in this state tonight, and two
@@ -255,9 +265,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"STALE   {r['repo']}: {r['why']}; the row's figure came from the pinned copy, so "
               f"re-pin it or say on the row that it has moved.", file=sys.stderr)
     for r in moved_values:
+        prose = r.get("not_compared") or []
+        tail = (" %d prose value(s) were not compared: %s." % (len(prose), ", ".join(prose))
+                if prose else "")
         print(f"VALUES  {r['repo']}: {r['path']} changed between {r['pinned']} and {r['head']}, and "
               f"the new copy no longer states: {', '.join(r.get('unstated') or [])}. Re-pin and "
-              f"regenerate those figures from the file; do not hand-type the new numbers.",
+              f"regenerate those figures from the file; do not hand-type the new numbers.{tail}",
               file=sys.stderr)
     for r in unchecked:
         print(f"UNCHECKED {r['repo']}: {r['why']}. Record a probe value for this row or it cannot "
