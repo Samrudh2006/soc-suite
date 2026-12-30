@@ -383,7 +383,9 @@ def main(argv: list[str] | None = None) -> int:
               f"nothing is refused here.", file=sys.stderr)
     for r in stale:
         print(f"STALE   {r['repo']}: {r['why']}; the row's figure came from the pinned copy, so "
-              f"re-pin it or say on the row that it has moved.", file=sys.stderr)
+              f"only a pin move clears this. If the pin is being held on purpose, record it in "
+              f"PIN_HOLD with the commit it was made against - this row stays stale until the "
+              f"pin moves, and that is the point of it.", file=sys.stderr)
     for r in moved_values:
         prose = r.get("not_compared") or []
         tail = (" %d prose value(s) were not compared: %s." % (len(prose), ", ".join(prose))
