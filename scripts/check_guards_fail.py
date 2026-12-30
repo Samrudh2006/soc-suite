@@ -328,6 +328,20 @@ def _prose() -> str:
 PROSE = _prose()
 
 
+def m_report_digest():
+    """Change a figure the report is built from, so the manifest no longer matches the record.
+
+    The prose is not what this guard checks - it compares the digest of the figures a report was
+    built from against the manifest. My first two attempts changed the manifest and then the
+    prose, and both passed: the fault has to be in figures.json, which is the input the digest
+    is taken over.
+    """
+    def bump(doc):
+        figure = first_figure(doc, tool="loghawk")
+        figure["value"] = "98765"
+    return edit_json("figures.json", bump)
+
+
 def m_report_prose():
     """Change a number in a report's prose, which is what --check compares with the sources."""
     prose_dir = os.path.join(ROOT, "docs", "reports")
@@ -472,8 +486,8 @@ CASES = [
          [], m_svg_in_temp, "98,765", temp=True),
     Case("build_readme_assets.py", "a chart carries a line its generator did not write",
          ["docs/charts/results.svg"], m_chart_artefact, ""),
-    Case("build_reports.py", "a report's prose states a number its source does not",
-         [PROSE], m_report_prose, ""),
+    Case("build_reports.py", "a report was built from figures the record no longer states",
+         ["figures.json"], m_report_digest, ""),
 ]
 
 
