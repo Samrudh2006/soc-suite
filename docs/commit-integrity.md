@@ -34,3 +34,25 @@ count, so it compared the new README against the old record and reported a fault
 not exist. Order the checks after the writes they read, or have the writer own the check -
 which is why the figure generators here are run by the pin move itself rather than by a
 person remembering the order.
+
+## The operator's own safety check is where the write hides
+
+Two commands in one night wrote when the operator meant to look. `push.sh` with no paths
+committed a "noop". `move_pin.py <tool> <commit> --console --dry-run` wrote the manifest,
+`PROVEN.json` and the PINS dict, then returned at the dry-run line before `figures.json` -
+three of the four records, three times, each one a dry run deciding whether a move was safe.
+
+The class is worth naming because of where it lands: a person reaches for a dry run *instead*
+of the thing that writes, so the side effect sits exactly where nobody looks for one, and the
+damage is the state the dry run existed to avoid. Two rules follow, and they are cheap:
+
+- **The looking path writes nothing.** Not "writes less", not "writes only the cheap files".
+  A dry run that writes is a move with a shorter report.
+- **The writing path announces itself.** A move writes a journal before its first record and
+  removes it after its last, so an interrupted move names its own command on the next run
+  instead of leaving the next reader to work out which records moved.
+
+A test for a dry run has to reach the writes, or it proves nothing. The first version here
+drove a commit whose bundle check failed, so the script exited before the code under test and
+the test passed against the broken version - the same fault as a guard that selects only the
+members it already agrees with. Drive the case that would have written.
