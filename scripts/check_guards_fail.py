@@ -286,10 +286,32 @@ def m_ci_step():
 
 
 def m_image_claim():
-    """Move a number the image claims, so the picture and the record disagree."""
+    """Change a figure an image claims, so the recorded digest no longer describes the picture.
+
+    The guard does not compare the picture with figures.json directly: it recomputes what the
+    image says it was built from - the claimed figures plus the pinned engine bytes - and
+    compares that with the digest recorded in docs/image-claims.json. So the fault goes in the
+    figures the claim names, not in the digest and not in an unclaimed figure.
+    """
     def bump(doc):
-        figure = first_figure(doc)
-        figure["value"] = "1234567"
+        claims = json.load(open(os.path.join(ROOT, "docs", "image-claims.json"), encoding="utf-8"))
+        wanted = None
+        for entry in claims.values():
+            for claim in (entry.get("figures") or []):
+                tool, _, name = claim.partition(":")
+                if tool in doc["tools"]:
+                    wanted = (tool, name)
+                    break
+            if wanted:
+                break
+        if not wanted:
+            raise AssertionError("no image claim names a figure this hub carries")
+        tool, name = wanted
+        for figure in doc["tools"][tool]["jsonld"]:
+            if figure["name"] == name:
+                figure["value"] = "98765"
+                return
+        raise AssertionError("the claimed figure %r is not in the record" % name)
     return edit_json("figures.json", bump)
 
 
