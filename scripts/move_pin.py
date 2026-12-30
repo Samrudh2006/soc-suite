@@ -21,6 +21,7 @@ will say so and leave the console pin alone.
 from __future__ import annotations
 
 import argparse
+import glob
 import hashlib
 import json
 import re
@@ -126,8 +127,8 @@ def main(argv: list[str] | None = None) -> int:
                                 "a drive is owed" % (was[:12], now[:12]))
             else:
                 manifest[args.tool]["commit"] = args.commit
-                json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=1,
-                          ensure_ascii=False)
+                json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2,
+                          sort_keys=True)
                 open(MANIFEST, "a", encoding="utf-8").write("\n")
                 proven = json.load(open(PROVEN, encoding="utf-8"))
                 if args.tool in proven.get("consoles", {}):
@@ -149,8 +150,8 @@ def main(argv: list[str] | None = None) -> int:
             # proven record, and the pin table build_console.py regenerates the manifest from.
             # Writing only the manifest looked like a move and was undone by the next build.
             manifest[args.tool]["commit"] = args.commit
-            json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=1,
-                      ensure_ascii=False)
+            json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2,
+                      sort_keys=True)
             open(MANIFEST, "a", encoding="utf-8").write("\n")
             proven = json.load(open(PROVEN, encoding="utf-8"))
             if args.tool in proven.get("consoles", {}):
@@ -175,18 +176,29 @@ def main(argv: list[str] | None = None) -> int:
     json.dump(figures, open(FIGURES, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     open(FIGURES, "a", encoding="utf-8").write("\n")
 
-    # The order matters: the page and the reports are generated from figures.json, and the
-    # checks that compare them to it can only pass after both have run.
+    # Every generator, enumerated rather than listed, in the order they depend on. A pin move that
+    # skipped one left coverage.html stale and docs.html describing the state before coverage was
+    # rebuilt, and the checks caught it after the move had been written. A generator nobody has
+    # classified here is a failure rather than something to remember: the order cannot live in
+    # someone's head, because the next generator added will not be in it.
+    # Writers only: build_readme_assets.py verifies the charts rather than writing them, and
+    # exits 2 when run without --check. Every build_*.py is checked below whether or not it
+    # writes, so a new generator that is missing from this list fails its own check on the next
+    # move instead of being forgotten.
+    order = ["build_console.py", "build_reports.py", "build_coverage.py", "build_docs.py"]
+    present = sorted(os.path.basename(p) for p in
+                     glob.glob(os.path.join(ROOT, "scripts", "build_*.py")))
+    missing = [p for p in order if p not in present]
+    if missing:
+        raise SystemExit("the pin-move order names generators this repository does not have: %s"
+                         % ", ".join(missing))
     run(sys.executable, "scripts/sync_figures.py", "--write")
-    run(sys.executable, "scripts/build_console.py")
-    run(sys.executable, "scripts/build_reports.py")
-    # coverage.html is built from the same figures, and docs.html is built after both: running
-    # docs first left coverage stale and docs describing the pre-coverage state, which the checks
-    # caught only after the move had been written.
-    run(sys.executable, "scripts/build_coverage.py")
-    run(sys.executable, "scripts/build_docs.py")
+    for generator in order:
+        if generator in present:
+            run(sys.executable, os.path.join("scripts", generator))
     run(sys.executable, "scripts/sync_figures.py", "--check", "--verify-repos", args.repos)
-    run(sys.executable, "scripts/build_reports.py", "--check")
+    for generator in present:
+        run(sys.executable, os.path.join("scripts", generator), "--check")
     run(sys.executable, "scripts/check_page.py")
     run(sys.executable, "scripts/check_image_claims.py")
     run(sys.executable, "-m", "pytest", "tests/", "-q")
