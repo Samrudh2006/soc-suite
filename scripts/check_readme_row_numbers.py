@@ -24,6 +24,11 @@ Such a source is read at the commit this repository pins that repository at, not
 origin/main, because a number checked against a newer commit than the one drawn is stale in
 the way the pin exists to prevent.
 
+This repository's own rows are read at HEAD - the commit under test - and never at origin/main.
+Reading them at the base branch meant a commit that fixed a stale row could not pass the guard
+that checks it: the fix was invisible to the check until it was already pushed (2026-12-30,
+found in the fleet audit; dangle and PhishScope had already met the same fault).
+
     python3 scripts/readme_numbers_report.py --repo .
     python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main
 """
@@ -197,21 +202,27 @@ def walk(doc, pointer: str):
 
 
 def default_ref(repo: str) -> str:
-    """origin/main when the clone has it, HEAD when it does not.
+    """HEAD: the commit being checked, not the branch it will land on.
 
-    A fresh clone, a shallow one, or one whose remote refs were pruned has no origin/main, and
-    every row then failed to resolve against a file that was right there at HEAD - reported as
-    UNOWNED for the whole table, which reads like a broken README rather than a missing ref.
+    This used to prefer origin/main whenever the clone had one, which meant the rows of the
+    commit under test were read from the base branch. On a push that is the commit before it:
+    the change that fixes a stale row was invisible to the check until it had already been
+    pushed, and the guard failed for the thing it was about to fix. HEAD is the commit the
+    reader will get; origin/main belongs to the sibling reads, where the pin decides the ref.
+
+    HEAD rather than the working tree, because a check about a commit reads what the commit
+    carries: stage first, then check (--index checks exactly that), then commit.
     """
-    result = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", "origin/main"],
-                            capture_output=True, text=True)
-    return "origin/main" if result.returncode == 0 else "HEAD"
+    return "HEAD"
 
 
 def pin_of(repo: str, other: str) -> str | None:
+    # This repository's own record of the pins, read at HEAD for the same reason the rows are:
+    # a commit that moves a pin must be judged against the pin it carries, not the one it is
+    # about to replace.
     for path in ("figures.json", "results/figures.json"):
         try:
-            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+            doc = json.loads(git(repo, "show", "HEAD:%s" % path))
         except (SystemExit, ValueError):
             continue
         spec = (doc.get("tools") or {}).get(other) or {}
@@ -499,7 +510,7 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="", help="git ref to read (default origin/main, else HEAD)")
+    ap.add_argument("--ref", default="", help="git ref to read (default HEAD, the commit under test)")
     ap.add_argument("--index", action="store_true",
                     help="read the index snapshot, which is what a commit would carry")
     args = ap.parse_args(argv)

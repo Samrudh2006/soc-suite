@@ -66,3 +66,25 @@ def test_a_number_is_mapped_to_the_field_it_is_stored_under():
     roles = guard.numbers_with_keys({"test_pooled": {"precision": 0.9667, "recall": 0.9186}})
     assert roles["0.9667"] == {"precision"}
     assert roles["0.9186"] == {"recall"}
+
+
+def test_the_rows_are_read_at_the_commit_under_test_not_at_the_branch(tmp_path):
+    """A commit that fixes a stale row must pass the guard that checks it.
+
+    Reading the rows at origin/main meant the fix was invisible until it had been pushed, and
+    the guard failed for the thing the commit was about to correct (2026-12-30, fleet audit).
+    """
+    repo = _repo(tmp_path, ROW_SWAPPED)          # the stale row, on the base branch
+    base = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], check=True,
+                          capture_output=True, text=True).stdout.strip()
+    (os.path.join(repo, "README.md"))
+    with open(os.path.join(repo, "README.md"), "w", encoding="utf-8") as fh:
+        fh.write("# t\n\n| Row | What | Why | Source |\n|---|---|---|---|\n" + ROW_OK)
+    subprocess.run(["git", "-C", repo, "add", "-A"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@e",
+                    "commit", "-qm", "fix the row"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", repo, "update-ref", "refs/remotes/origin/main", base],
+                   check=True, capture_output=True)
+    problems, _rows, checked = guard.check(repo)
+    assert checked >= 3
+    assert [p for p in problems if not p.startswith("NOTE")] == [], problems
