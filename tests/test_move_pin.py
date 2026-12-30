@@ -15,9 +15,11 @@ ROOT = os.path.dirname(HERE)
 SCRIPT = os.path.join(ROOT, "scripts", "move_pin.py")
 
 
-def run(*args):
+def run(*args, env=None):
+    environment = dict(os.environ)
+    environment.update(env or {})
     return subprocess.run([sys.executable, SCRIPT] + list(args),
-                          capture_output=True, text=True, cwd=ROOT)
+                          capture_output=True, text=True, cwd=ROOT, env=environment)
 
 
 def test_an_unknown_tool_is_named_not_guessed():
@@ -150,7 +152,7 @@ def test_a_citation_moves_only_where_the_new_commit_still_states_the_value(tmp_p
     assert len(left) == 1 and "Recall" in left[0]
 
 
-def test_a_dry_run_writes_nothing_at_all():
+def test_a_dry_run_writes_nothing_at_all(tmp_path):
     """A dry run that writes three records and skips the fourth is how a half-move happens.
 
     Driven against loghawk at a commit whose bundle is already recorded, because a dry run
@@ -170,14 +172,19 @@ def test_a_dry_run_writes_nothing_at_all():
                                                "scripts/build_console.py")]
     before = {path: path.read_bytes() for path in watched}
     try:
+        # Its own journal path: the real one belongs to whichever move is running this suite.
+        journal = _Path(ROOT) / "console" / ".pin-move-in-progress.json"
+        mine = _Path(tmp_path) / "dry-run-journal.json"
         result = run("loghawk", target, "--console", "--sha", sha,
-                     "--repos", os.path.dirname(ROOT), "--dry-run")
+                     "--repos", os.path.dirname(ROOT), "--dry-run",
+                     env={"MOVE_PIN_JOURNAL": str(mine)})
+        assert not journal.exists() or journal.read_text(encoding="utf-8").strip(), "empty journal"
         text = result.stderr + result.stdout
         assert "engine bundle changed" not in text, text
         assert result.returncode == 0, text
         changed = [str(path) for path, old in before.items() if path.read_bytes() != old]
         assert not changed, "a dry run wrote %s" % (changed,)
-        assert not (_Path(ROOT) / "console" / ".pin-move-in-progress.json").exists()
+        assert not mine.exists(), "a dry run left a journal behind"
     finally:
         for path, old in before.items():
             if path.read_bytes() != old:
@@ -185,16 +192,31 @@ def test_a_dry_run_writes_nothing_at_all():
 
 
 def test_an_unfinished_move_is_named_and_refused(tmp_path):
-    """Three half-moves in one morning: the journal is what makes the fourth name itself."""
-    from pathlib import Path as _Path
-    journal = _Path(ROOT) / "console" / ".pin-move-in-progress.json"
+    """Three half-moves in one morning: the journal is what makes the fourth name itself.
+
+    The journal path is overridden, because a test that wrote or deleted the real one wiped a
+    live move's journal once and left the move looking finished.
+    """
+    journal = tmp_path / "pin-move-in-progress.json"
     journal.write_text('{"tool": "loghawk", "commit": "4d2ce74f", "console": true, '
-                       '"sha": "90c12b9f", "started": "2026-12-30T09:00:00"}\n', encoding="utf-8")
-    try:
-        result = run("loghawk", "4d2ce74f", "--console", "--repos", os.path.dirname(ROOT))
-        assert result.returncode != 0
-        text = result.stderr + result.stdout
-        assert "an earlier move did not finish" in text
-        assert "scripts/move_pin.py loghawk 4d2ce74f --console --sha 90c12b9f" in text
-    finally:
-        journal.unlink(missing_ok=True)
+                       '"sha": "90c12b9f", "pid": 1, "started": "2026-12-30T09:00:00"}\n',
+                       encoding="utf-8")
+    result = run("loghawk", "4d2ce74f", "--console", "--repos", os.path.dirname(ROOT),
+                 env={"MOVE_PIN_JOURNAL": str(journal)})
+    assert result.returncode != 0
+    text = result.stderr + result.stdout
+    assert "an earlier move did not finish" in text
+    assert "scripts/move_pin.py loghawk 4d2ce74f --console --sha 90c12b9f" in text
+    assert journal.exists(), "a refused run must not consume the journal it refused over"
+
+
+def test_a_move_is_not_refused_by_its_own_journal(tmp_path):
+    """The move's own children run while its journal exists; they are not a second move."""
+    journal = tmp_path / "pin-move-in-progress.json"
+    journal.write_text('{"tool": "loghawk", "commit": "4d2ce74f", "console": true, '
+                       '"sha": "90c12b9f", "pid": %d, "started": "2026-12-30T09:00:00"}\n'
+                       % os.getpid(), encoding="utf-8")
+    result = run("loghawk", "4d2ce74f", "--console", "--repos", os.path.dirname(ROOT),
+                 "--dry-run", env={"MOVE_PIN_JOURNAL": str(journal),
+                                   "MOVE_PIN_JOURNAL_PID": str(os.getpid())})
+    assert "an earlier move did not finish" not in (result.stderr + result.stdout)

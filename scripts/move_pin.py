@@ -100,7 +100,10 @@ def resource_figures(spec: dict, commit: str, repos: str):
 
 
 DRY_RUN = False
-JOURNAL = os.path.join(ROOT, "console", ".pin-move-in-progress.json")
+# Overridable so a test can hold its own journal instead of deleting the one a real move
+# is using - a test that removes state it did not create wiped a live move's journal once.
+JOURNAL = os.environ.get("MOVE_PIN_JOURNAL") or os.path.join(
+    ROOT, "console", ".pin-move-in-progress.json")
 
 
 def _write(path: str, text: str) -> None:
@@ -180,6 +183,15 @@ def main(argv: list[str] | None = None) -> int:
     global DRY_RUN
     DRY_RUN = args.dry_run
 
+    figures = json.load(open(FIGURES, encoding="utf-8"))
+    spec = figures["tools"].get(args.tool)
+    if spec is None:
+        raise SystemExit("no tool %r in figures.json" % args.tool)
+    repo = os.path.join(args.repos, spec["source"]["repo"].split("/")[-1])
+    if not os.path.isdir(repo):
+        raise SystemExit("no clone of %s at %s" % (spec["source"]["repo"], repo))
+    run("git", "-C", repo, "cat-file", "-e", "%s^{commit}" % args.commit)
+
     # A move writes four records that must agree. An interrupted one leaves some moved and
     # others not - three times on 2026-12-30 - and the next reader cannot tell which. The
     # journal names the unfinished move, and the next run refuses until it is finished or
@@ -190,23 +202,18 @@ def main(argv: list[str] | None = None) -> int:
                 pending = json.load(handle)
         except (OSError, ValueError):
             pending = {}
-        raise SystemExit(
-            "move_pin: an earlier move did not finish (%s -> %s, started %s). Finish it before "
-            "starting another:\n  python3 scripts/move_pin.py %s %s%s%s"
-            % (pending.get("tool", "?"), str(pending.get("commit", "?"))[:8],
-               pending.get("started", "?"), pending.get("tool", "<tool>"),
-               pending.get("commit", "<commit>"),
-               " --console" if pending.get("console") else "",
-               (" --sha " + pending["sha"]) if pending.get("sha") else ""))
+        # This move's own children (generators, the test suite) run while its journal exists,
+        # so a journal this process tree wrote is not an unfinished move - it is this one.
+        if str(pending.get("pid")) != os.environ.get("MOVE_PIN_JOURNAL_PID"):
+            raise SystemExit(
+                "move_pin: an earlier move did not finish (%s -> %s, started %s). Finish it "
+                "before starting another:\n  python3 scripts/move_pin.py %s %s%s%s"
+                % (pending.get("tool", "?"), str(pending.get("commit", "?"))[:8],
+                   pending.get("started", "?"), pending.get("tool", "<tool>"),
+                   pending.get("commit", "<commit>"),
+                   " --console" if pending.get("console") else "",
+                   (" --sha " + pending["sha"]) if pending.get("sha") else ""))
 
-    figures = json.load(open(FIGURES, encoding="utf-8"))
-    spec = figures["tools"].get(args.tool)
-    if spec is None:
-        raise SystemExit("no tool %r in figures.json" % args.tool)
-    repo = os.path.join(args.repos, spec["source"]["repo"].split("/")[-1])
-    if not os.path.isdir(repo):
-        raise SystemExit("no clone of %s at %s" % (spec["source"]["repo"], repo))
-    run("git", "-C", repo, "cat-file", "-e", "%s^{commit}" % args.commit)
 
     console_note = ""
     if args.console:
@@ -281,6 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     # and the number needs a reader's eye, not a new citation.
     resourced, left_behind = resource_figures(spec, args.commit, args.repos)
     if not DRY_RUN:
+        os.environ["MOVE_PIN_JOURNAL_PID"] = str(os.getpid())
         _write(JOURNAL, json.dumps({"tool": args.tool, "commit": args.commit,
                                     "console": bool(args.console), "sha": args.sha,
                                     "pid": os.getpid(),
@@ -325,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
         path = line[3:].strip()
         if path and " -> " in path:
             path = path.split(" -> ")[-1]
-        if path:
+        if path and path != "console/.pin-move-in-progress.json":
             changed.append(path)
     if changed:
         # Staging a file the generators just wrote is a race this box loses often: the index

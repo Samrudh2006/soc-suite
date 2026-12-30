@@ -5,3 +5,5 @@ build/
 __pycache__/
 # LogHawk writes its run here when a verb is exercised from this directory
 runs/
+# A move in progress: the journal names an unfinished pin move, and must never be committed
+console/.pin-move-in-progress.json
