@@ -56,3 +56,17 @@ A test for a dry run has to reach the writes, or it proves nothing. The first ve
 drove a commit whose bundle check failed, so the script exited before the code under test and
 the test passed against the broken version - the same fault as a guard that selects only the
 members it already agrees with. Drive the case that would have written.
+
+## A test's precondition has to exist where the test runs
+
+Two lanes hit this in one morning: dangle's suite imported `fcntl`, which Windows CI does not
+have, and two tests here called `move_pin` against a loghawk clone beside the repository that
+the runner never checks out. Both were green locally and red in CI, and in both cases the green
+was about the developer's machine rather than about the code.
+
+A test whose precondition exists only on the developer's machine reports on the developer's
+machine. So: skip when the precondition is absent, the way the bundle-check test here already
+skipped when there was no clone to compare against; and when a test needs a clone, an OS
+facility or a running daemon, that is a reason to skip, never a reason to assume it is there.
+The same rule decides where a check belongs: whether a pin move is unfinished is a fact about
+this repository, so it is refused before the clone is required, not after.
