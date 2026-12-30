@@ -267,6 +267,25 @@ def m_cited_path():
     return [path]
 
 
+def m_head_value():
+    """Move a hub number away from the record at the tool's HEAD, which is what that guard reads."""
+    def bump(doc):
+        figure = first_figure(doc, tool="kapala")
+        figure["value"] = "99999"
+    return edit_json("figures.json", bump)
+
+
+def m_ci_step():
+    """Add a CI step that runs a check the local runner does not, which is the drift it watches."""
+    path = os.path.join(ROOT, ".github", "workflows", "tests.yml")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text + "\n      - name: a step nothing local runs\n"
+                       "        run: python3 scripts/check_quotable.py\n")
+    return [path]
+
+
 def m_image_claim():
     """Move a number the image claims, so the picture and the record disagree."""
     def bump(doc):
@@ -341,6 +360,10 @@ CASES = [
          ["index.html"], m_sync_figures, ""),
     Case("check_cited_sources.py", "a page cites a result path git does not track",
          ["README.md"], m_cited_path, "not-there"),
+    Case("check_figures_against_head.py", "the hub prints a number its tool's HEAD does not",
+         ["figures.json"], m_head_value, ""),
+    Case("check_ci_parity.py", "CI runs a check the local runner does not",
+         [".github/workflows/tests.yml"], m_ci_step, ""),
     Case("check_image_claims.py", "an image's claim disagrees with the record",
          ["figures.json"], m_image_claim, ""),
     Case("check_svg_claims.py", "a chart draws a number no figure states",
