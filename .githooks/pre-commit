@@ -7,4 +7,6 @@
 #
 #   git config core.hooksPath .githooks    # once per clone; it was /dev/null in this one
 set -e
+# The identity first: a commit that names an agent is wrong whatever it contains.
+python3 scripts/check_commit_identity.py --staged-identity
 python3 scripts/check_staged.py --intends-all

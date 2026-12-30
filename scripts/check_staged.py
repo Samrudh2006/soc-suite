@@ -57,6 +57,13 @@ def blob(path: str) -> str:
     return git("hash-object", path)
 
 
+def has_head() -> bool:
+    """False in a repository whose first commit has not been made yet."""
+    result = subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet", "HEAD"],
+                            capture_output=True, text=True)
+    return result.returncode == 0
+
+
 def at_head(path: str) -> str | None:
     result = subprocess.run(["git", "-C", REPO, "-c", "core.quotePath=false",
                              "rev-parse", "--verify", "--quiet", "HEAD:%s" % path],
@@ -121,7 +128,14 @@ def main(argv: list[str] | None = None) -> int:
         # Everything a commit would carry, staged or not. `git diff --name-only` is the wrong
         # base: once the work is staged it is empty, so a pre-commit hook built on it compares
         # nothing and passes. That bug was in the shipped version of this file.
-        changed = git("diff", "HEAD", "--name-only").splitlines()
+        #
+        # A repository whose first commit has not been made yet has no HEAD to diff against and
+        # `git diff HEAD` fails there. That is a correct state, not a finding - it is how every
+        # new repository starts - so the staged paths are the commit.
+        if has_head():
+            changed = git("diff", "HEAD", "--name-only").splitlines()
+        else:
+            changed = git("ls-files").splitlines()
         intended.extend(p for p in changed if p not in intended)
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to

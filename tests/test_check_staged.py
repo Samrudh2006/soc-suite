@@ -62,3 +62,19 @@ def test_a_staged_change_passes(tmp_path):
     result = check(repo, "--intends", "a.txt")
     assert result.returncode == 0, result.stderr
     assert "each staged with a different blob" in result.stdout
+
+def test_a_repository_with_no_commits_yet_is_not_a_finding(tmp_path):
+    """The first commit in a new repository has no HEAD to diff against.
+
+    `git diff HEAD` fails there, and the guard used to die on it: a correct state
+    reported as a failure, which is the one thing a guard must never do.
+    """
+    repo = str(tmp_path / "fresh")
+    os.makedirs(repo)
+    git(repo, "init", "-q")
+    with open(os.path.join(repo, "a.txt"), "w", encoding="utf-8") as handle:
+        handle.write("one\n")
+    git(repo, "add", "a.txt")
+    result = check(repo, "--intends-all")
+    assert result.returncode == 0, result.stderr
+    assert "1 file(s) intended" in result.stdout
