@@ -369,7 +369,7 @@ PIN_HOLD: dict[str, dict] = {
 
     "loghawk": {
         "held_since": "2026-12-30",
-        "against": "0e1ac892d791d71f4bb09af0b3d0c2ec11de5f07",
+        "against": "6fb21f155b4593c9a69758a16ce2079f8940b16b",
         "reason": "loghawk is moving several commits an hour while it reconciles its ATT&CK "
                   "figures after adding a rule; the pin is held until a sha is green with all "
                   "surfaces agreeing, rather than pinning to a red commit",
