@@ -59,6 +59,11 @@ EXCEPTIONS = {
 # case is kept here with the reason rather than deleted, because the honest state is "not proved
 # yet", not "no case". Each run prints it. A guard leaves this list when its case catches.
 KNOWN_GAPS = {
+    "check_ci_parity.py": "a step added to tests.yml running check_quotable.py was not noticed; "
+                          "the guard compares the checks CI invokes against the ones check_all "
+                          "enumerates, and check_quotable is enumerated there, so the planted "
+                          "step is not drift. A real fault has to add a script that check_all "
+                          "does not know, which means planting a new file as well as a step",
     "check_svg_claims.py": "the guard reads each SVG with git show HEAD, so a mutation in the "
                            "working tree is invisible to it - the case passes because the guard "
                            "never sees the fault. Proving it needs a temporary repository with "
