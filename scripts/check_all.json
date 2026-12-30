@@ -2,5 +2,5 @@
  "self_test_floor": 5,
  "note": "self_test_floor: broken figures the self-test proves today; ci_parity_exceptions: checks CI runs that this runner cannot, each with the reason - check_ci_parity.py fails when one of those is stale or unexplained | guards_fail_floor: guards whose failure branch is proved by a planted fault in check_guards_fail.py; the run fails when that count drops",
  "ci_parity_exceptions": {},
- "guards_fail_floor": 20
+ "guards_fail_floor": 21
 }

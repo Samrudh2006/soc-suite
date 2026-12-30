@@ -1,17 +1,17 @@
 {
   "beaconhunter-technical-report.pdf": {
-    "digest": "af5763a75b9c07d4e551fe2d954c25197951c0003953d0dbbf74f3fc3a39e81c",
+    "digest": "f359d359e8458ab33154f39c71abf15b6a41000ff7773296809ecec1a78b65eb",
     "figures": 10,
-    "sha256": "3aaba684284513494ea023410a9c12c1e2ffe8dc52f72f4a62049d48ff377200"
+    "sha256": "d7a3e00cf15a9fed41d8b3087ec19c8fbbd0d1933c080141845be1ec8a6cc2f2"
   },
   "loghawk-technical-report.pdf": {
-    "digest": "f2dd13b3fb60ed19543efbb3b06654be299c6de520d4887c47160b2b2eb78918",
+    "digest": "249f38d327ddd03031b00ee2db536e48b0ff6452050cf1238fae35293614990b",
     "figures": 11,
-    "sha256": "6e6dc70299d621727b92da70a3780ed7f6c21667ff0b61871ca0bc0f10a323cb"
+    "sha256": "4f1495dc1a46ffdd9b808e7d3c63b45462696a7487a46a2f1a1da55f181659fc"
   },
   "phishscope-technical-report.pdf": {
-    "digest": "a876d9557535f476b30a193ee694114abeae976ac3e7a4800b89d93be481c8fd",
+    "digest": "78250ff9554ca52ccf657722769ab081043ce9e9f9f93843445b12b9ae9f2a10",
     "figures": 7,
-    "sha256": "c38bd21bcaacb8532e0cbdd5a40c927b87d3c59c06f21bceaaf7bc0ee9bf2705"
+    "sha256": "c866d9f7f9788ed727401a79e30ac00469e43aa79422f63b13aa9c3cdc773dad"
   }
 }

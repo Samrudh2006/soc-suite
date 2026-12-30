@@ -71,9 +71,21 @@ def rows(tool: str, spec: dict) -> list[list[str]]:
 
 
 def digest(tool: str, spec: dict) -> str:
-    """A hash of exactly what the report is built from, so a stale file is detectable."""
+    """A hash of exactly what the report is built from, so a stale file is detectable.
+
+    The recovered prose is part of what a report is built from - it is printed into the PDF
+    after the table - so its bytes are in the hash. Without them a sentence in
+    docs/reports/<tool>-prose.txt could say anything and `--check` would pass: the PDF on disk
+    still matched the manifest, and the manifest still matched the figures. Found on 2026-12-30
+    by planting exactly that fault and watching the guard accept it.
+    """
+    prose = os.path.join(OUT, "%s-prose.txt" % tool)
+    prose_digest = ""
+    if os.path.exists(prose):
+        with open(prose, "rb") as handle:
+            prose_digest = hashlib.sha256(handle.read()).hexdigest()
     payload = json.dumps({"tool": tool, "rows": rows(tool, spec),
-                          "source": spec.get("source")}, sort_keys=True)
+                          "source": spec.get("source"), "prose": prose_digest}, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 

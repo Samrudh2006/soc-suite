@@ -515,6 +515,8 @@ CASES = [
          ["docs/charts/results.svg"], m_chart_artefact, ""),
     Case("build_reports.py", "a report was built from figures the record no longer states",
          ["figures.json"], m_report_digest, ""),
+    Case("build_reports.py", "a report's prose was edited after it was generated",
+         [PROSE], m_report_prose, ""),
 ]
 
 
