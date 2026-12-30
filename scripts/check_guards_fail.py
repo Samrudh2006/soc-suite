@@ -534,6 +534,18 @@ def main(argv=None) -> int:
             saved = {os.path.join(ROOT, rel): open(os.path.join(ROOT, rel), "rb").read()
                      for rel in case.files}
             touched = case.mutate()
+            # A mutation is not a test until it changed the bytes it names. Without this, a
+            # mutation that silently changed nothing reads as "the guard passed on the planted
+            # fault" - the harness blaming the guard for its own no-op, which is how two of
+            # tonight's cases were misreported before the parser was read.
+            unchanged = [path for path, data in saved.items()
+                         if open(path, "rb").read() == data]
+            if unchanged:
+                print("MISS %-28s %s: the mutation changed nothing in %s, so the case proves "
+                      "nothing" % (case.guard, case.what, ", ".join(
+                          os.path.relpath(p, ROOT) for p in unchanged)), file=sys.stderr)
+                failures += 1
+                continue
             after = digest(touched)
             mutated = run_guard(case.guard, dict(guards)[case.guard])
             output = mutated.stdout + mutated.stderr
