@@ -24,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+from decimal import Decimal, ROUND_HALF_UP
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGURES = os.path.join(ROOT, "figures.json")
@@ -60,38 +61,71 @@ def numbers(value) -> set:
     return {float(n) for n in re.findall(r"\d+(?:\.\d+)?", str(value).replace(",", ""))}
 
 
-def agrees(hub: str, record: str) -> bool:
-    """Does the record's number appear in the row's value?
+# The bridges this comparison may make, and nothing else. Each one answers a question the
+# hub's phrasing raises - the hub prints a percentage where the record prints a fraction, and
+# prints the parts of a total where the record prints the total - and each is written down here
+# so the list can be read, argued with and kept short.
+#
+#   exact            the same number at the same scale
+#   rounded          the hub prints the record's number rounded to the decimals it shows
+#                    (2,161 in the row against 2,161.4 in the record; 10.4% against 0.1042)
+#   percent-fraction the row prints a percentage and the record a fraction under 1
+#                    (1.8% against 0.0179 - the row rounds 1.79 to one decimal, so this bridge
+#                    carries the rounding too, and refuses 0.0185, which would round to 1.9)
+#   parts-total      the row prints the parts of a total joined by plus/and, the record the
+#                    total (50 attack probes plus 6 controls against 56)
+#
+# The point of writing them down is what happens off the list: a value the bridges cannot
+# account for is a disagreement. A bridge wide enough to accept anything saves a false red and
+# loses the guard.
+BRIDGES = ("exact", "rounded", "percent-fraction", "parts-total")
+CONNECTIVE = re.compile(r"\b(?:plus|and|with)\b|\+", re.I)
 
-    The hub states a figure with its denominator and its unit ("37 of 66 (0.5606)", "10.4%",
-    "2,161 ms"); the record states the number alone ("37", "0.1042", "2,161.4"). Equality would
-    call every one of those a disagreement, so the test is whether each of the record's numbers
-    is in the row - allowing the one scale the suite uses, a fraction against a percentage.
-    """
+
+def _places(number: float) -> int:
+    """The decimals a number is printed with, so rounding can be checked at that precision."""
+    text = repr(float(number))
+    if "." not in text:
+        return 0
+    return len(text.split(".")[1].rstrip("0"))
+
+
+def _round(number: float, places: int) -> float:
+    return float(Decimal(repr(number)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
+def _percent(number: float) -> float:
+    """Scale a fraction to a percentage in decimal, so 0.0185 becomes 1.85 and not 1.8499..."""
+    return float(Decimal(repr(float(number))) * 100)
+
+
+def bridge(hub, record) -> str | None:
+    """The name of the bridge that makes the two values agree, or None if none does."""
     if norm(hub) == norm(record):
-        return True
-    want = numbers(record)
-    have = numbers(hub)
+        return "exact"
+    want, have = numbers(record), numbers(hub)
     if not want:
-        return False
+        return None
+    used = "exact"
     for number in want:
         if number in have:
             continue
-        if round(number * 100, 4) in have or round(number / 100, 4) in have:
+        if any(_round(number, _places(h)) == h for h in have):
+            used = "rounded"
             continue
-        # 2,161.4 in the record against 2,161 ms in the row: the row rounds, the record does not
-        if any(abs(number - h) < 0.5 and h == int(h) for h in have):
+        if "%" in str(hub) and number < 1 and any(
+                _round(_percent(number), _places(h)) == h for h in have):
+            used = "percent-fraction"
             continue
-        # 0.1042 in the record against 10.4% in the row: the row rounds the percentage to one
-        # decimal place, so equality on the scaled number is too strict by exactly that rounding
-        if any(abs(round(number * 100, 6) - h) <= 0.05 for h in have):
+        if CONNECTIVE.search(str(hub)) and have and abs(sum(have) - number) < 1e-9:
+            used = "parts-total"
             continue
-        # "50 attack probes plus 6 controls" in the row against 56 in the record: the row states
-        # the parts where the record states their total
-        if have and abs(sum(have) - number) <= 0.05:
-            continue
-        return False
-    return True
+        return None
+    return used
+
+
+def agrees(hub, record) -> bool:
+    return bridge(hub, record) is not None
 
 
 def record_at_head(tool: str) -> tuple:
