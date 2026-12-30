@@ -30,6 +30,13 @@ import re
 import subprocess
 import sys
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIGURES = os.path.join(ROOT, "figures.json")
@@ -686,8 +693,7 @@ def main():
     tools = load()
     if args.write:
         html, changed = write(read(INDEX), tools)
-        with open(INDEX, "w", encoding="utf-8") as fh:
-            fh.write(html)
+        atomic_io.write_text(INDEX, html)
         print(f"wrote {changed} JSON-LD values in index.html from figures.json")
 
     if args.check:

@@ -20,6 +20,13 @@ import re
 import subprocess
 import sys
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "docs", "reports")
@@ -89,8 +96,7 @@ def main() -> int:
               % (tool, len(kept), dropped))
         if write:
             path = os.path.join(OUT, "%s-prose.txt" % tool)
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(text + "\n")
+            atomic_io.write_text(path, text + "\n")
             print("  wrote", os.path.relpath(path, ROOT))
     return 0
 

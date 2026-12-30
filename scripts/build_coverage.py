@@ -22,6 +22,13 @@ import re
 import subprocess
 import sys
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 
@@ -272,8 +279,7 @@ def main() -> int:
              for t in d[c]}))
         return 0
 
-    with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(page)
+    atomic_io.write_text(OUT, page)
     print("wrote coverage.html")
     return 0
 

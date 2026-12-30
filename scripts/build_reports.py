@@ -24,6 +24,13 @@ import json
 import os
 import sys
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -192,9 +199,7 @@ def main() -> int:
                           "figures": len(rows(tool, spec))}
         print("wrote %s (%d figures)" % (name, len(rows(tool, spec))))
     if not check:
-        with open(MANIFEST, "w", encoding="utf-8") as handle:
-            json.dump(manifest, handle, indent=2, sort_keys=True)
-            handle.write("\n")
+        atomic_io.write_text(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     for problem in problems:
         print("STALE " + problem)
     return 1 if problems else 0

@@ -31,6 +31,13 @@ import subprocess
 import sys
 import tempfile
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "console", "engines")
 MANIFEST = os.path.join(OUT, "manifest.json")
@@ -172,9 +179,9 @@ def build() -> dict:
                 "bytes": len(data),
             })
         manifest[tool] = entry
-    with open(MANIFEST, "w", encoding="utf-8") as handle:
-        json.dump(manifest, handle, indent=2, sort_keys=True)
-        handle.write("\n")
+    # Through atomic_io: the manifest is what the console page loads its engines from, and a
+    # kill between truncate and fill would leave it short rather than missing.
+    atomic_io.write_text(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     return manifest
 
 
@@ -549,8 +556,7 @@ def write_hold_record() -> None:
             for tool, hold in sorted(PIN_HOLD.items())
         },
     }
-    with open(HOLD_RECORD, "w") as handle:
-        handle.write(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    atomic_io.write_text(HOLD_RECORD, json.dumps(record, indent=1, sort_keys=True) + "\n")
 
 
 def main() -> int:

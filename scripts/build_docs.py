@@ -28,6 +28,13 @@ import re
 import subprocess
 import sys
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
@@ -598,11 +605,9 @@ def main() -> int:
         print("docs.html matches its sources")
         return 0
 
-    with open(OUT, "w", encoding="utf-8") as handle:
-        handle.write(final)
+    atomic_io.write_text(OUT, final)
     os.makedirs(os.path.dirname(SOURCES), exist_ok=True)
-    with open(SOURCES, "w", encoding="utf-8") as handle:
-        handle.write(sources_text)
+    atomic_io.write_text(SOURCES, sources_text)
     print(f"wrote {os.path.relpath(OUT, ROOT)} ({len(page)} bytes) and "
           f"{os.path.relpath(SOURCES, ROOT)}")
     return 0

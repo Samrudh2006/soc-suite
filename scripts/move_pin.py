@@ -30,6 +30,13 @@ import subprocess
 import sys
 import time
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGURES = os.path.join(ROOT, "figures.json")
 MANIFEST = os.path.join(ROOT, "console", "engines", "manifest.json")
@@ -110,8 +117,7 @@ def _write(path: str, text: str) -> None:
     """Write a record, unless this is a dry run - a dry run writes nothing at all."""
     if DRY_RUN:
         return
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(text)
+    atomic_io.write_text(path, text)
 
 
 def index_problems(root: str, paths: list) -> list:

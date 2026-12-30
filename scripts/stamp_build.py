@@ -11,6 +11,13 @@ import os
 import pathlib
 import re
 
+try:                                     # run as a script, or imported as a module
+    import atomic_io
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import atomic_io
+
 PAGES = ["index.html", "docs.html", "coverage.html", "facts.html", "console.html"]
 
 
@@ -29,9 +36,9 @@ def main() -> int:
             text = text.replace("<head>", "<head>\n" + tag, 1)
         else:
             continue
-        path.write_text(text, encoding="utf-8")
+        atomic_io.write_text(str(path), text)
         stamped += 1
-    pathlib.Path("build.txt").write_text(sha + "\n", encoding="utf-8")
+    atomic_io.write_text("build.txt", sha + "\n")
     print("%d page(s) stamped with build %s" % (stamped, sha))
     return 0 if stamped else 1
 
