@@ -74,6 +74,24 @@ machine**, and after a group kill the dead ones stay as zombies because PID 1 do
 in this container. So a future count of "N chrome processes" is counting corpses as well as
 live browsers. The number that means something is the count in state R or S.
 
+## Gate discipline: an answer that cannot be wrong
+
+Two ways a check is wrong before it runs, both measured on this box tonight.
+
+**A starved box.** The failing check moves between attempts, because whichever one reaches a
+browser first is the one that runs out of memory. A broken guard fails the same way every
+time. Check the box before the run (`gate_preflight.sh`), not after it fails.
+
+**An exit code read through a pipe.** `tool ... | head -12` and then `$?` reads *head's*
+status, so the command reports 0 whatever it did. ioctrace probed a CLI that way, got 0 from
+a command that exits 3, and only caught it by re-running bare. When the exit code is the
+answer: do not pipe; if you must, `set -o pipefail` or read `${PIPESTATUS[0]}`. The tell is
+worth remembering too - **a probe that has never returned non-zero is more likely broken than
+passing**, and the same is true of a guard whose failure path nobody has ever seen.
+
+Both are the same fault as the zombie count and the vacuous node test: the check's answer was
+fixed before it ran.
+
 ## What the seventeen clones do
 
 Eleven files in five repositories start a browser from inside a check. Before 2026-12-30
