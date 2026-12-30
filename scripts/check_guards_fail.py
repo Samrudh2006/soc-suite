@@ -238,6 +238,64 @@ def m_sync_figures():
     raise AssertionError("no figure in index.html to change")
 
 
+def m_cited_path():
+    """Cite a result-shaped path that git does not track, in a page that cites real ones."""
+    path = os.path.join(ROOT, "index.html")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    for match in re.finditer(r"(?:[\w.-]+/){1,3}[\w.-]+\.(?:json|jsonl|csv)", text):
+        cited = match.group(0)
+        if any(word in cited for word in ("result", "measure", "bench", "eval")):
+            return edit("index.html", cited, cited.replace(".", "-not-there.", 1), count=1)
+    raise AssertionError("no result-shaped path cited in index.html to break")
+
+
+def m_image_claim():
+    """Move a number the image claims, so the picture and the record disagree."""
+    def bump(doc):
+        figure = first_figure(doc)
+        figure["value"] = "1234567"
+    return edit_json("figures.json", bump)
+
+
+def m_svg_number():
+    """Change a number drawn into a chart, so the drawing claims something no record states."""
+    with open(os.path.join(ROOT, "figures.json"), encoding="utf-8") as fh:
+        doc = json.load(fh)
+    chart = os.path.join(ROOT, "docs", "charts", "results.svg")
+    with open(chart, encoding="utf-8") as fh:
+        svg = fh.read()
+    for _tool, spec in doc["tools"].items():
+        for figure in spec.get("jsonld") or []:
+            stated = str(figure.get("value", ""))
+            if stated and stated in svg:
+                with open(chart, "w", encoding="utf-8") as fh:
+                    fh.write(svg.replace(stated, "99,999", 1))
+                return [chart]
+    raise AssertionError("no figure is drawn in docs/charts/results.svg")
+
+
+def m_chart_artefact():
+    chart = os.path.join(ROOT, "docs", "charts", "results.svg")
+    with open(chart, "a", encoding="utf-8") as fh:
+        fh.write("\n<!-- a line the chart generator did not write -->\n")
+    return [chart]
+
+
+def m_report_artefact():
+    manifest = os.path.join(ROOT, "docs", "reports", "manifest.json")
+    with open(manifest, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    if isinstance(doc, dict):
+        doc["guard-fail-probe"] = "a line the report generator did not write"
+    else:
+        doc.append("a line the report generator did not write")
+    with open(manifest, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=1)
+        fh.write("\n")
+    return [manifest]
+
+
 CASES = [
     Case("check_assets.py", "a page asks for a file that is not in the repo",
          ["index.html"], m_missing_asset, "missing"),
@@ -264,6 +322,16 @@ CASES = [
          [ENGINE], m_console_engine, ""),
     Case("sync_figures.py", "the served page states a number the record does not",
          ["index.html"], m_sync_figures, ""),
+    Case("check_cited_sources.py", "a page cites a result path git does not track",
+         ["index.html"], m_cited_path, ""),
+    Case("check_image_claims.py", "an image's claim disagrees with the record",
+         ["figures.json"], m_image_claim, ""),
+    Case("check_svg_claims.py", "a chart draws a number no figure states",
+         ["docs/charts/results.svg"], m_svg_number, ""),
+    Case("build_readme_assets.py", "a chart carries a line its generator did not write",
+         ["docs/charts/results.svg"], m_chart_artefact, ""),
+    Case("build_reports.py", "a report manifest carries a line its generator did not write",
+         ["docs/reports/manifest.json"], m_report_artefact, ""),
 ]
 
 
@@ -313,9 +381,11 @@ def main(argv=None) -> int:
     dirty_tree = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no"],
                                capture_output=True, text=True).stdout.strip()
     if dirty_tree:
+        paths = [line[3:].strip() for line in dirty_tree.splitlines() if line.strip()]
         print("refusing to run on a checkout that is not clean: this harness edits files in "
               "place and puts them back, so an uncommitted change could be restored to the "
-              "wrong state\n%s" % dirty_tree, file=sys.stderr)
+              "wrong state.\n%s\nTo recover, put those files back:\n  git checkout -- %s"
+              % (dirty_tree, " ".join(paths)), file=sys.stderr)
         return 1
 
     clean = {}
