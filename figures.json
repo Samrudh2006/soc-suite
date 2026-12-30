@@ -14,7 +14,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "4fb6eda",
+       "commit": "071a8c2",
        "path": "eval/results.json"
       }
      ]
@@ -25,7 +25,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ]
@@ -36,7 +36,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ]
@@ -47,7 +47,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "4fb6eda",
+       "commit": "071a8c2",
        "path": "facts.html"
       }
      ]
@@ -58,7 +58,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ]
@@ -69,7 +69,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ]
@@ -80,7 +80,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -92,7 +92,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ]
@@ -103,7 +103,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "docs/STREAMING.md"
       }
      ]
@@ -114,18 +114,18 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be02307",
+       "commit": "071a8c2",
        "path": "MEASUREMENTS.md"
       }
      ]
     },
     {
      "name": "Many files, one file: the same 200,000 lines",
-     "value": "199,672 events and 4 alerts the same both ways; one file 16.76 s (11,936 lines/s), 1,000 files 16.99 s (11,774 lines/s), and 17.0 ms per file end to end in the split run, on the first 200,000 lines of the NASA Kennedy access log. The per-file cost is measured in the split run, not subtracted from the two wall times: they differ by 0.23 s against a run-to-run spread of 0.14 s",
+     "value": "199,672 events and 4 alerts the same both ways; one file 15.77 s (12,685 lines/s), 1,000 files 15.82 s (12,642 lines/s), and 15.8 ms per file end to end in the split run, on the first 200,000 lines of the NASA Kennedy access log",
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "be38709",
+       "commit": "071a8c2",
        "path": "docs/MANY-FILES.md"
       }
      ]
@@ -167,7 +167,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -178,7 +178,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -189,7 +189,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -200,7 +200,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -211,7 +211,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -222,7 +222,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -233,7 +233,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -244,7 +244,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -255,7 +255,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "results/bench.json"
       }
      ]
@@ -266,7 +266,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/beaconhunter",
-       "commit": "edc08da",
+       "commit": "37235a5",
        "path": "docs/facts.html"
       }
      ]
@@ -469,7 +469,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/sakshi",
-       "commit": "80b9321",
+       "commit": "f22dcf2",
        "path": "bench/results.json"
       }
      ]
@@ -504,7 +504,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "7aead90",
+       "commit": "685408c",
        "path": "bench/results/summary.json"
       }
      ]
@@ -515,7 +515,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "7aead90",
+       "commit": "685408c",
        "path": "bench/results/summary.json"
       }
      ]
@@ -526,18 +526,18 @@
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "7aead90",
+       "commit": "685408c",
        "path": "bench/results/summary.json"
       }
      ]
     },
     {
      "name": "Collector errors in the run",
-     "value": "118",
+     "value": "115",
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "1470561",
+       "commit": "685408c",
        "path": "bench/results/summary.json"
       }
      ]
@@ -619,7 +619,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/chainfish",
-       "commit": "0a0c4d8",
+       "commit": "98baa4c",
        "path": "eval/labelled-summary.json"
       }
      ]
@@ -630,7 +630,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/chainfish",
-       "commit": "0a0c4d8",
+       "commit": "98baa4c",
        "path": "eval/labelled-summary.json"
       }
      ]
@@ -641,7 +641,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/chainfish",
-       "commit": "4b01126",
+       "commit": "98baa4c",
        "path": "eval/thresholds.json"
       }
      ]
@@ -652,7 +652,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/chainfish",
-       "commit": "4b01126",
+       "commit": "98baa4c",
        "path": "eval/thresholds.json"
       }
      ]
@@ -764,7 +764,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "04ade59",
+       "commit": "f12469b",
        "path": "bench/results/public.json"
       }
      ]
@@ -775,7 +775,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "5a64c5e",
+       "commit": "f12469b",
        "path": "results/figures.json"
       }
      ]
@@ -786,7 +786,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "5a64c5e",
+       "commit": "f12469b",
        "path": "results/figures.json"
       }
      ]
@@ -797,7 +797,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "5a64c5e",
+       "commit": "f12469b",
        "path": "bench/results/public.json"
       }
      ]
@@ -946,7 +946,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "3435846",
+       "commit": "6b24e0f",
        "path": "bench/results.json"
       }
      ]
@@ -957,7 +957,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "3435846",
+       "commit": "6b24e0f",
        "path": "bench/data/positive-detection.json"
       }
      ]
@@ -968,7 +968,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "3435846",
+       "commit": "6b24e0f",
        "path": "bench/results.json"
       }
      ]
@@ -979,7 +979,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "2eebac2",
+       "commit": "6b24e0f",
        "path": "bench/data/fingerprints-verify.json"
       }
      ]
@@ -1078,7 +1078,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dastavej",
-       "commit": "103a45d",
+       "commit": "e76a64b",
        "path": "FACTS.md"
       }
      ]
@@ -1089,7 +1089,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dastavej",
-       "commit": "103a45d",
+       "commit": "e76a64b",
        "path": "FACTS.md"
       }
      ],
@@ -1102,7 +1102,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dastavej",
-       "commit": "103a45d",
+       "commit": "e76a64b",
        "path": "FACTS.md"
       }
      ]
@@ -1113,7 +1113,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dastavej",
-       "commit": "103a45d",
+       "commit": "e76a64b",
        "path": "FACTS.md"
       }
      ]
@@ -1138,7 +1138,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "8ed93b8",
+       "commit": "25f3454",
        "path": "results/measurement.json"
       }
      ]
@@ -1149,7 +1149,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "5ba0a6a",
+       "commit": "25f3454",
        "path": "results/measurement.json"
       }
      ]
@@ -1160,7 +1160,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "ff2ded9",
+       "commit": "25f3454",
        "path": "results/measurement.json"
       }
      ]
@@ -1171,7 +1171,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "5ba0a6a",
+       "commit": "25f3454",
        "path": "results/measurement.json"
       }
      ]
@@ -1206,7 +1206,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "8be601f",
+       "commit": "2d7b210",
        "path": "results/measurement.json"
       }
      ]
@@ -1217,7 +1217,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "8be601f",
+       "commit": "2d7b210",
        "path": "results/measurement.json"
       }
      ]
@@ -1228,7 +1228,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "8be601f",
+       "commit": "2d7b210",
        "path": "results/measurement.json"
       }
      ]
@@ -1239,7 +1239,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "8be601f",
+       "commit": "2d7b210",
        "path": "results/measurement.json"
       }
      ]
