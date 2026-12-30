@@ -50,12 +50,30 @@ def show(*command: str) -> str:
     return result.stdout
 
 
-def bundle_sha(repo: str, commit: str, path: str) -> str:
-    blob = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (commit, path)],
-                          capture_output=True)
-    if blob.returncode != 0:
-        raise SystemExit("%s does not carry %s at %s" % (repo, path, commit))
-    return hashlib.sha256(blob.stdout).hexdigest()
+def bundle_sha(repo: str, commit: str, sources: list) -> str:
+    """The engine's bytes at a commit, as one hash.
+
+    One file is that file's sha256, so a single-bundle engine reads exactly as before.
+    An engine made of many files is a hash over all of them, path by path, because a
+    single-file proxy is blind to every file after the first: phishscope's __init__.py
+    did not change at 66a7643 while its scoring.py did, and a check on files[0] alone
+    would have called that "bytes unchanged" and moved the pin over an engine nobody
+    had driven.
+    """
+    if len(sources) == 1:
+        blob = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (commit, sources[0])],
+                              capture_output=True)
+        if blob.returncode != 0:
+            raise SystemExit("%s does not carry %s at %s" % (repo, sources[0], commit))
+        return hashlib.sha256(blob.stdout).hexdigest()
+    combined = hashlib.sha256()
+    for path in sorted(sources):
+        blob = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (commit, path)],
+                              capture_output=True)
+        if blob.returncode != 0:
+            raise SystemExit("%s does not carry %s at %s" % (repo, path, commit))
+        combined.update(("%s %s\n" % (path, hashlib.sha256(blob.stdout).hexdigest())).encode())
+    return combined.hexdigest()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -83,14 +101,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.console:
         manifest = json.load(open(MANIFEST, encoding="utf-8"))
         entry = manifest.get(args.tool) or {}
-        source = (entry.get("files") or [{}])[0].get("source")
-        if not source:
+        sources = [f.get("source") for f in (entry.get("files") or []) if f.get("source")]
+        if not sources:
             raise SystemExit("%s has no engine copy in the manifest" % args.tool)
-        was = (entry.get("files") or [{}])[0].get("sha256")
         # Capture the pin before anything is written: `entry` is a reference into `manifest`, so
         # reading it after the write returns the new commit and the pin table never matches.
         old_pin = entry.get("commit") or ""
-        now = bundle_sha(repo, args.commit, source)
+        # Both sides of the comparison are the same shape: the bytes at the pinned commit and the
+        # bytes at the commit being pinned, over every file the console copies.
+        was = bundle_sha(repo, old_pin, sources) if old_pin else ""
+        now = bundle_sha(repo, args.commit, sources)
         if args.sha and now != args.sha:
             raise SystemExit("the bundle at %s is %s, not the %s you drove against"
                              % (args.commit, now, args.sha))

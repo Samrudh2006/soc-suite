@@ -124,15 +124,15 @@
    "url": "https://samrudh2006.github.io/overmatch/console.html"
   },
   "phishscope": {
-   "commit": "66a7643",
+   "commit": "b3e6569",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "driven in the cloud browser on 2026-12-29 at 21:52 IST against the deployed console, which reports engine v1.0.2 ready: the precomputed queue renders 92 messages - malicious 51, suspicious 18, benign 23, closed 0 - and the selected Huntington Bank notice scores 100 MALICIOUS with its evidence contribution listed (+14.86 URL: riskiest link 203.198.164.122, a bare IP with credential-harvest wording in the path). The engine moved at 66a7643, whose docs/engine/scoring.py changed; the queue lost one message and one malicious verdict against the previous drive, so the hub's screenshot was re-shot rather than re-confirmed. The two pasted inputs recorded below were not re-run: their text is not in this repository",
+   "commit_note": "driven in the cloud browser on 2026-12-30 at 06:17 IST against the deployed console, which reports engine v1.0.2 ready: the precomputed queue renders 92 messages - malicious 51, suspicious 18, benign 23, closed 0 - and the selected Huntington Bank notice scores 100 MALICIOUS with its evidence contribution listed (+14.86 URL: riskiest link 203.198.164.122, a bare IP with credential-harvest wording in the path, link text showing huntington.com). The engine moved at b3e6569, whose docs/engine/scoring.py changed since 66a7643; the queue and the verdict are unchanged against the previous drive, so the hub's screenshot was re-confirmed rather than re-shot. The two pasted inputs recorded below were not re-run: their text is not in this repository",
    "engine": "PhishScope",
    "inputs": [
     "a spoofed PayPal notice: SPF fail, DMARC fail, reply-to on another domain, a plain-http link to a bare IP whose path says login",
     "a real GitHub release notice: SPF, DKIM and DMARC all pass, one link to github.com"
    ],
-   "proven": "2026-12-29",
+   "proven": "2026-12-30",
    "results": [
     "malicious 100/100; riskiest link named as the bare-IP plain-http host with credential wording in the path",
     "suspicious 43/100 on a message with every authentication check passing - a false positive worth reporting to the tool lane"

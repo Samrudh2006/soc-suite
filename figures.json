@@ -308,7 +308,7 @@
   "phishscope": {
    "source": {
     "repo": "Samrudh2006/PhishScope",
-    "commit": "66a7643",
+    "commit": "b3e6569",
     "path": "docs/facts.html"
    },
    "jsonld": [
