@@ -145,6 +145,41 @@ def record_at_head(tool: str) -> tuple:
     return None, head
 
 
+def clone_behind(repo: str | None, head: str | None, pin: str) -> bool:
+    """Does the local clone's origin/main fail to contain the commit the hub pins?
+
+    No fetch here on purpose: a guard that makes a network call has a result that depends on
+    the network, and a red build caused by a flaky fetch is a red people learn to ignore. When
+    the clone cannot see the pin, the comparison is not made and the line says so, naming both
+    shas - honest, and it points at the remedy (`git fetch`) rather than reading as a gap in the
+    tool's record.
+    """
+    if not repo or not head:
+        return False
+    # the clone can compare only if it holds the pinned commit; a head ahead of the pin is
+    # normal (that is what a stale pin looks like) and is exactly what this guard is for
+    out = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", pin, head],
+                         capture_output=True, text=True)
+    return out.returncode != 0
+
+
+def entry_for(entries: list, figure: dict) -> dict | None:
+    """The record entry for a hub row: by hub_name, then by the record's own name, then by value.
+
+    The same ladder collect_figure_notes uses, and for the same reason: overmatch's record
+    dropped its hub_names between two heads, and every one of its five rows read as unrecorded
+    until the name step existed - a matching fault that looked like a gap in the tool.
+    """
+    for e in entries:
+        if e.get("hub_name") and e["hub_name"] == figure["name"]:
+            return e
+    for e in entries:
+        if e.get("name") == figure["name"]:
+            return e
+    same = [e for e in entries if norm(e.get("value", "")) == norm(figure["value"])]
+    return same[0] if len(same) == 1 else None
+
+
 def main() -> int:
     from build_console import PIN_HOLD
     doc = json.load(open(FIGURES, encoding="utf-8"))["tools"]
@@ -153,17 +188,20 @@ def main() -> int:
     unrecorded = 0
     for tool, spec in doc.items():
         record, head = record_at_head(tool)
+        pin = (spec.get("source") or {}).get("commit", "")
+        if pin and clone_behind(repo_for(tool), head, pin):
+            print("%s: the local clone's origin/main (%s) is behind the pin (%s), so the "
+                  "comparison cannot be made here; fetch the clone to compare"
+                  % (tool, head[:7] if head else "?", pin[:7]))
+            unrecorded += 1
+            continue
         if record is None:
             print("%s: no figure record at HEAD%s" % (tool, "" if head else " (no clone here)"))
             unrecorded += 1
             continue
         entries = record.get("figures") or []
-        by_alias = {e.get("hub_name"): e for e in entries if e.get("hub_name")}
         for figure in spec.get("jsonld") or []:
-            entry = by_alias.get(figure["name"])
-            if entry is None:
-                same = [e for e in entries if norm(e.get("value", "")) == norm(figure["value"])]
-                entry = same[0] if len(same) == 1 else None
+            entry = entry_for(entries, figure)
             if entry is None:
                 print("no record at HEAD for %s %r" % (tool, figure["name"]))
                 unrecorded += 1

@@ -63,3 +63,20 @@ def test_every_bridge_used_is_one_of_the_written_down_four():
 def test_a_record_with_no_number_is_not_bridged():
     assert guard.bridge("1.8%", "") is None
     assert guard.bridge("1.8%", "not measured") is None
+
+
+def test_a_record_entry_is_found_by_its_own_name_when_the_hub_name_is_gone():
+    # overmatch's record dropped its hub_names between two heads; without the name step all
+    # five rows read as "no record at HEAD", which looks like a gap in the tool and is not one
+    entries = [{"name": "Rules matching an ordinary file", "value": "87"},
+               {"name": "Rules linted", "value": "18,825"}]
+    figure = {"name": "Rules matching an ordinary file", "value": "87 of 18,825 (0.5%)"}
+    assert guard.entry_for(entries, figure)["value"] == "87"
+
+
+def test_a_hub_name_wins_over_the_record_name():
+    entries = [{"name": "Rules matching an ordinary file", "value": "87"},
+               {"name": "internal", "hub_name": "Rules matching an ordinary file",
+                "value": "88"}]
+    figure = {"name": "Rules matching an ordinary file", "value": "87 of 18,825 (0.5%)"}
+    assert guard.entry_for(entries, figure)["value"] == "88"
