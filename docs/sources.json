@@ -25,11 +25,11 @@
    "label": "PhishScope"
   },
   "beaconhunter": {
-   "commit": "671a83778c3e8abefcf856b33f3a278f06c08a67",
+   "commit": "f78b52fdfd593cb10090ba8225c50885df0959d4",
    "files": {
     "README.md": {
-     "bytes": 56582,
-     "sha256": "2593869f5168360e6cc7460a6480b0e12cf527a530aded98153267817f7b70bb"
+     "bytes": 56984,
+     "sha256": "558bd5d5e1172f7f4ee14d0c59a45c1b2641c6a61581f43efda0b556506b818f"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 6220,

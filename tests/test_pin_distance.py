@@ -74,13 +74,43 @@ def test_a_pin_past_its_budget_fails_the_run(pair, capsys):
     assert "BEHIND" in out and "(budget 1)" in out
 
 
+def hold(**overrides):
+    base = {"held_since": "2026-12-29",
+            "reason": "waiting on someone else's in-flight work",
+            "unblocked_by": "that work landing"}
+    base.update(overrides)
+    return {"toolx": base}
+
+
 def test_a_held_pin_says_why_and_does_not_fail(pair, capsys):
-    holds = {"toolx": ("2026-12-27", "waiting on someone else's in-flight work")}
     code = build_console.check_distance(
-        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds=holds)
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds=hold())
     out = capsys.readouterr().out
     assert code == 0, out
     assert "held    " in out and "waiting on someone else's in-flight work" in out
+    assert "releases when that work landing" in out
+
+
+def test_a_hold_past_its_age_limit_fails(pair, capsys):
+    """A hold with no age limit becomes the exempt bin, so an old one has to re-argue itself."""
+    stale = (build_console.datetime.date.today()
+             - build_console.datetime.timedelta(days=build_console.HOLD_MAX_AGE_DAYS + 1))
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1},
+        holds=hold(held_since=stale.isoformat()))
+    out = capsys.readouterr().out
+    assert code == 1, "a hold older than the limit must fail the build:\n" + out
+    assert "EXPIRED" in out and "re-argue it or release it" in out
+
+
+def test_a_hold_without_a_release_condition_fails(pair, capsys):
+    """A hold without what releases it is a permanent exemption with a date on it."""
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1},
+        holds=hold(unblocked_by=""))
+    out = capsys.readouterr().out
+    assert code == 1, out
+    assert "does not say why and what releases it" in out
 
 
 def test_a_repository_that_cannot_be_read_fails_rather_than_passing(tmp_path, capsys):

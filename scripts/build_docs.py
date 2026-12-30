@@ -517,11 +517,14 @@ def pin_note(directory: str) -> str:
     hold = build_console.PIN_HOLD.get(directory)
     if not hold:
         return ""
-    held_on, why = hold
+    held_on = hold.get("held_since", "")
+    why = hold.get("reason", "")
+    releases = hold.get("unblocked_by", "")
     return ('<p class="no">Held pin: this section is rendered from the source repository at '
-            'the console pin, and that pin has been held since %s - %s. The repository may '
-            'say something this page does not say yet, and the console is not claiming to '
-            'run the engine behind it.</p>' % (html.escape(held_on), html.escape(why)))
+            'the console pin, and that pin has been held since %s - %s. It releases when %s. '
+            'The repository may say something this page does not say yet, and the console is '
+            'not claiming to run the engine behind it.</p>'
+            % (html.escape(held_on), html.escape(why), html.escape(releases)))
 
 
 def evidence_note(directory: str) -> str:

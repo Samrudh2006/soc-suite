@@ -17,7 +17,7 @@
    "url": "https://samrudh2006.github.io/anveshana/app.html"
   },
   "beaconhunter": {
-   "commit": "671a83778c3e8abefcf856b33f3a278f06c08a67",
+   "commit": "f78b52fdfd593cb10090ba8225c50885df0959d4",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
    "commit_note": "driven in the cloud browser on 2026-12-30 at 06:20 IST against the deployed demo at aab9af3: clicked Load sample capture, the engine came up (engine ready), and the bundled DNS-tunnel capture ran in the tab - 438 packets, 1 flow (0 TCP, 1 UDP), 25s, host 10.0.2.30, 1 finding, 222 DNS queries, 4 of 438 frames not scored (4 ARP), ingest 0.01s and scoring 0.01s, labelled C2 none expected; the finding is 76.7 on 10.0.2.30 -> pirate.sea, port 53, 222 queries for 222 unique names. The zip changed at aab9af3 (ca874589 -> 826fed4c), and every number is the one already on record, so the hub's screenshot was re-confirmed rather than re-shot. The second input below, dns-mdns.pcap, was not re-run: the file is a Wireshark sample that this repository does not carry.",
    "engine": "BeaconHunter",

@@ -22,6 +22,7 @@ into the published console.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -65,7 +66,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # check cannot see any of the three; only loading the thing can.
 PINS = {
     "loghawk": ("loghawk", "071a8c2", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "671a83778c3e8abefcf856b33f3a278f06c08a67", ["docs/demo/beaconhunter.zip"]),
+    "beaconhunter": ("beaconhunter", "f78b52fdfd593cb10090ba8225c50885df0959d4", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "b3e6569", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/campaign.py", "docs/engine/content.py",
@@ -357,16 +358,29 @@ PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
 #                  HEAD and added scripts/check_demo_zip.py to prove it.
 #   phishscope   - held while its model was re-scored with the authentication codes excluded
 #                  from the fit; released when the owner called a1f4b61 settled.
-PIN_HOLD: dict[str, tuple[str, str]] = {
+# A hold is a pin that is knowingly behind its budget. It has to say what releases it,
+# and it expires: a hold with no age limit becomes the exempt bin, and entries accumulate
+# until most of the pins are held and the budget means nothing. Fourteen days, then the
+# check fails again with "this hold has expired" - renew it by arguing it again or release
+# it by doing the work.
+HOLD_MAX_AGE_DAYS = 14
 
-    # Both holds came off on 2026-12-29 after a two-input drive each, of different
+PIN_HOLD: dict[str, dict] = {
+
+    # Both earlier holds came off on 2026-12-29 after a two-input drive each, of different
     # kinds, with the evidence in PROVEN.json:
     #   loghawk      - attack (300-line OpenSSH auth.log) and clean (73-event Windows
-    #                  Security capture); released at 0f627ab, now pinned at fb37464.
+    #                  Security capture); released at 0f627ab.
     #   beaconhunter - attack (the DNS tunnel, 76.7) and clean (587 packets of mDNS,
-    #                  0 findings, uploaded through Load pcap because its corpus benign
-    #                  captures are pre-analysed rather than run in the tab); released
-    #                  at c735858, now pinned at 8682a8d, whose demo zip is byte-identical.
+    #                  0 findings, uploaded through Load pcap); released at c735858.
+    "loghawk": {
+        "held_since": "2026-12-30",
+        "reason": "the pin move is blocked on re-capturing two hero images whose numbers "
+                  "changed with the row; the engine bundle is unchanged at 90c12b9f, so the "
+                  "drive still describes the engine",
+        "unblocked_by": "the next change to loghawk's engine bundle, which re-captures the "
+                        "hero images as part of its drive",
+    },
 }
 
 
@@ -407,8 +421,28 @@ def check_distance(repos_root: str | None = None, pins: dict | None = None,
         if count <= allowance:
             print("ok      " + line)
         elif tool in holds:
-            held_on, why = holds[tool]
-            print("held    " + line + " - held since %s: %s" % (held_on, why))
+            hold = holds[tool]
+            held_on = hold.get("held_since", "")
+            why = hold.get("reason", "")
+            releases = hold.get("unblocked_by", "")
+            if not why or not releases:
+                print("HOLD    " + line + " - the hold does not say why and what releases it")
+                failures += 1
+                continue
+            try:
+                age = (datetime.date.today() - datetime.date.fromisoformat(held_on)).days
+            except ValueError:
+                print("HOLD    " + line + " - held_since %r is not a date" % (held_on,))
+                failures += 1
+                continue
+            if age > HOLD_MAX_AGE_DAYS:
+                print("EXPIRED " + line + " - held since %s (%d days), past the %d-day limit: "
+                      "this hold has expired, re-argue it or release it"
+                      % (held_on, age, HOLD_MAX_AGE_DAYS))
+                failures += 1
+                continue
+            print("held    " + line + " - held since %s (%d days): %s; releases when %s"
+                  % (held_on, age, why, releases))
         else:
             print("BEHIND  " + line)
             failures += 1
@@ -435,8 +469,11 @@ def write_hold_record() -> None:
                     "remove it from PIN_HOLD to release the hold.",
         "budgets": PIN_BUDGET,
         "holds": {
-            tool: {"held_since": held_on, "reason": why, "budget": PIN_BUDGET.get(tool, 15)}
-            for tool, (held_on, why) in sorted(PIN_HOLD.items())
+            tool: {"held_since": hold.get("held_since", ""), "reason": hold.get("reason", ""),
+                   "unblocked_by": hold.get("unblocked_by", ""),
+                   "budget": PIN_BUDGET.get(tool, 15),
+                   "max_age_days": HOLD_MAX_AGE_DAYS}
+            for tool, hold in sorted(PIN_HOLD.items())
         },
     }
     with open(HOLD_RECORD, "w") as handle:

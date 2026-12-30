@@ -5,5 +5,13 @@
   "loghawk": 15,
   "phishscope": 15
  },
- "holds": {}
+ "holds": {
+  "loghawk": {
+   "budget": 15,
+   "held_since": "2026-12-30",
+   "max_age_days": 14,
+   "reason": "the pin move is blocked on re-capturing two hero images whose numbers changed with the row; the engine bundle is unchanged at 90c12b9f, so the drive still describes the engine",
+   "unblocked_by": "the next change to loghawk's engine bundle, which re-captures the hero images as part of its drive"
+  }
+ }
 }
