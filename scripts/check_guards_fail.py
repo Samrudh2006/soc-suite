@@ -61,11 +61,6 @@ EXCEPTIONS = {
 # case is kept here with the reason rather than deleted, because the honest state is "not proved
 # yet", not "no case". Each run prints it. A guard leaves this list when its case catches.
 KNOWN_GAPS = {
-    "check_ci_parity.py": "a step added to tests.yml running check_quotable.py was not noticed; "
-                          "the guard compares the checks CI invokes against the ones check_all "
-                          "enumerates, and check_quotable is enumerated there, so the planted "
-                          "step is not drift. A real fault has to add a script that check_all "
-                          "does not know, which means planting a new file as well as a step",
     "check_image_claims.py": "changing a figure value did not change what the guard compares; "
                              "it digests the claim against the pinned engine bytes, so the "
                              "fault has to move a pin rather than a number",
@@ -275,14 +270,24 @@ def m_head_value():
 
 
 def m_ci_step():
-    """Add a CI step that runs a check the local runner does not, which is the drift it watches."""
-    path = os.path.join(ROOT, ".github", "workflows", "tests.yml")
-    with open(path, encoding="utf-8") as fh:
+    """Add a CI step running a check that lives outside scripts/, which check_all never enumerates.
+
+    The first attempt ran a guard check_all already knows, which is not drift - the guard
+    compares the enumerated list, so a known check run from a workflow is expected. The fault
+    has to be a check the local runner cannot know about, which means a new file as well as a
+    step.
+    """
+    workflow = os.path.join(ROOT, ".github", "workflows", "tests.yml")
+    with open(workflow, encoding="utf-8") as fh:
         text = fh.read()
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text + "\n      - name: a step nothing local runs\n"
-                       "        run: python3 scripts/check_quotable.py\n")
-    return [path]
+    with open(workflow, "w", encoding="utf-8") as fh:
+        fh.write(text + "\n      - name: a check nothing local runs\n"
+                       "        run: python3 tools/check_planted.py\n")
+    planted = os.path.join(ROOT, "tools", "check_planted.py")
+    os.makedirs(os.path.dirname(planted), exist_ok=True)
+    with open(planted, "w", encoding="utf-8") as fh:
+        fh.write('print("planted")\n')
+    return [workflow, planted]
 
 
 def m_image_claim():
@@ -501,7 +506,7 @@ CASES = [
     Case("check_figures_against_head.py", "the hub prints a number its tool's HEAD does not",
          ["figures.json"], m_head_value, ""),
     Case("check_ci_parity.py", "CI runs a check the local runner does not",
-         [".github/workflows/tests.yml"], m_ci_step, ""),
+         [".github/workflows/tests.yml", "tools/check_planted.py"], m_ci_step, "UNACCOUNTED"),
     Case("check_image_claims.py", "an image's claim disagrees with the record",
          ["figures.json"], m_image_claim, ""),
     Case("check_svg_claims.py", "a chart draws a number its claim does not carry",
@@ -599,15 +604,18 @@ def main(argv=None) -> int:
             continue
         touched, saved = [], {}
         try:
-            saved = {os.path.join(ROOT, rel): open(os.path.join(ROOT, rel), "rb").read()
-                     for rel in case.files}
+            saved = {}
+            for rel in case.files:
+                path = os.path.join(ROOT, rel)
+                saved[path] = open(path, "rb").read() if os.path.exists(path) else None
             touched = case.mutate()
             # A mutation is not a test until it changed the bytes it names. Without this, a
             # mutation that silently changed nothing reads as "the guard passed on the planted
             # fault" - the harness blaming the guard for its own no-op, which is how two of
             # tonight's cases were misreported before the parser was read.
             unchanged = [path for path, data in saved.items()
-                         if open(path, "rb").read() == data]
+                         if data is not None and os.path.exists(path)
+                         and open(path, "rb").read() == data]
             if unchanged:
                 print("MISS %-28s %s: the mutation changed nothing in %s, so the case proves "
                       "nothing" % (case.guard, case.what, ", ".join(
@@ -638,11 +646,21 @@ def main(argv=None) -> int:
             # The tree goes back byte for byte before the next case runs, and a restore that
             # does not land is the one thing this harness must never leave behind.
             for path, data in saved.items():
+                if data is None:
+                    if os.path.exists(path):
+                        os.remove(path)
+                    continue
                 with open(path, "wb") as fh:
                     fh.write(data)
             if saved:
-                restored = digest(list(saved))
-                changed = [p for p, d in restored.items() if d != hashlib.sha256(saved[p]).hexdigest()]
+                # A file the case created has to be gone again, not merely empty: a leftover
+                # script in tools/ is exactly the drift the next run would report.
+                left = [path for path, data in saved.items()
+                        if data is None and os.path.exists(path)]
+                changed = [path for path, data in saved.items()
+                           if data is not None and (not os.path.exists(path)
+                           or hashlib.sha256(open(path, "rb").read()).hexdigest()
+                           != hashlib.sha256(data).hexdigest())] + left
                 if changed:
                     print("RESTORE FAILED %s" % ", ".join(changed), file=sys.stderr)
                     return 1
