@@ -92,6 +92,11 @@ passing**, and the same is true of a guard whose failure path nobody has ever se
 Both are the same fault as the zombie count and the vacuous node test: the check's answer was
 fixed before it ran.
 
+Every check in this doc was measured against a local `http.server`. `docs/served-page-checks.md`
+carries the four properties that make the same check run against the page a reader is actually
+served - the base URL as a parameter, the page's own links resolving against its origin, the
+download read from the Blob rather than from disk, and the comparison targets kept local.
+
 The commit path has its own version of this - a stale index entry that ships a message the
 diff does not show - and `docs/commit-integrity.md` carries it, because it is the fault that
 happens most often and is the least visible.
