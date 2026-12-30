@@ -124,6 +124,61 @@ def numbers_of(node) -> set[str]:
     return out
 
 
+# A number can appear at the pin and still be in the wrong role. On 2026-12-30 a row stated
+# "precision 0.9500 / recall 0.9404 ... against 0.9562 / 0.9334", and 0.9404 is a recall at one
+# commit, 0.9562 a precision at another, 0.9334 a recall at a third, and the F1 implied by the
+# first two (0.9482) was not the 0.9334 the row printed. Every number was somewhere at some pin,
+# so a check that only asks "does this appear" passed it. Two things catch that: the field a
+# number is stored under has to match the word the row puts in front of it, and an F1 stated
+# beside a precision and a recall has to be the F1 those two imply.
+ROLE_STATED = re.compile(r"(precision|recall|f1|auc|accuracy)\W{0,4}\**\s*(\d[\d,]*(?:\.\d+)?)",
+                         re.I)
+ROLE_FIELDS = {"precision": ("precision",), "recall": ("recall",), "f1": ("f1", "f1_score"),
+               "auc": ("auc", "roc_auc"), "accuracy": ("accuracy",)}
+
+
+def numbers_with_keys(node, key: str = "", out: dict | None = None) -> dict:
+    """Which field names each number is stored under, for the role check."""
+    out = {} if out is None else out
+    if isinstance(node, dict):
+        for k, value in node.items():
+            numbers_with_keys(value, str(k), out)
+    elif isinstance(node, list):
+        for value in node:
+            numbers_with_keys(value, key, out)
+    elif isinstance(node, (int, float)) and not isinstance(node, bool):
+        out.setdefault(norm(str(node)), set()).add((key or "").lower())
+    return out
+
+
+def source_roles(repo: str, name: str, path: str, pointer: str, cache: dict) -> dict | None:
+    """The number -> field-name map for a JSON source; CSV is keyed by its column header."""
+    key = ("roles", name, path, pointer)
+    if key in cache:
+        return cache[key]
+    got = source_text(repo, name, path, pointer, cache)
+    if got is None:
+        cache[key] = None
+        return None
+    raw, path = got
+    roles: dict = {}
+    if path.endswith(".json"):
+        try:
+            roles = numbers_with_keys(walk(json.loads(raw), pointer))
+        except ValueError:
+            roles = {}
+    elif path.endswith(".csv"):
+        lines = [line for line in raw.splitlines() if line.strip()]
+        if lines:
+            header = [h.strip().lower() for h in lines[0].split(",")]
+            for line in lines[1:]:
+                for column, value in zip(header, line.split(",")):
+                    if re.fullmatch(r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?", value.strip()):
+                        roles.setdefault(norm(value.strip()), set()).add(column)
+    cache[key] = roles
+    return roles
+
+
 def walk(doc, pointer: str):
     node = doc
     if not pointer:
@@ -166,8 +221,9 @@ def pin_of(repo: str, other: str) -> str | None:
     return None
 
 
-def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -> set[str] | None:
-    key = (name, path, pointer)
+def source_text(repo: str, name: str, path: str, pointer: str, cache: dict) -> tuple | None:
+    """(text, resolved path) for a row's named source, or None when it does not resolve."""
+    key = ("text", name, path, pointer)
     if key in cache:
         return cache[key]
     target = repo
@@ -199,6 +255,19 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if raw is None:
         cache[key] = None
         return None
+    cache[key] = (raw, path)
+    return cache[key]
+
+
+def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -> set[str] | None:
+    key = (name, path, pointer)
+    if key in cache:
+        return cache[key]
+    got = source_text(repo, name, path, pointer, cache)
+    if got is None:
+        cache[key] = None
+        return None
+    raw, path = got
     if path.endswith(".json"):
         try:
             node = walk(json.loads(raw), pointer)
@@ -301,10 +370,10 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
         # A row may name more than one file - the metrics in one, the corpus total in another.
         # Every named file is read and their numbers are unioned; a row is only unowned when it
         # names none.
-        parsed.append((label, stated, matches))
+        parsed.append((label, stated, matches, body))
 
     owned: list[tuple[str, set[str]]] = []
-    for label, stated, matches in parsed:
+    for label, stated, matches, body in parsed:
         if not matches:
             cell = cells[column].strip().strip("`")
             if cell and COMMAND.match(cell):
@@ -319,6 +388,7 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
                                 "check it" % (label, ", ".join(sorted(stated)[:4])))
             continue
         known: set[str] = set()
+        roles: dict = {}
         resolved = False
         for name, path, pointer in matches:
             numbers = source_numbers(repo, name, path, pointer or "", cache)
@@ -328,12 +398,47 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
                 continue
             resolved = True
             known |= numbers
+            for number, keys in (source_roles(repo, name, path, pointer or "", cache) or {}).items():
+                roles.setdefault(number, set()).update(keys)
+        # A number can be present in the source and still be in the wrong role, and an F1 can be
+        # stated beside a precision and a recall that do not imply it. Check both per clause, so
+        # two runs described in one row are compared against themselves and not each other.
+        for cell in body:
+            for clause in cell.split(";"):
+                pairs = [(m.group(1).lower(), norm(m.group(2)))
+                         for m in ROLE_STATED.finditer(clause)]
+                if not pairs:
+                    continue
+                for role, number in pairs:
+                    keys = roles.get(number)
+                    if not keys:
+                        continue
+                    if not any(field in key for key in keys for field in ROLE_FIELDS[role]):
+                        problems.append(
+                            "ROLE %r: states %s as a %s, and the source stores that number under "
+                            "%s" % (label, number, role, ", ".join(sorted(keys))))
+                stated_roles = {role: number for role, number in pairs}
+                if {"precision", "recall", "f1"} <= set(stated_roles):
+                    try:
+                        precision = float(stated_roles["precision"])
+                        recall = float(stated_roles["recall"])
+                        f1 = float(stated_roles["f1"])
+                    except ValueError:
+                        continue
+                    if precision + recall:
+                        implied = 2 * precision * recall / (precision + recall)
+                        if abs(implied - f1) > 0.002:
+                            problems.append(
+                                "F1 %r: states precision %s / recall %s / F1 %s, and the first "
+                                "two imply %.4f - the three are not one measurement"
+                                % (label, stated_roles["precision"], stated_roles["recall"],
+                                   stated_roles["f1"], implied))
         if not resolved:
             continue
         owned.append((label, known))
 
     checked = 0
-    for label, stated, matches in parsed:
+    for label, stated, matches, _body in parsed:
         if not matches:
             continue
         known = set()
