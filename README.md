@@ -305,6 +305,10 @@ said so, and it is the comparison to make before moving any of them. The hash to
 without a browser: `loghawk/engine-bundle.json`, `beaconhunter/demo/beaconhunter.zip` and
 `PhishScope/engine/scoring.py` are all published as files.
 
+A frozen hub does not block a drive, which is worth knowing before anyone waits for one.
+The drive happens against the tool's own deployed page, and that page always serves the
+tool's own head; only the hub's copy of the engine goes stale while the gate is red.
+
 The same caution applies to a gate's own timing. `check_all.py` takes about 115 seconds on a
 cold network and about 48 warm, because `check_live.py` fetches 30 pages and `check_pins.py`
 reads 16 clones. A run that "does not fit in the cap" is usually a cold run, not a slow gate.
