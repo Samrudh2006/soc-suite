@@ -59,6 +59,10 @@ EXCEPTIONS = {
 # case is kept here with the reason rather than deleted, because the honest state is "not proved
 # yet", not "no case". Each run prints it. A guard leaves this list when its case catches.
 KNOWN_GAPS = {
+    "check_svg_claims.py": "the guard reads each SVG with git show HEAD, so a mutation in the "
+                           "working tree is invisible to it - the case passes because the guard "
+                           "never sees the fault. Proving it needs a temporary repository with "
+                           "the fault committed, which is the copy this harness avoids",
     "check_image_claims.py": "changing a figure value did not change what the guard compares; "
                              "it digests the claim against the pinned engine bytes, so the "
                              "fault has to move a pin rather than a number",
