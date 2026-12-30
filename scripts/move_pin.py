@@ -99,6 +99,18 @@ def resource_figures(spec: dict, commit: str, repos: str):
     return moved, left
 
 
+DRY_RUN = False
+JOURNAL = os.path.join(ROOT, "console", ".pin-move-in-progress.json")
+
+
+def _write(path: str, text: str) -> None:
+    """Write a record, unless this is a dry run - a dry run writes nothing at all."""
+    if DRY_RUN:
+        return
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
 def index_problems(root: str, paths: list) -> list:
     """Paths whose staged blob is not the working file's bytes.
 
@@ -165,6 +177,27 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true",
                     help="decide and report, write nothing and run no generator")
     args = ap.parse_args(argv)
+    global DRY_RUN
+    DRY_RUN = args.dry_run
+
+    # A move writes four records that must agree. An interrupted one leaves some moved and
+    # others not - three times on 2026-12-30 - and the next reader cannot tell which. The
+    # journal names the unfinished move, and the next run refuses until it is finished or
+    # the journal is removed deliberately.
+    if os.path.exists(JOURNAL) and not args.dry_run:
+        try:
+            with open(JOURNAL, encoding="utf-8") as handle:
+                pending = json.load(handle)
+        except (OSError, ValueError):
+            pending = {}
+        raise SystemExit(
+            "move_pin: an earlier move did not finish (%s -> %s, started %s). Finish it before "
+            "starting another:\n  python3 scripts/move_pin.py %s %s%s%s"
+            % (pending.get("tool", "?"), str(pending.get("commit", "?"))[:8],
+               pending.get("started", "?"), pending.get("tool", "<tool>"),
+               pending.get("commit", "<commit>"),
+               " --console" if pending.get("console") else "",
+               (" --sha " + pending["sha"]) if pending.get("sha") else ""))
 
     figures = json.load(open(FIGURES, encoding="utf-8"))
     spec = figures["tools"].get(args.tool)
@@ -202,21 +235,17 @@ def main(argv: list[str] | None = None) -> int:
                                 "a drive is owed" % (was[:12], now[:12]))
             else:
                 manifest[args.tool]["commit"] = args.commit
-                json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2,
-                          sort_keys=True)
-                open(MANIFEST, "a", encoding="utf-8").write("\n")
+                _write(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
                 proven = json.load(open(PROVEN, encoding="utf-8"))
                 if args.tool in proven.get("consoles", {}):
                     proven["consoles"][args.tool]["commit"] = args.commit
-                    json.dump(proven, open(PROVEN, "w", encoding="utf-8"), indent=1,
-                              ensure_ascii=False)
-                    open(PROVEN, "a", encoding="utf-8").write("\n")
+                    _write(PROVEN, json.dumps(proven, indent=1, ensure_ascii=False) + "\n")
                 text = open(BUILD_CONSOLE, encoding="utf-8").read()
                 if old_pin:
                     text = re.sub(r'("%s":\s*\(\s*"[^"]+",\s*")%s(")'
                                   % (args.tool, old_pin),
                                   r'\g<1>%s\g<2>' % args.commit, text)
-                open(BUILD_CONSOLE, "w", encoding="utf-8").write(text)
+                _write(BUILD_CONSOLE, text)
                 console_note = "console pin moved to %s over the bytes driven (%s)" % (
                     args.commit, now[:12])
         else:
@@ -225,21 +254,17 @@ def main(argv: list[str] | None = None) -> int:
             # proven record, and the pin table build_console.py regenerates the manifest from.
             # Writing only the manifest looked like a move and was undone by the next build.
             manifest[args.tool]["commit"] = args.commit
-            json.dump(manifest, open(MANIFEST, "w", encoding="utf-8"), indent=2,
-                      sort_keys=True)
-            open(MANIFEST, "a", encoding="utf-8").write("\n")
+            _write(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
             proven = json.load(open(PROVEN, encoding="utf-8"))
             if args.tool in proven.get("consoles", {}):
                 proven["consoles"][args.tool]["commit"] = args.commit
-                json.dump(proven, open(PROVEN, "w", encoding="utf-8"), indent=1,
-                          ensure_ascii=False)
-                open(PROVEN, "a", encoding="utf-8").write("\n")
+                _write(PROVEN, json.dumps(proven, indent=1, ensure_ascii=False) + "\n")
             text = open(BUILD_CONSOLE, encoding="utf-8").read()
             if old_pin:
                 text = re.sub(r'("%s":\s*\(\s*"[^"]+",\s*")%s(")'
                               % (args.tool, old_pin),
                               r'\g<1>%s\g<2>' % args.commit, text)
-            open(BUILD_CONSOLE, "w", encoding="utf-8").write(text)
+            _write(BUILD_CONSOLE, text)
             console_note = ("engine bytes unchanged (%s), so the drive still describes this "
                             "engine; console pin moved to %s" % (now[:12], args.commit))
 
@@ -255,9 +280,14 @@ def main(argv: list[str] | None = None) -> int:
     # figure whose file moved is left where it is and named, because that is a re-measurement
     # and the number needs a reader's eye, not a new citation.
     resourced, left_behind = resource_figures(spec, args.commit, args.repos)
+    if not DRY_RUN:
+        _write(JOURNAL, json.dumps({"tool": args.tool, "commit": args.commit,
+                                    "console": bool(args.console), "sha": args.sha,
+                                    "pid": os.getpid(),
+                                    "started": time.strftime("%Y-%m-%dT%H:%M:%S")},
+                                   indent=1) + "\n")
     spec["source"]["commit"] = args.commit
-    json.dump(figures, open(FIGURES, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-    open(FIGURES, "a", encoding="utf-8").write("\n")
+    _write(FIGURES, json.dumps(figures, indent=1, ensure_ascii=False) + "\n")
 
     # Every generator, enumerated rather than listed, in the order they depend on. A pin move that
     # skipped one left coverage.html stale and docs.html describing the state before coverage was
@@ -327,6 +357,8 @@ def main(argv: list[str] | None = None) -> int:
                   "times, so something else is writing them - check for a second process in "
                   "this clone before running the move again.")
 
+    if not DRY_RUN and os.path.exists(JOURNAL):
+        os.unlink(JOURNAL)
     print("pin moved: %s -> %s" % (args.tool, args.commit))
     if resourced:
         print("figures re-sourced to %s: %d citation(s)" % (args.commit[:8], resourced))

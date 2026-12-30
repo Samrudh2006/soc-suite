@@ -1,6 +1,6 @@
 {
  "beaconhunter.png": {
-  "digest": "2a11069a73c21cf3f0c64cf8865617e7dac1ac1a7eeb42b6f30e9e2af4942ce6",
+  "digest": "36bd7092f7ead58e287f217c6fa237661883d760d89d46644b86a85a12ca89b5",
   "figures": [
    "beaconhunter:Labelled C2 endpoints found",
    "beaconhunter:Malware captures detected",
@@ -10,7 +10,7 @@
   "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel"
  },
  "card-loghawk.png": {
-  "digest": "a20a902aa827eac2d0499e00d9abc5415cd6f2cb82088f9f64ff7d92d84f33ed",
+  "digest": "bf39be953e08417d425787caa3966c09756ffafd33218cf537e89220f643d856",
   "figures": [
    "loghawk:Web precision",
    "loghawk:Web recall",
@@ -20,23 +20,23 @@
   "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row"
  },
  "hero-loghawk-phone.png": {
-  "digest": "e975d78cf87fb1d5939bbfd8a694693761f99cc72ac62f4d4c67c5ace3bae467",
+  "digest": "bf6b95c7c44e700458eda583c7efc2f4ded0d6d8762b5da828454ea92703db12",
   "engine": "loghawk",
   "figures": [],
-  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from",
+  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from The pin then moved to 4d2ce74f on 2026-12-30 at 09:45 IST over the same engine bytes, which is why this image was not re-shot: the digest compares the pinned files' hashes, not the commit name they were committed under.",
   "shows": "the same five tiles, phone layout",
   "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
  },
  "hero-loghawk-wide.png": {
-  "digest": "e975d78cf87fb1d5939bbfd8a694693761f99cc72ac62f4d4c67c5ace3bae467",
+  "digest": "bf6b95c7c44e700458eda583c7efc2f4ded0d6d8762b5da828454ea92703db12",
   "engine": "loghawk",
   "figures": [],
-  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from",
+  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from The pin then moved to 4d2ce74f on 2026-12-30 at 09:45 IST over the same engine bytes, which is why this image was not re-shot: the digest compares the pinned files' hashes, not the commit name they were committed under.",
   "shows": "the console's five tiles and two incident risk scores",
   "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
  },
  "phishscope.png": {
-  "digest": "8ec108503330ad65bb84923d1b5f8b7759458f33c29ce86f7e15b5884813fc79",
+  "digest": "c948a1f1ba53dc348a9e5c2861108ba82ff1e1e12251f2b2e25188264d2e88a2",
   "engine": "phishscope",
   "figures": [],
   "shows": "queue 92, malicious 51, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict with its evidence contribution listed",

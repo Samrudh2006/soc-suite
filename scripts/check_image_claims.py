@@ -34,6 +34,23 @@ def load_json(path):
         return json.load(handle)
 
 
+def engine_token(entry: dict) -> str:
+    """What the engine is, as the image depends on it: the pinned bytes, not the commit name.
+
+    A console screenshot shows what the engine does. A commit that leaves every pinned file
+    byte-identical leaves the image true, so comparing commit names turns a pin move over
+    unchanged bytes into a false alarm - loghawk 071a8c2 -> 4d2ce74f on 2026-12-30 was one,
+    with engine-bundle.json sha256 90c12b9f... on both sides. Comparing the bytes still fails
+    on the move that matters, the one that changes what the engine does.
+    """
+    files = entry.get("files") or []
+    if not files:
+        return "commit:" + str(entry.get("commit", ""))
+    parts = sorted("%s=%s" % (f.get("path") or f.get("source") or "", f.get("sha256", ""))
+                   for f in files)
+    return "bytes:" + hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
+
+
 def digest(claims: dict, tools: dict, pins: dict) -> str:
     """What this image says it was built from, as one comparable string."""
     shown = []
@@ -46,14 +63,14 @@ def digest(claims: dict, tools: dict, pins: dict) -> str:
         else:
             shown.append("%s:%s=MISSING" % (tool, name))
     engine = claims.get("engine")
-    pin = pins.get(engine, "unpinned") if engine else ""
+    pin = engine_token(pins[engine]) if engine in pins else "unpinned"
     payload = json.dumps({"figures": shown, "engine": engine, "pin": pin}, sort_keys=True)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def main() -> int:
     tools = load_json(FIGURES)["tools"]
-    pins = {tool: entry["commit"] for tool, entry in load_json(CONSOLE).items()}
+    pins = dict(load_json(CONSOLE).items())
     if not os.path.exists(CLAIMS):
         print("no image-claims.json: every image that carries a number is unclaimed")
         return 1

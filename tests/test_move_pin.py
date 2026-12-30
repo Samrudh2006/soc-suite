@@ -6,6 +6,7 @@ what the pin exists to prevent - so the script refuses it and names the hash to 
 """
 
 import os
+import re
 import subprocess
 import sys
 
@@ -147,3 +148,53 @@ def test_a_citation_moves_only_where_the_new_commit_still_states_the_value(tmp_p
     assert spec["jsonld"][0]["sources"][0]["commit"] == second
     assert spec["jsonld"][1]["sources"][0]["commit"] == first
     assert len(left) == 1 and "Recall" in left[0]
+
+
+def test_a_dry_run_writes_nothing_at_all():
+    """A dry run that writes three records and skips the fourth is how a half-move happens.
+
+    Driven against loghawk at a commit whose bundle is already recorded, because a dry run
+    that stops earlier at "the engine bundle changed" never reaches a write and would pass
+    this test without testing anything.
+    """
+    import json
+    from pathlib import Path as _Path
+    sha = "90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69"
+    # loghawk has two commits at this bundle, so whichever one is pinned today, the other is a
+    # move that passes the bundle check and reaches the writes this test is about.
+    pinned = re.search(r'"loghawk": \("loghawk", "([0-9a-f]+)"',
+                       (_Path(ROOT) / "scripts" / "build_console.py").read_text(encoding="utf-8")).group(1)
+    target = "4d2ce74f" if pinned.startswith("071a8c2") else "071a8c2"
+    watched = [_Path(ROOT) / name for name in ("figures.json", "console/PROVEN.json",
+                                               "console/engines/manifest.json",
+                                               "scripts/build_console.py")]
+    before = {path: path.read_bytes() for path in watched}
+    try:
+        result = run("loghawk", target, "--console", "--sha", sha,
+                     "--repos", os.path.dirname(ROOT), "--dry-run")
+        text = result.stderr + result.stdout
+        assert "engine bundle changed" not in text, text
+        assert result.returncode == 0, text
+        changed = [str(path) for path, old in before.items() if path.read_bytes() != old]
+        assert not changed, "a dry run wrote %s" % (changed,)
+        assert not (_Path(ROOT) / "console" / ".pin-move-in-progress.json").exists()
+    finally:
+        for path, old in before.items():
+            if path.read_bytes() != old:
+                path.write_bytes(old)
+
+
+def test_an_unfinished_move_is_named_and_refused(tmp_path):
+    """Three half-moves in one morning: the journal is what makes the fourth name itself."""
+    from pathlib import Path as _Path
+    journal = _Path(ROOT) / "console" / ".pin-move-in-progress.json"
+    journal.write_text('{"tool": "loghawk", "commit": "4d2ce74f", "console": true, '
+                       '"sha": "90c12b9f", "started": "2026-12-30T09:00:00"}\n', encoding="utf-8")
+    try:
+        result = run("loghawk", "4d2ce74f", "--console", "--repos", os.path.dirname(ROOT))
+        assert result.returncode != 0
+        text = result.stderr + result.stdout
+        assert "an earlier move did not finish" in text
+        assert "scripts/move_pin.py loghawk 4d2ce74f --console --sha 90c12b9f" in text
+    finally:
+        journal.unlink(missing_ok=True)
