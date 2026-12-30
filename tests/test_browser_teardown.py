@@ -105,6 +105,18 @@ def _marked(marker):
     return rows
 
 
+def _wait_count(marker, count, timeout=10.0):
+    """Poll until this many processes carry the marker (the harness and its browser)."""
+    deadline = time.time() + timeout
+    rows = []
+    while time.time() < deadline:
+        rows = _marked(marker)
+        if len(rows) >= count:
+            return rows
+        time.sleep(0.2)
+    return rows
+
+
 def _wait_marked(marker, groups=1, timeout=10.0):
     """Poll until the fake browser has started (and left its group), or give up."""
     deadline = time.time() + timeout
@@ -174,3 +186,62 @@ def test_a_zombie_is_not_a_live_process():
     assert all(row[0].startswith("Z") for row in zombies)
     assert live, "there is always at least this test process in R or S"
     assert not any(row[0].startswith("Z") for row in live)
+
+
+@pytest.mark.skipif(not shutil.which("python3"), reason="needs python3 to stand in for a browser")
+def test_a_sigkilled_harness_is_only_covered_by_the_gate_sweep(tmp_path):
+    """The case kapala measured: SIGKILL to the harness left 14 processes, finally never ran.
+
+    Nothing inside a killed harness can clean up, so the gate has to sweep afterwards. This
+    proves the sweep finds a browser whose harness is gone.
+    """
+    marker = "SOCSUITE_SWEEP_TEST_%d" % os.getpid()
+    harness = tmp_path / "harness.py"
+    harness.write_text(
+        "import subprocess, sys, time\n"
+        "tag = sys.argv[1]\n"
+        "subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)', tag])\n"
+        "time.sleep(60)\n", encoding="utf-8")
+    proc = subprocess.Popen([sys.executable, str(harness),
+                             "--socsuite-reaper=" + marker],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        rows = _wait_count(marker, 2)
+        assert len(rows) >= 2, "the harness and its browser did not both start: %r" % (rows,)
+        proc.kill()          # SIGKILL: no finally, no signal handler, nothing runs
+        proc.wait(timeout=10)
+        time.sleep(0.3)
+        left = _marked(marker)
+        assert left, "the orphan should still be there after the harness was killed"
+        assert browser_session.sweep(marker) >= 1
+        time.sleep(0.3)
+        assert not _marked(marker), "the sweep did not reach the orphaned browser"
+    finally:
+        browser_session.sweep(marker)
+        if proc.poll() is None:
+            proc.kill()
+
+
+@pytest.mark.skipif(not shutil.which("python3"), reason="needs python3 to stand in for a browser")
+def test_a_signalled_harness_reaps_in_its_signal_handler(tmp_path):
+    """SIGTERM runs code, so the handler can reap; this is the cover between the two."""
+    marker = "SOCSUITE_SIGNAL_TEST_%d" % os.getpid()
+    harness = tmp_path / "harness.py"
+    harness.write_text(
+        "import sys, time\n"
+        "sys.path.insert(0, %r)\n"
+        "from browser_session import browser_process\n"
+        "with browser_process(sys.executable, ['-c', 'import time; time.sleep(60)'], tag=%r):\n"
+        "    time.sleep(60)\n" % (os.path.join(ROOT, "scripts"), marker), encoding="utf-8")
+    proc = subprocess.Popen([sys.executable, str(harness)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        assert _wait_marked(marker, timeout=10), "the fake browser did not start"
+        proc.terminate()     # SIGTERM: the handler reaps, then re-raises
+        proc.wait(timeout=15)
+        time.sleep(0.5)
+        assert not _marked(marker), "the signal handler did not reap the browser"
+    finally:
+        browser_session.sweep(marker)
+        if proc.poll() is None:
+            proc.kill()

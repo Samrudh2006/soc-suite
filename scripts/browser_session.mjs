@@ -27,8 +27,17 @@ export function marker() {
   return 'socsuite-reap-' + process.pid + '-' + Date.now();
 }
 
+export function profileDir(tag) {
+  return `/tmp/socsuite-browser-${tag}`;
+}
+
 export function tagged(args, tag) {
-  return [...args, '--socsuite-reaper=' + tag];
+  return [...args, '--user-data-dir=' + profileDir(tag), '--socsuite-reaper=' + tag];
+}
+
+/** Post-run pass for a gate: the only cover for a harness killed with SIGKILL. */
+export function sweep(tag) {
+  return reap(tag);
 }
 
 export function browserProcess(command, args = [], tag = marker(), options = {}) {

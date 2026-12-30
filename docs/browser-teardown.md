@@ -21,6 +21,40 @@ That said, the teardown below is still owed, for the case the same measurement f
 a close that throws, or a run killed between launch and close, leaves a live tree behind
 that lands on whichever lane runs next.
 
+## What actually leaks: the harness dying, not a careless close
+
+kapala measured the paths separately, and the result changes the fix:
+
+| what was done | processes left after 2 s |
+| --- | --- |
+| SIGTERM to the direct child | 0 |
+| SIGKILL to the direct child | 0 |
+| **SIGKILL to the harness itself** | **14** |
+
+Chrome's children exit when the main process dies cleanly. So the leak is not "teardown
+runs and is not thorough" - a reader told that will make the case that already works more
+thorough and miss the case that does not. **The leak is the harness dying without running
+teardown at all**, which is exactly what a gate timeout or a SIGKILL creates.
+
+Three covers, and the third is the one that is usually left out:
+
+1. A `try/finally` around the session body - covers a normal exit and an exception.
+2. Signal handlers for `SIGINT`, `SIGTERM` and `SIGHUP` - covers a harness that is asked
+   to stop, because that harness still runs code.
+3. **A post-run sweep in the gate** that finds browser groups by the profile directory on
+   their command line and kills them - the only cover for a SIGKILL, where the harness runs
+   nothing at all: no finally, no handler.
+
+Both references here implement all three (`browser_process` / `browserProcess`, plus
+`sweep(tag)` for the gate), and `tests/test_browser_teardown.py` proves each one: a block
+that raises, a harness sent SIGTERM, and a harness killed with SIGKILL whose browser is
+reaped only by the sweep.
+
+One more number for anyone auditing this later: **one Chrome launch is 14 processes on this
+machine**, and after a group kill the dead ones stay as zombies because PID 1 does not reap
+in this container. So a future count of "N chrome processes" is counting corpses as well as
+live browsers. The number that means something is the count in state R or S.
+
 ## What the seventeen clones do
 
 Eleven files in five repositories start a browser from inside a check. Before 2026-12-30
@@ -55,9 +89,9 @@ carries in `scripts/browser_session.py` and `scripts/browser_session.mjs`:
    that mistake. The reference also excludes its own ancestors.
 
 A process-group kill (`start_new_session=True` plus `os.killpg`) is still accepted by the
-check below, because it handles the live tree correctly. It is not enough on its own: a
-child that calls `setsid` or is reparented is in nobody's group, which is the case that
-lands on the next lane. The tests in `tests/test_browser_teardown.py` build exactly that
+check below, because it handles the live tree correctly when the harness is alive to run it.
+It is not enough on its own: a child that calls `setsid` or is reparented is in nobody's
+group, and a harness killed with SIGKILL never runs the kill at all. The tests in `tests/test_browser_teardown.py` build exactly that
 process - a grandchild that leaves the group - and prove the tag-based reap takes it
 while a group kill could not.
 

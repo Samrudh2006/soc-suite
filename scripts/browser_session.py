@@ -28,8 +28,10 @@ from __future__ import annotations
 
 import contextlib
 import os
+import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 
@@ -38,9 +40,30 @@ def marker() -> str:
     return "socsuite-reap-%d-%d" % (os.getpid(), int(time.time() * 1000))
 
 
+def profile_dir(tag: str) -> str:
+    """A profile directory carrying the tag, for the sweep that runs after a killed harness.
+
+    Chrome's children do not repeat their parent's whole command line, but the profile
+    directory is on the browser's own command line and its children are found by it. kapala
+    measured why this matters: a group kill after the browser exits leaves nothing live, but
+    a SIGKILL to the harness itself left fourteen processes running, and only a sweep that
+    runs after the harness is gone can find them.
+    """
+    return os.path.join(tempfile.gettempdir(), "socsuite-browser-" + tag)
+
+
 def tagged(args, tag: str) -> list:
-    """The browser's own arguments plus the switch that identifies this run."""
-    return list(args) + ["--socsuite-reaper=" + tag]
+    """The browser's own arguments plus the switches that identify this run."""
+    return list(args) + ["--user-data-dir=" + profile_dir(tag), "--socsuite-reaper=" + tag]
+
+
+def sweep(tag: str) -> int:
+    """Post-run pass for a gate: reap anything still carrying the tag, harness or no harness.
+
+    This is the only one of the three that covers a harness killed with SIGKILL, because
+    that harness runs no code at all - not its finally, not its signal handler.
+    """
+    return reap(tag)
 
 
 def _ancestors() -> set:
@@ -107,12 +130,34 @@ def reap(tag: str) -> int:
 
 @contextlib.contextmanager
 def browser_process(command, args=(), tag: str | None = None, **kwargs):
-    """Start a tagged browser and reap everything still carrying the tag, however it ends."""
+    """Start a tagged browser and reap everything still carrying the tag, however it ends.
+
+    Three covers, because there are three ways a session ends: the block finishes or raises
+    (the finally), the harness is signalled (the handlers below), or the harness is killed
+    with SIGKILL and runs nothing at all (only `sweep(tag)` from the gate reaches that one).
+    """
     tag = tag or marker()
     proc = subprocess.Popen([command] + tagged(args, tag), **kwargs)
+    previous = {}
+
+    def _on_signal(signum, _frame):
+        reap(tag)
+        signal.signal(signum, previous.get(signum, signal.SIG_DFL))
+        os.kill(os.getpid(), signum)
+
+    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        try:
+            previous[signum] = signal.signal(signum, _on_signal)
+        except (ValueError, OSError):
+            pass
     try:
         yield proc
     finally:
+        for signum, handler in previous.items():
+            try:
+                signal.signal(signum, handler)
+            except (ValueError, OSError):
+                pass
         if proc.poll() is None:
             proc.terminate()
             try:
