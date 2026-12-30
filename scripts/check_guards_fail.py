@@ -80,9 +80,6 @@ KNOWN_GAPS = {
     "build_reports.py": "a line added to docs/reports/manifest.json was not noticed; --check "
                         "compares the report prose to its sources, so the fault has to land in "
                         "a prose file rather than the manifest",
-    "check_readme_row_numbers.py": "the row this mutation bumps is not one the guard compares - "
-                                   "it reports 0 problems on a number changed to 99999, so the "
-                                   "fault is landing in a cell it does not read",
 }
 
 
@@ -392,6 +389,25 @@ def m_svg_in_temp():
 
 
 
+def m_readme_row_in_temp():
+    """A row stating a number its named source does not carry, committed in a throwaway repo.
+
+    This guard reads the README with `git show HEAD` for the same good reason the SVG one does -
+    it checks what is published - so both of my earlier attempts planted the fault in a working
+    tree the guard never looked at, and the harness reported the guard as unable to fail. The
+    fault has to be committed, and a repository holding the README and the file the row names is
+    enough.
+    """
+    readme = (
+        "| Suite | Data | Result | Read from |\n"
+        "| --- | --- | --- | --- |\n"
+        "| A capture | 100 packets | **42 alerts** | `results/x.json` |\n")
+    source = json.dumps({"alerts": 43})
+    return [temp_repo({"README.md": readme, "results/x.json": source},
+                      "a row stating a number its source does not carry")]
+
+
+
 CASES = [
     Case("check_assets.py", "a page asks for a file that is not in the repo",
          ["index.html"], m_missing_asset, "missing"),
@@ -418,6 +434,8 @@ CASES = [
          [ENGINE], m_console_engine, ""),
     Case("sync_figures.py", "the served page states a number the record does not",
          ["index.html"], m_sync_figures, ""),
+    Case("check_readme_row_numbers.py", "a row states a number its source does not carry",
+         [], m_readme_row_in_temp, "42", temp=True),
     Case("check_cited_sources.py", "a page cites a result path git does not track",
          ["README.md"], m_cited_path, "not-there"),
     Case("check_figures_against_head.py", "the hub prints a number its tool's HEAD does not",
