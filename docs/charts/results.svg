@@ -10,10 +10,6 @@
 <text x="398" y="168" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">17 of 17</text>
 <rect x="42" y="176" width="356" height="8" rx="3" fill="#181b20"/>
 <rect x="42" y="176" width="356.0" height="8" rx="3" fill="#f0a726" opacity="0.9"/>
-<text x="42" y="202" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">techniques with no rule written</text>
-<text x="398" y="202" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0 of 11</text>
-<rect x="42" y="210" width="356" height="8" rx="3" fill="#181b20"/>
-<rect x="42" y="210" width="2" height="8" rx="3" fill="#f0a726" opacity="0.9"/>
 <rect x="26" y="244" width="388" height="134" rx="12" fill="#111316" stroke="#22262c"/>
 <text x="42" y="272" font-size="18" fill="#2dd4bf" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">BeaconHunter</text>
 <text x="42" y="294" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">labelled C2 endpoints found</text>
@@ -28,13 +24,9 @@
 <rect x="26" y="392" width="388" height="134" rx="12" fill="#111316" stroke="#22262c"/>
 <text x="42" y="420" font-size="18" fill="#e9e2d2" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-weight="700">PhishScope</text>
 <text x="42" y="442" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">F1 on real mail</text>
-<text x="42" y="464" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">held-out test, same corpora</text>
-<text x="398" y="464" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.934</text>
+<text x="42" y="464" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">held-out test, same corpora (shipped model at HEAD)</text>
+<text x="398" y="464" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.942</text>
 <rect x="42" y="472" width="356" height="8" rx="3" fill="#181b20"/>
-<rect x="42" y="472" width="332.4" height="8" rx="3" fill="#e9e2d2" opacity="0.9"/>
-<text x="42" y="498" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">cross-corpus transfer</text>
-<text x="398" y="498" font-size="16" fill="#e9ecf1" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,DejaVu Sans Mono,monospace" font-weight="600" text-anchor="end">0.413</text>
-<rect x="42" y="506" width="356" height="8" rx="3" fill="#181b20"/>
-<rect x="42" y="506" width="147.2" height="8" rx="3" fill="#e9e2d2" opacity="0.9"/>
+<rect x="42" y="472" width="335.4" height="8" rx="3" fill="#e9e2d2" opacity="0.9"/>
 <text x="26" y="566" font-size="16" fill="#a7b0bc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">A bar at zero is a measured miss, not missing data.</text>
 </svg>

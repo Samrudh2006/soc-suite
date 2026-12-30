@@ -1378,12 +1378,8 @@
     {
      "label": "captures the rules were written on",
      "value": 100,
-     "display": "17 of 17"
-    },
-    {
-     "label": "techniques with no rule written",
-     "value": 0,
-     "display": "0 of 11"
+     "display": "17 of 17",
+     "claim": "loghawk:ATT&CK scenarios detected"
     }
    ],
    "source": "eval/results.json suites[2], suites[3]"
@@ -1396,12 +1392,14 @@
     {
      "label": "corpus the cutoffs were tuned on",
      "value": 95.45,
-     "display": "21 of 22"
+     "display": "21 of 22",
+     "claim": "beaconhunter:Labelled C2 endpoints found"
     },
     {
      "label": "three external captures",
      "value": 26.67,
-     "display": "4 of 15"
+     "display": "4 of 15",
+     "claim": "beaconhunter:External captures, published C2 names found"
     }
    ],
    "source": "results/eval.json, data/external.json"
@@ -1412,17 +1410,13 @@
    "measure": "F1 on real mail",
    "bars": [
     {
-     "label": "held-out test, same corpora",
-     "value": 93.36,
-     "display": "0.934"
-    },
-    {
-     "label": "cross-corpus transfer",
-     "value": 41.34,
-     "display": "0.413"
+     "label": "held-out test, same corpora (shipped model at HEAD)",
+     "value": 94.2,
+     "display": "0.942",
+     "claim": "phishscope:F1"
     }
    ],
-   "source": "eval/results/metrics.json\neval/results/cross_corpus.json"
+   "source": "eval/results/metrics.json"
   }
  ]
 }

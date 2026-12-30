@@ -31,5 +31,22 @@
  "docs/charts/comparison.svg": [],
  "docs/charts/architecture.svg": [],
  "docs/charts/header.svg": [],
- "docs/charts/results.svg": []
+ "docs/charts/results.svg": [
+  {
+   "figure": "loghawk:ATT&CK scenarios detected",
+   "label": "captures the rules were written on"
+  },
+  {
+   "figure": "beaconhunter:Labelled C2 endpoints found",
+   "label": "corpus the cutoffs were tuned on"
+  },
+  {
+   "figure": "beaconhunter:External captures, published C2 names found",
+   "label": "three external captures"
+  },
+  {
+   "figure": "phishscope:F1",
+   "label": "held-out test, same corpora (shipped model at HEAD)"
+  }
+ ]
 }

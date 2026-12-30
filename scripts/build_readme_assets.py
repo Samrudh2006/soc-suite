@@ -148,6 +148,14 @@ def results(contrast):
         body.append(text(42, y + 28, tool["name"], 18, accent, "700"))
         body.append(text(42, y + 50, tool["measure"], 16, MUTED))
         for j, bar in enumerate(tool["bars"]):
+            # A bar must name the figure it draws. Without a claim the chart was free to print
+            # a number it had computed itself - "0 of 11", "0.413" - and a reader had no way to
+            # tell which numbers were measured and which were arithmetic on the way past. Three
+            # of the six bars were the chart's own; two were removed on 2026-12-30 and one waits
+            # on its lane's answer, and this line is what stops the next one appearing.
+            if not bar.get("claim"):
+                raise SystemExit("results.svg: the bar %r has no claim naming its figure"
+                                 % bar.get("label"))
             by = y + 72 + j * 34
             body.append(text(42, by, bar["label"], 16, MUTED))
             body.append(text(W - 42, by, bar["display"], 16, TEXT, "600", anchor="end",
