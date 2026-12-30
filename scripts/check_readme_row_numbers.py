@@ -37,6 +37,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repo_paths  # noqa: E402
+
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
                     r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
@@ -180,8 +183,8 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if path.lower().startswith(strip + "/"):
         candidates.append(path[len(strip) + 1:])
     if name and name != own:
-        target = os.path.join(os.path.dirname(os.path.abspath(repo)), name)
-        if not os.path.isdir(target):
+        target = repo_paths.sibling(name)
+        if not target:
             cache[key] = None
             return None
         ref = pin_of(repo, name) or "origin/main"

@@ -33,6 +33,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import repo_paths  # noqa: E402
+
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 TAG = re.compile(r"<[^>]+>")
 STOP = {"the", "and", "for", "with", "from", "per", "are", "was", "not", "its", "one", "two",
@@ -235,8 +238,8 @@ def resolve_claim(name: str, by_name: dict, repo: str) -> dict | None:
         return by_name[name]
     if ":" in name:
         other, figure = name.split(":", 1)
-        sibling = os.path.join(os.path.dirname(repo.rstrip("/")), other)
-        if os.path.isdir(sibling):
+        sibling = repo_paths.sibling(other)
+        if sibling:
             pin = pin_of(repo, other)
             entries = (figures_of(sibling, pin) if pin else []) or figures_of(sibling) or []
             for entry in entries:
