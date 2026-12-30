@@ -365,11 +365,13 @@ Every commit in this repository must be authored and committed by
 Venkata Satya Samrudh Dwivedula <samrudhdwivedula12@gmail.com>, with no agent, bot or
 tool name in either field.
 
-A commit made with no identity set does not fail here. It lands as
-**`Instinct Agent <agent@instinct.com>`** - measured with `git var GIT_AUTHOR_IDENT`
-in a clone with nothing configured - on a public repository, under his account. That
-is the concrete reason this rule exists, and it is why the identity is set by the
-script that commits rather than left to a clone's configuration:
+A commit made with no identity set does not fail here. It lands as the tool's own
+fallback identity - the address `agent@instinct.com`, never his - on a public
+repository, under his account. That is measured, not assumed: `git var
+GIT_AUTHOR_IDENT` in a clone with nothing configured prints it, and
+`scripts/check_commit_identity.py`'s docstring names the fallback in full. It is the
+concrete reason this rule exists, and the reason the identity is set by the script
+that commits rather than left to a clone's configuration:
 
     git config user.name "Venkata Satya Samrudh Dwivedula"
     git config user.email "samrudhdwivedula12@gmail.com"

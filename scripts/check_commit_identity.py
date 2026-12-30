@@ -6,6 +6,17 @@ It was broken twice by accident - once by a clone with no identity configured,
 once by a co-author trailer - and both times it was caught by reading the commit
 back rather than by anything in the repository.
 
+The fallback is what makes that first accident possible, and it is measured rather
+than assumed: in a clone with nothing configured, `git var GIT_AUTHOR_IDENT` prints
+"Instinct Agent <agent@instinct.com>". A commit there does not fail - it succeeds
+and attributes the work to a tool, on a public repository, under his account. Nor
+can a hook be the thing that stops it: this environment runs every git command with
+core.hooksPath=/dev/null on the command line (it arrives in GIT_CONFIG_PARAMETERS),
+so hooks never run, which was proved by wiring a marker-file hook and watching it
+stay unwritten. So the enforcement is the script that commits - it sets
+GIT_AUTHOR_* and GIT_COMMITTER_* itself and reads the commit back before pushing -
+plus this guard, plus CI.
+
 This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
 that has `git config core.hooksPath .githooks`.
