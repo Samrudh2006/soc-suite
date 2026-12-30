@@ -70,3 +70,21 @@ skipped when there was no clone to compare against; and when a test needs a clon
 facility or a running daemon, that is a reason to skip, never a reason to assume it is there.
 The same rule decides where a check belongs: whether a pin move is unfinished is a fact about
 this repository, so it is refused before the clone is required, not after.
+
+## A green run against the working tree says nothing about the commit
+
+Two repos hit this on the same day, in opposite directions, and the rule that covers both is:
+**git add first, then the checker, then the commit.**
+
+- pramana's row guard read README out of a git ref while precommit handed it the index. A row
+  added by hand passed when the guard was run directly and was rejected at commit, because the
+  two commands were reading two different versions of the same file.
+- loghawk's `check_readme_row_numbers` resolved its file at `origin/main`, so the commit that
+  fixes a stale row could never pass the guard that checks it - the fix was invisible to the
+  check until it was already pushed.
+
+The general shape: a guard reads whatever version of a file its author happened to reach for,
+and the working tree, the index, HEAD and `origin/main` are four different answers. A check is
+only about the commit if it reads what the commit will contain. So stage first, then check, then
+commit - and when a guard must read a ref, say which one in its failure message, because "the
+file does not say X" is unusable without knowing which file was read.
