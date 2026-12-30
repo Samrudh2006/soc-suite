@@ -17,7 +17,8 @@
        "commit": "45b9ebc",
        "path": "eval/results.json"
       }
-     ]
+     ],
+     "note": "CSIC 2010 test split: 36,000 normal requests and 13,144 held-out attacks"
     },
     {
      "name": "Web precision",
@@ -28,7 +29,9 @@
        "commit": "45b9ebc",
        "path": "MEASUREMENTS.md"
       }
-     ]
+     ],
+     "note": "labelled CSIC 2010 HTTP requests, test split",
+     "qualifier": "13,144 held-out attacks"
     },
     {
      "name": "Web recall",
@@ -39,7 +42,9 @@
        "commit": "45b9ebc",
        "path": "MEASUREMENTS.md"
       }
-     ]
+     ],
+     "note": "labelled CSIC 2010 HTTP requests, test split",
+     "qualifier": "13,144 held-out attacks"
     },
     {
      "name": "HDFS test blocks",
@@ -50,7 +55,8 @@
        "commit": "45b9ebc",
        "path": "facts.html"
       }
-     ]
+     ],
+     "note": "1,561 test blocks, 69 of them anomalous, out of 7,940 labelled blocks"
     },
     {
      "name": "HDFS F1",
@@ -61,7 +67,9 @@
        "commit": "45b9ebc",
        "path": "MEASUREMENTS.md"
       }
-     ]
+     ],
+     "note": "labelled HDFS blocks, threshold fixed on the training half",
+     "qualifier": "1,561 test blocks, 69 of them anomalous"
     },
     {
      "name": "ATT&CK scenarios detected",
@@ -72,7 +80,8 @@
        "commit": "45b9ebc",
        "path": "MEASUREMENTS.md"
       }
-     ]
+     ],
+     "note": "of 17 evaluable scenarios in 18; one scenario has no evaluable capture"
     },
     {
      "name": "ATT&CK alerts per 1,000 events",
@@ -84,7 +93,8 @@
        "path": "MEASUREMENTS.md"
       }
      ],
-     "anchor": "ATT&CK captures"
+     "anchor": "ATT&CK captures",
+     "note": "68 alerts over 39,339 events of attack captures"
     },
     {
      "name": "Windows benign alerts per 1,000 events",
@@ -95,7 +105,8 @@
        "commit": "45b9ebc",
        "path": "MEASUREMENTS.md"
       }
-     ]
+     ],
+     "note": "34 alerts over 1,026,289 events of ordinary Windows activity"
     },
     {
      "name": "Streaming events per second",
@@ -106,7 +117,8 @@
        "commit": "45b9ebc",
        "path": "docs/STREAMING.md"
       }
-     ]
+     ],
+     "note": "10,000,000 events through the bounded-state follower"
     },
     {
      "name": "CSIC payload-bearing recall",
@@ -117,7 +129,8 @@
        "commit": "45b9ebc",
        "path": "MEASUREMENTS.md"
       }
-     ]
+     ],
+     "note": "2,448 of the 2,477 attacks that carry a payload, scored apart from the rest"
     },
     {
      "name": "Many files, one file: the same 200,000 lines",
@@ -128,7 +141,8 @@
        "commit": "45b9ebc",
        "path": "docs/MANY-FILES.md"
       }
-     ]
+     ],
+     "note": "200,000 real NASA access-log lines: one file vs 1,000 files, wall seconds, then what a file costs end to end in the split run; the same 199,672 events and 4 alerts either way"
     }
    ],
    "phrases": {
@@ -170,7 +184,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "the corpus the cutoffs were tuned on"
     },
     {
      "name": "Packets parsed",
@@ -181,7 +196,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "the same 24 captures"
     },
     {
      "name": "Flows parsed",
@@ -192,7 +208,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "bidirectional flow table"
     },
     {
      "name": "Labelled C2 endpoints found",
@@ -203,7 +220,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "the recall denominator"
     },
     {
      "name": "Combined precision",
@@ -214,7 +232,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "per flagged finding, at beacon 55 / session 50"
     },
     {
      "name": "Combined recall",
@@ -225,7 +244,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "per labelled C2 endpoint"
     },
     {
      "name": "Malware captures detected",
@@ -236,7 +256,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "17 malware captures in the corpus"
     },
     {
      "name": "Leave-one-capture-out F1",
@@ -247,7 +268,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "computed from precision and recall; no field holds it"
     },
     {
      "name": "Throughput megabytes per second",
@@ -258,7 +280,8 @@
        "commit": "b28709e",
        "path": "results/bench.json"
       }
-     ]
+     ],
+     "note": "same run"
     },
     {
      "name": "External captures, published names found",
@@ -269,7 +292,8 @@
        "commit": "b28709e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "sum over the rows: 5 Malware Traffic Analysis captures, 15 published labels, each row's found and labelled"
     }
    ],
    "phrases": {
@@ -321,7 +345,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "de-duplicated real messages, grouped so campaign variants cannot straddle the split"
     },
     {
      "name": "Precision",
@@ -332,7 +357,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "at the shipped cutoff of 50"
     },
     {
      "name": "Recall",
@@ -343,7 +369,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "at the same cutoff"
     },
     {
      "name": "F1",
@@ -354,7 +381,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "harmonic mean of the two above"
     },
     {
      "name": "ROC AUC",
@@ -365,7 +393,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "ranking quality, independent of the cutoff"
     },
     {
      "name": "Ham false positive rate",
@@ -376,7 +405,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "false-positive rate over ham only, not over all non-phishing mail"
     },
     {
      "name": "Deployed cutoff",
@@ -387,7 +417,8 @@
        "commit": "88abd5e",
        "path": "docs/facts.html"
       }
-     ]
+     ],
+     "note": "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores are integers, so the two agree at 50"
     }
    ],
    "phrases": {
@@ -507,7 +538,8 @@
        "commit": "685408c",
        "path": "bench/results/summary.json"
       }
-     ]
+     ],
+     "note": "of 75 saved case files, recomputed from their fields with no network"
     },
     {
      "name": "Malicious flagged",
@@ -518,7 +550,8 @@
        "commit": "685408c",
        "path": "bench/results/summary.json"
       }
-     ]
+     ],
+     "note": "of 50 indicators drawn from OpenPhish and the Phishing Army blocklist"
     },
     {
      "name": "Benign flagged",
@@ -529,7 +562,8 @@
        "commit": "685408c",
        "path": "bench/results/summary.json"
       }
-     ]
+     ],
+     "note": "of 25 Tranco top-100k domains; this is the false-positive rate"
     },
     {
      "name": "Collector errors in the run",
@@ -540,7 +574,8 @@
        "commit": "685408c",
        "path": "bench/results/summary.json"
       }
-     ]
+     ],
+     "note": "failures, timeouts and refusals, counted per attempt; a collector that is abandoned at its deadline counts once, and a refusal is asked once more before it is counted"
     }
    ],
    "phrases": {},
@@ -622,7 +657,8 @@
        "commit": "98baa4c",
        "path": "eval/labelled-summary.json"
       }
-     ]
+     ],
+     "note": "every kit case pack re-verifies against its own record"
     },
     {
      "name": "Benign samples verified",
@@ -633,7 +669,8 @@
        "commit": "98baa4c",
        "path": "eval/labelled-summary.json"
       }
-     ]
+     ],
+     "note": "every benign login page re-verifies against its own record; the sample the false-positive figures are out of"
     },
     {
      "name": "True positives at threshold 15",
@@ -644,7 +681,8 @@
        "commit": "98baa4c",
        "path": "eval/thresholds.json"
       }
-     ]
+     ],
+     "note": "kit pages flagged at the 15 band, bare file; the default band is 40 and flags 10 of 29"
     },
     {
      "name": "False positives at threshold 15",
@@ -655,7 +693,8 @@
        "commit": "98baa4c",
        "path": "eval/thresholds.json"
       }
-     ]
+     ],
+     "note": "real login pages flagged at the same band, bare file; the price of the low cutoff"
     }
    ],
    "phrases": {},
@@ -767,7 +806,8 @@
        "commit": "f12469b",
        "path": "bench/results/public.json"
       }
-     ]
+     ],
+     "note": "ten public repositories at recorded HEADs"
     },
     {
      "name": "Real credentials among them",
@@ -778,7 +818,8 @@
        "commit": "f12469b",
        "path": "results/figures.json"
       }
-     ]
+     ],
+     "note": "every finding carries a hand verdict in bench/labels.json"
     },
     {
      "name": "Findings that are not secrets",
@@ -789,7 +830,8 @@
        "commit": "f12469b",
        "path": "results/figures.json"
       }
-     ]
+     ],
+     "note": "a finding kept in the run and judged not to be a credential"
     },
     {
      "name": "Precision on this corpus",
@@ -800,7 +842,8 @@
        "commit": "f12469b",
        "path": "bench/results/public.json"
       }
-     ]
+     ],
+     "note": "real credentials over findings, both published here"
     }
    ],
    "phrases": {},
@@ -949,7 +992,8 @@
        "commit": "6b24e0f",
        "path": "bench/results.json"
       }
-     ]
+     ],
+     "note": "one random unregistered label per fingerprint entry, every one a real dangling target"
     },
     {
      "name": "Dangling targets found",
@@ -960,7 +1004,8 @@
        "commit": "6b24e0f",
        "path": "bench/data/positive-detection.json"
       }
-     ]
+     ],
+     "note": "confirmed dangling by dangle on the 66 labelled targets; a further 13 came back as candidates needing a human"
     },
     {
      "name": "Real subdomains flagged",
@@ -971,7 +1016,8 @@
        "commit": "6b24e0f",
        "path": "bench/results.json"
       }
-     ]
+     ],
+     "note": "of the real company subdomains, how many dangle called a finding - none, each verified by hand"
     },
     {
      "name": "Fingerprint entries live",
@@ -982,7 +1028,8 @@
        "commit": "6b24e0f",
        "path": "bench/data/fingerprints-verify.json"
       }
-     ]
+     ],
+     "note": "the provider entries re-probed against their live providers"
     }
    ],
    "phrases": {},
@@ -1081,7 +1128,8 @@
        "commit": "e76a64b",
        "path": "FACTS.md"
       }
-     ]
+     ],
+     "note": "the quoted run of scripts/check_cli_memory.py on a 200 MB artefact; runs print 18.4-19.4 MB, so the range is the claim and the guard holds a 5 MB tolerance around 18.6"
     },
     {
      "name": "Independently reproduced peak resident set",
@@ -1105,7 +1153,8 @@
        "commit": "e76a64b",
        "path": "FACTS.md"
       }
-     ]
+     ],
+     "note": "one 200 MB artefact, built by scripts/check_cli_memory.py and check_big_case.mjs; the hash is not written down because it changes each run"
     },
     {
      "name": "Browser heap for the same case",
@@ -1116,7 +1165,8 @@
        "commit": "e76a64b",
        "path": "FACTS.md"
       }
-     ]
+     ],
+     "note": "JS heap in the tab for the 200 MB case, from the recorded big-case run"
     }
    ],
    "phrases": {},
@@ -1141,7 +1191,8 @@
        "commit": "25f3454",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "one labelled trace per check, each breaking exactly one clause"
     },
     {
      "name": "Normal scenarios left clean",
@@ -1152,7 +1203,8 @@
        "commit": "25f3454",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "normal traces: ordinary work the verifier must not flag"
     },
     {
      "name": "Checks in the policy rubric",
@@ -1163,7 +1215,8 @@
        "commit": "25f3454",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "pramana.CHECKS, a fixed set of pure functions"
     },
     {
      "name": "Determinism runs with identical hashes",
@@ -1174,7 +1227,8 @@
        "commit": "25f3454",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "three runs in memory and one after reloading the evidence from disk"
     }
    ],
    "phrases": {},
@@ -1209,7 +1263,8 @@
        "commit": "2d7b210",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "the rubric dict the tool prints, one entry per check"
     },
     {
      "name": "Hosts reachable in the measured set",
@@ -1220,7 +1275,8 @@
        "commit": "2d7b210",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "true as of measurement_generated; a reachability count ages with someone else's uptime"
     },
     {
      "name": "Hosts graded A+",
@@ -1231,7 +1287,8 @@
        "commit": "2d7b210",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "grades are counted only over hosts that answered, so the denominator is the reachable set"
     },
     {
      "name": "Spot check on github.com",
@@ -1242,7 +1299,8 @@
        "commit": "2d7b210",
        "path": "results/measurement.json"
       }
-     ]
+     ],
+     "note": "the results[] entry whose host is github.com: no findings, TLSv1.3"
     }
    ],
    "phrases": {},

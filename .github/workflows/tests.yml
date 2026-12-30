@@ -22,8 +22,12 @@ jobs:
       - name: Clone the tool repositories
         run: |
           mkdir -p "$RUNNER_TEMP/repos"
+          # Every repository a figure is pinned to, because check_figure_notes.py reads each
+          # tool's own record at its pin to prove the condition printed beside a figure is
+          # one the tool published. A missing clone is a figure whose note cannot be checked.
           for repo in loghawk beaconhunter PhishScope sakshi ioctrace anveshana \
-                      chainfish overmatch keyhawk vajra shruti dangle; do
+                      chainfish overmatch keyhawk vajra shruti dangle kapala \
+                      dastavej pramana kavacham; do
             git clone --quiet "https://github.com/Samrudh2006/$repo.git" "$RUNNER_TEMP/repos/$repo"
           done
       - name: Tests

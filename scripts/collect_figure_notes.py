@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Copy each figure's own note out of the tool's record and put it beside the figure.
+
+The hub used to print a value and a label and nothing else, and the record it came from
+carried a `note` explaining what the number is out of and under what conditions it was
+measured. On 2026-12-30 that read as a failure on shruti's row - "2,161 ms Median turn
+latency" beside "800 ms Latency budget" - when the record says the 800 is a constant in
+VTS = 100 x quality x 800/(800 + turn_ms), a weight in a formula and not a measurement.
+
+So: for every figure, read the tool's own record at the pin, take the `note` verbatim, and
+write it into figures.json beside the value. Then render it into the hub row, after the
+label, so a reader sees the condition without going to the tool.
+
+    python3 scripts/collect_figure_notes.py --dry-run   # say what it would change
+    python3 scripts/collect_figure_notes.py             # write figures.json and index.html
+
+Two rules this keeps:
+  - the note is copied, never paraphrased, so `check_figure_notes.py` can prove it is a
+    substring of the tool's record at the pin;
+  - a figure whose record carries no note is left alone and printed as un-noted, rather
+    than given a sentence nobody measured.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGURES = os.path.join(ROOT, "figures.json")
+INDEX = os.path.join(ROOT, "index.html")
+REPOS = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
+
+RECORD_PATHS = ("results/figures.json", "docs/figures.json", "figures.json",
+                "docs/data/figures.json")
+
+
+def git(repo: str, *args: str) -> str:
+    out = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    return out.stdout if out.returncode == 0 else ""
+
+
+def repo_for(tool: str) -> str | None:
+    for name in (tool, tool.capitalize(), tool.title()):
+        path = os.path.join(REPOS, name)
+        if os.path.isdir(path):
+            return path
+    return None
+
+
+def record(tool: str, spec: dict) -> dict | None:
+    repo = repo_for(tool)
+    if not repo:
+        return None
+    for path in RECORD_PATHS:
+        raw = git(repo, "show", "%s:%s" % (spec["source"]["commit"], path))
+        if raw:
+            try:
+                return json.loads(raw)
+            except ValueError:
+                continue
+    return None
+
+
+def norm(value: str) -> str:
+    return re.sub(r"[^0-9a-z%.]", "", str(value).lower())
+
+
+def note_for(figure: dict, doc: dict) -> str | None:
+    """The record's note for a figure: by hub_name first, then by value, then by name."""
+    entries = doc.get("figures") or []
+    wanted = norm(figure["value"])
+    for entry in entries:
+        if entry.get("hub_name") and entry["hub_name"] == figure["name"] and entry.get("note"):
+            return entry["note"]
+    matches = [e for e in entries if norm(e.get("value", "")) == wanted and e.get("note")]
+    if len(matches) == 1:
+        return matches[0]["note"]
+    for entry in matches:
+        if norm(entry.get("name", "")) and norm(entry.get("name", "")) in norm(figure["name"]):
+            return entry["note"]
+    return None
+
+
+def render(doc: dict, html: str) -> tuple:
+    """Put each note in the hub row beside its figure, once, and count what changed."""
+    changed = 0
+    for tool, spec in doc["tools"].items():
+        for figure in spec.get("jsonld") or []:
+            note = figure.get("note")
+            if not note:
+                continue
+            value, name = figure["value"], figure["name"]
+            span = '<span class="f"><b>%s</b> %s' % (value, name)
+            if span not in html:
+                continue
+            end = html.index("</span>", html.index(span))
+            current = html[html.index(span):end]
+            if note in current:
+                continue
+            html = html[:end] + " - " + note + html[end:]
+            changed += 1
+    return html, changed
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args(argv)
+    doc = json.load(open(FIGURES, encoding="utf-8"))
+    added = unchanged = 0
+    missing = []
+    for tool, spec in doc["tools"].items():
+        record_doc = record(tool, spec)
+        for figure in spec.get("jsonld") or []:
+            note = note_for(figure, record_doc) if record_doc else None
+            if not note:
+                missing.append("%s: %s" % (tool, figure["name"]))
+                continue
+            if figure.get("note") == note:
+                unchanged += 1
+                continue
+            figure["note"] = note
+            added += 1
+    print("notes: %d added or updated, %d already there, %d figure(s) with no note in the record"
+          % (added, unchanged, len(missing)))
+    for line in missing:
+        print("  no note: " + line)
+    if args.dry_run:
+        print("dry run: nothing written")
+        return 0
+    atomic_io.write_text(FIGURES, json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+    print("wrote figures.json")
+    html, rendered = render(doc, open(INDEX, encoding="utf-8").read())
+    if rendered:
+        atomic_io.write_text(INDEX, html)
+    print("rendered %d note(s) beside their figure in index.html" % rendered)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import atomic_io
+    sys.exit(main())

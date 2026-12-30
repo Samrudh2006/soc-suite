@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Every condition the hub prints beside a figure is one the tool itself published.
+
+The hub used to print a value and a label and nothing else. On 2026-12-30 that read as a
+failure on shruti's row - "2,161 ms Median turn latency" beside "800 ms Latency budget" -
+when the tool's record says the 800 is a constant in a formula rather than a measurement.
+The fix is to copy the record's own `note` beside the figure, and this is the check that
+makes the copy a copy: every note and qualifier in figures.json must appear, verbatim, in
+the tool's record at the pinned commit. The hub cannot print a condition the tool never
+published.
+
+    python3 scripts/check_figure_notes.py
+
+It also requires each note to be rendered in index.html beside its figure, so the reader
+sees it rather than only the crawler.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGURES = os.path.join(ROOT, "figures.json")
+INDEX = os.path.join(ROOT, "index.html")
+REPOS = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
+
+RECORD_PATHS = ("results/figures.json", "docs/figures.json", "figures.json",
+                "docs/data/figures.json")
+
+
+def git(repo: str, *args: str) -> str:
+    out = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    return out.stdout if out.returncode == 0 else ""
+
+
+def repo_for(tool: str) -> str | None:
+    for name in (tool, tool.capitalize(), tool.title()):
+        path = os.path.join(REPOS, name)
+        if os.path.isdir(path):
+            return path
+    return None
+
+
+def record_text(tool: str, commit: str) -> str | None:
+    """The tool's whole record at the pin, as text, so a note can be found verbatim in it."""
+    repo = repo_for(tool)
+    if not repo:
+        return None
+    for path in RECORD_PATHS:
+        raw = git(repo, "show", "%s:%s" % (commit, path))
+        if raw:
+            return raw
+    return None
+
+
+def problems() -> list:
+    found = []
+    doc = json.load(open(FIGURES, encoding="utf-8"))["tools"]
+    html = open(INDEX, encoding="utf-8").read()
+    noted = 0
+    for tool, spec in doc.items():
+        text = record_text(tool, spec["source"]["commit"])
+        for figure in spec.get("jsonld") or []:
+            note = figure.get("note")
+            qualifier = figure.get("qualifier")
+            if not note:
+                continue
+            noted += 1
+            if text is None:
+                found.append("%s %r: there is no clone to verify its note against, so the "
+                             "condition beside it is unproven" % (tool, figure["name"]))
+                continue
+            if note not in text:
+                found.append("%s %r: the note %r is not in the tool's record at %s - the hub "
+                             "would be printing a condition the tool never published"
+                             % (tool, figure["name"], note[:80], spec["source"]["commit"][:7]))
+            if qualifier and qualifier not in text:
+                found.append("%s %r: the qualifier %r is not in the tool's record at %s"
+                             % (tool, figure["name"], qualifier, spec["source"]["commit"][:7]))
+            span = '<span class="f"><b>%s</b> %s' % (figure["value"], figure["name"])
+            start = html.find(span)
+            if start < 0:
+                found.append("%s %r: the hub row does not carry this figure, so its note has "
+                             "nowhere to be read" % (tool, figure["name"]))
+                continue
+            end = html.index("</span>", start)
+            if note not in html[start:end]:
+                found.append("%s %r: the note is in figures.json and not in the hub row"
+                             % (tool, figure["name"]))
+    print("ok   %d figure(s) carry a note, every one of them the tool's own words"
+          % noted if not found else "checked %d noted figure(s)" % noted)
+    return found
+
+
+def main() -> int:
+    found = problems()
+    if found:
+        for line in found:
+            print("FAIL %s" % line, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
