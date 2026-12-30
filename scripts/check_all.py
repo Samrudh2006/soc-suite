@@ -16,6 +16,7 @@ guard to reject it.
 from __future__ import annotations
 
 import argparse
+import bisect
 import glob
 import json
 import os
@@ -157,10 +158,15 @@ def run_all(verbose: bool = True) -> int:
     return 0
 
 
-def _visible_numbers(page: str, limit: int = 8) -> list:
+def _visible_text(page: str) -> str:
+    """The page as a reader sees it: no scripts, no styles, no tags."""
     text = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
     text = re.sub(r"<style\b.*?</style>", " ", text, flags=re.S | re.I)
-    text = re.sub(r"<[^>]+>", " ", text)
+    return re.sub(r"<[^>]+>", " ", text)
+
+
+def _visible_numbers(page: str, limit: int = 8) -> list:
+    text = _visible_text(page)
     seen, out = set(), []
     for match in re.finditer(r"(?<![\w.])(\d{1,4})(?![\w])", text):
         figure = match.group(1)
@@ -173,10 +179,44 @@ def _visible_numbers(page: str, limit: int = 8) -> list:
     return out
 
 
+def _hidden_spans(page: str) -> list:
+    """Character ranges a reader never sees: script and style bodies."""
+    spans = []
+    for match in re.finditer(r"<(script|style)\b.*?</\1>", page, flags=re.S | re.I):
+        spans.append((match.start(), match.end()))
+    # A tag's own text is not what a reader sees either: an attribute holding the figure is a
+    # second candidate that no guard reads, which is how a break landed on the wrong occurrence.
+    for match in re.finditer(r"<[^>]+>", page):
+        spans.append((match.start(), match.end()))
+    return spans
+
+
 def _break(page: str, figure: str) -> str:
-    """Append a digit to the first place that figure is written in the markup."""
-    at = page.find(">" + figure)
-    insert = at + 1 + len(figure) if at != -1 else page.find(figure) + len(figure)
+    """Append a digit to the one place that figure is written where a reader can see it.
+
+    The earlier version took the first ">" + figure in the whole file, which can sit inside a
+    script or a JSON-LD block. The mutation then changed bytes the page never renders, the
+    guard was asked to reject a page that reads exactly as before, and a "not caught" verdict
+    was recorded against the guard rather than against the mutation.
+    """
+    hidden = sorted(_hidden_spans(page))
+    starts = [start for start, _ in hidden]
+
+    def seen_by_reader(at: int) -> bool:
+        # bisect rather than a scan: this runs once per occurrence, and a linear scan over
+        # every tag in the page made the self-test slow enough to stall the suite.
+        i = bisect.bisect_right(starts, at) - 1
+        return not (i >= 0 and hidden[i][0] <= at < hidden[i][1])
+
+    candidates = [m.start() + 1 for m in re.finditer(r">" + re.escape(figure) + r"(?![\w])", page)
+                  if seen_by_reader(m.start() + 1)]
+    if len(candidates) != 1:
+        candidates = [m.start() for m in re.finditer(r"(?<![\w.])%s(?![\w])" % re.escape(figure), page)
+                      if seen_by_reader(m.start())]
+    if len(candidates) != 1:
+        return page
+    at = candidates[0] + (1 if page.startswith(">" + figure, candidates[0]) else 0)
+    insert = at + len(figure)
     return page[:insert] + "9" + page[insert:]
 
 
@@ -195,25 +235,60 @@ def self_test() -> int:
         return 1
     with open(page, encoding="utf-8") as fh:
         original = fh.read()
-    figures = _visible_numbers(original)
+    figures = _visible_numbers(original, limit=40)
     if not figures:
         print("no number in the visible text to break", file=sys.stderr)
         return 1
 
     page_guards = [p for p, _ in guards() if _supports(p, "--page")]
     if page_guards:
-        caught = 0
+        # A mutation is only a test if it targets the cell it claims to test. A figure that
+        # appears more than once in the visible text cannot be targeted by value: the break
+        # lands on whichever occurrence the markup reaches first, which may be a different
+        # cell from the one the guard reads, and the guard can then reject something else and
+        # report an acceptance it never earned. Those figures are counted and named as skipped
+        # rather than silently mutated - the rule is ioctrace's, and it caught a false pass in
+        # its own harness the same way.
+        visible = _visible_text(original)
+        unique, skipped = [], []
         for figure in figures:
+            if len(re.findall(r"(?<![\w.])%s(?![\w])" % re.escape(figure), visible)) == 1:
+                unique.append(figure)
+            else:
+                skipped.append(figure)
+        # Each target costs one run of every page guard, so the sample is capped: enough to
+        # prove the guards can fail, bounded so the self-test stays a check and not a suite.
+        found = len(unique)
+        if found > 12:
+            unique = unique[:12]
+            print("note  %d unique targets found, the first 12 are mutated" % found)
+        caught, missed, uncaught = 0, [], []
+        for figure in unique:
+            broken = _break(original, figure)
+            if _visible_text(broken) == visible:
+                missed.append(figure)
+                continue
             broken_path = os.path.join(tempfile.mkdtemp(), "index.html")
             with open(broken_path, "w", encoding="utf-8") as fh:
-                fh.write(_break(original, figure))
+                fh.write(broken)
             rejected = any(_run(p, "--page", broken_path).returncode != 0 for p in page_guards)
             shutil.rmtree(os.path.dirname(broken_path), ignore_errors=True)
             if rejected:
                 caught += 1
+            else:
+                uncaught.append(figure)
         floor = _floor()
-        print("%s %d of %d broken numbers rejected by a page guard (floor %d)"
-              % ("ok  " if caught >= floor else "FAIL", caught, len(figures), floor))
+        if skipped:
+            print("note  %d figure(s) skipped as non-unique in the visible text, so not tests: %s"
+                  % (len(skipped), ", ".join(skipped)))
+        if missed:
+            print("FAIL  %d mutation(s) did not change the visible text: %s"
+                  % (len(missed), ", ".join(missed)))
+            return 1
+        if uncaught:
+            print("note  no page guard rejects a break in: %s" % ", ".join(uncaught))
+        print("%s %d of %d unique broken numbers rejected by a page guard (floor %d)"
+              % ("ok  " if caught >= floor else "FAIL", caught, len(unique), floor))
         return 0 if caught >= floor else 1
 
     # No --page route: break the real page once, run every guard, restore it.

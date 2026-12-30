@@ -40,7 +40,9 @@ def test_a_console_move_over_changed_bytes_is_refused():
     if not head:
         import pytest
         pytest.skip("no origin/main in the %s clone" % tool)
-    result = run(tool, head, "--console", "--repos", os.path.dirname(ROOT))
+    # A dry run: this test is about the decision. The real move runs four generators and a
+    # check that clones sixteen repositories, which is minutes, not a unit test.
+    result = run(tool, head, "--console", "--repos", os.path.dirname(ROOT), "--dry-run")
     source = entry["files"][0]["source"]
     blob = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (head, source)],
                           capture_output=True)

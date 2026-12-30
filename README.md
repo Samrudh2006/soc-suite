@@ -313,6 +313,19 @@ The same caution applies to a gate's own timing. `check_all.py` takes about 115 
 cold network and about 48 warm, because `check_live.py` fetches 30 pages and `check_pins.py`
 reads 16 clones. A run that "does not fit in the cap" is usually a cold run, not a slow gate.
 
+### An edit that keeps the file's length can stay invisible
+
+A same-size in-place edit keeps the file's mtime and ctime on this machine, so git's stat
+cache calls the file unchanged and `git status` does not list it. Two cases in one night: a
+`pyproject.toml` version bump from 1.1.153 to 1.1.154 (same byte length) and an edited header
+SVG. `touch` then `git add` exposes both. `git update-index --really-refresh` did not clear
+it in one of them. The reliable check is the blob hash, not the status output - which is what
+`scripts/check_staged.py` compares, and what `push.sh` runs before it commits.
+
+So: after an edit that does not change a file's length, touch it before staging. Version bumps
+and single-number edits in SVGs and JSON are most of what these repositories do on a release,
+which is exactly the shape that hides.
+
 ### When a git object is corrupt
 
 The failure reads like a missing object: `error: inflate: data stream error`, `unable to

@@ -86,6 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--expect-changed", action="store_true",
                     help="the engine bytes moved and the drive is still owed")
     ap.add_argument("--repos", default=os.path.dirname(ROOT), help="where the clones are")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="decide and report, write nothing and run no generator")
     args = ap.parse_args(argv)
 
     figures = json.load(open(FIGURES, encoding="utf-8"))
@@ -165,6 +167,10 @@ def main(argv: list[str] | None = None) -> int:
             console_note = ("engine bytes unchanged (%s), so the drive still describes this "
                             "engine; console pin moved to %s" % (now[:12], args.commit))
 
+    if args.dry_run:
+        print("dry run: the figures pin would move to %s%s"
+              % (args.commit, ("; " + console_note) if console_note else ""))
+        return 0
     spec["source"]["commit"] = args.commit
     json.dump(figures, open(FIGURES, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     open(FIGURES, "a", encoding="utf-8").write("\n")
