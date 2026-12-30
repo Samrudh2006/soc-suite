@@ -183,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
     global DRY_RUN
     DRY_RUN = args.dry_run
 
+
     figures = json.load(open(FIGURES, encoding="utf-8"))
     spec = figures["tools"].get(args.tool)
     if spec is None:
@@ -288,6 +289,20 @@ def main(argv: list[str] | None = None) -> int:
     # figure whose file moved is left where it is and named, because that is a re-measurement
     # and the number needs a reader's eye, not a new citation.
     resourced, left_behind = resource_figures(spec, args.commit, args.repos)
+    # A move stages files and writes records in a clone other lanes also fetch in. Two git
+    # writers in one clone is how a reader sees "is not a GIT packfile" or an inflate error and
+    # then succeeds on retry - which teaches everyone to ignore a git error that will one day be
+    # a damaged clone. So a real move runs under the box's gate lock, where git writes are
+    # serialised. A dry run writes nothing and needs no lock; a machine without the lock (CI)
+    # has one lane and proceeds.
+    LOCK = "/workspace/gate_lock.py"
+    if not DRY_RUN and os.path.exists(LOCK) and not os.environ.get("GATE_LOCK_HELD"):
+        raise SystemExit(
+            "move_pin: a real move stages files and writes records, so it runs under the gate "
+            "lock to keep one git writer in this clone at a time:\n"
+            "  python3 /workspace/gate_lock.py run --label \"pin move %s\" -- "
+            "python3 scripts/move_pin.py %s" % (args.tool, " ".join(argv or [])))
+
     if not DRY_RUN:
         os.environ["MOVE_PIN_JOURNAL_PID"] = str(os.getpid())
         _write(JOURNAL, json.dumps({"tool": args.tool, "commit": args.commit,
