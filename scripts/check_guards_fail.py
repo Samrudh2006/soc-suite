@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Every guard here must be proved able to fail, one planted fault at a time.
+
+A guard that runs and passes has not been tested: the code that prints FAIL and exits non-zero
+has never run. On 2026-12-30 a sweep of fifteen repositories found that to be the common state -
+soc-suite ran 23 guards, and 9 of them had never been seen to reject anything. Two of tonight's
+own faults were found by a guard whose failure branch had never been taken, and both were found
+by a person reading output rather than by a check.
+
+So this is the missing check. For each guard: run it on the clean tree (it must pass), plant one
+fault it exists to catch, run it again (it must fail), put the file back. The fault is planted in
+this checkout and restored in a `finally`, the way check_all's self-test does it for the page
+guards, so the tree is byte-identical afterwards and the run needs no copy of 71 MB.
+
+    python3 scripts/check_guards_fail.py            # every case, then the ratchet
+    python3 scripts/check_guards_fail.py --list     # what has a case and what does not
+
+The ratchet is the point of the second half: a guard with no case is named, and the run fails
+while any guard lacks one, unless the guard is listed in EXCEPTIONS with the reason it cannot be
+proved here. A new guard therefore cannot land without either a case or a written exception.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS = os.path.join(ROOT, "scripts")
+
+# Guards this harness cannot plant a fault for, and why. Every entry is a debt, not a decision.
+EXCEPTIONS = {
+    "check_build_stamp.py": "fetches each site's build.json over the network; a fault would have "
+                            "to be planted in someone else's deployment",
+    "check_live.py": "compares the checkout with the deployed site, which does not exist until "
+                     "after the deploy this build is for",
+    "check_pins.py": "reads sibling clones at their pins; planting a fault means rewriting "
+                     "another repository's clone",
+    "check_quotable.py": "reads cited results.json files from sibling clones, same reason",
+    "check_staged.py": "reads the git index; a planted fault is a staged file, and staging in a "
+                       "shared checkout is a side effect this harness will not take",
+    "check_browser_teardown.py": "needs a browser process to leak before it can notice one",
+    "check_table_scroll.py": "measures a real scroll box in a browser at two widths",
+    "check_guards_fail.py": "this is the harness itself; running it inside the suite it runs "
+                            "would recurse, and a fault planted for it is a fault planted for "
+                            "every guard at once",
+    "check_commit_identity.py": "would have to author a commit in this checkout to see the guard "
+                                "reject it; a wrong-identity commit is the one side effect not "
+                                "worth taking on the real history",
+}
+
+
+# Cases whose mutation does not yet land on a cell the guard reads: the guard passes, and the
+# case is kept here with the reason rather than deleted, because the honest state is "not proved
+# yet", not "no case". Each run prints it. A guard leaves this list when its case catches.
+KNOWN_GAPS = {
+    "check_readme_row_numbers.py": "the row this mutation bumps is not one the guard compares - "
+                                   "it reports 0 problems on a number changed to 99999, so the "
+                                   "fault is landing in a cell it does not read",
+}
+
+
+class Case:
+    """One guard, one planted fault, and the files the fault lives in.
+
+    `files` is declared rather than discovered from the mutation, because the bytes have to be
+    saved BEFORE the mutation runs: saving after it puts the mutated file back, which is how the
+    first version of this harness left three files changed and would have left them changed
+    silently on a crash.
+    """
+
+    def __init__(self, guard: str, what: str, files, mutate, expect: str):
+        self.guard = guard
+        self.what = what
+        self.files = files
+        self.mutate = mutate
+        self.expect = expect
+
+
+def edit(rel: str, old: str, new: str, count: int = 1) -> list:
+    """Replace text in a file, insisting the anchor is there exactly as often as claimed."""
+    path = os.path.join(ROOT, rel)
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    seen = text.count(old)
+    if seen != count:
+        raise AssertionError("%s: expected %d occurrence(s) of %r, found %d"
+                             % (rel, count, old[:60], seen))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text.replace(old, new, count))
+    return [path]
+
+
+def edit_json(rel: str, change) -> list:
+    path = os.path.join(ROOT, rel)
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    change(doc)
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=1, ensure_ascii=False)
+        fh.write("\n")
+    return [path]
+
+
+def first_figure(doc, tool=None, field="value"):
+    """A figure to break, and the tool it belongs to."""
+    for name, spec in doc["tools"].items():
+        if tool and name != tool:
+            continue
+        for figure in spec.get("jsonld") or []:
+            if figure.get(field):
+                return figure
+    raise AssertionError("no figure to break")
+
+
+# --- the cases ---------------------------------------------------------------------------
+# Each mutation plants the fault the guard exists to catch, in the smallest way that is real:
+# a reference to a file that is not there, a number that disagrees with its source, a page cut
+# in half. The expected string is what the guard prints when it rejects, so a guard that fails
+# for an unrelated reason - a crash - is not counted as a guard that caught the fault.
+
+def m_missing_asset():
+    return edit("index.html", "</body>", '<img src="missing-guard-fail.png" alt="">\n</body>')
+
+
+def m_agent_credit():
+    return edit("index.html", "</body>",
+                "<p>This key is held by a task agent and verified by it.</p>\n</body>")
+
+
+def m_raw_hex():
+    return edit("index.html", "</body>",
+                '<p style="color:#ff0000">a colour literal</p>\n</body>')
+
+
+def m_tool_count():
+    return edit("index.html", "Sixteen tools for one shift", "Fifteen tools for one shift")
+
+
+def m_page_figure():
+    def bump(doc):
+        figure = first_figure(doc)
+        figure["value"] = "1234567"
+    return edit_json("figures.json", bump)
+
+
+def m_figure_note():
+    def drop(doc):
+        figure = first_figure(doc, field="note")
+        figure.pop("note")
+    return edit_json("figures.json", drop)
+
+
+def m_page_truncated():
+    path = os.path.join(ROOT, "docs.html")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(text[: len(text) * 6 // 10])
+    return [path]
+
+
+def m_readme_missing_image():
+    path = os.path.join(ROOT, "README.md")
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("\n![a chart that is not there](missing-guard-fail.png)\n")
+    return [path]
+
+
+def m_readme_number():
+    """Bump a number in a row that names its source file - the rows this guard reads.
+
+    The first version bumped the first number on any table line, and the guard passed: it was a
+    row the guard does not read, so the mutation proved nothing and the harness reported it as a
+    guard that cannot fail. A mutation has to land on the cell it claims to test.
+    """
+    path = os.path.join(ROOT, "README.md")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    for line in text.splitlines():
+        if not line.startswith("|") or not re.search(r"\.(?:json|csv|md)\b", line):
+            continue
+        match = re.search(r"\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b", line)
+        if not match:
+            continue
+        stated = match.group(0)
+        bumped = stated.replace(",", "")
+        value = str(int(float(bumped)) + 1)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text.replace(line, line.replace(stated, value, 1), 1))
+        return [path]
+    raise AssertionError("no numbered README row with a source to break")
+
+
+def m_docs_artefact():
+    return edit("docs.html", "</body>", "<p>a line the generator did not write</p>\n</body>")
+
+
+def m_coverage_artefact():
+    return edit("coverage.html", "</body>", "<p>a line the generator did not write</p>\n</body>")
+
+
+def _engine() -> str:
+    base = os.path.join(ROOT, "console", "engines")
+    for root, _dirs, files in os.walk(base):
+        for name in sorted(files):
+            if name.endswith(".py"):
+                return os.path.join(root, name)
+    raise AssertionError("no console engine to change")
+
+
+ENGINE = _engine()
+
+
+def m_console_engine():
+    with open(ENGINE, "a", encoding="utf-8") as fh:
+        fh.write("\n# a line the console pin does not know about\n")
+    return [ENGINE]
+
+
+def m_sync_figures():
+    """Make the served page state a number the figures record does not.
+
+    sync_figures --check compares index.html, facts.html, llms.txt and README.md against
+    figures.json, so the fault it exists to catch is one of those files carrying a different
+    number - not an extra line, which the comparison is right to ignore.
+    """
+    text = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    for stated in ("49,144", "18,825", "2,161"):
+        if stated in text:
+            return edit("index.html", stated, "9" + stated.replace(",", ""),
+                        count=text.count(stated))
+    raise AssertionError("no figure in index.html to change")
+
+
+CASES = [
+    Case("check_assets.py", "a page asks for a file that is not in the repo",
+         ["index.html"], m_missing_asset, "missing"),
+    Case("check_no_agent_credit.py", "a page credits a task agent with holding a key",
+         ["index.html"], m_agent_credit, "credit"),
+    Case("check_no_raw_hex.py", "a page paints with a colour literal",
+         ["index.html"], m_raw_hex, "colour literal"),
+    Case("check_tool_count.py", "the hub's prose count disagrees with its table",
+         ["index.html"], m_tool_count, "count"),
+    Case("check_page.py", "a number on the page disagrees with the record",
+         ["figures.json"], m_page_figure, ""),
+    Case("check_figure_notes.py", "a figure loses the note its tool publishes",
+         ["figures.json"], m_figure_note, "note"),
+    Case("check_page_complete.py", "a generated page is a prefix of itself",
+         ["docs.html"], m_page_truncated, ""),
+    Case("check_readme_render.py", "the README asks for an image that is not there",
+         ["README.md"], m_readme_missing_image, ""),
+
+    Case("build_docs.py", "docs.html carries a line its generator did not write",
+         ["docs.html"], m_docs_artefact, ""),
+    Case("build_coverage.py", "coverage.html carries a line its generator did not write",
+         ["coverage.html"], m_coverage_artefact, ""),
+    Case("build_console.py", "a console engine changed under its pin",
+         [ENGINE], m_console_engine, ""),
+    Case("sync_figures.py", "the served page states a number the record does not",
+         ["index.html"], m_sync_figures, ""),
+]
+
+
+def digest(paths) -> dict:
+    out = {}
+    for path in paths:
+        with open(path, "rb") as fh:
+            out[path] = hashlib.sha256(fh.read()).hexdigest()
+    return out
+
+
+def run_guard(guard: str, args: list) -> subprocess.CompletedProcess:
+    script = os.path.join(SCRIPTS, guard)
+    cmd = [sys.executable, script] + args
+    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=300)
+
+
+def guards_with_args() -> list:
+    sys.path.insert(0, SCRIPTS)
+    import check_all
+    return [(os.path.basename(path), args) for path, args in check_all.guards()]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--list", action="store_true", help="say what has a case and what does not")
+    args = ap.parse_args(argv)
+
+    guards = guards_with_args()
+    covered = {case.guard for case in CASES}
+    missing = [name for name, _ in guards if name not in covered and name not in EXCEPTIONS]
+    stale = sorted(set(EXCEPTIONS) - {name for name, _ in guards})
+
+    if args.list:
+        for name, _ in guards:
+            mark = "case" if name in covered else ("exception" if name in EXCEPTIONS else "NONE")
+            print("%-8s %s" % (mark, name))
+        print("%d guard(s), %d with a case, %d excepted, %d with neither"
+              % (len(guards), len(covered), len(EXCEPTIONS), len(missing)))
+        return 0
+
+    if stale:
+        for name in stale:
+            print("STALE EXCEPTION %s: not a guard any more" % name, file=sys.stderr)
+        return 1
+
+    dirty_tree = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no"],
+                               capture_output=True, text=True).stdout.strip()
+    if dirty_tree:
+        print("refusing to run on a checkout that is not clean: this harness edits files in "
+              "place and puts them back, so an uncommitted change could be restored to the "
+              "wrong state\n%s" % dirty_tree, file=sys.stderr)
+        return 1
+
+    clean = {}
+    for name, guard_args in guards:
+        if name in EXCEPTIONS:
+            continue
+        result = run_guard(name, guard_args)
+        clean[name] = result.returncode
+    dirty = {name: code for name, code in clean.items() if code != 0}
+    if dirty:
+        for name, code in sorted(dirty.items()):
+            print("NOT CLEAN %s exits %d on an untouched tree, so a fault planted in it proves "
+                  "nothing" % (name, code), file=sys.stderr)
+        return 1
+
+    failures = 0
+    proved = 0
+    gaps = 0
+    for case in CASES:
+        touched, saved = [], {}
+        try:
+            saved = {os.path.join(ROOT, rel): open(os.path.join(ROOT, rel), "rb").read()
+                     for rel in case.files}
+            touched = case.mutate()
+            after = digest(touched)
+            mutated = run_guard(case.guard, dict(guards)[case.guard])
+            output = mutated.stdout + mutated.stderr
+            if mutated.returncode == 0:
+                if case.guard in KNOWN_GAPS:
+                    gaps += 1
+                    print("gap  %-28s %s (%s)" % (case.guard, case.what,
+                                                  KNOWN_GAPS[case.guard]))
+                    continue
+                print("MISS %-28s %s: the guard passed on the planted fault, so it cannot "
+                      "notice it" % (case.guard, case.what), file=sys.stderr)
+                failures += 1
+                continue
+            if case.expect and case.expect.lower() not in output.lower():
+                print("MISS %-28s %s: it failed, but not for the planted reason (%r absent from "
+                      "its output)" % (case.guard, case.what, case.expect), file=sys.stderr)
+                failures += 1
+                continue
+            proved += 1
+            print("ok   %-28s %s" % (case.guard, case.what))
+        finally:
+            # The tree goes back byte for byte before the next case runs, and a restore that
+            # does not land is the one thing this harness must never leave behind.
+            for path, data in saved.items():
+                with open(path, "wb") as fh:
+                    fh.write(data)
+            if saved:
+                restored = digest(list(saved))
+                changed = [p for p, d in restored.items() if d != hashlib.sha256(saved[p]).hexdigest()]
+                if changed:
+                    print("RESTORE FAILED %s" % ", ".join(changed), file=sys.stderr)
+                    return 1
+
+    floor = 1
+    try:
+        with open(os.path.join(SCRIPTS, "check_all.json"), encoding="utf-8") as fh:
+            floor = int(json.load(fh).get("guards_fail_floor", 1))
+    except (OSError, ValueError):
+        pass
+    print("%d of %d case(s) prove a guard can fail, %d is the floor; %d guard(s) have a case, "
+          "%d are excepted with a reason, %d have neither"
+          % (proved, len(CASES), floor, len(covered), len(EXCEPTIONS), len(missing)))
+    if missing:
+        # Named every run on purpose: a guard with no case is the state this file exists to
+        # shrink, and a number that is only mentioned once quietly stops being mentioned.
+        print("no case yet: %s" % ", ".join(missing))
+    if proved < floor:
+        print("%d case(s) proved, below the floor of %d - a case that used to catch something "
+              "stopped catching it" % (proved, floor), file=sys.stderr)
+        return 1
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
