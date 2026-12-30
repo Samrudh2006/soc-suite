@@ -37,10 +37,22 @@ def git(repo: str, *args: str) -> str:
 
 
 def repo_for(tool: str) -> str | None:
-    for name in (tool, tool.capitalize(), tool.title()):
-        path = os.path.join(REPOS, name)
-        if os.path.isdir(path):
-            return path
+    """The clone for a tool, whatever case its directory happens to use.
+
+    The tool keys are lowercase and the clones are not (PhishScope, not phishscope), so a
+    lookup by exact name found nothing in CI and reported every note as unverifiable - the
+    same case-sensitivity fault that made the README rows unreadable in the build (2026-12-30).
+    """
+    path = os.path.join(REPOS, tool)
+    if os.path.isdir(path):
+        return path
+    try:
+        names = sorted(os.listdir(REPOS))
+    except OSError:
+        return None
+    for name in names:
+        if name.lower() == tool.lower() and os.path.isdir(os.path.join(REPOS, name)):
+            return os.path.join(REPOS, name)
     return None
 
 

@@ -182,8 +182,12 @@ def write(html, tools):
             span = ('<span class="f"><b>%s</b> %s</span>'
                     % (prop["value"].replace("&", "&amp;").replace("<", "&lt;"),
                        prop["name"]))
+            # Case-insensitive: the row's name cell is not always the display name's case
+            # (the hub writes "dangle" and "kapala" lowercase), so an exact match found no row
+            # and the generator refused to add a figure the page was meant to carry
+            # (2026-12-30, adding dangle's matched/unprobeable pair).
             row = re.compile(r'(<td class="nm"><b>%s</b>.*?)(<span class="pin">)'
-                             % re.escape(NAMES.get(key, key)), re.S)
+                             % re.escape(NAMES.get(key, key)), re.S | re.I)
             out, n = row.subn(lambda m: m.group(1) + span + m.group(2), out, count=1)
             if n != 1:
                 raise SystemExit("no row for %r to add %r to" % (key, prop["name"]))

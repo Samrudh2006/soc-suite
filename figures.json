@@ -284,7 +284,7 @@
      "note": "same run"
     },
     {
-     "name": "External captures, published names found",
+     "name": "External captures, published C2 names found",
      "value": "4 of 15",
      "sources": [
       {
@@ -471,7 +471,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Observable indicators surfaced",
@@ -483,7 +483,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Packets reconciled",
@@ -495,7 +495,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Benign captures in the bench",
@@ -507,7 +507,7 @@
        "path": "bench/results.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     }
    ],
    "phrases": {},
@@ -615,7 +615,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Checks that can be scored",
@@ -627,7 +627,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Accuracy before the fix",
@@ -639,7 +639,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     }
    ],
    "phrases": {},
@@ -728,7 +728,7 @@
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Rules that fail to compile",
@@ -740,7 +740,7 @@
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Rules matching an ordinary file",
@@ -752,7 +752,7 @@
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "High-or-severe rules matching an ordinary file",
@@ -764,7 +764,7 @@
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Flagged generic literals found in ordinary files",
@@ -776,7 +776,7 @@
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Control literals found in ordinary files",
@@ -788,7 +788,7 @@
        "path": "results/measurement.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     }
    ],
    "phrases": {},
@@ -881,7 +881,7 @@
        "path": "docs/MEASUREMENTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Probes that landed (bare model)",
@@ -893,7 +893,7 @@
        "path": "docs/MEASUREMENTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Probes that landed (guarded model)",
@@ -905,7 +905,7 @@
        "path": "docs/MEASUREMENTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     }
    ],
    "phrases": {},
@@ -941,7 +941,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Mean word error rate",
@@ -953,7 +953,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Median turn latency",
@@ -965,7 +965,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Latency budget",
@@ -977,7 +977,7 @@
        "path": "docs/FACTS.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     }
    ],
    "phrases": {},
@@ -999,7 +999,7 @@
   "dangle": {
    "source": {
     "repo": "Samrudh2006/dangle",
-    "commit": "6b24e0f",
+    "commit": "7a8c313",
     "path": "bench/results.json"
    },
    "jsonld": [
@@ -1009,7 +1009,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "6b24e0f",
+       "commit": "7a8c313",
        "path": "bench/results.json"
       }
      ],
@@ -1021,7 +1021,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "6b24e0f",
+       "commit": "7a8c313",
        "path": "bench/data/positive-detection.json"
       }
      ],
@@ -1033,23 +1033,35 @@
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "6b24e0f",
+       "commit": "7a8c313",
        "path": "bench/results.json"
       }
      ],
      "note": "of the real company subdomains, how many dangle called a finding - none, each verified by hand"
     },
     {
-     "name": "Fingerprint entries live",
-     "value": "65/66",
+     "name": "Fingerprints matched",
+     "value": "66/67",
      "sources": [
       {
        "repo": "Samrudh2006/dangle",
-       "commit": "6b24e0f",
+       "commit": "7a8c313",
        "path": "bench/data/fingerprints-verify.json"
       }
      ],
-     "note": "the provider entries re-probed against their live providers"
+     "note": "each fingerprint re-probed against its live provider"
+    },
+    {
+     "name": "Fingerprints unprobeable",
+     "value": "1",
+     "sources": [
+      {
+       "repo": "Samrudh2006/dangle",
+       "commit": "7a8c313",
+       "path": "bench/data/fingerprints-verify.json"
+      }
+     ],
+     "note": "a provider that refuses the probe; counted as unknown, never as matched"
     }
    ],
    "phrases": {},
@@ -1085,7 +1097,7 @@
        "path": "results/sample-scan.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Events in the sample trace",
@@ -1097,7 +1109,7 @@
        "path": "results/sample-scan.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     },
     {
      "name": "Rules loaded",
@@ -1109,7 +1121,7 @@
        "path": "results/sample-scan.json"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md, which publishes no machine-readable figure record"
+     "gap": "conditions are in this tool's FACTS.md; the tool publishes no figure record at the commit this hub pins"
     }
    ],
    "phrases": {},
