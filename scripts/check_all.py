@@ -71,7 +71,12 @@ def guards() -> list:
     for path in _python_files("sync_figures.py"):
         if _supports(path, "--check"):
             found.append((path, ["--check"]))
-    return found
+    # A guard with a strict mode its own runner does not use has that strictness only for
+    # whoever remembers the flag. check_svg_claims had one - unowned numbers were notes unless
+    # --strict-unowned was passed, and this runner did not pass it - so a chart could draw a
+    # number no record owns and the gate stayed green. The flag is the gate's now.
+    strict = {"check_svg_claims.py": ["--strict-unowned"]}
+    return [(path, strict.get(os.path.basename(path), args)) for path, args in found]
 
 
 def _floor() -> int:
