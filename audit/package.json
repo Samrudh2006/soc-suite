@@ -1,0 +1,12 @@
+{
+  "name": "soc-suite-audit",
+  "private": true,
+  "type": "module",
+  "description": "The use-now audit harness: clicks each project's entry point in a real browser and says whether a result value appeared.",
+  "scripts": {
+    "selftest": "node selftest/assert_states.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

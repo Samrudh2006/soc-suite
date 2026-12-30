@@ -1,0 +1,27 @@
+name: audit
+
+# The use-now audit harness is what clicks all fifteen project pages, so it is the one
+# piece of cross-repo tooling whose failure nobody would notice: its only other test is a
+# person remembering to run it. This job runs the three fixtures and asserts that PASS,
+# FAIL and COULD NOT READ each still land where they belong. If COULD NOT READ stops
+# firing, the build says so, which is otherwise ambiguous between every page being
+# readable and that branch being dead.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  three-states:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install playwright-core
+        working-directory: audit
+        run: npm ci
+      - name: The harness can still reach all three states
+        run: node audit/selftest/assert_states.mjs
