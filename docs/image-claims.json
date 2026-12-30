@@ -20,20 +20,20 @@
   "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row"
  },
  "hero-loghawk-phone.png": {
-  "digest": "47775bbd36f55e01b7d76e314313861cf0622bfb3f257b03046db8de295d6733",
+  "digest": "e975d78cf87fb1d5939bbfd8a694693761f99cc72ac62f4d4c67c5ace3bae467",
   "engine": "loghawk",
   "figures": [],
-  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 06:14 IST against the deployed console, which serves engine-bundle.json sha256 ca368992ed52f6b28ebf1fa17c319dec961e42d00369f56ca093b03517f83dbf (441,692 bytes, 35 files, hashed from the served URL and again from the page's own fetch): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from",
+  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from",
   "shows": "the same five tiles, phone layout",
-  "taken": "2026-12-30, re-confirmed after the console pin moved to caa8b89: 2026-12-30: driven in the cloud browser on 2026-12-30 at 06:14 IST against the deployed console, which serves engine-bundle.json sha256 ca368992ed52f6b28ebf1fa17c319dec961e42d00369f56ca093b03517f83dbf (441,692 bytes, 35 files, hashed from the served URL and again from the page's own fetch): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
+  "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
  },
  "hero-loghawk-wide.png": {
-  "digest": "47775bbd36f55e01b7d76e314313861cf0622bfb3f257b03046db8de295d6733",
+  "digest": "e975d78cf87fb1d5939bbfd8a694693761f99cc72ac62f4d4c67c5ace3bae467",
   "engine": "loghawk",
   "figures": [],
-  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 06:14 IST against the deployed console, which serves engine-bundle.json sha256 ca368992ed52f6b28ebf1fa17c319dec961e42d00369f56ca093b03517f83dbf (441,692 bytes, 35 files, hashed from the served URL and again from the page's own fetch): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from",
+  "reconfirmed": "2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from",
   "shows": "the console's five tiles and two incident risk scores",
-  "taken": "2026-12-30, re-confirmed after the console pin moved to caa8b89: 2026-12-30: driven in the cloud browser on 2026-12-30 at 06:14 IST against the deployed console, which serves engine-bundle.json sha256 ca368992ed52f6b28ebf1fa17c319dec961e42d00369f56ca093b03517f83dbf (441,692 bytes, 35 files, hashed from the served URL and again from the page's own fetch): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
+  "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
  },
  "phishscope.png": {
   "digest": "8ec108503330ad65bb84923d1b5f8b7759458f33c29ce86f7e15b5884813fc79",

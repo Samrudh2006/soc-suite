@@ -1,6 +1,6 @@
 {
  "beaconhunter": {
-  "commit": "aab9af34730d4ad0fd56d4718e17a0265952ed99",
+  "commit": "37235a5682a472791a5364b60345deff18a83b5e",
   "files": [
    {
     "bytes": 6938593,
@@ -11,12 +11,12 @@
   ]
  },
  "loghawk": {
-  "commit": "caa8b89",
+  "commit": "071a8c2",
   "files": [
    {
-    "bytes": 441692,
+    "bytes": 444180,
     "path": "loghawk/engine-bundle.json",
-    "sha256": "ca368992ed52f6b28ebf1fa17c319dec961e42d00369f56ca093b03517f83dbf",
+    "sha256": "90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69",
     "source": "engine-bundle.json"
    }
   ]
