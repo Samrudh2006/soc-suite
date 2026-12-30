@@ -5,5 +5,13 @@
   "loghawk": 15,
   "phishscope": 15
  },
- "holds": {}
+ "holds": {
+  "loghawk": {
+   "budget": 15,
+   "held_since": "2026-12-30",
+   "max_age_days": 14,
+   "reason": "loghawk is moving several commits an hour while it reconciles its ATT&CK figures after adding a rule; the pin is held until a sha is green with all surfaces agreeing, rather than pinning to a red commit",
+   "unblocked_by": "a green loghawk sha whose facts page, MEASUREMENTS.md and eval/results.json all state the same alerts-per-1,000 figure"
+  }
+ }
 }

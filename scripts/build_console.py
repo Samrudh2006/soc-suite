@@ -367,6 +367,16 @@ HOLD_MAX_AGE_DAYS = 14
 
 PIN_HOLD: dict[str, dict] = {
 
+    "loghawk": {
+        "held_since": "2026-12-30",
+        "against": "e69b4f00ccfb26d79cb7773f94c1fa0dead0da2a",
+        "reason": "loghawk is moving several commits an hour while it reconciles its ATT&CK "
+                  "figures after adding a rule; the pin is held until a sha is green with all "
+                  "surfaces agreeing, rather than pinning to a red commit",
+        "unblocked_by": "a green loghawk sha whose facts page, MEASUREMENTS.md and "
+                        "eval/results.json all state the same alerts-per-1,000 figure",
+    },
+
     # Both earlier holds came off on 2026-12-29 after a two-input drive each, of different
     # kinds, with the evidence in PROVEN.json:
     #   loghawk      - attack (300-line OpenSSH auth.log) and clean (73-event Windows
@@ -429,6 +439,22 @@ def check_distance(repos_root: str | None = None, pins: dict | None = None,
                 age = (datetime.date.today() - datetime.date.fromisoformat(held_on)).days
             except ValueError:
                 print("HOLD    " + line + " - held_since %r is not a date" % (held_on,))
+                failures += 1
+                continue
+            # A hold is made against the commit the tool was at when someone decided. If the
+            # tool has moved since, the decision was about different code and has to be made
+            # again - otherwise a hold made once covers every later commit nobody looked at.
+            against = str(hold.get("against", ""))
+            head = git(repo, "rev-parse", "FETCH_HEAD").decode().strip()
+            if not against:
+                print("HOLD    " + line + " - the hold does not name the commit it was made "
+                      "against, so it cannot go stale")
+                failures += 1
+                continue
+            if not head.startswith(against):
+                print("ASK     " + line + " - this hold was made against %s and the tool has "
+                      "moved to %s: decide again against the new commit"
+                      % (against[:7], head[:7]))
                 failures += 1
                 continue
             if age > HOLD_MAX_AGE_DAYS:

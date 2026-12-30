@@ -74,8 +74,13 @@ def test_a_pin_past_its_budget_fails_the_run(pair, capsys):
     assert "BEHIND" in out and "(budget 1)" in out
 
 
-def hold(**overrides):
+def head(pair):
+    return git(pair["origin"], "rev-parse", "main").stdout.strip()
+
+
+def hold(pair, **overrides):
     base = {"held_since": "2026-12-29",
+            "against": head(pair),
             "reason": "waiting on someone else's in-flight work",
             "unblocked_by": "that work landing"}
     base.update(overrides)
@@ -84,7 +89,7 @@ def hold(**overrides):
 
 def test_a_held_pin_says_why_and_does_not_fail(pair, capsys):
     code = build_console.check_distance(
-        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds=hold())
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds=hold(pair))
     out = capsys.readouterr().out
     assert code == 0, out
     assert "held    " in out and "waiting on someone else's in-flight work" in out
@@ -97,17 +102,42 @@ def test_a_hold_past_its_age_limit_fails(pair, capsys):
              - build_console.datetime.timedelta(days=build_console.HOLD_MAX_AGE_DAYS + 1))
     code = build_console.check_distance(
         repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1},
-        holds=hold(held_since=stale.isoformat()))
+        holds=hold(pair, held_since=stale.isoformat()))
     out = capsys.readouterr().out
     assert code == 1, "a hold older than the limit must fail the build:\n" + out
     assert "EXPIRED" in out and "re-argue it or release it" in out
+
+
+def test_a_hold_made_against_an_older_commit_asks_again(pair, capsys):
+    """A hold made once must not cover every commit nobody looked at since.
+
+    The tool moving is a normal state, not an emergency - but the decision was about the code
+    that existed when it was made, so a moved tool re-asks rather than inheriting the answer.
+    """
+    older = git(pair["origin"], "rev-parse", "main~1").stdout.strip()
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1},
+        holds=hold(pair, against=older))
+    out = capsys.readouterr().out
+    assert code == 1, "a hold made against an older commit must ask again:\n" + out
+    assert "ASK     " in out and "decide again against the new commit" in out
+
+
+def test_a_hold_that_does_not_name_a_commit_fails(pair, capsys):
+    """Without the commit it was made against, a hold cannot go stale, so it is not a decision."""
+    code = build_console.check_distance(
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1},
+        holds=hold(pair, against=""))
+    out = capsys.readouterr().out
+    assert code == 1, out
+    assert "does not name the commit it was made against" in out
 
 
 def test_a_hold_without_a_release_condition_fails(pair, capsys):
     """A hold without what releases it is a permanent exemption with a date on it."""
     code = build_console.check_distance(
         repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1},
-        holds=hold(unblocked_by=""))
+        holds=hold(pair, unblocked_by=""))
     out = capsys.readouterr().out
     assert code == 1, out
     assert "does not say why and what releases it" in out
