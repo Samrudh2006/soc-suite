@@ -127,3 +127,47 @@ Two rules make it worth copying rather than re-inventing:
    guards that exist, not the guards a workflow names.
 2. Never let a profile skip something silently. A skip that is not printed and counted is
    indistinguishable from a pass, which is the fault this section exists to remove.
+
+## A number can be in the source and in the wrong role
+
+The row guard used to ask one question: does this number appear somewhere in the file the row
+cites. On 2026-12-30 that passed a row that had been wrong for hours: it stated "precision
+0.9500 / recall 0.9404 ... against 0.9562 / 0.9334". Every one of those numbers existed at some
+pin - 0.9404 as a *recall* at one commit, 0.9562 as a *precision* at another, 0.9334 as a
+*recall* at a third - and the F1 the first two imply is 0.9482, not the 0.9334 the row printed.
+Three runs had been folded into a sentence that read as one measurement, and the check that only
+asks "is it there" had nothing to say about it.
+
+So the guard now also asks two more questions, per clause of the row: is the field the number is
+stored under the word the row puts in front of it, and is an F1 stated beside a precision and a
+recall the F1 those two imply (tolerance 0.002). What it says when a row gets that wrong, from a
+mutation run against the corrected row:
+
+    - ROLE 'The cutoff is a choice': states 0.9667 as a recall, and the source stores that number under precision
+    - ROLE 'The cutoff is a choice': states 0.9186 as a precision, and the source stores that number under recall
+    - ROLE 'The cutoff is a choice': states 0.9186 as a f1, and the source stores that number under recall
+    - F1 'The cutoff is a choice': states precision 0.9186 / recall 0.9667 / F1 0.9186, and the first two imply 0.9420 - the three are not one measurement
+
+`tests/test_readme_roles.py` builds the smallest repository that reproduces the shape and asserts
+all four lines, so the check cannot be removed without the suite going red.
+
+## A pin budget in commits measures how busy a lane was
+
+The console pins had a budget of fifteen commits, and on 2026-12-30 the sixteen pinned tools sat
+between 0 and 164 commits behind while every one of them published code from the previous day or
+two: vajra was 164 commits behind with its pin from that day, and the gate had just gone red on
+phishscope at sixteen. The budget was firing on healthy activity, and a tripwire that does that
+gets raised until it means nothing.
+
+The budget is now lag in days - the committer date of the tool's head minus the committer date of
+the pinned commit - default five, with a per-tool override. The commit count is still printed,
+always and in the same line, as a note rather than a tripwire:
+
+    ok      phishscope: pin 88abd5e is 16 commits and 0 days behind origin/main (budget 5 days)
+
+When the budget does fire, the line says which of the two things happened, because they need
+different answers: the tool moved on and the pin did not follow, or the pin was made long ago and
+nothing has moved since. What the days budget deliberately does not catch is a repo that has not
+moved at all while its pin is ancient: if the tool has not changed, the published numbers are
+still its numbers, and whether those numbers are still current is the staleness checks' question,
+not this one's.

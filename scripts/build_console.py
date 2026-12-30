@@ -346,7 +346,19 @@ def check() -> int:
 # engine 49 commits old, missing a rule the tool's own page advertised. The
 # budget is per tool and sits beside the pin, because how fast a tool moves is a
 # property of that tool.
-PIN_BUDGET = {"loghawk": 15, "beaconhunter": 15, "phishscope": 15}
+# The pin budget is measured in DAYS, not commits. On 2026-12-30 the sixteen pinned tools sat
+# between 0 and 164 commits behind while every one of them published code from the previous day
+# or two: vajra was 164 commits behind with its pin from today, and a 15-commit budget had just
+# gone red on phishscope at 16. A commit count measures how busy a lane was, not whether the hub
+# is stale, and a tripwire that fires on healthy activity gets raised until it means nothing.
+#
+# Lag is the committer date of origin/main's head minus the committer date of the pinned commit:
+# how far behind in time the published code is. A tool whose pin is its own head reads 0 and can
+# never fire, however busy or idle it is. What this deliberately does not catch: a repo that has
+# not moved at all but whose pin is ancient - if the tool has not changed, the published numbers
+# are still its numbers, and the staleness checks own the question of whether they are current.
+PIN_BUDGET_DAYS = 5
+PIN_BUDGET: dict[str, int] = {}   # per-tool override, in days, for a tool that needs longer
 
 # A hold is a pin that is knowingly behind, with the reason and the date. It is
 # printed on every run, so a hold cannot quietly become the normal state: the
@@ -398,9 +410,18 @@ PIN_HOLD: dict[str, dict] = {
 }
 
 
+def _commit_date(repo: str, ref: str):
+    """The committer date of a ref, as a date, or None when it cannot be read."""
+    try:
+        raw = git(repo, "show", "-s", "--format=%cs", ref).decode().strip()
+        return datetime.date.fromisoformat(raw)
+    except (SystemExit, ValueError):
+        return None
+
+
 def check_distance(repos_root: str | None = None, pins: dict | None = None,
                    budget: dict | None = None, holds: dict | None = None) -> int:
-    """Fail when a pin has fallen further behind origin/main than its budget.
+    """Fail when a pin has fallen further behind origin/main than its budget, in days.
 
     Needs the network, so it runs in CI rather than in every local check. It
     prints the count it saw whether it passes or fails, so a failure explains
@@ -418,7 +439,7 @@ def check_distance(repos_root: str | None = None, pins: dict | None = None,
     failures = 0
     for tool, (directory, commit, _files) in pins.items():
         repo = os.path.join(repos_root, directory)
-        allowance = budget.get(tool, 15)
+        allowance = budget.get(tool, PIN_BUDGET_DAYS)
         try:
             shallow = git(repo, "rev-parse", "--is-shallow-repository").decode().strip() == "true"
             fetch = ["fetch", "-q", "origin", "main"]
@@ -430,9 +451,18 @@ def check_distance(repos_root: str | None = None, pins: dict | None = None,
             failures += 1
             continue
         count = int(git(repo, "rev-list", "--count", "%s..FETCH_HEAD" % commit).decode().strip())
-        line = "%s: pin %s is %d commit%s behind origin/main (budget %d)" % (
-            tool, commit[:7], count, "" if count == 1 else "s", allowance)
-        if count <= allowance:
+        pin_date = _commit_date(repo, commit)
+        head_date = _commit_date(repo, "FETCH_HEAD")
+        lag = (head_date - pin_date).days if (pin_date and head_date) else 0
+        today = datetime.date.today()
+        pin_age = (today - pin_date).days if pin_date else 0
+        head_age = (today - head_date).days if head_date else 0
+        # The commits and the days are printed together on every run, green or red: a number
+        # that only appears when it fails is a number nobody has seen before the day it matters.
+        line = "%s: pin %s is %d commit%s and %d day%s behind origin/main (budget %d days)" % (
+            tool, commit[:7], count, "" if count == 1 else "s",
+            lag, "" if lag == 1 else "s", allowance)
+        if lag <= allowance:
             print("ok      " + line)
         elif tool in holds:
             hold = holds[tool]
@@ -474,12 +504,25 @@ def check_distance(repos_root: str | None = None, pins: dict | None = None,
             print("held    " + line + " - held since %s (%d days): %s; releases when %s"
                   % (held_on, age, why, releases))
         else:
-            print("BEHIND  " + line)
+            # Six days of lag is two different situations and only one of them is a problem: the
+            # tool moved on and the pin did not follow, or the pin was made long ago and nothing
+            # has moved since. Say which, because the responses differ - re-pin, or notice that
+            # the pin is simply old.
+            if head_age <= 2:
+                why = "the tool has moved on: re-pin it or record a hold"
+            else:
+                why = ("the pin was made %d days ago and the tool has not moved for %d days: "
+                       "nothing is chasing it, so the pin is simply old" % (pin_age, head_age))
+            print("BEHIND  " + line + " - " + why)
             failures += 1
     return 1 if failures else 0
 
 
 HOLD_RECORD = os.path.join(ROOT, "console", "pin-holds.json")
+
+
+def budget_days(tool: str) -> int:
+    return PIN_BUDGET.get(tool, PIN_BUDGET_DAYS)
 
 
 def write_hold_record() -> None:
@@ -501,7 +544,7 @@ def write_hold_record() -> None:
         "holds": {
             tool: {"held_since": hold.get("held_since", ""), "reason": hold.get("reason", ""),
                    "unblocked_by": hold.get("unblocked_by", ""),
-                   "budget": PIN_BUDGET.get(tool, 15),
+                   "budget_days": budget_days(tool),
                    "max_age_days": HOLD_MAX_AGE_DAYS}
             for tool, hold in sorted(PIN_HOLD.items())
         },

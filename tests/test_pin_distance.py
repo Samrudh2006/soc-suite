@@ -25,11 +25,20 @@ def git(local, *args):
     return subprocess.run(["git", "-C", local, *args], capture_output=True, text=True, check=True)
 
 
-def commit(local, text):
+def commit(local, text, days_ago=0):
+    """A commit with a committer date this test chooses, so lag in days can be exercised."""
     with open(os.path.join(local, "engine.txt"), "a", encoding="utf-8") as fh:
         fh.write(text + "\n")
+    when = "2026-12-30T12:00:00" if not days_ago else None
+    env = dict(os.environ)
+    if days_ago:
+        import datetime
+        stamp = (datetime.date.today() - datetime.timedelta(days=days_ago)).isoformat()
+        env["GIT_COMMITTER_DATE"] = stamp + "T12:00:00"
+        env["GIT_AUTHOR_DATE"] = stamp + "T12:00:00"
     git(local, "add", "-A")
-    git(local, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", text)
+    subprocess.run(["git", "-C", local, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                    "commit", "-qm", text], check=True, capture_output=True, env=env)
     return git(local, "rev-parse", "HEAD").stdout.strip()
 
 
@@ -39,7 +48,7 @@ def pair(tmp_path):
     origin = tmp_path / "origin" / "toolx"
     origin.mkdir(parents=True)
     git(str(origin), "init", "-q", "-b", "main")
-    commit(str(origin), "first")
+    commit(str(origin), "first", days_ago=10)
 
     clone = tmp_path / "repos" / "toolx"
     clone.parent.mkdir(parents=True)
@@ -49,7 +58,7 @@ def pair(tmp_path):
 
     # main moves on without the clone.
     for n in range(3):
-        commit(str(origin), "later %d" % n)
+        commit(str(origin), "later %d" % n, days_ago=0)
     git(str(clone), "remote", "set-url", "origin", str(origin))
     return {"repos": str(tmp_path / "repos"), "pinned": pinned, "origin": str(origin)}
 
@@ -60,18 +69,20 @@ def pins(pinned):
 
 def test_a_pin_inside_its_budget_passes(pair, capsys):
     code = build_console.check_distance(
-        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 5}, holds={})
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 12}, holds={})
     out = capsys.readouterr().out
     assert code == 0, out
-    assert "ok      " in out and "3 commits behind" in out
+    # The commits and the days are both printed whether the check passes or fails.
+    assert "ok      " in out and "3 commits and 10 days behind origin/main (budget 12 days)" in out
 
 
 def test_a_pin_past_its_budget_fails_the_run(pair, capsys):
     code = build_console.check_distance(
-        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 1}, holds={})
+        repos_root=pair["repos"], pins=pins(pair["pinned"]), budget={"toolx": 5}, holds={})
     out = capsys.readouterr().out
-    assert code == 1, "a pin three commits behind a budget of one must fail the build:\n" + out
-    assert "BEHIND" in out and "(budget 1)" in out
+    assert code == 1, "a pin ten days behind a budget of five must fail the build:\n" + out
+    assert "BEHIND" in out and "(budget 5 days)" in out
+    assert "the tool has moved on" in out
 
 
 def head(pair):
@@ -151,3 +162,42 @@ def test_a_repository_that_cannot_be_read_fails_rather_than_passing(tmp_path, ca
     out = capsys.readouterr().out
     assert code == 1, "an unreadable repository must fail, not pass silently:\n" + out
     assert "distance not checked" in out
+
+
+def test_a_dormant_pin_reads_zero_and_never_fires(tmp_path, capsys):
+    """A tool whose pin is its own head is current by definition, however long ago that was."""
+    origin = tmp_path / "origin" / "toolx"
+    origin.mkdir(parents=True)
+    git(str(origin), "init", "-q", "-b", "main")
+    commit(str(origin), "only", days_ago=40)
+    clone = tmp_path / "repos" / "toolx"
+    clone.parent.mkdir(parents=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True,
+                   capture_output=True)
+    pinned = git(str(clone), "rev-parse", "HEAD").stdout.strip()
+    code = build_console.check_distance(
+        repos_root=str(tmp_path / "repos"), pins=pins(pinned), budget={"toolx": 1}, holds={})
+    out = capsys.readouterr().out
+    assert code == 0, out
+    assert "0 commits and 0 days behind" in out
+
+
+def test_an_old_pin_nothing_has_moved_says_so(tmp_path, capsys):
+    """Six days of lag from a pin made long ago is not the same event as a tool that moved on."""
+    origin = tmp_path / "origin" / "toolx"
+    origin.mkdir(parents=True)
+    git(str(origin), "init", "-q", "-b", "main")
+    commit(str(origin), "first", days_ago=40)
+    clone = tmp_path / "repos" / "toolx"
+    clone.parent.mkdir(parents=True)
+    subprocess.run(["git", "clone", "-q", str(origin), str(clone)], check=True,
+                   capture_output=True)
+    pinned = git(str(clone), "rev-parse", "HEAD").stdout.strip()
+    commit(str(origin), "last", days_ago=34)
+    git(str(clone), "remote", "set-url", "origin", str(origin))
+    code = build_console.check_distance(
+        repos_root=str(tmp_path / "repos"), pins=pins(pinned), budget={"toolx": 5}, holds={})
+    out = capsys.readouterr().out
+    assert code == 1, out
+    assert "the pin was made 40 days ago and the tool has not moved for 34 days" in out
+    assert "nothing is chasing it" in out
