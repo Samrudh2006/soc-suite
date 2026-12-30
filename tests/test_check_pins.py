@@ -149,3 +149,60 @@ def test_the_report_names_the_file_that_moved(tmp_path, repo, capsys):
     run(tmp_path, repo, repo["pinned"], probe=["0.9"])
     err = capsys.readouterr().err
     assert "bench/results.json" in err and "Samrudh2006/toolx" in err
+
+
+
+def _figure_repo(tmp_path):
+    """A clone with two commits, so a citation can sit at either one.
+
+    precision moves between the commits and threshold does not, which lets a test isolate a
+    stale number (a token only the first commit states) from a stale citation (a token both
+    commits state).
+    """
+    local = tmp_path / "repos" / "toolx"
+    local.mkdir(parents=True)
+    git(str(local), "init", "-q", "-b", "main")
+    first = commit(str(local), '{"precision": 0.9, "threshold": 0.75}')
+    second = commit(str(local), '{"precision": 0.8, "threshold": 0.75}')
+    return {"dir": str(tmp_path / "repos"), "local": str(local), "first": first, "second": second}
+
+
+def _figures(pin, cited, value):
+    return {"tools": {"toolx": {
+        "source": {"repo": "x/toolx", "commit": pin, "path": "bench/results.json"},
+        "jsonld": [{"name": "Precision", "value": value,
+                    "sources": [{"repo": "x/toolx", "commit": cited,
+                                 "path": "bench/results.json"}]}]}}}
+
+
+def test_a_value_its_own_citation_does_not_state_is_wrong(tmp_path):
+    """The citation and the number must agree, or a reader is shown a number from nowhere."""
+    repo = _figure_repo(tmp_path)
+    wrong, stale, behind, blind = check_pins.figure_problems(
+        repo["dir"], _figures(repo["first"], repo["first"], "0.95"))
+    assert len(wrong) == 1 and "0.95" in wrong[0]
+    assert not stale and not behind and not blind
+
+
+def test_a_value_the_pins_copy_no_longer_states_is_stale(tmp_path):
+    """The engine was re-measured: the cited commit says 0.9 and the pin says 0.8."""
+    repo = _figure_repo(tmp_path)
+    wrong, stale, behind, blind = check_pins.figure_problems(
+        repo["dir"], _figures(repo["second"], repo["first"], "0.9"))
+    assert not wrong
+    assert len(stale) == 1 and "0.9" in stale[0]
+    assert not behind
+
+
+def test_a_true_value_cited_behind_the_pin_is_behind_not_wrong(tmp_path):
+    """True at both commits, cited at the older one: a separate fault from a wrong number."""
+    repo = _figure_repo(tmp_path)
+    wrong, stale, behind, blind = check_pins.figure_problems(
+        repo["dir"], _figures(repo["second"], repo["first"], "0.75"))
+    assert not wrong and not stale
+    assert len(behind) == 1 and "behind the pin" in behind[0]
+
+
+def test_the_behind_ceiling_only_goes_down(tmp_path):
+    """A count nobody watches is how nine tools reached 49 figures behind their pins."""
+    assert check_pins.MAX_BEHIND == 0

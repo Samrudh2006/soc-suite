@@ -218,6 +218,81 @@ def console_problems(repos_dir: str, figures: dict, proven_path: Path, manifest_
     return problems
 
 
+# Every figure may be cited at a commit behind its row's pin, but the count can only go down.
+# Nine tools reached 2026-12-30 with every figure behind and no check noticed, because the
+# values were still true and nothing asked whether the pin's copy stated them. The ratchet is
+# what keeps that from happening again: a drive re-sources the citations (move_pin does it), so
+# the honest ceiling is zero and a move that forgets fails here instead of nine drives later.
+MAX_BEHIND = 0
+
+NUMBER = re.compile(r"[0-9][0-9,]*(?:\.[0-9]+)?")
+
+
+def numbers(text: str) -> set:
+    return {match.replace(",", "") for match in NUMBER.findall(text or "")}
+
+
+def absent(value, text) -> list:
+    """The numbers in a published value that the file does not state."""
+    present = numbers(text or "")
+    return sorted(token for token in numbers(str(value)) if token not in present)
+
+
+def figure_problems(repos_dir: str, figures: dict):
+    """Every published value, checked against its own citation and against the pin's copy.
+
+    Three different faults, kept apart because they are fixed differently:
+      WRONG    the file the value cites does not state it - the citation is wrong or the
+               number was typed from somewhere else.
+      STALE    the file the value cites states it at the cited commit, and the same file at
+               the row's pin does not - the engine was re-measured and the row kept the old run.
+      BEHIND   the value is true at its citation and at the pin, and the citation is an older
+               commit than the pin - a true number the pin does not itself cover.
+    """
+    wrong, stale, behind, unreadable = [], [], [], []
+    cache = {}
+
+    def read(repo: str, commit: str, path: str):
+        key = (repo, commit, path)
+        if key not in cache:
+            local = os.path.join(repos_dir, repo.split("/")[-1])
+            if not os.path.isdir(local):
+                cache[key] = "no clone"
+            else:
+                cache[key] = git(local, "show", "%s:%s" % (commit, path)).stdout
+        return cache[key]
+
+    for tool, spec in sorted(figures.get("tools", {}).items()):
+        pin = (spec.get("source") or {}).get("commit", "")
+        for entry in spec.get("jsonld", []):
+            value = entry.get("value", "")
+            for source in entry.get("sources", []):
+                path, commit = source.get("path", ""), source.get("commit", "")
+                at_cited = read(source.get("repo", ""), commit, path)
+                if at_cited == "no clone":
+                    unreadable.append("%s: no clone of %s, so %s cannot be checked"
+                                      % (tool, source.get("repo", ""), path))
+                    continue
+                missing = absent(value, at_cited)
+                if missing:
+                    wrong.append("%s: %s = %s, and %s at %s does not state %s"
+                                 % (tool, entry.get("name", ""), value, path, commit[:8],
+                                    ", ".join(missing)))
+                    continue
+                if commit != pin:
+                    at_pin = read(source.get("repo", ""), pin, path)
+                    missing_at_pin = absent(value, at_pin)
+                    if missing_at_pin:
+                        stale.append("%s: %s = %s; %s states it at %s and the pin %s does not "
+                                     "state %s" % (tool, entry.get("name", ""), value, path,
+                                                   commit[:8], pin[:8], ", ".join(missing_at_pin)))
+                        continue
+                    behind.append("%s: %s = %s is cited at %s, behind the pin %s; the pin's copy "
+                                  "still states it" % (tool, entry.get("name", ""), value,
+                                                       commit[:8], pin[:8]))
+    return wrong, stale, behind, unreadable
+
+
 def withdrawn(proven: dict) -> dict:
     """Console records withdrawn because their evidence names a commit nobody can fetch.
 
@@ -249,6 +324,9 @@ def main(argv: list[str] | None = None) -> int:
     rows = [inspect(tool, spec, args.repos_dir, args.fetch) for tool, spec in tools.items()]
 
     console = console_problems(args.repos_dir, tools_all, Path(args.proven), Path(args.manifest))
+    # Not `behind`: the per-tool print loop below uses that name for a distance string,
+    # and shadowing it turned the list into characters that read as one figure each.
+    wrong_figs, stale_figs, behind_figs, unreadable = figure_problems(args.repos_dir, tools_all)
     proven_doc = json.loads(Path(args.proven).read_text(encoding="utf-8"))
     for tool, entry in sorted(withdrawn(proven_doc).items()):
         print("WITHDRAWN console/%s: %s" % (tool, entry.get("reason", "no reason recorded")))
@@ -283,9 +361,26 @@ def main(argv: list[str] | None = None) -> int:
               f"published figure no longer stated, {len(unchecked)} moved with no value "
               f"recorded to check, {len(off)} pin(s) off the branch, {len(blind)} could not be "
               f"looked at; {len(console)} console pin problem(s)")
+        print(f"published values: {len(wrong_figs)} wrong, {len(stale_figs)} stale against their "
+              f"pin, {len(behind_figs)} cited behind their pin (ceiling {MAX_BEHIND}), "
+              f"{len(unreadable)} could not be read")
 
     for problem in console:
         print(f"CONSOLE {problem}", file=sys.stderr)
+    for problem in wrong_figs:
+        print(f"FIGWRONG {problem}. Correct the value or the citation; a reader is being shown a "
+              f"number its own source does not carry.", file=sys.stderr)
+    for problem in stale_figs:
+        print(f"FIGSTALE {problem}. Re-measure from the pinned copy; do not hand-type the new "
+              f"number.", file=sys.stderr)
+    for problem in behind_figs:
+        print(f"FIGBEHIND {problem}. Re-source the citation with a pin move.", file=sys.stderr)
+    for problem in unreadable:
+        print(f"FIGBLIND {problem}.", file=sys.stderr)
+    if len(behind_figs) > MAX_BEHIND:
+        print(f"FIGRATCHET {len(behind_figs)} figure(s) cite a commit behind their pin, and the "
+              f"ceiling is {MAX_BEHIND}: the count may only go down, so a move that re-sources "
+              f"nothing is refused here.", file=sys.stderr)
     for r in stale:
         print(f"STALE   {r['repo']}: {r['why']}; the row's figure came from the pinned copy, so "
               f"re-pin it or say on the row that it has moved.", file=sys.stderr)
@@ -310,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     for r in blind:
         print(f"BLIND   {r['tool']}: {r['why']}", file=sys.stderr)
 
-    if stale or off or console:
+    if stale or off or console or wrong_figs or stale_figs or unreadable or len(behind_figs) > MAX_BEHIND:
         return 1
     if not looked:
         return 2

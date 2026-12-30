@@ -51,6 +51,53 @@ def show(*command: str) -> str:
     return result.stdout
 
 
+NUMBER = re.compile(r"[0-9][0-9,]*(?:\.[0-9]+)?")
+
+
+def numbers(text: str) -> set:
+    return {match.replace(",", "") for match in NUMBER.findall(text or "")}
+
+
+def carries(value, text) -> bool:
+    """Whether a file states the numbers in a published value.
+
+    Matched on the numbers, not the phrasing: the value is a label a reader sees and the file
+    states the same figures in its own words. A missing number is what a re-measurement looks
+    like from here, and that is the case this has to catch.
+    """
+    if text is None:
+        return False
+    present = numbers(text)
+    return all(token in present for token in numbers(str(value)))
+
+
+def file_at(repo: str, commit: str, path: str):
+    result = subprocess.run(["git", "-C", repo, "show", "%s:%s" % (commit, path)],
+                            capture_output=True)
+    return result.stdout.decode("utf-8", "replace") if result.returncode == 0 else None
+
+
+def resource_figures(spec: dict, commit: str, repos: str):
+    """Point every figure's citation at a commit, where that commit's copy still states it.
+
+    Returns (moved, left behind). A figure whose file no longer states the value is left on
+    its old citation and named: that is a re-measurement, and re-citing it at a commit that
+    does not state the number would turn a true citation into a false one.
+    """
+    moved, left = 0, []
+    for entry in spec.get("jsonld", []):
+        for source in entry.get("sources", []):
+            if source.get("commit") == commit:
+                continue
+            local = os.path.join(repos, source["repo"].split("/")[-1])
+            if carries(entry["value"], file_at(local, commit, source["path"])):
+                source["commit"] = commit
+                moved += 1
+            else:
+                left.append("%s (%s no longer states it)" % (entry["name"], source["path"]))
+    return moved, left
+
+
 def index_problems(root: str, paths: list) -> list:
     """Paths whose staged blob is not the working file's bytes.
 
@@ -199,6 +246,14 @@ def main(argv: list[str] | None = None) -> int:
         print("dry run: the figures pin would move to %s%s"
               % (args.commit, ("; " + console_note) if console_note else ""))
         return 0
+    # A move changes the pin; the figures keep citing the commit they were read at unless the
+    # move carries them too. Nine tools reached 2026-12-30 with every figure cited behind its
+    # pin and nothing noticed, because the values were still true: a reader saw "pinned X"
+    # beside numbers X was never checked against. So the move re-sources each citation to the
+    # new commit, and only where that commit's copy of the file still carries the value. A
+    # figure whose file moved is left where it is and named, because that is a re-measurement
+    # and the number needs a reader's eye, not a new citation.
+    resourced, left_behind = resource_figures(spec, args.commit, args.repos)
     spec["source"]["commit"] = args.commit
     json.dump(figures, open(FIGURES, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     open(FIGURES, "a", encoding="utf-8").write("\n")
@@ -256,6 +311,11 @@ def main(argv: list[str] | None = None) -> int:
                   "and run the move again.")
 
     print("pin moved: %s -> %s" % (args.tool, args.commit))
+    if resourced:
+        print("figures re-sourced to %s: %d citation(s)" % (args.commit[:8], resourced))
+    for line in left_behind:
+        print("LEFT BEHIND %s: the pinned copy of that file no longer states it; re-measure or "
+              "re-cite it by hand" % line)
     if console_note:
         print(console_note)
     print("generated and checked: hub table and JSON-LD, console page, reports, docs, tests")

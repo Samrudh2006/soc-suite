@@ -109,3 +109,41 @@ def test_a_nul_blob_in_the_index_is_named(tmp_path):
 
     git("add", "page.html")
     assert move_pin.index_problems(repo, ["page.html"]) == []
+
+
+def test_a_citation_moves_only_where_the_new_commit_still_states_the_value(tmp_path):
+    """A pin move carries the citations with it, except a figure the new copy re-measured."""
+    repo = str(tmp_path / "toolx")
+    os.makedirs(repo)
+
+    def git(*args):
+        return subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    facts = os.path.join(repo, "docs")
+    os.makedirs(facts)
+    with open(os.path.join(facts, "facts.html"), "w", encoding="utf-8") as handle:
+        handle.write("<p>precision 0.9, recall 0.8</p>\n")
+    git("add", "-A")
+    git("commit", "-qm", "first")
+    first = git("rev-parse", "HEAD").stdout.strip()
+    with open(os.path.join(facts, "facts.html"), "w", encoding="utf-8") as handle:
+        handle.write("<p>precision 0.9, recall 0.7</p>\n")
+    git("add", "-A")
+    git("commit", "-qm", "second")
+    second = git("rev-parse", "HEAD").stdout.strip()
+
+    spec = {"jsonld": [
+        {"name": "Precision", "value": "0.9",
+         "sources": [{"repo": "x/toolx", "commit": first, "path": "docs/facts.html"}]},
+        {"name": "Recall", "value": "0.8",
+         "sources": [{"repo": "x/toolx", "commit": first, "path": "docs/facts.html"}]},
+    ]}
+    move_pin = load_move_pin()
+    moved, left = move_pin.resource_figures(spec, second, str(tmp_path))
+    assert moved == 1
+    assert spec["jsonld"][0]["sources"][0]["commit"] == second
+    assert spec["jsonld"][1]["sources"][0]["commit"] == first
+    assert len(left) == 1 and "Recall" in left[0]
