@@ -59,3 +59,33 @@ with the tool in the repository on every case the checks cover - the gap between
 succeeded and a deployment that works.
 
 This is guidance for each lane's next landing, not a work item: nothing here is owed today.
+
+## The identity file is the file the cache gets wrong
+
+netram found this on its first day: `build.json`, the file that names the build a visitor is
+looking at, was fetched by a plain URL, and Pages' cache answered with the previous deploy's
+copy. The one line whose whole job is to report the current build was the line most likely to
+be stale, and it fails in the direction that looks fine - a plausible sha is exactly what a
+reader expects to see, so only someone comparing it with the deploy notices.
+
+Two rules, and both are cheap:
+
+- **Fetch an identity file past the cache.** A plain GET can be answered from an edge cache
+  that still holds the previous deploy, so ask with a cache-buster and a no-cache header. Do
+  this whenever the question is "what is deployed now". Do not do it when the question is
+  "what does a visitor get", which is the dead-link check's question and a different one.
+- **Hold the file to something the served bytes prove.** A manifest that lists file hashes must
+  agree with a file it names, fetched the same way; a manifest from the previous deploy lists
+  the previous hashes and fails. A manifest that only names a commit cannot be checked from
+  outside without the deploy's sha, so it is reported as unverified rather than passed.
+
+`scripts/check_build_stamp.py` does this for every repository the hub links to. It fails on this
+repository's own pages and reports another lane's stale manifest without failing here, because a
+gate that freezes on someone else's file stops being a gate. What it proves is agreement between
+the manifest and the bytes served beside it; it does not prove the cache behaves, which is why
+the cache-buster is a rule rather than a test.
+
+One distinction worth keeping straight, from the same lane: **`build.json` names the commit whose
+files it describes, not the commit that contains it.** A stamp is written before the commit that
+carries it, so the two shas differ by design, and a reader comparing them will otherwise think
+something is wrong.
