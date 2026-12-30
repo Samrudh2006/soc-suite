@@ -99,6 +99,42 @@ def git(repo: str, *args: str) -> bytes:
     return run.stdout
 
 
+FIGURES = os.path.join(ROOT, "figures.json")
+PROVEN = os.path.join(ROOT, "console", "PROVEN.json")
+
+
+def pin_disagreements() -> list:
+    """One console pin is recorded four times; this refuses to publish while they differ.
+
+    PINS here, console/engines/manifest.json, console/PROVEN.json and figures.json all name
+    the commit a console was built from. Twice on 2026-12-30 three of the four moved and the
+    fourth did not, and the only thing that noticed was a check that ran afterwards - which
+    means a half-move is published as a page whose pin and figures describe different commits.
+    A detector is a backstop, not a plan, so the generator refuses instead: a pin move goes
+    through scripts/move_pin.py, which writes all four together, and a hand edit of this table
+    now stops at the next build rather than at the next audit.
+    """
+    problems = []
+    try:
+        figures = json.load(open(FIGURES, encoding="utf-8")).get("tools", {})
+    except (OSError, ValueError):
+        return ["figures.json could not be read, so the pins cannot be compared"]
+    try:
+        proven = json.load(open(PROVEN, encoding="utf-8")).get("consoles", {})
+    except (OSError, ValueError):
+        proven = {}
+    for tool, (_directory, commit, _files) in PINS.items():
+        others = {"figures.json": (figures.get(tool) or {}).get("source", {}).get("commit", ""),
+                  "console/PROVEN.json": (proven.get(tool) or {}).get("commit", "")}
+        for where, other in others.items():
+            if not other:
+                continue
+            if not (commit.startswith(other) or other.startswith(commit)):
+                problems.append("%s: this file pins %s and %s says %s"
+                                % (tool, commit[:8], where, other[:8]))
+    return problems
+
+
 def pinned_bytes(repo: str, commit: str, path: str) -> bytes:
     return git(repo, "show", "%s:%s" % (commit, path))
 
@@ -111,6 +147,13 @@ def target(tool: str, path: str) -> str:
 
 
 def build() -> dict:
+    disagreements = pin_disagreements()
+    if disagreements:
+        raise SystemExit(
+            "build_console: the console pin disagrees with the records beside it:\n  "
+            + "\n  ".join(disagreements)
+            + "\n  Move the pin with scripts/move_pin.py <tool> <commit> --console --sha <bundle>, "
+              "which writes all four records together, rather than editing the table here.")
     manifest = {}
     for tool, (directory, commit, files) in PINS.items():
         repo = os.path.join(SIBLING, directory)
@@ -231,7 +274,7 @@ def uncommitted(manifest: dict) -> list[str]:
 
 
 def check() -> int:
-    problems = []
+    problems = list(pin_disagreements())
     missing = [directory for directory, _, _ in PINS.values()
                if not os.path.isdir(os.path.join(SIBLING, directory))]
     if missing:
