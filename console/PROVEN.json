@@ -93,18 +93,18 @@
    "url": "https://samrudh2006.github.io/keyhawk/console.html"
   },
   "loghawk": {
-   "commit": "eb2ce64",
+   "commit": "caa8b89",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "driven in the cloud browser on 2026-12-29 at 19:29 IST against the deployed console, which serves engine-bundle.json sha256 d5e2eefc... (432,727 bytes, 35 files - one more file than the a96a17d9 bundle). Both samples ran in the tab at that bundle: 300 events, 4 alerts, 2 incidents, 2 techniques with the same two incidents, and 73 events with nothing matched. Same numbers as the previous two drives.",
+   "commit_note": "driven in the cloud browser on 2026-12-30 at 06:14 IST against the deployed console, which serves engine-bundle.json sha256 ca368992... (441,692 bytes, 35 files, hashed from the served URL before the drive and again from the page's own fetch). Both samples ran in the tab at that bundle: 300 events, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques with the same two incidents, 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1), and 73 events with nothing matched. Same numbers as the previous three drives, over a bundle 8,965 bytes larger.",
    "engine": "LogHawk",
    "inputs": [
-    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 42e3138 (?sample=0)",
-    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 42e3138 (?sample=2)"
+    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at caa8b89 (?sample=0)",
+    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at caa8b89 (?sample=2)"
    ],
-   "proven": "2026-12-29",
+   "proven": "2026-12-30",
    "results": [
-    "300 events parsed, 4 alerts, 2 incidents, 2 ATT&CK techniques, 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
-    "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'nothing matched a rule. That is the expected result for clean traffic'"
+    "300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques, 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
+    "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'The engine parsed 73 events from windows-security-sample.txt and nothing matched a rule. That is the expected result for clean traffic'"
    ],
    "url": "https://samrudh2006.github.io/loghawk/console.html"
   },
