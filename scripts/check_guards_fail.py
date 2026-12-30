@@ -317,6 +317,38 @@ def m_chart_artefact():
     return [chart]
 
 
+def _prose() -> str:
+    prose_dir = os.path.join(ROOT, "docs", "reports")
+    for name in sorted(os.listdir(prose_dir)):
+        if name.endswith("-prose.txt"):
+            return "docs/reports/" + name
+    raise AssertionError("no report prose to change")
+
+
+PROSE = _prose()
+
+
+def m_report_prose():
+    """Change a number in a report's prose, which is what --check compares with the sources."""
+    prose_dir = os.path.join(ROOT, "docs", "reports")
+    for name in sorted(os.listdir(prose_dir)):
+        if not name.endswith("-prose.txt"):
+            continue
+        path = os.path.join(prose_dir, name)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        match = re.search(r"\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d+\b", text)
+        if not match:
+            continue
+        stated = match.group(0)
+        bumped = stated.replace(",", "")
+        value = str(int(float(bumped)) + 1)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text.replace(stated, value, 1))
+        return [path]
+    raise AssertionError("no number in a report's prose to change")
+
+
 def m_report_artefact():
     manifest = os.path.join(ROOT, "docs", "reports", "manifest.json")
     with open(manifest, encoding="utf-8") as fh:
@@ -440,8 +472,8 @@ CASES = [
          [], m_svg_in_temp, "98,765", temp=True),
     Case("build_readme_assets.py", "a chart carries a line its generator did not write",
          ["docs/charts/results.svg"], m_chart_artefact, ""),
-    Case("build_reports.py", "a report manifest carries a line its generator did not write",
-         ["docs/reports/manifest.json"], m_report_artefact, ""),
+    Case("build_reports.py", "a report's prose states a number its source does not",
+         [PROSE], m_report_prose, ""),
 ]
 
 
