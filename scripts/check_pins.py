@@ -190,6 +190,31 @@ def console_problems(repos_dir: str, figures: dict, proven_path: Path, manifest_
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     for tool, entry in sorted(manifest.items()):
         resolves(tool, entry["commit"], "console/engines/manifest.json")
+
+    # Resolving is not agreeing. PROVEN names the commit the console was driven at, the
+    # manifest names the commit each bundle was copied from, and figures.json names the
+    # commit the hub row cites. A pin move writes all three, so they are meant to be one
+    # fact written down three times - and nothing compared them. On 2026-12-30
+    # beaconhunter read aab9af3 in PROVEN while the manifest and the row read 37235a5,
+    # and every check passed: the engine bytes were identical at both commits, so no
+    # number was wrong, and a reader still could not tell which commit the drive
+    # describes. Agreement is the cheap thing to check, so check it.
+    for tool in sorted(set(proven) & set(manifest)):
+        said = {"console/PROVEN.json": proven[tool].get("commit", ""),
+                "console/engines/manifest.json": manifest[tool].get("commit", ""),
+                "figures.json": (figures.get("tools", {}).get(tool, {})
+                                 .get("source", {}).get("commit", ""))}
+        # figures.json records a short sha and the two console files record the full
+        # one, so compare as prefixes: the same commit written at two lengths is not a
+        # disagreement, and aab9af3 against 37235a5 still is.
+        cited = [commit for commit in said.values() if commit]
+        agrees = all(a.startswith(b) or b.startswith(a) for a in cited[1:] for b in cited[:1])
+        if not agrees:
+            detail = ", ".join(f"{where} says {commit[:8] or '(none)'}"
+                               for where, commit in said.items())
+            problems.append(f"{tool}: one console pin, recorded three times, disagrees - {detail}. "
+                            f"Move the pin again so all three are written together rather than "
+                            f"editing one of them")
     return problems
 
 
