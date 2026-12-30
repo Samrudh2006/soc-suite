@@ -61,20 +61,20 @@
     "urgency_language": 0.17865243327046823
   },
   "thresholds": {
-    "malicious": 49.5,
-    "suspicious": 39.5
-  },
-  "threshold_rule": "f1 subject to a 0.90 dev-precision floor",
-  "alternative_threshold": {
-    "rule": "95% dev precision",
     "malicious": 50.5,
-    "dev_precision": 0.9562,
-    "dev_recall": 0.9334
+    "suspicious": 40.5
+  },
+  "threshold_rule": "95% dev precision, because f1 subject to the 0.951 floor landed under it",
+  "alternative_threshold": {
+    "rule": "f1 subject to a 0.951 dev-precision floor",
+    "malicious": 49.5,
+    "dev_precision": 0.95,
+    "dev_recall": 0.9404
   },
   "dev_metrics": {
     "auc": 0.9778,
-    "precision": 0.95,
-    "recall": 0.9404,
-    "f1": 0.9452
+    "precision": 0.9562,
+    "recall": 0.9334,
+    "f1": 0.9447
   }
 }

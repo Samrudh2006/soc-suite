@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "b3e6569",
+    "commit": "42bece8",
     "files": [
       {
         "bytes": 393,
@@ -115,9 +115,9 @@
         "source": "docs/engine/urls.py"
       },
       {
-        "bytes": 2655,
+        "bytes": 2711,
         "path": "phishscope/weights.json",
-        "sha256": "e1761ad337168e2f4dfde5d240d24ccd498667bd764e013e730fe44dd397382c",
+        "sha256": "8d8e1d46233b321c70bb5b2c7c2fc5c034d852a1f76b1fa8d76d9d028678e8c2",
         "source": "docs/engine/weights.json"
       }
     ]

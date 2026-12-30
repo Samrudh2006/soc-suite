@@ -308,7 +308,7 @@
   "phishscope": {
    "source": {
     "repo": "Samrudh2006/PhishScope",
-    "commit": "b3e6569",
+    "commit": "42bece8",
     "path": "docs/facts.html"
    },
    "jsonld": [
@@ -318,29 +318,29 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Precision",
-     "value": "0.953",
+     "value": "0.959",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Recall",
-     "value": "0.915",
+     "value": "0.909",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
@@ -351,7 +351,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
@@ -362,29 +362,29 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Ham false positive rate",
-     "value": "1.90%",
+     "value": "1.36%",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Deployed cutoff",
-     "value": "50",
+     "value": "51",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "b3e6569",
+       "commit": "42bece8",
        "path": "docs/facts.html"
       }
      ]
@@ -392,24 +392,24 @@
    ],
    "phrases": {
     "facts.html": [
-     "0.953",
-     "0.915",
+     "0.959",
+     "0.909",
      "0.934",
-     "1.90%",
+     "1.36%",
      "0.413"
     ],
     "llms.txt": [
-     "0.953",
-     "0.915",
+     "0.959",
+     "0.909",
      "0.934",
-     "1.90%",
+     "1.36%",
      "0.413"
     ],
     "README.md": [
-     "0.953",
-     "0.915",
+     "0.959",
+     "0.909",
      "0.934",
-     "1.90%",
+     "1.36%",
      "0.413",
      "54.33%",
      "2.62%"
@@ -417,9 +417,9 @@
    },
    "probe": [
     "5,112",
-    "0.953",
-    "1.90%",
-    "0.915",
+    "0.959",
+    "1.36%",
+    "0.909",
     "0.934"
    ]
   },

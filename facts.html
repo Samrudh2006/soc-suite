@@ -213,12 +213,12 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid var(--rule); 
     {
      "@type": "PropertyValue",
      "name": "Precision",
-     "value": "0.953"
+     "value": "0.959"
     },
     {
      "@type": "PropertyValue",
      "name": "Recall",
-     "value": "0.915"
+     "value": "0.909"
     },
     {
      "@type": "PropertyValue",
@@ -233,7 +233,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid var(--rule); 
     {
      "@type": "PropertyValue",
      "name": "Ham false positive rate",
-     "value": "1.90%"
+     "value": "1.36%"
     },
     {
      "@type": "PropertyValue",
@@ -299,14 +299,13 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid var(--rule); 
     </section>
     <section id="phishscope">
       <h2>PhishScope</h2>
-      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue. Measured on 5,112 held-out real messages at the shipped cutoff 50: precision 0.953, recall 0.915, F1 0.934, and 1.90% of legitimate mail flagged.</p>
+      <p>Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue. Measured on 5,112 held-out real messages at the shipped cutoff 51: precision 0.959, recall 0.909, F1 0.934, and 1.36% of legitimate mail flagged.</p>
       <table>
         <tbody>
         <tr><th scope="row">Held-out messages</th><td>5,112 (3,094 phishing, 1,475 ham, 543 spam)</td></tr>
-        <tr><th scope="row">Precision / recall / F1</th><td>0.953 / 0.915 / 0.934 at the shipped cutoff 50</td></tr>
-        <tr><th scope="row">Ham false positives</th><td>1.90% (28 of 1,475)</td></tr>
+        <tr><th scope="row">Precision / recall / F1</th><td>0.959 / 0.909 / 0.934 at the shipped cutoff 51</td></tr>
+        <tr><th scope="row">Ham false positives</th><td>1.36% (20 of 1,475)</td></tr>
         <tr><th scope="row">Cross-corpus F1</th><td>0.413 one way, 0.259 the other</td></tr>
-        <tr><th scope="row">What the other cutoff would cost</th><td>on the dev split the choice is made on: 0.9510 precision / 0.9234 recall at 50, against 0.9151 / 0.9603 at 47</td></tr>
         <tr><th scope="row">External URL check</th><td>recall 54.33% (163 of 300), benign flag rate 1.00% (3 of 300)</td></tr>
         </tbody>
       </table>

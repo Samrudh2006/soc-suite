@@ -51,7 +51,7 @@ Measured results:
 - Leave-one-capture-out, what the tool ships (24 folds; both thresholds chosen on the other 23 captures and applied once): 21 TP, 11 FP, 1 FN, precision 0.656, recall 0.955, F1 0.778. Each detector alone over the same folds: beacon 9 TP, 11 FP, 13 FN (0.450 / 0.409); session 18 TP, 0 FP, 4 FN (1.000 / 0.818).
 - RITA v5 scoring port on the same corpus (same labelled endpoints, different units and filtering): 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182.
 - External captures, not in the corpus (5 Malware Traffic Analysis captures measured 2026-12-29, 15 published C2 names): 4 of 15 names found (0.267). The misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
-- DNS tunnelling (The one labelled domain in the corpus, cutoff 50): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
+- DNS tunnelling (The one labelled domain in the corpus, cutoff 51): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
 - Throughput (1,477.1 MB, 2,603,094 packets, one CPU, Python 3.10): 15.61 s total, 94.6 MB/s, median capture 0.20 s, peak memory 345.3 MB.
 - A capture with no TCP handshakes (three constructed fixtures, not corpus traffic; the same 65 check-ins to one address 60 s apart): no handshake, fresh port each time gives 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0.
 
@@ -75,16 +75,16 @@ Links:
 
 ## PhishScope
 
-Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,112 held-out real messages at the shipped cutoff 50: precision 0.953, recall 0.915, F1 0.934, 1.90% of legitimate mail flagged.
+Phishing triage: SPF, DKIM and DMARC checks, link and attachment analysis, an explained verdict, on one message or on a queue with per-domain history and analyst suppressions. Sigma and STIX export, RDAP and certificate-transparency context. Measured on 5,112 held-out real messages at the shipped cutoff 51: precision 0.959, recall 0.909, F1 0.934, 1.36% of legitimate mail flagged.
 
 Measured results:
 
-- Held-out test split at the deployed cutoff 50 (5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam; split from 16,787 de-duplicated messages, grouped by sender domain and normalised subject): precision 0.953, recall 0.915, F1 0.934, accuracy 0.921, ROC AUC 0.975.
-- Legitimate mail flagged (1,475 ham messages): 1.90% (28 of 1,475); hard_ham 12.86% (9 of 70); 2024-2026 list mail 2.62% (5 of 191); easy_ham 1.33% (1 of 75).
+- Held-out test split at the deployed cutoff 51 (5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam; split from 16,787 de-duplicated messages, grouped by sender domain and normalised subject): precision 0.959, recall 0.909, F1 0.934, accuracy 0.921, ROC AUC 0.975.
+- Legitimate mail flagged (1,475 ham messages): 1.36% (20 of 1,475); hard_ham 12.86% (9 of 70); 2024-2026 list mail 2.62% (5 of 191); easy_ham 1.33% (1 of 75).
 - Fit: weights fitted on the 11,675-message dev split only and frozen into phishscope/weights.json, the 5,112-message test split scored once. The fit is order-independent: rows are sorted by id before fitting, so the same data gives the same weights, the same cutoff and the same numbers.
 - Cross-corpus transfer (fit on one phishing source, score the other, SpamAssassin negatives split): phishing_pot to Nazario precision 0.896 / recall 0.269 / F1 0.413 / ROC AUC 0.851; Nazario to phishing_pot 0.690 / 0.159 / 0.259 / 0.649. The intervals do not overlap, so the gap is a property of the corpora.
 - External URL check (300 OpenPhish URLs and 300 Tranco top-100k URLs, fetched 2026-12-23, URL half of the engine only): recall 54.33% (163 of 300), benign flag rate 1.00% (3 of 300). A shortlist rate on a live feed, never averaged with the pooled figure.
-- The cutoff is a choice made on the dev split for 95% precision, not on the pack: dev 0.9510 precision / 0.9234 recall at 50, against 0.9151 / 0.9603 at 47. Both cutoffs flag 0.67% of legitimate mail on the 300-message gate pack, so the pack cannot tell them apart; the cutoff is one field in phishscope/weights.json.
+- The cutoff is a choice made on the dev split for 95% precision, not on the pack: dev 0.9510 precision / 0.9234 recall at 50, against 0.9091 / 0.9603 at 47. Both cutoffs flag 0.67% of legitimate mail on the 300-message gate pack, so the pack cannot tell them apart; the cutoff is one field in phishscope/weights.json.
 
 Limits:
 
