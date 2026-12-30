@@ -27,7 +27,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
+import tempfile
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -93,12 +95,15 @@ class Case:
     silently on a crash.
     """
 
-    def __init__(self, guard: str, what: str, files, mutate, expect: str):
+    def __init__(self, guard: str, what: str, files, mutate, expect: str, temp: bool = False):
         self.guard = guard
         self.what = what
         self.files = files
         self.mutate = mutate
         self.expect = expect
+        # True when the guard reads its subject with `git show HEAD`, so the fault has to be
+        # committed: mutate() returns a throwaway repository path instead of touching this tree
+        self.temp = temp
 
 
 def edit(rel: str, old: str, new: str, count: int = 1) -> list:
@@ -337,6 +342,56 @@ def m_report_artefact():
     return [manifest]
 
 
+def temp_repo(files: dict, message: str) -> str:
+    """A throwaway git repository holding copies of the files a HEAD-reading guard needs.
+
+    Two guards - the README row numbers and the SVG claims - read their subject with
+    `git show HEAD`, which is right for what they are (they check what is published, not what is
+    on someone's disk) and means a fault planted in this working tree is invisible to them. The
+    only way to prove they can fail is a repository where the fault is committed, and it does
+    not have to be this one: a copy of the files the guard reads is enough, and it costs a few
+    kilobytes rather than the 71 MB a full copy would.
+    """
+    root = tempfile.mkdtemp(prefix="guards-fail-")
+    for rel, data in files.items():
+        path = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(data)
+    env = dict(os.environ, GIT_AUTHOR_NAME="Guard Case", GIT_AUTHOR_EMAIL="case@example.invalid",
+               GIT_COMMITTER_NAME="Guard Case", GIT_COMMITTER_EMAIL="case@example.invalid")
+    for cmd in (["git", "init", "-q"], ["git", "add", "-A"],
+                ["git", "commit", "-qm", message]):
+        subprocess.run(cmd, cwd=root, check=True, capture_output=True, env=env)
+    return root
+
+
+def m_svg_in_temp():
+    """Commit a chart whose drawn number its claim does not carry, then hand the guard that repo."""
+    with open(os.path.join(ROOT, "figures.json"), encoding="utf-8") as fh:
+        figures = json.load(fh)
+    svg = open(os.path.join(ROOT, "docs", "charts", "results.svg"), encoding="utf-8").read()
+    claims = open(os.path.join(ROOT, "docs", "svg-claims.json"), encoding="utf-8").read()
+    claim_doc = json.loads(claims)
+    claimed = claim_doc["docs/charts/results.svg"]
+    for entry in claimed:
+        name = entry["figure"] if isinstance(entry, dict) else entry
+        tool, _, figure = name.partition(":")
+        for spec in [figures["tools"][tool]]:
+            for prop in spec.get("jsonld") or []:
+                if prop["name"] == figure:
+                    first = str(prop["value"])
+                    if first in svg:
+                        svg = svg.replace(first, "98,765", 1)
+                        return [temp_repo({
+                            "results/figures.json": json.dumps(figures),
+                            "docs/charts/results.svg": svg,
+                            "docs/svg-claims.json": claims},
+                            "a chart drawing a number no record carries")]
+    raise AssertionError("no claimed number is drawn in results.svg")
+
+
+
 CASES = [
     Case("check_assets.py", "a page asks for a file that is not in the repo",
          ["index.html"], m_missing_asset, "missing"),
@@ -371,8 +426,8 @@ CASES = [
          [".github/workflows/tests.yml"], m_ci_step, ""),
     Case("check_image_claims.py", "an image's claim disagrees with the record",
          ["figures.json"], m_image_claim, ""),
-    Case("check_svg_claims.py", "a chart draws a number no figure states",
-         ["docs/charts/results.svg"], m_svg_number, ""),
+    Case("check_svg_claims.py", "a chart draws a number its claim does not carry",
+         [], m_svg_in_temp, "98,765", temp=True),
     Case("build_readme_assets.py", "a chart carries a line its generator did not write",
          ["docs/charts/results.svg"], m_chart_artefact, ""),
     Case("build_reports.py", "a report manifest carries a line its generator did not write",
@@ -450,6 +505,20 @@ def main(argv=None) -> int:
     proved = 0
     gaps = 0
     for case in CASES:
+        if case.temp:
+            repo = case.mutate()[0]
+            mutated = run_guard(case.guard, ["--repo", repo])
+            output = mutated.stdout + mutated.stderr
+            if mutated.returncode == 0 or (case.expect and case.expect.lower() not in output.lower()):
+                print("MISS %-28s %s: %s" % (case.guard, case.what,
+                                             "it passed on the planted fault" if mutated.returncode == 0
+                                             else "it failed for another reason"), file=sys.stderr)
+                failures += 1
+            else:
+                proved += 1
+                print("ok   %-28s %s" % (case.guard, case.what))
+            shutil.rmtree(repo, ignore_errors=True)
+            continue
         touched, saved = [], {}
         try:
             saved = {os.path.join(ROOT, rel): open(os.path.join(ROOT, rel), "rb").read()
