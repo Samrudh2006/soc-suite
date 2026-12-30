@@ -363,12 +363,27 @@ LogHawk, BeaconHunter and PhishScope are MIT licensed. Built by [Samrudh Dwivedu
 
 Every commit in this repository must be authored and committed by
 Venkata Satya Samrudh Dwivedula <samrudhdwivedula12@gmail.com>, with no agent, bot or
-tool name in either field. A fresh clone resolves whatever identity the environment
-gives it, so set it once per clone:
+tool name in either field.
+
+A commit made with no identity set does not fail here. It lands as
+**`Instinct Agent <agent@instinct.com>`** - measured with `git var GIT_AUTHOR_IDENT`
+in a clone with nothing configured - on a public repository, under his account. That
+is the concrete reason this rule exists, and it is why the identity is set by the
+script that commits rather than left to a clone's configuration:
 
     git config user.name "Venkata Satya Samrudh Dwivedula"
     git config user.email "samrudhdwivedula12@gmail.com"
 
-`scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
-commit would use, and the pre-commit hook, and fails on anything that is not his. CI
-runs it on every push.
+Nor can a pre-commit hook be the thing that enforces it. This environment runs every
+git command with `core.hooksPath=/dev/null` on the command line (it arrives in
+`GIT_CONFIG_PARAMETERS`), so hooks never run: a marker-file hook stayed unwritten
+through a commit, and `git config --show-origin --get core.hooksPath` answers
+`command line: /dev/null`. `.githooks/pre-commit` is kept and wired for clones where
+hooks do run, and it runs both guards below, but nothing here may depend on it.
+
+What enforces the rule, in order: the commit script sets `GIT_AUTHOR_*` and
+`GIT_COMMITTER_*` itself and reads the commit back before pushing it;
+`scripts/check_commit_identity.py` reads the last fifty commits and the identity the
+next commit would use, and fails on anything that is not his; CI runs it on every
+push. `scripts/check_staged.py` names a commit that would silently leave out an edit
+git skipped - it is the guard that used to live only in the hook.
