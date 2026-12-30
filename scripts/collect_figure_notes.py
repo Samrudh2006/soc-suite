@@ -144,23 +144,32 @@ def note_for(figure: dict, doc: dict) -> str | None:
 
 
 def render(doc: dict, html: str) -> tuple:
-    """Put each note in the hub row beside its figure, once, and count what changed."""
+    """Put each note in the hub row beside its figure, once, and count what changed.
+
+    The injected text is wrapped in `<i class="nt">` so a rerun replaces it instead of adding
+    another copy. The first version appended whenever the note was not already there, which is
+    true after the note changes by one character - and on 2026-12-30 the served page ended up
+    carrying a chain of five: the old gap wording, two dated gap sentences, and the note, each
+    appended by a different run. Nothing failed, because the check asked whether the note was
+    present and never whether it was present once.
+    """
     changed = 0
     for tool, spec in doc["tools"].items():
         for figure in spec.get("jsonld") or []:
-            note = figure.get("note") or figure.get("gap")
-            if not note:
+            pieces = [figure.get("note") or figure.get("gap"), figure.get("divergence")]
+            note = " - ".join(piece for piece in pieces if piece)
+            key = '<b>%s</b> %s' % (figure["value"], figure["name"])
+            start = html.find('<span class="f">' + key)
+            if start < 0:
                 continue
-            value, name = figure["value"], figure["name"]
-            span = '<span class="f"><b>%s</b> %s' % (value, name)
-            if span not in html:
-                continue
-            end = html.index("</span>", html.index(span))
-            current = html[html.index(span):end]
-            if note in current:
-                continue
-            html = html[:end] + " - " + note + html[end:]
-            changed += 1
+            end = html.index("</span>", start)
+            span = html[start:end]
+            want = ' <i class="nt">- %s</i>' % note if note else ""
+            marker = re.search(r'\s*<i class="nt">.*?</i>\s*$', span, re.S)
+            rebuilt = (span[:marker.start()] if marker else span) + want
+            if rebuilt != span:
+                html = html[:start] + rebuilt + html[end:]
+                changed += 1
     return html, changed
 
 

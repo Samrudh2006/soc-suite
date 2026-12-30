@@ -127,8 +127,27 @@ def problems() -> list:
     return found
 
 
+def check_page_is_canonical() -> list:
+    """The served page must carry each note exactly once, or the note pass appended twice.
+
+    On 2026-12-30 the page carried a chain of five sentences in one row - the old gap wording,
+    two dated gap sentences and the note - because the writer appended whenever the note was not
+    already a substring, and every run's sentence was a character different. Asking the writer
+    to render the committed page again and requiring that it changes nothing is the check that
+    would have caught it: a writer that is not idempotent shows up as a diff here.
+    """
+    import collect_figure_notes as writer
+    html = open(writer.INDEX, encoding="utf-8").read()
+    doc = json.load(open(writer.FIGURES, encoding="utf-8"))
+    _, changed = writer.render(doc, html)
+    if changed:
+        return ["%d hub row(s) do not carry their note exactly once; run "
+                "scripts/collect_figure_notes.py" % changed]
+    return []
+
+
 def main() -> int:
-    found = problems()
+    found = problems() + check_page_is_canonical()
     if found:
         for line in found:
             print("FAIL %s" % line, file=sys.stderr)
