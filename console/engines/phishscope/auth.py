@@ -102,6 +102,22 @@ def _org(domain: str) -> str:
     return intel.registrable_domain(domain or "")
 
 
+def _relay_orgs(parsed: ParsedEmail) -> set[str]:
+    """Registrable domains of mailing lists this message actually came through.
+
+    List-Id and List-Post name the list; a Received header names the hop. Both are
+    required, so the exemption cannot be claimed by a header the sender typed.
+    """
+    from .eml import list_domains
+
+    declared = {_org(host) for host in list_domains(parsed)}
+    declared.discard("")
+    if not declared:
+        return set()
+    hops = " ".join(parsed.received or []).lower()
+    return {org for org in declared if org and org in hops}
+
+
 def parse_authentication_results(values: list[str]) -> dict:
     """Parse every Authentication-Results header into mechanism entries."""
     out: dict[str, list[Mechanism]] = {}
@@ -315,16 +331,34 @@ def assess(parsed: ParsedEmail, raw: bytes | None = None, live_dns: bool = False
     # ---- identity consistency -----------------------------------------
     from_addr = (parsed.from_address or "").lower()
     from_org = _org(parsed.from_domain)
+    # A mailing list rewrites the envelope sender to its own bounce address, so a
+    # reply that arrived through a list has a Return-Path on the list's domain and a
+    # From on the poster's. That is the relay working, not spoofing, and on modern
+    # list mail it was the single largest source of false positives. The exemption
+    # needs the list's domain in a Received header as well: a message can declare any
+    # List-Id it likes, but it cannot put the relay's own hop there without the relay.
+    relay_orgs = _relay_orgs(parsed)
     return_path = (parsed.return_path or "").lower()
     if return_path and "@" in return_path:
         rp_org = _org(return_path.split("@")[-1])
         if from_org and rp_org and rp_org != from_org:
-            result.add("return_path_mismatch", f"Return-Path domain {rp_org} differs from From domain {from_org}", 5)
+            if rp_org in relay_orgs:
+                result.add("list_relay_exempt",
+                           f"Return-Path on {rp_org}, the domain of the list this message "
+                           f"came through, so the envelope rewrite is the relay's", 0)
+            else:
+                result.add("return_path_mismatch", f"Return-Path domain {rp_org} differs from From domain {from_org}", 5)
     elif parsed.return_path == "" and parsed.header("Return-Path"):
         # empty <> bounce address on a normal message is unusual
         result.add("null_return_path", "empty Return-Path (bounce address) on a user message", 4)
 
     reply_to_orgs = {_org(a.split("@")[-1]) for a in parsed.reply_to if "@" in a}
+    if reply_to_orgs and from_org and from_org not in reply_to_orgs:
+        if reply_to_orgs & relay_orgs:
+            result.add("list_relay_exempt",
+                       "Reply-To points at the list this message came through, not at a "
+                       "different sender", 0)
+            reply_to_orgs = set()
     if reply_to_orgs and from_org and from_org not in reply_to_orgs:
         result.add("reply_to_mismatch", "Reply-To points to a different domain than From", 7)
         if any(dom in intel.FREE_MAIL_DOMAINS for dom in reply_to_orgs):

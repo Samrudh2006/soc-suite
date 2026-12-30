@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "42bece8",
+    "commit": "88abd5e",
     "files": [
       {
         "bytes": 393,
@@ -43,9 +43,9 @@
         "source": "docs/engine/attachments.py"
       },
       {
-        "bytes": 14564,
+        "bytes": 16292,
         "path": "phishscope/auth.py",
-        "sha256": "a002626935a415796ddcd1595aee9e2e7ded1c312b2623e77177662a2527f0f0",
+        "sha256": "3ba361fecbc5aa74ef5bffb591d5d056cfaa9686dd75633934d5bc1b22a1fd3a",
         "source": "docs/engine/auth.py"
       },
       {
@@ -115,9 +115,9 @@
         "source": "docs/engine/urls.py"
       },
       {
-        "bytes": 2711,
+        "bytes": 2741,
         "path": "phishscope/weights.json",
-        "sha256": "8d8e1d46233b321c70bb5b2c7c2fc5c034d852a1f76b1fa8d76d9d028678e8c2",
+        "sha256": "99f4768faabe44e64d34386e6f6ce2896864e17c936a2ef5b5e21fbe1815e6c5",
         "source": "docs/engine/weights.json"
       }
     ]

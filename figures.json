@@ -308,7 +308,7 @@
   "phishscope": {
    "source": {
     "repo": "Samrudh2006/PhishScope",
-    "commit": "42bece8",
+    "commit": "88abd5e",
     "path": "docs/facts.html"
    },
    "jsonld": [
@@ -318,62 +318,62 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Precision",
-     "value": "0.959",
+     "value": "0.967",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Recall",
-     "value": "0.909",
+     "value": "0.919",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "F1",
-     "value": "0.934",
+     "value": "0.942",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "ROC AUC",
-     "value": "0.975",
+     "value": "0.971",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
     },
     {
      "name": "Ham false positive rate",
-     "value": "1.36%",
+     "value": "0.95%",
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
@@ -384,7 +384,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/PhishScope",
-       "commit": "42bece8",
+       "commit": "88abd5e",
        "path": "docs/facts.html"
       }
      ]
@@ -392,24 +392,24 @@
    ],
    "phrases": {
     "facts.html": [
-     "0.959",
-     "0.909",
-     "0.934",
-     "1.36%",
+     "0.967",
+     "0.919",
+     "0.942",
+     "0.95%",
      "0.413"
     ],
     "llms.txt": [
-     "0.959",
-     "0.909",
-     "0.934",
-     "1.36%",
+     "0.967",
+     "0.919",
+     "0.942",
+     "0.95%",
      "0.413"
     ],
     "README.md": [
-     "0.959",
-     "0.909",
-     "0.934",
-     "1.36%",
+     "0.967",
+     "0.919",
+     "0.942",
+     "0.95%",
      "0.413",
      "54.33%",
      "2.62%"
@@ -417,10 +417,10 @@
    },
    "probe": [
     "5,112",
-    "0.959",
-    "1.36%",
-    "0.909",
-    "0.934"
+    "0.967",
+    "0.95%",
+    "0.919",
+    "0.942"
    ]
   },
   "sakshi": {

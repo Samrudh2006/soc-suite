@@ -25,7 +25,7 @@ Measured: **21 of 22** labelled C2 endpoints, precision **0.656**, recall **0.95
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
-Measured: precision **0.959**, recall **0.909**, F1 **0.934** on 5,112 held-out messages at the shipped cutoff 51, and **1.36%** of legitimate mail flagged.
+Measured: precision **0.967**, recall **0.919**, F1 **0.942** on 5,112 held-out messages at the shipped cutoff 51, and **0.95%** of legitimate mail flagged.
 
 <p align="center"><img src="docs/charts/results.svg" alt="Measured results for each tool on its own corpus and on data from outside it" width="440"></p>
 
@@ -152,7 +152,7 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.959**, recall **0.909**, F1 **0.934**, accuracy 0.922, ROC AUC 0.975, **1.36%** of ham flagged (20 of 1,475) | `eval/results/metrics.json` → `test_pooled`; corpus total from `docs/facts.html` |
+| Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,787 grouped by sender domain and normalised subject | precision **0.967**, recall **0.919**, F1 **0.942**, accuracy 0.922, ROC AUC 0.971, **0.95%** of ham flagged (14 of 1,475) | `eval/results/metrics.json` → `test_pooled`; corpus total from `docs/facts.html` |
 | Cross-corpus transfer | fit on one phishing source, score the other | F1 **0.413** one way, **0.259** the other; ROC AUC 0.851 against 0.649 | `eval/results/cross_corpus.json` |
 | Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
 | The cutoff is a choice | dev split precision **0.9500** / recall **0.9404** at the shipped 49.5 cutoff, against **0.9562** / **0.9334** at the 95%-dev-precision alternative of 50.5 | 49.5 ships: the alternative trades recall for precision, and the gate pack cannot tell the two apart | `phishscope/weights.json` |

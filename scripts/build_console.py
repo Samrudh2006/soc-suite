@@ -67,7 +67,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 PINS = {
     "loghawk": ("loghawk", "45b9ebc", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "b28709e", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "42bece8", [
+    "phishscope": ("PhishScope", "88abd5e", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/campaign.py", "docs/engine/content.py",
         "docs/engine/dnsq.py", "docs/engine/dom.py",
