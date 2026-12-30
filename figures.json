@@ -157,7 +157,7 @@
   "beaconhunter": {
    "source": {
     "repo": "Samrudh2006/beaconhunter",
-    "commit": "edc08da1f65c24453480efff2cc5ccd59e34ce14",
+    "commit": "aab9af34730d4ad0fd56d4718e17a0265952ed99",
     "path": "docs/facts.html"
    },
    "jsonld": [

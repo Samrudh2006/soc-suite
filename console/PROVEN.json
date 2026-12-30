@@ -17,15 +17,15 @@
    "url": "https://samrudh2006.github.io/anveshana/app.html"
   },
   "beaconhunter": {
-   "commit": "edc08da1f65c24453480efff2cc5ccd59e34ce14",
+   "commit": "aab9af34730d4ad0fd56d4718e17a0265952ed99",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "driven in the cloud browser on 2026-12-29 at 09:37 IST against the deployed demo at 7cb8472: clicked Load sample capture, the engine came up, and the bundled DNS-tunnel capture ran in the tab - 438 packets, 1 flow, 25s, host 10.0.2.30, 1 finding, ingest 0.01s and scoring 0.01s, labelled C2 none expected. The pin moved to edc08da on 2026-12-29 without a new drive because docs/demo/beaconhunter.zip is byte-identical between 7cb8472, 83dfa47 and edc08da - all three hash to ca8745897d984ed0b331c167888c4a0bc77aaf1dff8ef242b0ca4b33045b5ca1 - so the console still runs the engine that was driven. What did change is the measurement: docs/facts.html at edc08da re-measures throughput at 94.6 MB/s over 15.61 s (it was 82.9 over 17.82 s), so the hub's figures moved with it.",
+   "commit_note": "driven in the cloud browser on 2026-12-30 at 06:20 IST against the deployed demo at aab9af3: clicked Load sample capture, the engine came up (engine ready), and the bundled DNS-tunnel capture ran in the tab - 438 packets, 1 flow (0 TCP, 1 UDP), 25s, host 10.0.2.30, 1 finding, 222 DNS queries, 4 of 438 frames not scored (4 ARP), ingest 0.01s and scoring 0.01s, labelled C2 none expected; the finding is 76.7 on 10.0.2.30 -> pirate.sea, port 53, 222 queries for 222 unique names. The zip changed at aab9af3 (ca874589 -> 826fed4c), and every number is the one already on record, so the hub's screenshot was re-confirmed rather than re-shot. The second input below, dns-mdns.pcap, was not re-run: the file is a Wireshark sample that this repository does not carry.",
    "engine": "BeaconHunter",
    "inputs": [
     "Load sample capture: dns-tunnel-iodine.pcap published by Elastic, 438 frames, run in the tab",
     "Load pcap: dns-mdns.pcap from the Wireshark sample captures, 587 packets of ordinary local mDNS and DNS chatter over 60 s, no C2 - uploaded because this page's corpus benign captures are pre-analysed rather than run in the tab"
    ],
-   "proven": "2026-12-29",
+   "proven": "2026-12-30",
    "results": [
     "packets 438, flows 1 (0 TCP, 1 UDP), 222 DNS queries, 4 of 438 frames not scored (4 ARP), 1 finding at 76.7 on 10.0.2.30 -> pirate.sea, 222 queries for 222 unique names",
     "packets 587, flows 147 (2 TCP, 145 UDP), duration 60s, hosts 192.168.100.1 and 192.168.100.150, findings 0 - 0 findings from 1 candidate destination, 32 DNS queries, 369 of 587 frames not scored (294 ICMP)"

@@ -1,11 +1,11 @@
 {
   "beaconhunter": {
-    "commit": "edc08da1f65c24453480efff2cc5ccd59e34ce14",
+    "commit": "aab9af34730d4ad0fd56d4718e17a0265952ed99",
     "files": [
       {
-        "bytes": 6935520,
+        "bytes": 6938593,
         "path": "beaconhunter/beaconhunter.zip",
-        "sha256": "ca8745897d984ed0b331c167888c4a0bc77aaf1dff8ef242b0ca4b33045b5ca1",
+        "sha256": "826fed4cbf46c52cd127aa095fef3072af26f7cc2ba26e0c15d4fef20663e466",
         "source": "docs/demo/beaconhunter.zip"
       }
     ]
