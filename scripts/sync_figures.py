@@ -318,9 +318,31 @@ def fetch(url: str, cache_buster: str) -> str:
         raise SystemExit(f"cannot fetch {url}: {exc}")
 
 
-def check_live(tools, problems):
-    import time
+def check_live(tools, problems, notes=None):
+    """Two questions that were one, and the difference is what a hold covers.
 
+    The live job used to ask a single question - does the tool's published page state the
+    figure the hub publishes - and fail when it did not. For a held pin those two are
+    *supposed* to disagree: the hold exists so the hub keeps serving the pinned number rather
+    than a number the tool no longer produces. So the check fired correctly on the hold
+    working, which is the kind of red that teaches people to ignore red (2026-12-30, loghawk).
+
+    Split:
+      1. Does the deployed hub carry the figures.json values? A comparison between the hub and
+         its own record, no tool page involved, and it never gets an exemption. This is the
+         fault the soc-suite README rows had - a hub stating a number its own source does not.
+      2. Does the tool's live page still state the pinned figure? That is drift, and a hold is
+         the mechanism for it: reported as a line naming the hold and what releases it, and a
+         failure only when no hold covers it.
+    """
+    import time
+    try:
+        from build_console import PIN_HOLD
+    except ImportError:                      # imported as a module rather than run as a script
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from build_console import PIN_HOLD
+
+    notes = [] if notes is None else notes
     stamp = str(int(time.time()))
     for tool, spec in tools.items():
         name = NAMES[tool]
@@ -338,9 +360,20 @@ def check_live(tools, problems):
             continue
         page = fetch(live_url(spec["source"]["repo"], spec["source"]["path"]), stamp)
         for value in probes:
-            if value not in page:
+            if value in page:
+                continue
+            hold = PIN_HOLD.get(tool)
+            if hold:
+                notes.append(
+                    "%s: pinned %r, and the live facts page no longer states it - held since %s "
+                    "(%s); releases when %s"
+                    % (name, value, hold.get("held_since", "?"), hold.get("reason", "no reason"),
+                       hold.get("unblocked_by", "no release condition")))
+            else:
                 problems.append(
-                    f"the published {name} facts page does not show {value!r} ({tool})")
+                    f"the published {name} facts page does not show {value!r} ({tool}) - either "
+                    f"re-pin it to the commit that states the current figure, or record a hold "
+                    f"in PIN_HOLD saying why the hub keeps the old one")
     hub_facts = fetch(LIVE_BASE + LIVE_HUB[1], stamp)
     for tool, spec in tools.items():
         for phrase in spec["phrases"].get("facts.html", []):
@@ -659,11 +692,14 @@ def main():
 
     if args.check:
         problems = []
+        notes = []
         check_local(tools, problems)
         if args.verify_repos:
             check_repos(tools, args.verify_repos, problems)
         if args.verify_live:
-            check_live(tools, problems)
+            check_live(tools, problems, notes)
+        for note in notes:
+            print("held    " + note)
         if problems:
             print("figure drift:")
             for p in problems:
