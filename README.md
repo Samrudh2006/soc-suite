@@ -313,6 +313,28 @@ The same caution applies to a gate's own timing. `check_all.py` takes about 115 
 cold network and about 48 warm, because `check_live.py` fetches 30 pages and `check_pins.py`
 reads 16 clones. A run that "does not fit in the cap" is usually a cold run, not a slow gate.
 
+### When a git object is corrupt
+
+The failure reads like a missing object: `error: inflate: data stream error`, `unable to
+unpack <sha> header`, `fatal: loose object <path> is corrupt`, then a non-fast-forward
+rejection because the fetch itself died. It is not a missing file - one object on disk is
+short, written truncated when the sandbox paused mid-write.
+
+Recovery, in this order and nothing else: confirm HEAD's tree is intact
+(`git cat-file -e HEAD^{tree}`), re-run `git fetch origin` so the object is rewritten,
+rebase if needed, push, then `git fsck --connectivity-only`. The requirement on that last
+step is exit 0 with no missing or corrupt object in the output; dangling commits and
+blobs are normal after an amend and are not damage, so do not prune them. No
+`git reset --hard`, no re-cloning over the working tree, no force-push.
+
+`git stash` is how two of these were made: a stash writes an object at the moment the
+sandbox may pause. A rebase stashes a dirty tree by itself, so the rule is not "do not
+type stash", it is "do not let git stash for you" - commit or restore first.
+
+A check that fails because of a corrupt object must say those words. One of these printed
+"does not resolve", which sends a reader looking for a missing file while the fault is a
+short object on disk, and the fix is entirely different.
+
 ### The one exception to "never hand-edit a generated page"
 
 The hub table's rows are maintained by `scripts/sync_figures.py --write`, which rewrites a figure's value and the pin beside it from `figures.json`. It cannot bring back a row: a figure removed by a withholding is gone from the table, and re-adding it to `figures.json` does not restore it. So restoring a withheld figure takes one hand-insert of the row and its JSON-LD property, and then `python3 scripts/sync_figures.py --write` followed by `--check`, which is the proof step - the value and the pin on the page must come from `figures.json`, not from the hand that typed the row.
