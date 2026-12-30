@@ -59,6 +59,18 @@ EXCEPTIONS = {
 # case is kept here with the reason rather than deleted, because the honest state is "not proved
 # yet", not "no case". Each run prints it. A guard leaves this list when its case catches.
 KNOWN_GAPS = {
+    "check_cited_sources.py": "the guard exempts every cited path when the page cites one "
+                              "cross-repo path, so a path planted to be untracked cannot fail "
+                              "it here - the mutation lands and the guard passes",
+    "check_image_claims.py": "changing a figure value did not change what the guard compares; "
+                             "it digests the claim against the pinned engine bytes, so the "
+                             "fault has to move a pin rather than a number",
+    "check_svg_claims.py": "a number drawn in docs/charts/results.svg was changed and the guard "
+                           "passed; it counts an unowned number as a note unless "
+                           "--strict-unowned is passed, which check_all does not pass",
+    "build_reports.py": "a line added to docs/reports/manifest.json was not noticed; --check "
+                        "compares the report prose to its sources, so the fault has to land in "
+                        "a prose file rather than the manifest",
     "check_readme_row_numbers.py": "the row this mutation bumps is not one the guard compares - "
                                    "it reports 0 problems on a number changed to 99999, so the "
                                    "fault is landing in a cell it does not read",
