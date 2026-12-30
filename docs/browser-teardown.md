@@ -1,0 +1,90 @@
+# A browser a check starts must be a browser the check kills
+
+**The number in `ps` is not a measurement.** On 2026-12-30 this box showed 787 chrome
+rows and 15 defunct pythons, and two lanes went looking for a leak. The rows were
+zombies: already dead, reparented to PID 1, waiting on an init that does not reap in this
+container. `kill -9` does nothing to a zombie, `pkill -P` finds nothing because the
+parent is PID 1, and a group kill cannot reach a process that has already exited. The
+only question worth asking is `ps -o stat= -p <pid>`: **Z** is dead and waiting, **R** or
+**S** is live. `ps` also truncates argument lists to the screen width, so anything that
+matches on a `ps` grep can miss the process it is looking for. Read `/proc/<pid>/cmdline`
+when the answer matters.
+
+**A hung browser check on a busy box is most often another gate running at the same
+time.** dangle measured it: guard alone, fresh sandbox, zero chrome, passed in 26 seconds
+with Chrome live for the first twelve. It hung twice at a hundred seconds while another
+`check_all` was running on the same box, because two Chrome-driven checks compete for a
+socket neither of them owns. Killing the concurrent run fixed it; the chrome count was
+noise that happened to sit next to the symptom.
+
+That said, the teardown below is still owed, for the case the same measurement found:
+a close that throws, or a run killed between launch and close, leaves a live tree behind
+that lands on whichever lane runs next.
+
+## What the seventeen clones do
+
+Eleven files in five repositories start a browser from inside a check. Before 2026-12-30
+none of them reaped anything, and no file in any clone mentioned `killpg`,
+`start_new_session`, `detached: true` or a negative-pid kill.
+
+| repository | files that start a browser | runs on a gate |
+| --- | --- | --- |
+| kapala | `tests/console_boot.mjs`, `tests/console_mobile.mjs`, `tests/console_run_arrival.mjs` | yes, `scripts/check.py` runs all three |
+| anveshana | `tests/browser.mjs`, `tests/stale-markup.mjs`, `scripts/check_overflow.mjs` | yes, `browser.yml` runs the two tests |
+| dastavej | `scripts/check_big_case.mjs`, `scripts/check_seal_path.mjs`, `scripts/check_tab_report.mjs` | yes |
+| dangle | `bench/console_inputs.py`, imported by `scripts/check_grid_display.py` | yes, through the import |
+| vajra | `scripts/verify_live_console.py` | yes |
+
+anveshana fixed its three on 19dc4dc: each launches through `tagged()` and closes through
+`closeAndReap()` in `scripts/reaper.mjs`, and all four CI jobs are green with the tests
+exercising the path rather than `node --check` accepting it.
+
+## The reference: identify your own children by what they carry
+
+The design that survives reparenting is anveshana's, and it is what this repository now
+carries in `scripts/browser_session.py` and `scripts/browser_session.mjs`:
+
+1. Put a unique switch on the browser's own command line -
+   `--socsuite-reaper=<tag>`, where the tag is built from the pid and the clock.
+2. On the way out, in a `finally`, kill everything whose command line still carries that
+   switch, children first, and log how many.
+3. Match the **whole argument**, not a substring of the command line. `pgrep -f` matches
+   the tag anywhere, so a shell or a test runner that merely mentions the tag is a match:
+   writing this killed the shell that was running the test, because its own heredoc
+   contained the tag. Reading `/proc/<pid>/cmdline` and comparing arguments cannot make
+   that mistake. The reference also excludes its own ancestors.
+
+A process-group kill (`start_new_session=True` plus `os.killpg`) is still accepted by the
+check below, because it handles the live tree correctly. It is not enough on its own: a
+child that calls `setsid` or is reparented is in nobody's group, which is the case that
+lands on the next lane. The tests in `tests/test_browser_teardown.py` build exactly that
+process - a grandchild that leaves the group - and prove the tag-based reap takes it
+while a group kill could not.
+
+## The check
+
+    python3 scripts/check_browser_teardown.py                  # this repository
+    python3 scripts/check_browser_teardown.py --repos-dir ..   # every clone beside it
+
+It answers two questions per file and prints both halves of the answer: does the file
+start a browser, and does it reap what it starts. A launcher that does neither is a LEAK
+and fails. The pass line counts what it saw:
+
+    soc-suite      0 file(s) start a browser, 0 of them reap what they start; 75 file(s) scanned, 75 start no browser
+
+"No browser here" and "browser with a teardown" are different answers, and a pass line
+that does not say which is which is how the second became the first across five
+repositories.
+
+## What a cross-repo finding owes the lane that owns the code
+
+This audit got dangle wrong twice. It first reported dangle as a victim whose guard opens
+no browser - it had found `scripts/check_console_inputs.py`, which reads a recorded JSON.
+The browser is two files away: `scripts/check_grid_display.py` imports `Browser` and
+`free_port` from `bench/console_inputs.py`, which is where the `Popen` and the `terminate`
+live. dangle's lane had it right, and corrected it.
+
+So: **a cross-repo finding names the file and the line it came from, and says what that
+file does - not what the repository does.** The owning lane can check a file and a line in
+seconds; it cannot check a sentence about its behaviour without redoing the audit, and by
+then the sentence is in a document other lanes read as fact.
