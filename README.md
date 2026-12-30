@@ -331,6 +331,13 @@ blobs are normal after an amend and are not damage, so do not prune them. No
 sandbox may pause. A rebase stashes a dirty tree by itself, so the rule is not "do not
 type stash", it is "do not let git stash for you" - commit or restore first.
 
+After a corruption, check for leftover state before believing the next git command failed
+for its own reasons. A truncation that lands on `.git/rebase-merge/head-name` makes the next
+rebase refuse to start because a rebase is "already in progress", and `--abort` can fail to
+clear it. If HEAD is the commit you made and the tree is clean, that directory is stale state
+rather than a rebase: remove `.git/rebase-merge` (it holds rebase state, never your work) and
+rebase again.
+
 A check that fails because of a corrupt object must say those words. One of these printed
 "does not resolve", which sends a reader looking for a missing file while the fault is a
 short object on disk, and the fix is entirely different.
