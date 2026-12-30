@@ -62,9 +62,6 @@ KNOWN_GAPS = {
     "check_image_claims.py": "changing a figure value did not change what the guard compares; "
                              "it digests the claim against the pinned engine bytes, so the "
                              "fault has to move a pin rather than a number",
-    "check_svg_claims.py": "a number drawn in docs/charts/results.svg was changed and the guard "
-                           "passed; it counts an unowned number as a note unless "
-                           "--strict-unowned is passed, which check_all does not pass",
     "build_reports.py": "a line added to docs/reports/manifest.json was not noticed; --check "
                         "compares the report prose to its sources, so the fault has to land in "
                         "a prose file rather than the manifest",
