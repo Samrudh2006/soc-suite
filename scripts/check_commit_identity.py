@@ -10,12 +10,14 @@ The fallback is what makes that first accident possible, and it is measured rath
 than assumed: in a clone with nothing configured, `git var GIT_AUTHOR_IDENT` prints
 "Instinct Agent <agent@instinct.com>". A commit there does not fail - it succeeds
 and attributes the work to a tool, on a public repository, under his account. Nor
-can a hook be the thing that stops it: this environment runs every git command with
-core.hooksPath=/dev/null on the command line (it arrives in GIT_CONFIG_PARAMETERS),
-so hooks never run, which was proved by wiring a marker-file hook and watching it
-stay unwritten. So the enforcement is the script that commits - it sets
-GIT_AUTHOR_* and GIT_COMMITTER_* itself and reads the commit back before pushing -
-plus this guard, plus CI.
+can a hook be relied on to stop it: this environment injects core.hooksPath=/dev/null
+on the command line (it arrives in GIT_CONFIG_PARAMETERS), so a plain commit runs no
+hook - a marker-file hook stayed unwritten through one. A later
+`-c core.hooksPath=.githooks` on the same command beats it, so a hook runs only when
+the command re-enables it, and enforcement then depends on someone remembering a flag;
+measured all three ways, plain / re-enabled / re-disabled. So the enforcement is the
+script that commits - it sets GIT_AUTHOR_* and GIT_COMMITTER_* itself and reads the
+commit back before pushing - plus this guard, plus CI.
 
 This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone

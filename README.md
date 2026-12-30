@@ -376,12 +376,17 @@ that commits rather than left to a clone's configuration:
     git config user.name "Venkata Satya Samrudh Dwivedula"
     git config user.email "samrudhdwivedula12@gmail.com"
 
-Nor can a pre-commit hook be the thing that enforces it. This environment runs every
-git command with `core.hooksPath=/dev/null` on the command line (it arrives in
-`GIT_CONFIG_PARAMETERS`), so hooks never run: a marker-file hook stayed unwritten
-through a commit, and `git config --show-origin --get core.hooksPath` answers
-`command line: /dev/null`. `.githooks/pre-commit` is kept and wired for clones where
-hooks do run, and it runs both guards below, but nothing here may depend on it.
+Nor can a pre-commit hook be relied on to enforce it. This environment injects
+`core.hooksPath=/dev/null` on the command line (it arrives in
+`GIT_CONFIG_PARAMETERS`), so a plain `git commit` runs no hook: a marker-file hook
+stayed unwritten through one, and `git config --show-origin --get core.hooksPath`
+answers `command line: /dev/null`. A later `-c core.hooksPath=.githooks` on the same
+command beats the injected value, so a hook runs only when the commit command
+re-enables it, which leaves enforcement depending on someone remembering a flag.
+Measured all three ways in a scratch repository: plain commit, no hook; commit with
+the later `-c`, hook runs; commit with a later `-c core.hooksPath=/dev/null`, no hook.
+`.githooks/pre-commit` is kept and wired, and it runs both guards below, but nothing
+here depends on it.
 
 What enforces the rule, in order: the commit script sets `GIT_AUTHOR_*` and
 `GIT_COMMITTER_*` itself and reads the commit back before pushing it;
