@@ -722,18 +722,23 @@ def main():
     parser.add_argument("--check-states", action="store_true",
                         help="fail when no named source states a published figure")
     args = parser.parse_args()
+    # --check-states and --check-drift add to --check; they are not alternatives to it. Until
+    # 2026-12-31 they returned before the page comparison ran, so a run that passed both
+    # checked the states and never looked at the page - and the planted-fault harness caught
+    # it: sync_figures passed on a page whose number no longer matched its record. A flag that
+    # silently turns another flag off is the same conflation as a check that reports the wrong
+    # state, one layer down.
+    extra = []
+    repos_dir = (args.verify_repos or os.environ.get("SOCSUITE_REPOS")
+                 or os.path.dirname(ROOT))
     if args.check_states:
-        problems = check_states(load(), args.verify_repos or os.environ.get("SOCSUITE_REPOS")
-                                or os.path.dirname(ROOT))
-        for problem in problems:
-            print("  -", problem)
-        return 1 if problems else 0
+        extra += check_states(load(), repos_dir)
     if args.check_drift:
-        problems = check_drift(load(), args.verify_repos or os.environ.get("SOCSUITE_REPOS")
-                               or os.path.dirname(ROOT))
-        for problem in problems:
+        extra += check_drift(load(), repos_dir)
+    if extra and not args.check:
+        for problem in extra:
             print("  -", problem)
-        return 1 if problems else 0
+        return 1
     if not (args.write or args.check):
         parser.error("pass --write, --check or --check-drift")
 
@@ -746,7 +751,9 @@ def main():
         print("wrote %d hub row(s) to docs/hub-rows.json" % write_rows(tools))
 
     if args.check:
-        problems = []
+        problems = list(extra)
+        for problem in extra:
+            print("  -", problem)
         notes = []
         check_local(tools, problems)
         if args.verify_repos:
