@@ -391,22 +391,6 @@ HOLD_MAX_AGE_DAYS = 14
 
 PIN_HOLD: dict[str, dict] = {
 
-    # beaconhunter, held 2026-12-31. Its head 567b72d re-measured throughput at 74.3 MB/s
-    # (docs/facts.html: "19.87 s total, 74.3 MB/s, median capture 0.26 s, peak memory 344.2 MB
-    # (median of 3 runs, spread 2.8%)") where the hub prints 94.6 from b28709e, and the engine
-    # bundle changed with it - docs/demo/beaconhunter.zip hashes 2380516d at 567b72d against
-    # 826fed4c at the pin. So the pin cannot move on the numbers alone: the console has to be
-    # driven at the new bytes first, which is the rule that stops a moved pin publishing an old
-    # engine's results beside a new commit. Until that drive, the hub keeps the pinned number
-    # and says so here rather than publishing a figure its console has not been proved against.
-    "beaconhunter": {
-        "held_since": "2026-12-31",
-        "unblocked_by": "the console driven at the 567b72d bundle (sha256 2380516d), then "
-                        "scripts/move_pin.py beaconhunter 567b72d --console --sha 2380516d...; "
-                        "the drive owes one attack capture and one clean capture, as PROVEN.json "
-                        "records for the last release",
-    },
-
     # loghawk's hold came off on 2026-12-31, released by the condition it named rather than by
     # the field being moved: 7528b9e is green (ci, container and pages all passed on it) and its
     # facts.html, MEASUREMENTS.md and eval/results.json all state 1.8 for the ATT&CK alerts per

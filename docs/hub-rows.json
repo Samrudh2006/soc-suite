@@ -103,11 +103,6 @@
     "note": "computed from precision and recall; no field holds it"
    },
    {
-    "label": "Throughput megabytes per second",
-    "value": "94.6",
-    "note": "same run"
-   },
-   {
     "label": "External captures, published C2 names found",
     "value": "4 of 15",
     "note": "sum over the rows: 5 Malware Traffic Analysis captures, 15 published labels, each row's found and labelled"

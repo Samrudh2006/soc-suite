@@ -68,7 +68,7 @@ endobj
 endobj
 11 0 obj
 <<
-/Length 5849
+/Length 5507
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -116,7 +116,7 @@ q
 1 0 0 1 57.02362 555.8504 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3.5 Tm /F1 9.5 Tf 13 TL (content digest b4ee78ac82f3bfa20d2ff56eba2543ef) Tj T* ET
+BT 1 0 0 1 0 3.5 Tm /F1 9.5 Tf 13 TL (content digest 55ee1aae8dc599f07bb28aceb93189aa) Tj T* ET
 Q
 Q
 q
@@ -130,66 +130,45 @@ BT 1 0 0 1 0 4 Tm /F1 11 Tf 15 TL (Every figure this site publishes for BeaconHu
 Q
 Q
 q
-1 0 0 1 56.69291 332.6772 cm
+1 0 0 1 56.69291 348.6772 cm
 q
 .92 .92 .92 rg
-n 0 186 481.8898 -16 re f*
+n 0 170 481.8898 -16 re f*
 0 0 0 rg
 BT /F1 10 Tf 12 TL ET
 q
-1 0 0 1 4 173 cm
+1 0 0 1 4 157 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (figure) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 173 cm
+1 0 0 1 151.4016 157 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (value) Tj T* ET
 Q
 Q
 q
-1 0 0 1 298.8031 173 cm
+1 0 0 1 298.8031 157 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (stated by) Tj T* ET
 Q
 Q
 q
-1 0 0 1 4 157 cm
+1 0 0 1 4 141 cm
 q
 0 0 0 rg
 BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Captures evaluated) Tj T* ET
 Q
 Q
 q
-1 0 0 1 151.4016 157 cm
-q
-0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (24) Tj T* ET
-Q
-Q
-q
-1 0 0 1 298.8031 157 cm
-q
-0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (docs/facts.html at b28709e) Tj T* ET
-Q
-Q
-q
-1 0 0 1 4 141 cm
-q
-0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Packets parsed) Tj T* ET
-Q
-Q
-q
 1 0 0 1 151.4016 141 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (2603094) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (24) Tj T* ET
 Q
 Q
 q
@@ -203,14 +182,14 @@ q
 1 0 0 1 4 125 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Flows parsed) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Packets parsed) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 125 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (504864) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (2603094) Tj T* ET
 Q
 Q
 q
@@ -224,14 +203,14 @@ q
 1 0 0 1 4 109 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Labelled C2 endpoints found) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Flows parsed) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 109 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (21 of 22) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (504864) Tj T* ET
 Q
 Q
 q
@@ -245,14 +224,14 @@ q
 1 0 0 1 4 93 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Combined precision) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Labelled C2 endpoints found) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 93 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.656) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (21 of 22) Tj T* ET
 Q
 Q
 q
@@ -266,14 +245,14 @@ q
 1 0 0 1 4 77 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Combined recall) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Combined precision) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 77 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.955) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.656) Tj T* ET
 Q
 Q
 q
@@ -287,14 +266,14 @@ q
 1 0 0 1 4 61 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Malware captures detected) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Combined recall) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 61 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (16 of 17) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.955) Tj T* ET
 Q
 Q
 q
@@ -308,14 +287,14 @@ q
 1 0 0 1 4 45 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Leave-one-capture-out F1) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Malware captures detected) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 45 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.778) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (16 of 17) Tj T* ET
 Q
 Q
 q
@@ -329,21 +308,21 @@ q
 1 0 0 1 4 29 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Throughput megabytes per second) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (Leave-one-capture-out F1) Tj T* ET
 Q
 Q
 q
 1 0 0 1 151.4016 29 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (94.6) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (0.778) Tj T* ET
 Q
 Q
 q
 1 0 0 1 298.8031 29 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (results/bench.json at b28709e) Tj T* ET
+BT 1 0 0 1 0 2 Tm /F1 8 Tf 10 TL (docs/facts.html at b28709e) Tj T* ET
 Q
 Q
 q
@@ -372,11 +351,10 @@ q
 1 j
 .6 .6 .6 RG
 .4 w
-n 0 186 m 481.8898 186 l S
-n 0 0 m 481.8898 0 l S
-n 0 0 m 0 186 l S
-n 481.8898 0 m 481.8898 186 l S
 n 0 170 m 481.8898 170 l S
+n 0 0 m 481.8898 0 l S
+n 0 0 m 0 170 l S
+n 481.8898 0 m 481.8898 170 l S
 n 0 154 m 481.8898 154 l S
 n 0 138 m 481.8898 138 l S
 n 0 122 m 481.8898 122 l S
@@ -386,8 +364,8 @@ n 0 74 m 481.8898 74 l S
 n 0 58 m 481.8898 58 l S
 n 0 42 m 481.8898 42 l S
 n 0 26 m 481.8898 26 l S
-n 147.4016 0 m 147.4016 186 l S
-n 294.8031 0 m 294.8031 186 l S
+n 147.4016 0 m 147.4016 170 l S
+n 294.8031 0 m 294.8031 170 l S
 Q
 Q
 Q
@@ -459,8 +437,8 @@ xref
 0000001132 00000 n 
 0000001449 00000 n 
 0000001521 00000 n 
-0000007422 00000 n 
-0000014180 00000 n 
+0000007080 00000 n 
+0000013838 00000 n 
 trailer
 <<
 /ID 
@@ -472,5 +450,5 @@ trailer
 /Size 14
 >>
 startxref
-18999
+18657
 %%EOF

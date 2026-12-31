@@ -272,18 +272,6 @@
      "note": "computed from precision and recall; no field holds it"
     },
     {
-     "name": "Throughput megabytes per second",
-     "value": "94.6",
-     "sources": [
-      {
-       "repo": "Samrudh2006/beaconhunter",
-       "commit": "b28709e",
-       "path": "results/bench.json"
-      }
-     ],
-     "note": "same run"
-    },
-    {
      "name": "External captures, published C2 names found",
      "value": "4 of 15",
      "sources": [
