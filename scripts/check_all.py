@@ -140,6 +140,11 @@ CI_EXCLUSIONS = {
     "scripts/check_quotable.py": (
         "reads each cited results.json at a pinned commit from a tool repository's clone",
         "figures.yml, which clones the three tool repositories"),
+    "scripts/build_proofs.py": (
+        "derives each pin cell's date from the commit that last changed that tool's block, which a "
+        "shallow checkout does not contain; it refuses a shallow clone with exit 3 rather than "
+        "dating every cell from the one commit it can see",
+        "the sweep, hourly, in a full clone: check_all in /tmp/soc-suite"),
     "scripts/check_staged.py": (
         "reads the git index for staged changes; a fresh checkout has none, so it would pass "
         "without testing anything",

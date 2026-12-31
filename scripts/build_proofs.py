@@ -165,6 +165,18 @@ def main(argv=None) -> int:
     if not (args.write or args.check):
         ap.error("pass --write or --check")
 
+    if git("rev-parse", "--is-shallow-repository").strip() == "true":
+        # A guard that reads history must refuse a shallow clone outright. In one it can see a
+        # single commit, so "the commit that last changed this tool's block" is that commit for
+        # every tool, every cell collapses to one date, and the record it derives disagrees with
+        # the committed one - which then reads as a stale page and takes check_guards_fail down
+        # with it ("exits 1 on an untouched tree"). It says so and exits 3 instead.
+        print("cannot decide: this clone is shallow, so the commit that last changed each tool's "
+              "block is not in it and every date it could derive would be the same commit. Fetch "
+              "the full history (git fetch --unshallow, or actions/checkout with fetch-depth: 0) "
+              "and run again", file=sys.stderr)
+        return 3
+
     tools = json.load(open(FIGURES, encoding="utf-8"))["tools"]
     proofs = last_changed(tools)
     html = open(INDEX, encoding="utf-8").read()
