@@ -54,6 +54,11 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 #
 #   loghawk      2026-12-27  a94a69c -> 1887d10, 49 commits, moved to pick up the
 #                            two new rules and the 66-rule re-measure.
+#   loghawk      2026-12-31  45b9ebc -> 7528b9e, 31 commits, out of a hold rather than a
+#                            routine move: the tool reconciled its ATT&CK figures after adding
+#                            a rule, and this is the first sha that is green with facts.html,
+#                            MEASUREMENTS.md and eval/results.json all stating 1.8. The hold
+#                            was released by that condition, not by the field being moved.
 #   phishscope   2026-12-27  afe2faa -> a1f4b61, the commit that excludes the authentication
 #                            pass from the fit and re-scores everything, pinned once the model
 #                            was called settled. The first attempt at this re-pin shipped a copy
@@ -72,7 +77,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # fix), and a short file list (the PhishScope copy that could not import). A hash
 # check cannot see any of the three; only loading the thing can.
 PINS = {
-    "loghawk": ("loghawk", "45b9ebc", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "7528b9e", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "b28709e", ["docs/demo/beaconhunter.zip"]),
     "phishscope": ("PhishScope", "88abd5e", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
@@ -386,23 +391,13 @@ HOLD_MAX_AGE_DAYS = 14
 
 PIN_HOLD: dict[str, dict] = {
 
-    "loghawk": {
-        # Re-made against b0ffcc3 on 2026-12-30, after the tool moved past the commit the hold
-        # was first written against (6fb21f1). The decision is the same one, argued again: the
-        # page states 1.7 while the tool's head states 1.8, so the hub keeps serving the pinned
-        # commit rather than a number the tool no longer produces. What makes this a hold rather
-        # than a waiver is this paragraph - the gate is red for a reason someone wrote down, not
-        # green because the field was moved.
-        "held_since": "2026-12-30",
-        "against": "b0ffcc35d17e3144a6c16988781f764661c50b0c",
-        "reason": "loghawk is moving several commits an hour while it reconciles its ATT&CK "
-                  "figures after adding a rule; the pin is held until a sha is green with all "
-                  "surfaces agreeing, rather than pinning to a red commit. Re-affirmed against "
-                  "b0ffcc3 on 2026-12-30: the tool still states a different figure from the "
-                  "pinned copy, so nothing about the reason changed when the commit did",
-        "unblocked_by": "a green loghawk sha whose facts page, MEASUREMENTS.md and "
-                        "eval/results.json all state the same alerts-per-1,000 figure",
-    },
+    # loghawk's hold came off on 2026-12-31, released by the condition it named rather than by
+    # the field being moved: 7528b9e is green (ci, container and pages all passed on it) and its
+    # facts.html, MEASUREMENTS.md and eval/results.json all state 1.8 for the ATT&CK alerts per
+    # 1,000. The pin moved with it, so the hub now serves the number the tool produces.
+    # The lane that made the numbers green could not move this pin: the pin lives in this
+    # repository, and one writer per repository is the rule that keeps two commits from
+    # disagreeing about the same figure.
 
     # Both earlier holds came off on 2026-12-29 after a two-input drive each, of different
     # kinds, with the evidence in PROVEN.json:
