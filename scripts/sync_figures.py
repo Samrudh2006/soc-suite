@@ -735,10 +735,13 @@ def main():
         extra += check_states(load(), repos_dir)
     if args.check_drift:
         extra += check_drift(load(), repos_dir)
-    if extra and not args.check:
+    if (args.check_states or args.check_drift) and not args.check:
+        # A clean states run is a pass, not a usage error: the first cut of this returned only
+        # when there were problems and fell through to parser.error otherwise, which turned
+        # every clean --check-states run in the publish gate into exit 2.
         for problem in extra:
             print("  -", problem)
-        return 1
+        return 1 if extra else 0
     if not (args.write or args.check):
         parser.error("pass --write, --check or --check-drift")
 
