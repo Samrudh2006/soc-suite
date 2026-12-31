@@ -138,6 +138,24 @@ def main() -> int:
                 elsewhere.append(message)
     for note in unverified:
         print("note  " + note)
+    if unverified:
+        # Loud and non-blocking. An unverifiable state belonging to someone else's artefact is a
+        # note; one belonging to our own is a failure. Failing here would make this gate hostage
+        # to another lane's availability, which is the always-red problem in a new place - but a
+        # note nobody reads is the lie later, so the names go on the step summary as well.
+        print("unverified, not failing (another lane's site): %d file(s) - %s"
+              % (len(unverified), "; ".join(unverified)))
+        summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary_path:
+            try:
+                with open(summary_path, "a", encoding="utf-8") as fh:
+                    fh.write("### build.json files this run could not verify (not failing)\n\n")
+                    fh.write("These belong to other lanes' sites. The publish gate does not fail "
+                             "on them; they are named here so the gap is on the record.\n\n")
+                    for note in unverified:
+                        fh.write("- %s\n" % note)
+            except OSError as error:
+                print("note  could not write the step summary (%s)" % error)
     for message in elsewhere:
         print("other " + message + " (that lane's file to fix; reported, not failing here)")
     for failure in failures:
