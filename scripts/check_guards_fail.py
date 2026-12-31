@@ -30,8 +30,11 @@ import re
 import shutil
 import signal
 import subprocess
-import tempfile
 import sys
+import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atomic_io  # noqa: E402  - a killed harness must not leave a tracked file half-written
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
@@ -100,8 +103,7 @@ def edit(rel: str, old: str, new: str, count: int = 1) -> list:
     if seen != count:
         raise AssertionError("%s: expected %d occurrence(s) of %r, found %d"
                              % (rel, count, old[:60], seen))
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text.replace(old, new, count))
+    atomic_io.write_text(path, text.replace(old, new, count))
     return [path]
 
 
@@ -110,9 +112,8 @@ def edit_json(rel: str, change) -> list:
     with open(path, encoding="utf-8") as fh:
         doc = json.load(fh)
     change(doc)
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, indent=1, ensure_ascii=False)
-        fh.write("\n")
+    text = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+    atomic_io.write_text(path, text)
     return [path]
 
 
@@ -169,8 +170,7 @@ def m_page_truncated():
     path = os.path.join(ROOT, "docs.html")
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text[: len(text) * 6 // 10])
+    atomic_io.write_text(path, text[: len(text) * 6 // 10])
     return [path]
 
 
@@ -200,8 +200,7 @@ def m_readme_number():
         stated = match.group(0)
         bumped = stated.replace(",", "")
         value = str(int(float(bumped)) + 1)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(text.replace(line, line.replace(stated, value, 1), 1))
+        atomic_io.write_text(path, text.replace(line, line.replace(stated, value, 1), 1))
         return [path]
     raise AssertionError("no numbered README row with a source to break")
 
@@ -257,8 +256,7 @@ def m_cited_path():
     path = os.path.join(ROOT, "README.md")
     with open(path, encoding="utf-8") as fh:
         text = fh.read()
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write("The summary table is built from `results/not-there.json`.\n\n" + text)
+    atomic_io.write_text(path, "The summary table is built from `results/not-there.json`.\n\n" + text)
     return [path]
 
 
@@ -401,8 +399,7 @@ def m_report_prose():
         stated = match.group(0)
         bumped = stated.replace(",", "")
         value = str(int(float(bumped)) + 1)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(text.replace(stated, value, 1))
+        atomic_io.write_text(path, text.replace(stated, value, 1))
         return [path]
     raise AssertionError("no number in a report's prose to change")
 
@@ -435,8 +432,7 @@ def temp_repo(files: dict, message: str) -> str:
     for rel, data in files.items():
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(data)
+        atomic_io.write_text(path, data)
     env = dict(os.environ, GIT_AUTHOR_NAME="Guard Case", GIT_AUTHOR_EMAIL="case@example.invalid",
                GIT_COMMITTER_NAME="Guard Case", GIT_COMMITTER_EMAIL="case@example.invalid")
     for cmd in (["git", "init", "-q"], ["git", "add", "-A"],
