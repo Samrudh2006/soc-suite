@@ -1,0 +1,59 @@
+{
+ "_comment": "Numbers a report's prose states that no published figure carries. Each entry names the file, at the pin, that states the number, says what the number is there, and carries the words around it verbatim; check_prose_numbers.py reads that file at that commit and requires the quote, so a declaration is verified rather than trusted. A value alone is not enough: the first version of this file declared 14 against a facts page whose only 14 was `margin: 14px`, and the check confirmed it. A number the pinned record no longer states belongs in neither file - the sentence goes, because the report's own table is built at the pin and would contradict it.",
+ "tools": {
+  "beaconhunter": [
+   {
+    "value": "50",
+    "source": "beaconhunter@b28709e:docs/facts.html",
+    "quote": "The one labelled domain in the corpus, cutoff 50",
+    "note": "the DNS path's score cutoff"
+   },
+   {
+    "value": "76.7",
+    "source": "beaconhunter@b28709e:docs/facts.html",
+    "quote": "top score 76.7",
+    "note": "the top DNS score on the corpus's labelled domain"
+   }
+  ],
+  "loghawk": [
+   {
+    "value": "0",
+    "source": "loghawk@7528b9e:DECISIONS.md",
+    "quote": "with 0 of 36,000 benign test requests flagged",
+    "note": "flags in the 36,000-request benign file"
+   },
+   {
+    "value": "31",
+    "source": "loghawk@7528b9e:DECISIONS.md",
+    "quote": "activity: 31 alerts, 0.03 per 1,000, 10 of 27 rules firing",
+    "note": "alerts the Windows benign suite produced (LH-20)"
+   },
+   {
+    "value": "69",
+    "source": "loghawk@7528b9e:MEASUREMENTS.md",
+    "quote": "| LogHub HDFS baseline | recall | 0.4928 | 34 of 69 anomalous test blocks |",
+    "note": "anomalous HDFS test blocks in the baseline row"
+   },
+   {
+    "value": "1026289",
+    "source": "loghawk@7528b9e:DECISIONS.md",
+    "quote": "All Windows rules run over 1,026,289 events of ordinary Windows",
+    "note": "the Windows benign suite's event count (LH-20)"
+   },
+   {
+    "value": "36000",
+    "source": "loghawk@7528b9e:DECISIONS.md",
+    "quote": "with 0 of 36,000 benign test requests flagged",
+    "note": "the benign request file's size"
+   }
+  ],
+  "phishscope": [
+   {
+    "value": "300",
+    "source": "PhishScope@88abd5e:docs/facts.html",
+    "quote": "<td>OpenPhish public feed</td><td>300</td>",
+    "note": "the URL-level check's sample: 300 OpenPhish URLs, and 300 Tranco benign URLs"
+   }
+  ]
+ }
+}

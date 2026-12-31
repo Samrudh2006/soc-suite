@@ -93,6 +93,7 @@ def build(tool: str, spec: dict) -> bytes:
     # Imported here, not at module level: --check compares digests and the file's
     # own sha256, so the gate must work on a runner where reportlab is not installed.
     # It failed exactly that way on 2026-12-29 and froze the hub for one run.
+    from xml.sax.saxutils import escape
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import mm
@@ -130,8 +131,8 @@ def build(tool: str, spec: dict) -> bytes:
                        % NAMES[tool], sub)]
     table = [[Paragraph("figure", cell), Paragraph("value", cell),
               Paragraph("stated by", cell)]]
-    table += [[Paragraph(str(a), cell), Paragraph(str(b), cell), Paragraph(str(c), cell)]
-              for a, b, c in rows(tool, spec)]
+    table += [[Paragraph(escape(str(a)), cell), Paragraph(escape(str(b)), cell),
+               Paragraph(escape(str(c)), cell)] for a, b, c in rows(tool, spec)]
     built = Table(table, colWidths=[52 * mm, 52 * mm, 66 * mm], repeatRows=1)
     built.setStyle(TableStyle([
         ("GRID", (0, 0), (-1, -1), 0.4, (0.6, 0.6, 0.6)),
@@ -151,15 +152,18 @@ def build(tool: str, spec: dict) -> bytes:
             "The narrative below is from the 2026-12-23 edition, recovered from the "
             "repository on 2026-12-29 by <font face='Courier'>"
             "scripts/recover_report_prose.py</font>. Every sentence that stated a number "
-            "the current run does not produce has been removed; what is left is writing "
-            "that is still true, and the table above carries the figures.", body))
+            "the tool's own record does not state at the commit this site pins has been "
+            "removed; what is left is writing that is still true, and the table above "
+            "carries the figures.", body))
         story.append(Spacer(1, 4 * mm))
         for paragraph in prose.split("\n\n"):
             if paragraph.strip():
-                story.append(Paragraph(paragraph.strip(), body))
+                story.append(Paragraph(escape(paragraph.strip()), body))
                 story.append(Spacer(1, 3 * mm))
     doc.build(story)
-    return buffer.getvalue()
+    # The page count goes in the manifest so the prose gate can check a page reference
+    # ("Page 4 preserves ...") against the report it points at, rather than trusting it.
+    return buffer.getvalue(), doc.page
 
 
 def main() -> int:
@@ -182,7 +186,7 @@ def main() -> int:
             # is what made the gate depend on reportlab and freeze the hub.
             data = b""
         else:
-            data = build(tool, spec)
+            data, pages = build(tool, spec)
         if check:
             recorded = manifest.get(name, {})
             if recorded.get("digest") != want:
@@ -208,8 +212,9 @@ def main() -> int:
             handle.write(data)
         manifest[name] = {"digest": want,
                           "sha256": hashlib.sha256(data).hexdigest(),
-                          "figures": len(rows(tool, spec))}
-        print("wrote %s (%d figures)" % (name, len(rows(tool, spec))))
+                          "figures": len(rows(tool, spec)),
+                          "pages": pages}
+        print("wrote %s (%d figures, %d pages)" % (name, len(rows(tool, spec)), pages))
     if not check:
         atomic_io.write_text(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     for problem in problems:

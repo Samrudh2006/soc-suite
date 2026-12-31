@@ -15,6 +15,7 @@ cannot see the history this reads.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -26,6 +27,8 @@ except ImportError:                      # imported from the repository root
     import sys as _sys, os as _os
     _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
     import atomic_io
+
+import check_prose_numbers as prose
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -54,14 +57,18 @@ def old_text(tool: str) -> str:
     return text.stdout
 
 
-def current_numbers(tool: str) -> set[str]:
-    repo = os.path.join(os.path.dirname(ROOT), REPOS[tool])
-    out = subprocess.run(["git", "-C", repo, "show", "origin/main:%s" % SOURCES[tool]],
-                         capture_output=True, text=True)
-    if out.returncode != 0:
-        raise SystemExit("cannot read %s's measurement file" % tool)
-    flat = lambda s: re.sub(r"[,\s]", "", s)
-    return {flat(m) for m in NUM.findall(out.stdout)}
+def backing(tool: str, figures: dict, allow: dict) -> tuple:
+    """What a sentence's numbers have to be: a published figure, or a verified declaration.
+
+    Two things changed here on 2026-12-31, and both were the same fault. The old rule asked
+    whether each number appeared *somewhere* in the tool's measurement file at origin/main,
+    which kept "the current evaluator uses 47" because 47 sits somewhere in a page of 192
+    numbers - and it read the tool's main while the report's table is built at the pin, so a
+    sentence could be kept by a commit the hub does not publish. A number is backed when the
+    hub publishes it or when docs/reports/prose-allow.json declares it with a quote the gate
+    checks at the pin. Everything else is a stale number and the sentence goes.
+    """
+    return prose.figure_values(figures[tool]), set(prose.declared(tool, allow))
 
 
 def sentences(text: str) -> list[str]:
@@ -80,20 +87,53 @@ def sentences(text: str) -> list[str]:
     return out
 
 
+# A sentence that opens by pointing at the sentence before it cannot stand alone. Dropping a
+# stale-number sentence leaves its neighbours joined, and on 2026-12-31 that produced "That
+# reduces trivial overlap but is not a true campaign or time split" with no "that" on the page,
+# and "The three controls include ..." with no corpus sentence listing them. The number filter
+# cannot see either, because neither sentence carries a stale number.
+ANAPHOR = re.compile(r"^(?:It|Its|It's|This|That|These|Those|They|Them|Their|Such|Both|"
+                     r"The (?:two|three|four|five|six|seven|eight|nine|ten|latter|former|"
+                     r"first|second))\b")
+
+
 def main() -> int:
     write = "--write" in sys.argv
+    with open(os.path.join(ROOT, "figures.json"), encoding="utf-8") as handle:
+        figures = json.load(handle)["tools"]
+    allow = prose.load_allow()
     for tool in SOURCES:
-        have = current_numbers(tool)
-        kept, dropped = [], 0
-        for sentence in sentences(old_text(tool)):
-            numbers = [re.sub(r"[,\s]", "", n) for n in NUM.findall(sentence)]
-            if all(n in have for n in numbers):
-                kept.append(sentence)
-            else:
-                dropped += 1
+        published, declared_here = backing(tool, figures, allow)
+        all_sentences = sentences(old_text(tool))
+        keep = []
+        for sentence in all_sentences:
+            numbers = [token for token, _ in prose.claims(sentence)]
+            # A page cross-reference is furniture of the 2026-12-23 nine-page edition. The
+            # rebuilt report is shorter, so "Page 6 is the held-out check" points past the end
+            # of the file it is printed in - a dangling reference the number filter cannot see,
+            # because the page number is not a claim about a measurement.
+            if prose.page_references(sentence):
+                keep.append(False)
+                continue
+            keep.append(all(n in published or n in declared_here for n in numbers))
+        # Then the sentences that only made sense because of one that just went.
+        changed = True
+        while changed:
+            changed = False
+            for index, sentence in enumerate(all_sentences):
+                if not keep[index] or not ANAPHOR.match(sentence):
+                    continue
+                if index and not keep[index - 1]:
+                    keep[index] = False
+                    changed = True
+        kept = [s for s, k in zip(all_sentences, keep) if k]
+        dropped = [s for s, k in zip(all_sentences, keep) if not k]
         text = " ".join(kept)
-        print("%-13s kept %d sentences, dropped %d whose numbers the run no longer states"
-              % (tool, len(kept), dropped))
+        print("%-13s kept %d sentences, dropped %d whose numbers the pin no longer states "
+              "or that pointed at one of them" % (tool, len(kept), len(dropped)))
+        if "--show-dropped" in sys.argv:
+            for sentence in dropped:
+                print("   dropped:", sentence[:160])
         if write:
             path = os.path.join(OUT, "%s-prose.txt" % tool)
             atomic_io.write_text(path, text + "\n")

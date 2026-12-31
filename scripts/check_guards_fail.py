@@ -369,6 +369,22 @@ def m_report_digest():
     return edit_json("figures.json", bump)
 
 
+def m_prose_quote_commit():
+    """Point a verified declaration at a commit of the same file where its quote is absent.
+
+    dae714b is PhishScope's first facts page; the OpenPhish row the declaration quotes is not
+    in it. A gate that read `origin/main`, or that trusted the value without the quote, passes
+    this tree - which is the fault, not the fault's absence.
+    """
+    def change(doc):
+        for entry in doc["tools"]["phishscope"]:
+            if entry.get("value") == "300":
+                entry["source"] = "PhishScope@dae714b:docs/facts.html"
+                return
+        raise AssertionError("no phishscope 300 declaration to break")
+    return edit_json("docs/reports/prose-allow.json", change)
+
+
 def m_report_prose():
     """Change a number in a report's prose, which is what --check compares with the sources."""
     prose_dir = os.path.join(ROOT, "docs", "reports")
@@ -517,6 +533,9 @@ CASES = [
          ["figures.json"], m_report_digest, ""),
     Case("build_reports.py", "a report's prose was edited after it was generated",
          [PROSE], m_report_prose, ""),
+    Case("check_prose_numbers.py", "a declaration is checked against a commit where its quote "
+         "is absent, so the gate has to read the commit it names rather than a branch",
+         ["docs/reports/prose-allow.json"], m_prose_quote_commit, "does not state it as quoted"),
 ]
 
 

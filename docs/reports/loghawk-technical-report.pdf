@@ -22,7 +22,7 @@ endobj
 endobj
 5 0 obj
 <<
-/Contents 11 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 10 0 R /Resources <<
+/Contents 12 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
 
@@ -32,7 +32,7 @@ endobj
 endobj
 6 0 obj
 <<
-/Contents 12 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 10 0 R /Resources <<
+/Contents 13 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
 
@@ -42,7 +42,7 @@ endobj
 endobj
 7 0 obj
 <<
-/Contents 13 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 10 0 R /Resources <<
+/Contents 14 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
 /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
 >> /Rotate 0 /Trans <<
 
@@ -52,23 +52,33 @@ endobj
 endobj
 8 0 obj
 <<
-/PageMode /UseNone /Pages 10 0 R /Type /Catalog
+/Contents 15 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
 >>
 endobj
 9 0 obj
+<<
+/PageMode /UseNone /Pages 11 0 R /Type /Catalog
+>>
+endobj
+10 0 obj
 <<
 /Author (Venkata Satya Samrudh Dwivedula) /CreationDate (D:20220101050000+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20220101050000+00'00') /Producer (ReportLab PDF Library - www.reportlab.com) 
   /Subject (\(unspecified\)) /Title (LogHawk technical report) /Trapped /False
 >>
 endobj
-10 0 obj
-<<
-/Count 3 /Kids [ 5 0 R 6 0 R 7 0 R ] /Type /Pages
->>
-endobj
 11 0 obj
 <<
-/Length 6559
+/Count 4 /Kids [ 5 0 R 6 0 R 7 0 R 8 0 R ] /Type /Pages
+>>
+endobj
+12 0 obj
+<<
+/Length 6569
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -116,7 +126,7 @@ q
 1 0 0 1 57.02362 555.8504 cm
 q
 0 0 0 rg
-BT 1 0 0 1 0 3.5 Tm /F1 9.5 Tf 13 TL (content digest 66ce82490c9719cd69a9f5ec3599fa88) Tj T* ET
+BT 1 0 0 1 0 3.5 Tm /F1 9.5 Tf 13 TL (content digest fa6aa2984ddea3e576dd06da2c24696a) Tj T* ET
 Q
 Q
 q
@@ -265,7 +275,7 @@ Q
 q
 1 0 0 1 4 153 cm
 q
-BT 1 0 0 1 0 2 Tm 10 TL /F1 8 Tf 0 0 0 rg (ATT) Tj (&CK; scenarios detected) Tj T* ET
+BT 1 0 0 1 0 2 Tm 10 TL /F1 8 Tf 0 0 0 rg (ATT) Tj (&) Tj (CK scenarios detected) Tj T* ET
 Q
 Q
 q
@@ -285,7 +295,7 @@ Q
 q
 1 0 0 1 4 137 cm
 q
-BT 1 0 0 1 0 2 Tm 10 TL /F1 8 Tf 0 0 0 rg (ATT) Tj (&CK; alerts per 1,000 events) Tj T* ET
+BT 1 0 0 1 0 2 Tm 10 TL /F1 8 Tf 0 0 0 rg (ATT) Tj (&) Tj (CK alerts per 1,000 events) Tj T* ET
 Q
 Q
 q
@@ -414,9 +424,9 @@ Q
  
 endstream
 endobj
-12 0 obj
+13 0 obj
 <<
-/Length 6896
+/Length 6715
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -428,43 +438,58 @@ BT 1 0 0 1 0 4 Tm /F1 11 Tf 15 TL (The written report, recovered) Tj T* ET
 Q
 Q
 q
-1 0 0 1 57.02362 722.8661 cm
+1 0 0 1 57.02362 709.8661 cm
 q
-BT 1 0 0 1 0 29.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (The narrative below is from the 2026-12-23 edition, recovered from the repository on 2026-12-29 by) Tj T* /F3 9.5 Tf (scripts/recover_report_prose.py) Tj /F1 9.5 Tf (. Every sentence that stated a number the current run does not produce) Tj T* (has been removed; what is left is writing that is still true, and the table above carries the figures.) Tj T* ET
+BT 1 0 0 1 0 42.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (The narrative below is from the 2026-12-23 edition, recovered from the repository on 2026-12-29 by) Tj T* /F3 9.5 Tf (scripts/recover_report_prose.py) Tj /F1 9.5 Tf (. Every sentence that stated a number the tool's own record does not) Tj T* (state at the commit this site pins has been removed; what is left is writing that is still true, and the table above) Tj T* (carries the figures.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 57.02362 711.5276 cm
+1 0 0 1 57.02362 698.5276 cm
 Q
 q
 1 0 0 1 57.02362 61.52756 cm
 q
-BT 1 0 0 1 0 640.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (LogHawk Offline log triage: testing what rules catch, what telemetry hides, and what reaches the analyst The) Tj T* (analyst's problem The first person reading an incident rarely receives a clean stream. They get exported Windows) Tj T* (events, authentication logs, a web access log, and whatever else the host still has. The immediate question is not) Tj T* (whether a line is unusual. It is which behavior merits a ticket, which records support it, and which data is missing.) Tj T* (LogHawk is a local, batch-oriented answer for a SOC analyst or incident responder reviewing those exports. It is) Tj T* (not a SIEM, an endpoint collector, or a continuously updated fleet view. LogHawk separates five measurements:) Tj T* (whether a web rule hit a known bad request, whether a template baseline flagged an abnormal HDFS block,) Tj T* (whether a lab capture produced a technique-tagged alert, how much noise the Windows rule set produced on) Tj T* (ordinary VM activity, and whether the rules find techniques they were never written for. Each answers a different) Tj T* (question, and this report keeps the two ATT) Tj (&CK; measurements apart: the first was written against the captures it) Tj T* (scores, the second was not. The Windows comparison exposed an XML parser that silently dropped fields; fixing it) Tj T* (still left rule coverage gaps. A later benign run logged 31 false alerts on 1,026,289 events, 17 of them from service) Tj T* (installation and explicit-credential rules alone. Those counts point to the next engineering decision: keep the) Tj T* (evidence, but make the alert depend on context. None of these experiments supports a claim that a quiet run) Tj T* (means a clean host. Page 4 covers the HDFS anomaly baseline. Page 6 is the held-out check: techniques no rule) Tj T* (was written for. Scope: source and committed measurements at the snapshot in the footer. Repository \267 Live) Tj T* -0.017538 Tw (console \267 Committed evaluation \267 Data manifest Make the path from record to ticket inspectable The parser registry) Tj T* 0 Tw (normalizes supported exports into an Event with source, timestamp, entity fields, a message and raw evidence.) Tj T* -0.049391 Tw (Format detection reads a short prefix and recognizes known shapes plus some filename hints. The old blind syslog) Tj T* 0 Tw -0.075675 Tw (fallback is gone: an unrecognized shape raises an error with the formats tried. This matters because a silent parser) Tj T* 0 Tw (failure and a quiet capture can otherwise both look like zero alerts. The raw HTTP experiment selects its parser) Tj T* (explicitly. The newer binary EVTX path likewise uses an explicit format and an optional EVTX reader. Stage) Tj T* (Common event object, with source-specific fields retained for matching. Source-indexed JSON rules. Immediate) Tj T* (matches, rolling thresholds and sequence rules have separate paths. Severity \327 rule confidence, plus capped) Tj T* (volume and distinct-entity bonuses, scaled by an optional asset weight. Connect alerts close in time when they) Tj T* (share source IP, account plus host, or host when no account is present. Incidents preserve alert references,) Tj T* (evidence, technique tags and analyst response notes for review. Implementation: parser registry, incident engine,) Tj T* (ranking logic and ticket output. Why these shapes, and where they cost something Source-specific rules keep an) Tj T* (analyst from having to infer what a generic match meant. Group keys make bursts local to the entities a rule is) Tj T* -0.021603 Tw (meant to describe; deduplication dampens repeated firings. Incident correlation is a separate view, not a change to) Tj T* 0 Tw (which events matched. Pairwise comparison is quadratic in the number of alerts, and connected components can) Tj T* (chain through intermediate alerts. A shared source IP behind a gateway can also over-merge unrelated behavior.) Tj T* (Parsing streams records, but the triage engine processes files in input order and does not globally sort events by) Tj T* (wall-clock time. Windows and deduplication therefore need explicit validation on scrambled and mixed-timestamp) Tj T* (exports. The risk scale prioritizes a queue; it is not a probability of compromise. The HDFS baseline evaluates a) Tj T* (different path and does not validate this incident ranking. Measure rule matches at the request level The CSIC) Tj T* (2010 mirror provides three hash-pinned files in the manifest. The scorer labels every request in) Tj T* (anomalousTrafficTest.txt positive and every request in normalTrafficTest.txt negative. It parses request blocks as) Tj T* (raw HTTP, checks the eligible per-event web rules with no correlation or deduplication, and counts a request once) Tj T* -0.110862 Tw (if any rule matches. A second benign file, normalTrafficTraining.txt, is scanned for false alerts separately; that file is) Tj T* 0 Tw (not part of the test confusion matrix. Test population The separate benign file had 0 flags out of 36,000 requests.) Tj T* (eval/results.json, per-rule fields. A request may hit more than one rule, so the rows cannot be added to obtain the) Tj T* (true-positive count. The narrower family rows come from heuristic regexes over the same input text, not annotated) Tj T* (attack-family ground truth. They are useful for debugging the rule set and not a basis for claiming perfect recall on) Tj T* (those families. This design has little evidence of application intent. It cannot tell whether a value was unauthorized) Tj T* (when that judgment depends on application state or user entitlement. Source and method: datasets/manifest.json) Tj T* -0.080289 Tw (and eval/suites.py. Precision is TP / \(TP + FP\); recall is TP / \(TP + FN\); F1 is their harmonic mean. Log records are) Tj T* 0 Tw -0.117793 Tw (grouped by block ID and joined to the dataset label for that block. Order is discarded, so the score cannot detect an) Tj T* 0 Tw (anomalous sequence that looks normal as a bag of templates. Split Both tables: eval/results.json. The sweep) Tj T* (describes the test trade-off; it should not be used to choose a new threshold and then call the same test blind. A) Tj T* ET
+BT 1 0 0 1 0 627.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (LogHawk Offline log triage: testing what rules catch, what telemetry hides, and what reaches the analyst 1. The) Tj T* (analyst's problem The first person reading an incident rarely receives a clean stream. They get exported Windows) Tj T* (events, authentication logs, a web access log, and whatever else the host still has. The immediate question is not) Tj T* (whether a line is unusual. It is which behavior merits a ticket, which records support it, and which data is missing.) Tj T* (LogHawk is a local, batch-oriented answer for a SOC analyst or incident responder reviewing those exports. It is) Tj T* (not a SIEM, an endpoint collector, or a continuously updated fleet view. LogHawk separates five measurements:) Tj T* (whether a web rule hit a known bad request, whether a template baseline flagged an abnormal HDFS block,) Tj T* (whether a lab capture produced a technique-tagged alert, how much noise the Windows rule set produced on) Tj T* (ordinary VM activity, and whether the rules find techniques they were never written for. Each answers a different) Tj T* (question, and this report keeps the two ATT) Tj (&) Tj (CK measurements apart: the first was written against the captures it) Tj T* (scores, the second was not. The Windows comparison exposed an XML parser that silently dropped fields; fixing it) Tj T* (still left rule coverage gaps. A later benign run logged 31 false alerts on 1,026,289 events, 17 of them from service) Tj T* (installation and explicit-credential rules alone. Those counts point to the next engineering decision: keep the) Tj T* (evidence, but make the alert depend on context. None of these experiments supports a claim that a quiet run) Tj T* (means a clean host. Scope: source and committed measurements at the snapshot in the footer. Repository \267 Live) Tj T* (console \267 Committed evaluation \267 Data manifest Design and boundaries 2. Make the path from record to ticket) Tj T* (inspectable The parser registry normalizes supported exports into an Event with source, timestamp, entity fields, a) Tj T* (message and raw evidence. Format detection reads a short prefix and recognizes known shapes plus some) Tj T* (filename hints. The old blind syslog fallback is gone: an unrecognized shape raises an error with the formats tried.) Tj T* (This matters because a silent parser failure and a quiet capture can otherwise both look like zero alerts. The raw) Tj T* (HTTP experiment selects its parser explicitly. The newer binary EVTX path likewise uses an explicit format and an) Tj T* (optional EVTX reader. Stage Common event object, with source-specific fields retained for matching.) Tj T* (Source-indexed JSON rules. Immediate matches, rolling thresholds and sequence rules have separate paths.) Tj T* (Severity \327 rule confidence, plus capped volume and distinct-entity bonuses, scaled by an optional asset weight.) Tj T* (Connect alerts close in time when they share source IP, account plus host, or host when no account is present.) Tj T* (Incidents preserve alert references, evidence, technique tags and analyst response notes for review.) Tj T* (Implementation: parser registry, incident engine, ranking logic and ticket output. Why these shapes, and where) Tj T* -0.049391 Tw (they cost something Source-specific rules keep an analyst from having to infer what a generic match meant. Group) Tj T* 0 Tw (keys make bursts local to the entities a rule is meant to describe; deduplication dampens repeated firings. Incident) Tj T* (correlation is a separate view, not a change to which events matched. Pairwise comparison is quadratic in the) Tj T* (number of alerts, and connected components can chain through intermediate alerts. A shared source IP behind a) Tj T* -0.02051 Tw (gateway can also over-merge unrelated behavior. Parsing streams records, but the triage engine processes files in) Tj T* 0 Tw (input order and does not globally sort events by wall-clock time. Windows and deduplication therefore need explicit) Tj T* (validation on scrambled and mixed-timestamp exports. The risk scale prioritizes a queue; it is not a probability of) Tj T* (compromise. The HDFS baseline evaluates a different path and does not validate this incident ranking. Web) Tj T* (request experiment 3. Measure rule matches at the request level The CSIC 2010 mirror provides three) Tj T* (hash-pinned files in the manifest. The scorer labels every request in anomalousTrafficTest.txt positive and every) Tj T* (request in normalTrafficTest.txt negative. It parses request blocks as raw HTTP, checks the eligible per-event web) Tj T* (rules with no correlation or deduplication, and counts a request once if any rule matches. A second benign file,) Tj T* -0.048833 Tw (normalTrafficTraining.txt, is scanned for false alerts separately; that file is not part of the test confusion matrix. Test) Tj T* 0 Tw (population The separate benign file had 0 flags out of 36,000 requests. eval/results.json, per-rule fields. A request) Tj T* (may hit more than one rule, so the rows cannot be added to obtain the true-positive count. The narrower family) Tj T* (rows come from heuristic regexes over the same input text, not annotated attack-family ground truth. They are) Tj T* (useful for debugging the rule set and not a basis for claiming perfect recall on those families. This design has little) Tj T* (evidence of application intent. It cannot tell whether a value was unauthorized when that judgment depends on) Tj T* (application state or user entitlement. Source and method: datasets/manifest.json and eval/suites.py. Precision is) Tj T* (TP / \(TP + FP\); recall is TP / \(TP + FN\); F1 is their harmonic mean. The HDFS baseline 4. Score blocks, not) Tj T* (individual lines The source is Loglizer's HDFS_100k.log_structured.csv and anomaly_label.csv, pinned in the) Tj T* (manifest. Log records are grouped by block ID and joined to the dataset label for that block. Order is discarded, so) Tj T* ET
 Q
 Q
  
 endstream
 endobj
-13 0 obj
+14 0 obj
 <<
-/Length 6678
+/Length 6793
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
 q
-1 0 0 1 57.02362 82.86614 cm
+1 0 0 1 57.02362 69.86614 cm
 q
-BT 1 0 0 1 0 692.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (reproducibility failure changed the method The first split depended on the language runtime's process-specific) Tj T* (hash, so re-running could move entire blocks across the partition. The current implementation uses a stable digest) Tj T* (bucket instead. A stable split is necessary but is not a chronological holdout: blocks from the same system and) Tj T* (period may appear in both train and test. At the pinned cutoff 35 of 69 abnormal test blocks are missed. The next) Tj T* (useful comparison is an order-aware baseline against this one on a time- or cluster-held-out split, using the same) Tj T* (review budget. Method: loghawk/baseline.py and eval/suites.py. It runs the stateful engine, then asks whether an) Tj T* (alert has the expected technique tag, accepting parent/child matches. For scenarios with required event IDs, a) Tj T* (capture is evaluable only if at least one expected ID is present. The unit is a scenario, not an event. Scenario or) Tj T* -0.019877 Tw (suite eval/results.json. This attack-only suite does not measure precision, and because the rules were written while) Tj T* 0 Tw -0.068484 Tw (reading these captures, 12 of 12 is an upper bound rather than a blind test. The next page is the measurement that) Tj T* 0 Tw (is not circular. A separate test: same EVTX events, different tools Capture \(total 69 events\)) Tj T* (docs/COMPARISON.md and docs/data/comparison.json for the rerun. This is a historical comparison, not a) Tj T* (current native-binary benchmark. Twenty raw Sigma hits are not twenty incidents. The Kerberos file's LogHawk) Tj T* (alert was log-clearing evidence, not password-spray detection. The rerun added rules after looking at the same six) Tj T* (captures. Techniques no rule was written for The ATT) Tj (&CK; number above is an upper bound because those rules) Tj T* (were written against those captures. This page is the counterweight. Fifteen techniques from the same Splunk) Tj T* (attack_data corpus were held out on purpose: no rule in the library targets any of them, and a test fails if one ever) Tj T* (does, because a rule for the capture would remove it from the benchmark instead of improving the score. Held-out) Tj T* (suite eval/results.json, suite "Held-out ATT) Tj (&CK; techniques". Some alerts fired inside those captures, on process) Tj T* (creation and PowerShell evidence, but never on the behaviour the scenario is named for. The honest reading is) Tj T* (that this library has precision on the families it targets and almost no breadth: it detects what it was built for, and a) Tj T* (technique nobody wrote a rule for produces alerts about something else. That is the number a reader should carry) Tj T* (away from the ATT) Tj (&CK; pages. Twelve of twelve on the tuned set and zero of fifteen on the untuned set are both) Tj T* (true, they measure different things, and a report that prints only the first is advertising rather than measurement.) Tj T* (These are VM logs of software installation and ordinary use with Sysmon and default audit policy, not a production) Tj T* (fleet. The files are benign by construction, so every alert is an operational false positive on this task. Rule The) Tj T* (benign-only experiment measures alert burden, not precision, recall or the proportion of individual events) Tj T* (incorrectly classified. Two rule changes followed the initial scan: the security-log-cleared rule was restricted to the) Tj T* (Security channel, and the explicit-credential rule excluded selected routine desktop or service identities. Service) Tj T* (installs and explicit-credential logons still account for 17 of 31 alerts. Examples include ordinary driver setup and) Tj T* (local sessions. A known benign example should prompt better context, not a broad suppression that hides a) Tj T* (different event from a different host. For a repeatable benchmark, invalidate the evaluator's per-file cache when) Tj T* (input, parser or rules change. Its cache key is currently the path relative to the corpus, so a warm cache can retain) Tj T* (earlier rule output. A fresh scan should record archive hashes, decoder version and whether parsing covered all) Tj T* (candidate input. Method: dataset fetcher, EVTX parser, Windows rules, suite and cache logic. What broke, and) Tj T* (what that changed The EVTX comparison exposed a parser that accepted one attribute quote style and dropped) Tj T* (EventData from the other. After fixing that, the initial comparison still showed Windows rule gaps. Adding eight) Tj T* (rules and real fixtures makes those cases repeatable regressions, not independent proof. The useful lesson is to) Tj T* (inspect the intermediate representation before fixing a rule: if the normalizer loses a field, a new detection pattern) Tj T* (cannot recover it. The earlier parser fallback and the unavailable service-installation telemetry are failures of) Tj T* (visibility, not merely failures of thresholding. They call for a distinct outcome in the analyst surface: unsupported) Tj T* (input, represented but missing required telemetry, or represented and not detected. In this implementation those) Tj T* (cases do not yet form a consistent per-source coverage report. Order Treat Nextron as development data. Freeze) Tj T* (the rules, then use consented, sanitized independent endpoint/server data split by site. Report alerts per) Tj T* (endpoint-day and by rule. Reserve independent captures before rule changes. Count missing required telemetry) Tj T* (separately and show both conditional coverage and coverage across all scenarios. Add session and application) Tj T* (outcomes in a controlled evaluation. Compare at the same benign alert budget on a separately grouped test set.) Tj T* (Test out-of-order exports and multiple busy files. Measure parse coverage, peak memory and adjudicated incident) Tj T* (merges as data volume rises. What is safe to claim LogHawk is a measured offline triage prototype. Neither HDFS) Tj T* (recall, CSIC precision nor a benign-only Windows alert rate establishes Windows precision. The Chainsaw) Tj T* (exercise tests ingestion and rule coverage on six files; it does not rank the products for a live SOC. The Nextron) Tj T* (result is the committed benchmark, not an independent full-corpus rerun. Run and artifact commits are in the) Tj T* (footer. Reproduction map: the dataset manifest fixes input bytes, eval/run_eval.py writes the suite results, and the) Tj T* (CI workflow distinguishes fixture checks from the labelled web gate.) Tj T* ET
+BT 1 0 0 1 0 705.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (the score cannot detect an anomalous sequence that looks normal as a bag of templates. Split Both tables:) Tj T* (eval/results.json. The sweep describes the test trade-off; it should not be used to choose a new threshold and then) Tj T* (call the same test blind. A reproducibility failure changed the method The first split depended on the language) Tj T* (runtime's process-specific hash, so re-running could move entire blocks across the partition. The current) Tj T* (implementation uses a stable digest bucket instead. A stable split is necessary but is not a chronological holdout:) Tj T* (blocks from the same system and period may appear in both train and test. The next useful comparison is an) Tj T* (order-aware baseline against this one on a time- or cluster-held-out split, using the same review budget. Method:) Tj T* (loghawk/baseline.py and eval/suites.py. Windows and Linux coverage 5. For scenarios with required event IDs, a) Tj T* (capture is evaluable only if at least one expected ID is present. The unit is a scenario, not an event. Scenario or) Tj T* (suite eval/results.json. The next page is the measurement that is not circular. A separate test: same EVTX events,) Tj T* (different tools Capture \(total 69 events\) docs/COMPARISON.md and docs/data/comparison.json for the rerun.) Tj T* (Twenty raw Sigma hits are not twenty incidents. The Kerberos file's LogHawk alert was log-clearing evidence, not) Tj T* (password-spray detection. The rerun added rules after looking at the same six captures. The check that is not) Tj T* (circular 6. Techniques no rule was written for The ATT) Tj (&) Tj (CK number above is an upper bound because those rules) Tj T* (were written against those captures. This page is the counterweight. Fifteen techniques from the same Splunk) Tj T* (attack_data corpus were held out on purpose: no rule in the library targets any of them, and a test fails if one ever) Tj T* -0.094708 Tw (does, because a rule for the capture would remove it from the benchmark instead of improving the score. The list is) Tj T* 0 Tw (T1003.003, T1018, T1027, T1033, T1047, T1082, T1112, T1204.002, T1218.010, T1220, T1482, T1490,) Tj T* (T1547.001, T1562.001 and T1569.002. Held-out suite eval/results.json, suite "Held-out ATT) Tj (&) Tj (CK techniques".) Tj T* (Fetched from splunk/attack_data on 2026-12-23; the suite is excluded from the coverage figure above and from) Tj T* (the rule-count replay. Some alerts fired inside those captures, on process creation and PowerShell evidence, but) Tj T* (never on the behaviour the scenario is named for. The honest reading is that this library has precision on the) Tj T* (families it targets and almost no breadth: it detects what it was built for, and a technique nobody wrote a rule for) Tj T* (produces alerts about something else. That is the number a reader should carry away from the ATT) Tj (&) Tj (CK pages.) Tj T* (Twelve of twelve on the tuned set and zero of fifteen on the untuned set are both true, they measure different) Tj T* (things, and a report that prints only the first is advertising rather than measurement. Benign Windows workload 7.) Tj T* (The files are benign by construction, so every alert is an operational false positive on this task. Rule Source:) Tj T* (Nextron release v0.8.5. The benign-only experiment measures alert burden, not precision, recall or the proportion) Tj T* (of individual events incorrectly classified. Two rule changes followed the initial scan: the security-log-cleared rule) Tj T* (was restricted to the Security channel, and the explicit-credential rule excluded selected routine desktop or service) Tj T* (identities. Service installs and explicit-credential logons still account for 17 of 31 alerts. Examples include ordinary) Tj T* (driver setup and local sessions. A known benign example should prompt better context, not a broad suppression) Tj T* (that hides a different event from a different host. For a repeatable benchmark, invalidate the evaluator's per-file) Tj T* (cache when input, parser or rules change. Its cache key is currently the path relative to the corpus, so a warm) Tj T* (cache can retain earlier rule output. A fresh scan should record archive hashes, decoder version and whether) Tj T* (parsing covered all candidate input. Method: dataset fetcher, EVTX parser, Windows rules, suite and cache logic.) Tj T* (Failures and next tests 7. What broke, and what that changed The EVTX comparison exposed a parser that) Tj T* (accepted one attribute quote style and dropped EventData from the other. After fixing that, the initial comparison) Tj T* (still showed Windows rule gaps. Adding eight rules and real fixtures makes those cases repeatable regressions,) Tj T* (not independent proof. The useful lesson is to inspect the intermediate representation before fixing a rule: if the) Tj T* (normalizer loses a field, a new detection pattern cannot recover it. The earlier parser fallback and the unavailable) Tj T* (service-installation telemetry are failures of visibility, not merely failures of thresholding. They call for a distinct) Tj T* -0.024011 Tw (outcome in the analyst surface: unsupported input, represented but missing required telemetry, or represented and) Tj T* 0 Tw (not detected. In this implementation those cases do not yet form a consistent per-source coverage report. Order) Tj T* (Treat Nextron as development data. Freeze the rules, then use consented, sanitized independent endpoint/server) Tj T* (data split by site. Report alerts per endpoint-day and by rule. Reserve independent captures before rule changes.) Tj T* (Count missing required telemetry separately and show both conditional coverage and coverage across all) Tj T* (scenarios. Add session and application outcomes in a controlled evaluation. Compare at the same benign alert) Tj T* (budget on a separately grouped test set. Test out-of-order exports and multiple busy files. Measure parse) Tj T* (coverage, peak memory and adjudicated incident merges as data volume rises. What is safe to claim LogHawk is) Tj T* (a measured offline triage prototype. Neither HDFS recall, CSIC precision nor a benign-only Windows alert rate) Tj T* (establishes Windows precision. The Chainsaw exercise tests ingestion and rule coverage on six files; it does not) Tj T* (rank the products for a live SOC. The Nextron result is the committed benchmark, not an independent full-corpus) Tj T* (rerun. Run and artifact commits are in the footer. Reproduction map: the dataset manifest fixes input bytes,) Tj T* (eval/run_eval.py writes the suite results, and the CI workflow distinguishes fixture checks from the labelled web) Tj T* ET
+Q
+Q
+ 
+endstream
+endobj
+15 0 obj
+<<
+/Length 175
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+1 0 0 1 57.02362 771.8661 cm
+q
+BT 1 0 0 1 0 3.5 Tm 13 TL /F1 9.5 Tf 0 0 0 rg (gate.) Tj T* ET
 Q
 Q
 q
-1 0 0 1 57.02362 74.3622 cm
+1 0 0 1 57.02362 763.3622 cm
 Q
  
 endstream
 endobj
 xref
-0 14
+0 16
 0000000000 65535 f 
 0000000073 00000 n 
 0000000124 00000 n 
@@ -474,21 +499,23 @@ xref
 0000000653 00000 n 
 0000000858 00000 n 
 0000001063 00000 n 
-0000001132 00000 n 
-0000001444 00000 n 
-0000001516 00000 n 
-0000008127 00000 n 
-0000015075 00000 n 
+0000001268 00000 n 
+0000001337 00000 n 
+0000001650 00000 n 
+0000001728 00000 n 
+0000008349 00000 n 
+0000015116 00000 n 
+0000021961 00000 n 
 trailer
 <<
 /ID 
 [<03461502a9db742fd094bfc09f79edbe><03461502a9db742fd094bfc09f79edbe>]
 % ReportLab generated PDF document -- digest (http://www.reportlab.com)
 
-/Info 9 0 R
-/Root 8 0 R
-/Size 14
+/Info 10 0 R
+/Root 9 0 R
+/Size 16
 >>
 startxref
-21805
+22187
 %%EOF
