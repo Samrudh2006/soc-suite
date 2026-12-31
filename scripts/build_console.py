@@ -391,6 +391,21 @@ HOLD_MAX_AGE_DAYS = 14
 
 PIN_HOLD: dict[str, dict] = {
 
+    # pramana, held 2027-01-01. Its labelled corpus grew from 11 to 16 scenarios in one night,
+    # one every fifteen to twenty minutes, and every addition changed the two figures the hub
+    # publishes. Re-pinning each time chased a moving tool and put a fresh number on the page
+    # every few minutes; the hold serves the figures measured at the pin and says so, which is
+    # the honest version of being behind. The page states it: the row's pin cell reads
+    # ", holds at HEAD <sha>" beside the measured pin, so a reader sees which commit the numbers
+    # came from and that the tool has moved.
+    "pramana": {
+        "held_since": "2027-01-01",
+        "reason": "its labelled corpus is growing faster than a shared hub should re-measure; the "
+                  "row serves the figures measured at a202f3b",
+        "unblocked_by": "pramana's scenario set is settled for an hour and its record at HEAD "
+                        "agrees with the published figures; then re-measure and move the pin",
+    },
+
     # loghawk's hold came off on 2026-12-31, released by the condition it named rather than by
     # the field being moved: 7528b9e is green (ci, container and pages all passed on it) and its
     # facts.html, MEASUREMENTS.md and eval/results.json all state 1.8 for the ATT&CK alerts per

@@ -38,6 +38,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGURES = os.path.join(ROOT, "figures.json")
 INDEX = os.path.join(ROOT, "index.html")
 RECORD = os.path.join(ROOT, "docs", "figure-proofs.json")
+SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
+
+try:                                     # run as a script, or imported as a module
+    from build_console import PIN_HOLD
+except ImportError:                      # imported from the repository root
+    import sys as _sys, os as _os
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    from build_console import PIN_HOLD
 
 PIN = re.compile(r'<span class="pin">pinned ([0-9a-f]{7,40})([^<]*)</span>')
 # What a pin cell may contain, and nothing else. check_page.py stops reading the cell as
@@ -82,6 +90,27 @@ def last_changed(tools: dict) -> dict:
     return out
 
 
+def held_head(tool: str, pin: str) -> str:
+    """The tool's head now, short, when it has moved past the pin; "" when it has not or is unknown."""
+    repo = os.path.join(SIBLING, tool)
+    if not os.path.isdir(repo):
+        try:
+            names = sorted(os.listdir(SIBLING))
+        except OSError:
+            return ""
+        match = [n for n in names if n.lower() == tool.lower()]
+        if not match:
+            return ""
+        repo = os.path.join(SIBLING, match[0])
+    for ref in ("origin/main", "HEAD"):
+        done = subprocess.run(["git", "-C", repo, "rev-parse", "--short=7", ref],
+                              capture_output=True, text=True)
+        if done.returncode == 0 and done.stdout.strip():
+            head = done.stdout.strip()
+            return head if not pin.startswith(head) else ""
+    return ""
+
+
 def rewrite(html: str, proofs: dict, tools: dict) -> tuple:
     """Put each row's date in its pin cell, once, and count what changed."""
     changed = 0
@@ -97,6 +126,16 @@ def rewrite(html: str, proofs: dict, tools: dict) -> tuple:
                 continue
             head = match.group(2)
             bare = SUFFIX.sub("", head)
+            hold = (PIN_HOLD or {}).get(tool) or {}
+            # The hold sentence is derived every run, never carried over: a hub that serves an
+            # older measurement without saying so is a stale number presented as current, and a
+            # sentence left from a run when the pin really was behind states a hold that no
+            # longer exists. The head is read from the clone at generation time, because a stored
+            # head is stale the moment the tool lands again - which is why the row is held.
+            bare = re.sub(r", holds at HEAD [0-9a-f]{7,40}", "", bare)
+            head_now = held_head(tool, pin) if hold else ""
+            if head_now:
+                bare = ", holds at HEAD %s%s" % (head_now, bare)
             rebuilt = '<span class="pin">pinned %s%s</span>' % (match.group(1), bare)
             if bare.strip() in ("", "-"):
                 rebuilt = ('<span class="pin">pinned %s %s figures re-measured %s</span>'
