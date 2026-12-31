@@ -532,7 +532,7 @@
   "ioctrace": {
    "source": {
     "repo": "Samrudh2006/ioctrace",
-    "commit": "685408c",
+    "commit": "7448aea",
     "path": "bench/results/summary.json"
    },
    "jsonld": [
@@ -542,7 +542,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "685408c",
+       "commit": "7448aea",
        "path": "bench/results/summary.json"
       }
      ],
@@ -554,7 +554,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "685408c",
+       "commit": "7448aea",
        "path": "bench/results/summary.json"
       }
      ],
@@ -566,7 +566,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "685408c",
+       "commit": "7448aea",
        "path": "bench/results/summary.json"
       }
      ],
@@ -574,11 +574,11 @@
     },
     {
      "name": "Collector errors in the run",
-     "value": "115",
+     "value": "129",
      "sources": [
       {
        "repo": "Samrudh2006/ioctrace",
-       "commit": "685408c",
+       "commit": "7448aea",
        "path": "bench/results/summary.json"
       }
      ],
@@ -620,7 +620,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+     "note": "of the accounts that exist, how many the tool found"
     },
     {
      "name": "Checks that can be scored",
@@ -632,7 +632,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+     "note": "the rest were unverifiable or the service errored"
     },
     {
      "name": "Accuracy before the fix",
@@ -644,7 +644,7 @@
        "path": "ACCURACY.md"
       }
      ],
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+     "note": "first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks"
     }
    ],
    "phrases": {},
@@ -811,7 +811,7 @@
   "keyhawk": {
    "source": {
     "repo": "Samrudh2006/keyhawk",
-    "commit": "f12469b",
+    "commit": "5385e16",
     "path": "docs/index.html"
    },
    "jsonld": [
@@ -821,7 +821,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "f12469b",
+       "commit": "5385e16",
        "path": "bench/results/public.json"
       }
      ],
@@ -829,11 +829,11 @@
     },
     {
      "name": "Real credentials among them",
-     "value": "6",
+     "value": "5",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "f12469b",
+       "commit": "5385e16",
        "path": "results/figures.json"
       }
      ],
@@ -841,7 +841,7 @@
     },
     {
      "name": "Findings that are not secrets",
-     "value": "0",
+     "value": "1",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
@@ -853,15 +853,15 @@
     },
     {
      "name": "Precision on this corpus",
-     "value": "6 of 6",
+     "value": "5 of 6",
      "sources": [
       {
        "repo": "Samrudh2006/keyhawk",
-       "commit": "f12469b",
+       "commit": "5385e16",
        "path": "bench/results/public.json"
       }
      ],
-     "note": "real credentials over findings, both published here"
+     "note": "real credentials among the six findings on it; the sixth is an env file of test filler"
     }
    ],
    "phrases": {},

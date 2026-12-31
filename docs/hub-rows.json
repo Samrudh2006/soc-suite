@@ -190,7 +190,7 @@
    },
    {
     "label": "Collector errors in the run",
-    "value": "115",
+    "value": "129",
     "note": "failures, timeouts and refusals, counted per attempt; a collector that is abandoned at its deadline counts once, and a refusal is asked once more before it is counted"
    }
   ],
@@ -198,17 +198,17 @@
    {
     "label": "Username recall",
     "value": "100.0% over 59 scored checks of 144",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "of the accounts that exist, how many the tool found"
    },
    {
     "label": "Checks that can be scored",
     "value": "59 of 144",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "the rest were unverifiable or the service errored"
    },
    {
     "label": "Accuracy before the fix",
     "value": "95.0%",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks"
    }
   ],
   "Chainfish": [
@@ -273,18 +273,18 @@
    },
    {
     "label": "Real credentials among them",
-    "value": "6",
+    "value": "5",
     "note": "every finding carries a hand verdict in bench/labels.json"
    },
    {
     "label": "Findings that are not secrets",
-    "value": "0",
+    "value": "1",
     "note": "a finding kept in the run and judged not to be a credential"
    },
    {
     "label": "Precision on this corpus",
-    "value": "6 of 6",
-    "note": "real credentials over findings, both published here"
+    "value": "5 of 6",
+    "note": "real credentials among the six findings on it; the sixth is an env file of test filler"
    }
   ],
   "Vajra": [
