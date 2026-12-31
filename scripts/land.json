@@ -1,5 +1,5 @@
 {
-  "_note": "This lane's landing settings. The gate runs in a shallow copy of the tree; the push is a command the lane names, so a lane with a hooks path or an askpass helper sets it here and this file never holds a credential. The env block is passed to the gate: soc-suite's figure guards read sibling clones, and in a copy of the tree their default would be the copy's own directory. The gate command carries {failed} and {undecided}: the sweep writes the guard names to those paths, and this gate reads them rather than parsing its prose.",
+  "_note": "This lane's landing settings. The gate runs in a shallow copy of the tree; the push is a command the lane names, so a lane with a hooks path or an askpass helper sets it here and this file never holds a credential. The env block is passed to the gate: soc-suite's figure guards read sibling clones, and in a copy of the tree their default would be the copy's own directory. It read /tmp until 2027-01-01, where no clone of any tool lives, so check_figures_against_head.py found no clone for every tool and compared nothing on every landing through this gate - the guard that exists to catch a stale number was the one guard this gate switched off. The gate command carries {failed} and {undecided}: the sweep writes the guard names to those paths, and this gate reads them rather than parsing its prose.",
   "gate": [
     "python3",
     "scripts/check_all.py",
@@ -31,6 +31,6 @@
     "playwright"
   ],
   "env": {
-    "SOCSUITE_REPOS": "/tmp"
+    "SOCSUITE_REPOS": "/tmp/ss-repos"
   }
 }

@@ -39,6 +39,7 @@ def visible(page: str) -> str:
         text = re.sub(r"pinned [0-9a-f]{7,40}", " ", text)
         text = re.sub(r"holds at HEAD [0-9a-f]{7,40}", " ", text)
         text = re.sub(r"figures re-measured \d{4}-\d{2}-\d{2}", " ", text)
+        text = re.sub(r"held since \d{4}-\d{2}-\d{2}", " ", text)
         return " " + text + " "
 
     page = re.sub(r'<span class="pin">(.*?)</span>', _scrub, page, flags=re.S)

@@ -56,8 +56,11 @@ PIN = re.compile(r'<span class="pin">pinned ([0-9a-f]{7,40})([^<]*)</span>')
 CELL = re.compile(r'^pinned [0-9a-f]{7,40}'
                   r'(?:, holds at HEAD [0-9a-f]{7,40})?'
                   r'(?:, reproduced here with [^<]{1,80})?'
-                  r'(?: &middot; figures re-measured \d{4}-\d{2}-\d{2})?$')
+                  r'(?: &middot; figures re-measured \d{4}-\d{2}-\d{2})?'
+                  r'(?: &middot; held since \d{4}-\d{2}-\d{2}: '
+                  r'(?:(?!&middot;)[^<>]){1,240})?$')
 SUFFIX = re.compile(r'\s*&middot;\s*figures re-measured \d{4}-\d{2}-\d{2}')
+HOLD_TAIL = re.compile(r'\s*&middot;\s*held since \d{4}-\d{2}-\d{2}: [^<]*')
 DOT = "&middot;"
 
 
@@ -97,25 +100,15 @@ def last_changed(tools: dict) -> dict:
     return out
 
 
-def held_head(tool: str, pin: str) -> str:
-    """The tool's head now, short, when it has moved past the pin; "" when it has not or is unknown."""
-    repo = os.path.join(SIBLING, tool)
-    if not os.path.isdir(repo):
-        try:
-            names = sorted(os.listdir(SIBLING))
-        except OSError:
-            return ""
-        match = [n for n in names if n.lower() == tool.lower()]
-        if not match:
-            return ""
-        repo = os.path.join(SIBLING, match[0])
-    for ref in ("origin/main", "HEAD"):
-        done = subprocess.run(["git", "-C", repo, "rev-parse", "--short=7", ref],
-                              capture_output=True, text=True)
-        if done.returncode == 0 and done.stdout.strip():
-            head = done.stdout.strip()
-            return head if not pin.startswith(head) else ""
-    return ""
+# There was a held_head() here that read the tool's origin/main out of whichever clone was at
+# hand and printed ", holds at HEAD <sha>" only when it saw one. It was removed on 2027-01-01
+# for the fault it caused: the committed page is generated wherever someone runs --write, and a
+# clone that had not been fetched returned "", so the hold sentence vanished from a page that
+# was then deployed. The live page at 13803ee said nothing about pramana's hold while CI's
+# figures job reported it, which is the silence a hold exists to prevent. A sentence that
+# depends on a clone's freshness cannot be the record of a hold: the hold is stated from
+# PIN_HOLD, and the head is reported by check_figures_against_head.py, which runs with fresh
+# clones and says when it cannot read one.
 
 
 def rewrite(html: str, proofs: dict, tools: dict) -> tuple:
@@ -132,24 +125,25 @@ def rewrite(html: str, proofs: dict, tools: dict) -> tuple:
             if not match.group(1).startswith(pin[:7]):
                 continue
             head = match.group(2)
-            bare = SUFFIX.sub("", head)
+            bare = HOLD_TAIL.sub("", SUFFIX.sub("", head))
             hold = (PIN_HOLD or {}).get(tool) or {}
             # The hold sentence is derived every run, never carried over: a hub that serves an
             # older measurement without saying so is a stale number presented as current, and a
             # sentence left from a run when the pin really was behind states a hold that no
-            # longer exists. The head is read from the clone at generation time, because a stored
-            # head is stale the moment the tool lands again - which is why the row is held.
-            bare = re.sub(r", holds at HEAD [0-9a-f]{7,40}", "", bare)
-            head_now = held_head(tool, pin) if hold else ""
-            if head_now:
-                bare = ", holds at HEAD %s%s" % (head_now, bare)
-            rebuilt = '<span class="pin">pinned %s%s</span>' % (match.group(1), bare)
+            # longer exists. It is derived from PIN_HOLD alone, so it is the same sentence in
+            # every clone: a hold that only appears when the generator can see a moved head is a
+            # hold the page can lose without anyone deciding to release it.
+            tail = ""
+            if hold:
+                tail = (" %s held since %s: %s"
+                        % (DOT, hold.get("held_since", "?"),
+                           hold.get("page") or hold.get("reason", "?")))
             if bare.strip() in ("", "-"):
-                rebuilt = ('<span class="pin">pinned %s %s figures re-measured %s</span>'
-                           % (match.group(1), DOT, proof["proved_at"]))
+                rebuilt = ('<span class="pin">pinned %s %s figures re-measured %s%s</span>'
+                           % (match.group(1), DOT, proof["proved_at"], tail))
             else:
-                rebuilt = ('<span class="pin">pinned %s%s %s figures re-measured %s</span>'
-                           % (match.group(1), bare, DOT, proof["proved_at"]))
+                rebuilt = ('<span class="pin">pinned %s%s %s figures re-measured %s%s</span>'
+                           % (match.group(1), bare, DOT, proof["proved_at"], tail))
             if rebuilt != match.group(0):
                 html = html[:match.start()] + rebuilt + html[match.end():]
                 changed += 1
@@ -195,13 +189,13 @@ def main(argv=None) -> int:
             problems.append("docs/figure-proofs.json is not what the history says; "
                             "run scripts/build_proofs.py --write")
         if changed:
-            problems.append("%d pin cell(s) do not carry the date their record states; "
-                            "run scripts/build_proofs.py --write" % changed)
+            problems.append("%d pin cell(s) do not carry the date and the hold their record "
+                            "states; run scripts/build_proofs.py --write" % changed)
         for problem in problems:
             print("FAIL %s" % problem, file=sys.stderr)
         if problems:
             return 1
-        print("every pin cell carries the date its figures were last re-measured")
+        print("every pin cell carries the date and the hold its record states")
         return 0
 
     atomic_io.write_text(RECORD, json.dumps(proofs, indent=1, sort_keys=True) + "\n")

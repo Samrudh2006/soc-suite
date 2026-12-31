@@ -395,15 +395,21 @@ PIN_HOLD: dict[str, dict] = {
     # one every fifteen to twenty minutes, and every addition changed the two figures the hub
     # publishes. Re-pinning each time chased a moving tool and put a fresh number on the page
     # every few minutes; the hold serves the figures measured at the pin and says so, which is
-    # the honest version of being behind. The page states it: the row's pin cell reads
-    # ", holds at HEAD <sha>" beside the measured pin, so a reader sees which commit the numbers
-    # came from and that the tool has moved.
+    # the honest version of being behind. The page states it in its own words: build_proofs
+    # writes ", held since <date>: <the `page` sentence>" into the row's pin cell, derived from
+    # this table on every run and needing no clone to read. Until 2027-01-01 it wrote
+    # ", holds at HEAD <sha>" from whatever clone happened to be at hand, so a stale clone
+    # erased the hold from the page and a reader saw a plain pin - the live page said nothing
+    # about a hold that existed. The condition is in the sentence for the same reason: a reader
+    # who is not watching CI cannot read `unblocked_by`.
     "pramana": {
         "held_since": "2027-01-01",
         "reason": "its labelled corpus is growing faster than a shared hub should re-measure; the "
                   "row serves the figures measured at a202f3b",
         "unblocked_by": "pramana's scenario set is settled for an hour and its record at HEAD "
                         "agrees with the published figures; then re-measure and move the pin",
+        "page": "its scenario set is still growing, so these are the numbers measured at the pin; "
+                "releases when the set settles for an hour and its record at HEAD agrees",
     },
 
     # loghawk's hold came off on 2026-12-31, released by the condition it named rather than by

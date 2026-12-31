@@ -180,23 +180,53 @@ def entry_for(entries: list, figure: dict) -> dict | None:
     return same[0] if len(same) == 1 else None
 
 
+def hold_line(tool: str, head: str, compared: bool) -> tuple:
+    """The line a held pin gets when no figure of it printed one, and whether it is a refusal.
+
+    A held pin that printed no held line is not the same as a held pin that is fine. On
+    2027-01-01 pramana's hold printed nothing at all here: the clone's origin/main was the pin,
+    every figure agreed, and the summary read "0 figure(s) held" - so the one check that could
+    see the hold said there was none. The page was silent for the same reason. Two things a
+    held pin can mean when it printed no line: the record at HEAD states the same figures, so
+    the hold has nothing left to hold and should be released (a note, exit 0); or no figure of
+    it was compared at all, so the hold was never read (a refusal, exit 3).
+    """
+    if compared:
+        return ("held    %s: the record at %s states the figures the hub prints, so the hold has "
+                "nothing left to hold; re-pin to %s and release it"
+                % (tool, (head or "?")[:7], (head or "?")[:7]), False)
+    return ("cannot decide: %s is held and no figure of it was compared here (%s), so the hold was "
+            "not read; the page states it and this check cannot say whether it is still needed"
+            % (tool, head or "no clone at HEAD"), True)
+
+
 def main() -> int:
     from build_console import PIN_HOLD
     doc = json.load(open(FIGURES, encoding="utf-8"))["tools"]
     failures = 0
     held = 0
     unrecorded = 0
+    holds = PIN_HOLD or {}
+    compared: set = set()      # a figure of this tool was read at HEAD and bridged
+    differed: set = set()      # a held line was printed for it
+    seen: dict = {}            # the head this clone has, per tool
+    why: dict = {}             # why no comparison was made, per tool
     for tool, spec in doc.items():
         record, head = record_at_head(tool)
+        seen[tool] = head
         pin = (spec.get("source") or {}).get("commit", "")
         if pin and clone_behind(repo_for(tool), head, pin):
             print("%s: the local clone's origin/main (%s) is behind the pin (%s), so the "
                   "comparison cannot be made here; fetch the clone to compare"
                   % (tool, head[:7] if head else "?", pin[:7]))
+            why[tool] = ("the clone's origin/main (%s) is behind the pin (%s)"
+                         % (head[:7] if head else "?", pin[:7]))
             unrecorded += 1
             continue
         if record is None:
             print("%s: no figure record at HEAD%s" % (tool, "" if head else " (no clone here)"))
+            why[tool] = ("there is no figure record at the clone's HEAD" if head
+                         else "there is no clone here")
             unrecorded += 1
             continue
         entries = record.get("figures") or []
@@ -206,10 +236,12 @@ def main() -> int:
                 print("no record at HEAD for %s %r" % (tool, figure["name"]))
                 unrecorded += 1
                 continue
+            compared.add(tool)
             if agrees(figure["value"], entry.get("value", "")):
                 continue
             hold = PIN_HOLD.get(tool)
             if hold:
+                differed.add(tool)
                 held += 1
                 print("held    %s %r: the hub prints %r, the record at %s says %r - held since "
                       "%s; releases when %s"
@@ -232,11 +264,22 @@ def main() -> int:
                       % (source.get("repo", tool), entry.get("value"), head[:7],
                          source.get("path", "its record"), tool, head),
                       file=sys.stderr)
+    cannot = 0
+    for tool in sorted(holds):
+        if tool in differed:
+            continue
+        line, refusal = hold_line(tool, seen.get(tool) or "", tool in compared)
+        print(line, file=sys.stderr if refusal else sys.stdout)
+        cannot += 1 if refusal else 0
     print("%d figure(s) held against a differing record, %d with no record at HEAD"
           % (held, unrecorded))
     if failures:
         print("%d figure(s) disagree with the tool's HEAD" % failures, file=sys.stderr)
         return 1
+    if cannot:
+        print("%d held pin(s) could not be read here, so their holds are unverified"
+              % cannot, file=sys.stderr)
+        return 3
     return 0
 
 
