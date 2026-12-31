@@ -17,7 +17,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -64,8 +66,26 @@ def tool_of(url: str) -> str:
     return parts[-1].replace(".html", "").lower() if parts else ""
 
 
-def fetch(url: str, timeout: int = 25) -> tuple[int, str]:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+def cache_busted(url: str, stamp: str) -> str:
+    """The same address with a unique query value, so the CDN answers with the current build.
+
+    A page behind Pages' CDN answers a bare URL from its cache. Every fetch here is asking
+    what is served *now* - a console that still carries "engine ready" from yesterday's build
+    passes a bare fetch while the build this check is for is broken - so the stale answer is
+    the wrong answer in the direction that hides a fault. The buster makes each request its
+    own resource; the no-cache headers cover the caches that ignore query strings.
+    """
+    joiner = "&" if urllib.parse.urlsplit(url).query else "?"
+    return "%s%scb=%s" % (url, joiner, stamp)
+
+
+def fetch(url: str, timeout: int = 25, stamp: str = None) -> tuple[int, str]:
+    stamp = stamp or str(int(time.time() * 1000))
+    request = urllib.request.Request(
+        cache_busted(url, stamp),
+        headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache, no-store",
+                 "Pragma": "no-cache"},
+    )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.status, response.read().decode("utf-8", "replace")
 
@@ -146,10 +166,9 @@ def main() -> int:
                 problem = "page answered 200 but carries none of %s" % (markers,)
         results.append({"url": url, "status": status, "problem": problem})
 
-    # The hub's own page, for its pins.
-    import time as _time
+    # The hub's own page, for its pins. `fetch` cache-busts every address, this one included.
     try:
-        status, hub_html = fetch(HUB + "?v=" + str(int(_time.time())), timeout=args.timeout)
+        status, hub_html = fetch(HUB, timeout=args.timeout)
     except Exception as exc:  # noqa: BLE001 - any transport failure is "cannot look"
         results.append({"url": HUB, "status": None, "problem": "unreachable: %s" % exc})
         network_failed = True
@@ -165,7 +184,8 @@ def main() -> int:
         for record in results:
             print("%-4s %s%s" % (record["status"] or "----", record["url"],
                                  ("  " + record["problem"]) if record["problem"] else ""))
-        print("%d pages checked, %d dead" % (len(results), len(dead)))
+        print("%d pages checked, %d dead, every request cache-busted"
+              % (len(results), len(dead)))
 
     if dead and not all(r["status"] is None for r in dead):
         return 1
