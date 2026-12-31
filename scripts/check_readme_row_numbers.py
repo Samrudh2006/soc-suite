@@ -47,7 +47,7 @@ import repo_paths  # noqa: E402
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
-                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]]+)`?)?")
+                    r"(?:\s*(?:->|→)\s*`?([\w.\[\]#:-]+)`?)?")
 CELL = re.compile(r"^\|(.*)\|\s*$")
 POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
 SOURCE_HEADER = re.compile(r"read from|source", re.I)
@@ -279,6 +279,18 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
         cache[key] = None
         return None
     raw, path = got
+    if path.endswith(".json") and "#count:" in pointer:
+        # "labels#count:known-real" is a count of entries, not a path to a number.
+        label = pointer.split("#count:", 1)[1]
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            cache[key] = None
+            return None
+        entries = doc.get("labels") or {}
+        cache[key] = {str(sum(1 for value in entries.values()
+                              if (value.get("label") if isinstance(value, dict) else value) == label))}
+        return cache[key]
     if path.endswith(".json"):
         try:
             node = walk(json.loads(raw), pointer)
@@ -360,7 +372,14 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
-        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        # The first cell is the row's label and, on every README here, a cell a claim can sit in:
+        # "| **191** held-out modern legitimate messages | ... |". Dropping it meant the detail and
+        # command cells were compared and a claim stated first was never read. A year range in a
+        # label is a period, not a figure - "2024-2026 mailing-list mail" read as two claims and
+        # was reported against the wrong column, the shape of a report a reader stops trusting.
+        YEAR_RANGE = re.compile(r"\b(?:19|20)\d{2}\s*[-–/]\s*(?:19|20)\d{2}\b")
+        body = [YEAR_RANGE.sub(" ", c) if i == 0 else c
+                for i, c in enumerate(cells) if i != column]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
         if label.lower() in not_figures:
@@ -371,7 +390,7 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+                  if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
