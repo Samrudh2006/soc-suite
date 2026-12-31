@@ -93,6 +93,7 @@ def verify() -> int:
     commit = manifest.get("commit", "")
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as handle:
         found = TAG.search(handle.read())
+    served = sha256("index.html")
     if not found:
         problems.append("index.html carries no meta[name=build] tag")
     elif found.group(1) != commit:
@@ -101,7 +102,7 @@ def verify() -> int:
     if manifest.get("short") != commit[:7]:
         problems.append("build.json short is %r and the commit is %r"
                         % (manifest.get("short"), commit[:7]))
-    if manifest.get("html_sha256") != sha256("index.html"):
+    if manifest.get("html_sha256") != served:
         problems.append("build.json html_sha256 does not match the served index.html")
     # Three answers, never two: absent is not the same as unverifiable.
     if commit:
@@ -112,6 +113,10 @@ def verify() -> int:
             problems.append("cannot verify: this clone is shallow and does not contain %s" % commit
                             if shallow else
                             "the commit this page names, %s, is not in this repository" % commit)
+    # Print what was compared, not only the verdict: a verify that says "ok" and nothing else is a
+    # check agreeing with itself when it is wrong.
+    print("compared: meta tag %s | build.json commit %s | index.html sha256 %s"
+          % (found.group(1) if found else "(no tag)", commit or "(none)", served[:16]))
     for problem in problems:
         print("FAIL " + problem)
     if not problems:
