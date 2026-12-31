@@ -8,6 +8,8 @@ A guard whose only proof is a nightly is unproven for as long as the nightly has
 
 ## The measurement
 
+**Thirteen routes.** A route is one workflow with a `schedule:` trigger at the moment of measurement, across the sixteen repositories this lane plumbed, whether or not it fired; `overmatch`'s `live` job shares its workflow's cron and is listed as its own row because it is its own route, and a route registered inside the window is counted from the moment it landed. Counted any other way the number changes, so the definition goes beside it.
+
 | route | cron | due | fired | delay (hours) | last fired | last result |
 |---|---|---|---|---|---|---|
 | PhishScope gate-pack regression | `17 2 * * *` | 7 | 7 | 6.33-7.47 | 2026-12-31 | success |
@@ -26,7 +28,7 @@ A guard whose only proof is a nightly is unproven for as long as the nightly has
 
 ## What it says
 
-Across every route that fired at all, the delay was **3.46 to 8.71 hours** past the minute its cron asked for. Five routes fired on every occasion the window asked them to. Two fired nothing in the whole week, a third fired once out of a week of daily asks, and the status sweep - a `*/15` cron - delivered **28 of 672** requested fires, which is what the page has claimed all along: a request for every fifteen minutes, in practice about four times a day.
+Across every route that fired at all, the delay was **3.46 to 8.71 hours** past the minute its cron asked for. Eight of the thirteen fired on every occasion the window asked them to: PhishScope, beaconhunter, dangle, sakshi and loghawk's nightly gate on all seven, and chainfish, ioctrace and loghawk's weekly dataset check on the one each was due. Two routes fired nothing when they were due once: keyhawk's served page and uptime-monitor's served build. `overmatch`'s live job has not been due yet - its cron landed after the last fire - so it is counted as registered and not yet asked, not as a miss. soc-suite's figures missed one of seven, and the status sweep - a `*/15` cron - delivered **28 of 672** requested fires, which is what the page has claimed all along: a request for every fifteen minutes, in practice about four times a day.
 
 None of this says a guard is wrong. It says that "the nightly will catch it" is not a guarantee on this account, so a route that has to fire is worth a second trigger that does not depend on the scheduler: `workflow_call` from the push workflow, as `pages.yml` already does with `figures.yml` here, or a push trigger that waits for the deploy instead of racing it, as keyhawk's `live.yml` and uptime-monitor's `served-build.yml` now do.
 
