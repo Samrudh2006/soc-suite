@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import sys
@@ -559,8 +560,38 @@ def guards_with_args() -> list:
     return [(os.path.basename(path), args) for path, args in check_all.guards()]
 
 
+# The files a case has mutated, and their bytes before it did. A `finally` puts them back on a
+# normal exit and on an exception, and not when the process is killed - and a killed harness leaves
+# a guard holding a planted fault, so the next run reads a tree the last one corrupted. Measured
+# 2026-12-31 on check_meta.py, which left a broken number in docs/index.html when a timeout killed
+# it; the same shape lives here.
+_CURRENT = {"saved": {}}
+
+
+def _restore_all(signum=None, frame=None):
+    """Put every mutated file back, then leave with 3: interrupted is "cannot decide"."""
+    restored = []
+    for path, data in _CURRENT["saved"].items():
+        try:
+            if data is None:
+                if os.path.exists(path):
+                    os.remove(path)
+            else:
+                with open(path, "wb") as fh:
+                    fh.write(data)
+            restored.append(path)
+        except OSError:
+            pass
+    _CURRENT["saved"] = {}
+    if restored:
+        print("restored %d file(s) after signal %s" % (len(restored), signum), file=sys.stderr)
+    raise SystemExit(3)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    signal.signal(signal.SIGTERM, _restore_all)
+    signal.signal(signal.SIGINT, _restore_all)
     ap.add_argument("--list", action="store_true", help="say what has a case and what does not")
     args = ap.parse_args(argv)
 
@@ -653,6 +684,7 @@ def main(argv=None) -> int:
             for rel in case.files:
                 path = os.path.join(ROOT, rel)
                 saved[path] = open(path, "rb").read() if os.path.exists(path) else None
+                _CURRENT["saved"] = saved
             touched = case.mutate()
             # A mutation is not a test until it changed the bytes it names. Without this, a
             # mutation that silently changed nothing reads as "the guard passed on the planted
