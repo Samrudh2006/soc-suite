@@ -35,7 +35,24 @@ jobs:
           for repo in loghawk beaconhunter PhishScope sakshi ioctrace anveshana \
                       chainfish overmatch keyhawk vajra shruti dangle kapala \
                       dastavej pramana kavacham; do
-            git clone --quiet "https://github.com/Samrudh2006/$repo.git" "$RUNNER_TEMP/repos/$repo"
+            ok=0
+            for attempt in 1 2 3; do
+              if git clone --quiet "https://github.com/Samrudh2006/$repo.git" "$RUNNER_TEMP/repos/$repo"; then
+                ok=1
+                break
+              fi
+              # A clone that fails leaves a repository missing, and every checker downstream then
+              # reports the pinned figure as unverifiable - which reads as a stale pin rather than
+              # as a network failure. On 2026-12-31 that is exactly what happened: kavacham's clone
+              # failed once and check_figure_notes.py failed four figures for it. Retry, then say so.
+              echo "clone of $repo failed (attempt $attempt); retrying"
+              rm -rf "$RUNNER_TEMP/repos/$repo"
+              sleep $((attempt * 3))
+            done
+            if [ "$ok" != "1" ]; then
+              echo "::error::could not clone $repo after three attempts; the figures pinned to it cannot be checked, so this run says so instead of blaming the pins"
+              exit 1
+            fi
           done
       - name: Tests
         env:
