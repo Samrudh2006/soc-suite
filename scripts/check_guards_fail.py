@@ -48,6 +48,11 @@ EXCEPTIONS = {
     "check_pins.py": "reads sibling clones at their pins; planting a fault means rewriting "
                      "another repository's clone",
     "check_quotable.py": "reads cited results.json files from sibling clones, same reason",
+    "check_hub_rebuild.py": "copies the whole tree and re-runs three generators in it; a fault "
+                             "planted for it would be a fault in a generator, and the generators "
+                             "have their own cases. Its own proof is the planted hand edit in its "
+                             "docstring, run by hand on 2027-01-01: a sentence typed into a pin "
+                             "cell made it exit 1 and name the line",
     "build_proofs.py": "derives each pin cell's date from the commit that last changed that tool's "
                        "block; a shallow checkout has one commit, so the guard refuses (exit 3) "
                        "rather than dating every cell from it. A planted fault cannot be isolated "
