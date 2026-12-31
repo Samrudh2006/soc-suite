@@ -1,0 +1,151 @@
+{
+ "measured_at": "2026-12-31T15:00:00Z",
+ "window_days": 7,
+ "window_start": "2026-12-24T15:00:00Z",
+ "method": "Actions API, per workflow, event=schedule; due counts the cron fires since the workflow file first landed inside the window; delay is the gap between a run and the nearest earlier nominal cron minute",
+ "routes": [
+  {
+   "route": "PhishScope gate-pack regression",
+   "repo": "PhishScope",
+   "workflow": "nightly.yml",
+   "cron": "17 2 * * *",
+   "due": 7,
+   "fired": 7,
+   "delay_hours": "6.33-7.47",
+   "last_fired": "2026-12-31T09:21:31Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "beaconhunter corpus regression",
+   "repo": "beaconhunter",
+   "workflow": "nightly.yml",
+   "cron": "17 3 * * *",
+   "due": 7,
+   "fired": 7,
+   "delay_hours": "6.70-8.21",
+   "last_fired": "2026-12-31T10:55:24Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "chainfish full gate, no profile",
+   "repo": "chainfish",
+   "workflow": "nightly.yml",
+   "cron": "17 3 * * *",
+   "due": 1,
+   "fired": 1,
+   "delay_hours": "7.80",
+   "last_fired": "2026-12-31T11:04:58Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "dangle 66-provider re-probe",
+   "repo": "dangle",
+   "workflow": "ci.yml",
+   "cron": "41 3 * * *",
+   "due": 7,
+   "fired": 7,
+   "delay_hours": "6.87-8.65",
+   "last_fired": "2026-12-31T11:30:27Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "ioctrace full gate, no profile",
+   "repo": "ioctrace",
+   "workflow": "nightly.yml",
+   "cron": "17 20 * * *",
+   "due": 1,
+   "fired": 1,
+   "delay_hours": "4.77",
+   "last_fired": "2026-12-31T01:03:12Z",
+   "last_conclusion": "failure"
+  },
+  {
+   "route": "keyhawk served page",
+   "repo": "keyhawk",
+   "workflow": "live.yml",
+   "cron": "17 2 * * *",
+   "due": 1,
+   "fired": 0,
+   "delay_hours": "never fired",
+   "last_fired": null,
+   "last_conclusion": null
+  },
+  {
+   "route": "loghawk nightly dataset gate",
+   "repo": "loghawk",
+   "workflow": "ci.yml",
+   "cron": "23 19 * * *",
+   "due": 7,
+   "fired": 7,
+   "delay_hours": "3.46-7.13",
+   "last_fired": "2026-12-31T00:30:27Z",
+   "last_conclusion": "failure"
+  },
+  {
+   "route": "loghawk dataset URLs",
+   "repo": "loghawk",
+   "workflow": "sources.yml",
+   "cron": "17 4 * * 1",
+   "due": 1,
+   "fired": 1,
+   "delay_hours": "8.71",
+   "last_fired": "2026-12-28T12:59:47Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "overmatch served pages",
+   "repo": "overmatch",
+   "workflow": "ci.yml",
+   "cron": "17 2 * * *",
+   "due": 0,
+   "fired": 0,
+   "delay_hours": "never fired",
+   "last_fired": null,
+   "last_conclusion": null
+  },
+  {
+   "route": "sakshi re-measure",
+   "repo": "sakshi",
+   "workflow": "nightly.yml",
+   "cron": "17 3 * * *",
+   "due": 7,
+   "fired": 7,
+   "delay_hours": "6.75-8.28",
+   "last_fired": "2026-12-31T10:57:56Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "soc-suite figures",
+   "repo": "soc-suite",
+   "workflow": "figures.yml",
+   "cron": "17 1 * * *",
+   "due": 7,
+   "fired": 6,
+   "delay_hours": "5.97-7.06",
+   "last_fired": "2026-12-30T07:54:27Z",
+   "last_conclusion": "failure"
+  },
+  {
+   "route": "uptime-monitor status sweep",
+   "repo": "uptime-monitor",
+   "workflow": "monitor.yml",
+   "cron": "*/15 * * * *",
+   "due": 672,
+   "fired": 28,
+   "delay_hours": "0.00-0.22",
+   "last_fired": "2026-12-31T11:42:59Z",
+   "last_conclusion": "success"
+  },
+  {
+   "route": "uptime-monitor served build",
+   "repo": "uptime-monitor",
+   "workflow": "served-build.yml",
+   "cron": "17 */6 * * *",
+   "due": 1,
+   "fired": 0,
+   "delay_hours": "never fired",
+   "last_fired": null,
+   "last_conclusion": null
+  }
+ ]
+}
