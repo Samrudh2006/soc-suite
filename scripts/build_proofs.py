@@ -62,7 +62,13 @@ DOT = "&middot;"
 
 
 def git(*args: str) -> str:
-    run = subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True)
+    # UTC, always. The date in a pin cell is derived from a commit's date, and a commit's date
+    # formatted in the runner's own timezone is a different day on a runner in +0530 than on one
+    # in UTC: pramana's cell was dated 2027-01-01 here and 2026-12-31 in CI from the same commit,
+    # and the tests job failed on the difference. The zone is part of the measurement, so it is
+    # fixed here rather than inherited.
+    run = subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True,
+                         env=dict(os.environ, TZ="UTC"))
     return run.stdout if run.returncode == 0 else ""
 
 
@@ -76,8 +82,9 @@ def block_at(commit: str, tool: str):
 
 def last_changed(tools: dict) -> dict:
     """The newest commit that changed each tool's block, with its date."""
-    history = [line.split("|") for line in git("log", "--format=%H|%ad", "--date=short",
-                                               "--", "figures.json").splitlines() if "|" in line]
+    history = [line.split("|") for line in git("log", "--format=%H|%cd",
+                                               "--date=format-local:%Y-%m-%d", "--", "figures.json"
+                                               ).splitlines() if "|" in line]
     out = {}
     for tool, spec in tools.items():
         current = json.dumps(spec, sort_keys=True)
