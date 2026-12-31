@@ -119,10 +119,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The identity guard reads the last fifty commits. A shallow checkout
-          # would leave it reading one, which is a check that passes because it
-          # cannot see what it is checking.
-          fetch-depth: 50
+          # The identity guard reads the last fifty commits, and the citation guard reads
+          # the commit a page names. Fifty was enough until the guard learned to refuse a
+          # shallow clone at all: it now needs the history it names, so this is the whole
+          # history rather than a window sized for one guard's read.
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
