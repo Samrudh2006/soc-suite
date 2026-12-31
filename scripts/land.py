@@ -15,6 +15,10 @@ This gate writes the parsing down, and it runs the guards in an environment that
   and the reason it cannot pass before a commit or a deploy exists. An entry naming a guard that
   is not in the tree is a refusal: a waiver that outlives its guard is how a gap becomes permanent;
 * a line this gate cannot read a name from is blocking, never deferred;
+* **cannot-decide is a refusal at a landing gate.** Exit 3 from the gate, or from any guard in it,
+  refuses the landing unless that guard is named in scripts/land_skip.json with a reason. A guard
+  that could not run has not passed, and a lane that wants to land anyway says so in that file by
+  name - otherwise the skip file is decoration and this gate is a formality;
 * the guards run in the working tree by default, and `--shallow` runs them in a depth-1 clone of
   the tree with this landing applied - the way CI checks it out. That half exists because two of
   the night's reds were invisible in a full local clone and appeared only in CI: a build-stamp

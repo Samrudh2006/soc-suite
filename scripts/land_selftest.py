@@ -89,11 +89,48 @@ def browser_half() -> list:
     return problems
 
 
+def cannot_decide_half() -> list:
+    """A guard that could not decide must refuse the landing unless the lane declared it.
+
+    Exit 3 is cannot-decide, not a pass. dangle's sweep reported one on 2027-01-01 - a guard that
+    ran without its instrument - and the rule this case pins is that the landing gate refuses it
+    unless the guard is named in scripts/land_skip.json with a reason. A gate that lets an
+    unmeasured guard through is the fault the whole gate exists to catch.
+    """
+    problems = []
+    original = open(GUARD, encoding="utf-8").read()
+    stub = ('#!/usr/bin/env python3\n'
+            '"""Planted by scripts/land_selftest.py: a guard that cannot decide."""\n'
+            'import sys\n\n'
+            'print("table scroll: cannot decide - the browser never answered, so nothing was measured",\n'
+            '      file=sys.stderr)\n'
+            'sys.exit(3)\n')
+    try:
+        with open(GUARD, "w", encoding="utf-8") as handle:
+            handle.write(stub)
+        code, output = run()
+    finally:
+        with open(GUARD, "w", encoding="utf-8") as handle:
+            handle.write(original)
+    if code != 1:
+        problems.append("a guard that could not decide did not stop the landing: land.py exited %d"
+                        % code)
+    if "check_table_scroll.py" not in output:
+        problems.append("the refusal did not name the guard that could not decide: %r"
+                        % [line for line in output.splitlines() if "REFUSED" in line][:2])
+    if "cannot decide" not in output and "failed:" not in output:
+        problems.append("the refusal did not say what the guard reported: %r"
+                        % [line for line in output.splitlines() if "REFUSED" in line][:2])
+    if not problems:
+        print("ok   a guard that could not decide stops the landing, and is named")
+    return problems
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--full", action="store_true", help="also prove the browser half")
     args = parser.parse_args()
-    problems = suite_half() + (browser_half() if args.full else [])
+    problems = suite_half() + cannot_decide_half() + (browser_half() if args.full else [])
     for problem in problems:
         print("FAIL " + problem, file=sys.stderr)
     return 1 if problems else 0
