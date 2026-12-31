@@ -161,6 +161,10 @@ def value_problems(doc: dict, html: str) -> list:
     found = []
     for tool, spec in doc["tools"].items():
         start, end = writer.row_bounds(html, spec)
+        if start is None:
+            found.append("%s: the hub table has no row linking to %s, so none of its figures could "
+                         "be checked" % (tool, (spec.get("source") or {}).get("repo", "?")))
+            continue
         row = html[start:end]
         for figure in spec.get("jsonld") or []:
             pattern = r'<span class="f"><b>([^<]*)</b> %s(?=[,<\s])' % _re.escape(figure["name"])
@@ -168,10 +172,14 @@ def value_problems(doc: dict, html: str) -> list:
             if not stated:
                 found.append("%s %r: the hub row does not carry this figure" % (tool, figure["name"]))
                 continue
-            if len(stated) > 1:
-                found.append("%s %r: the hub row states this figure %d times (%s), so a reader "
-                             "meets the number more than once"
-                             % (tool, figure["name"], len(stated), ", ".join(stated)))
+            if len(set(stated)) > 1:
+                # Two spans that state the same value are a rendering wart the note rule already
+                # reports; two that state different values are the fault this rule exists for - a
+                # stale number from an older run printed beside the current one, with the note on
+                # whichever span the writer found first.
+                found.append("%s %r: the hub row states this figure with %d different values (%s), "
+                             "so a reader meets an older run's number beside the current one"
+                             % (tool, figure["name"], len(set(stated)), ", ".join(sorted(set(stated)))))
             if figure["value"] not in stated:
                 found.append("%s %r: the hub row states %s and figures.json records %r"
                              % (tool, figure["name"], ", ".join(stated), figure["value"]))

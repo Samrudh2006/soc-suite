@@ -1134,19 +1134,19 @@
      "note": "one labelled trace per check, each breaking exactly one clause",
      "sources": [
       {
-       "commit": "2d112286dacea5f8082d58d33b0b890af7fd14ad",
+       "commit": "89ec1ae",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
      ],
-     "value": "13 of 13"
+     "value": "15 of 15"
     },
     {
      "name": "Normal scenarios left clean",
      "note": "normal traces: ordinary work the verifier must not flag",
      "sources": [
       {
-       "commit": "2d112286dacea5f8082d58d33b0b890af7fd14ad",
+       "commit": "89ec1ae",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1158,7 +1158,7 @@
      "note": "pramana.CHECKS, a fixed set of pure functions",
      "sources": [
       {
-       "commit": "2d112286dacea5f8082d58d33b0b890af7fd14ad",
+       "commit": "89ec1ae",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1170,7 +1170,7 @@
      "note": "three runs in memory and one after reloading the evidence from disk",
      "sources": [
       {
-       "commit": "2d112286dacea5f8082d58d33b0b890af7fd14ad",
+       "commit": "89ec1ae",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1197,7 +1197,7 @@
     }
    ],
    "source": {
-    "commit": "2d112286dacea5f8082d58d33b0b890af7fd14ad",
+    "commit": "89ec1ae",
     "path": "results/measurement.json",
     "repo": "Samrudh2006/pramana"
    }

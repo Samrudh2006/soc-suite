@@ -346,7 +346,7 @@
   "Pramana": [
    {
     "label": "Planted scenarios caught",
-    "value": "13 of 13",
+    "value": "15 of 15",
     "note": "one labelled trace per check, each breaking exactly one clause"
    },
    {

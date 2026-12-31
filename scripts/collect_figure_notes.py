@@ -153,11 +153,14 @@ def row_bounds(html: str, spec: dict) -> tuple:
     """
     repo = ((spec.get("source") or {}).get("repo") or "").split("/")[-1]
     if repo:
-        for spelling in (repo, repo.lower()):
-            at = html.find("github.com/Samrudh2006/%s" % spelling)
-            if at >= 0:
-                return html.rfind("<tr", 0, at), html.find("</tr>", at) + len("</tr>")
-    return 0, len(html)
+        # The links are mixed case in the page (LogHawk, BeaconHunter) while figures.json keys
+        # tools in lower case, so the match is on the name, not on a spelling of it.
+        for match in re.finditer(r"github\.com/Samrudh2006/([A-Za-z0-9_.-]+)", html):
+            if match.group(1).lower() == repo.lower():
+                return html.rfind("<tr", 0, match.start()), html.find("</tr>", match.start()) + len("</tr>")
+    # No row is not "the whole page": a fallback to the whole document let a figure called
+    # "Precision" match another tool's row and reported a duplicate that was not there.
+    return None, None
 
 
 def drop_stale(html: str, spec: dict, figure: dict) -> tuple:
@@ -172,6 +175,8 @@ def drop_stale(html: str, spec: dict, figure: dict) -> tuple:
     pattern = re.compile(r'<span class="f"><b>([^<]*)</b> %s(?=[,<\s])' % re.escape(figure["name"]))
     removed = 0
     start, end = row_bounds(html, spec)
+    if start is None:
+        return html, removed
     pos = start
     while True:
         match = pattern.search(html, pos, end)
