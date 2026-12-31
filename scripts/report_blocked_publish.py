@@ -15,6 +15,7 @@ import io
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 import zipfile
@@ -136,9 +137,20 @@ def summarise(sha: str, failures: list[tuple[str, str, int]], details: dict[int,
 
 
 def main() -> int:
-    token = os.environ["GITHUB_TOKEN"]
-    repo = os.environ["GITHUB_REPOSITORY"]
-    run_id = os.environ["GITHUB_RUN_ID"]
+    # Read as questions, not as assertions. These three used to be os.environ[...], so a run
+    # without a token died on a bare KeyError - exit 1, a traceback, and no statement about what
+    # was not done. Measured 2026-12-31: `env -u GITHUB_TOKEN python3 scripts/report_blocked_publish.py`
+    # printed KeyError and exited 1. "Cannot decide" is exit 3, and the message names what is
+    # missing rather than counting it.
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    missing = [name for name, value in (("GITHUB_TOKEN", token), ("GITHUB_REPOSITORY", repo),
+                                        ("GITHUB_RUN_ID", run_id)) if not value]
+    if missing:
+        print("REFUSED: %s not set, so this run's blocked-publish report cannot be built and "
+              "nothing was filed." % " and ".join(missing), file=sys.stderr)
+        return 3
     sha = os.environ.get("GITHUB_SHA", "")
     jobs = get("%s/repos/%s/actions/runs/%s/jobs?per_page=100" % (API, repo, run_id), token)
     failures = failed_steps(jobs)
