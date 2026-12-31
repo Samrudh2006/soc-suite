@@ -1,6 +1,6 @@
 # Rules for check scripts
 
-Eight rules, each written by a defect found across soc-suite, keyhawk, sakshi, dastavej and ioctrace between 2026-12-31 and 2027-01-01. They live here rather than in a message history because every one of them was relearned at least once.
+Nine rules, each written by a defect found across soc-suite, keyhawk, sakshi, dastavej and ioctrace between 2026-12-31 and 2027-01-01. They live here rather than in a message history because every one of them was relearned at least once.
 
 ## 1. A flag that adds a check accumulates; it does not return early
 
@@ -67,3 +67,11 @@ This box sets `SOURCE_DATE_EPOCH` to **1641013200**, which is 2022-01-01 - years
 **Workaround.** `env -u SOURCE_DATE_EPOCH <gate>`, which is what the CI runner has anyway: the variable is a local export, not part of the build.
 
 **The rule underneath it.** A build stamp must refuse an epoch older than the repository's first commit rather than adopt it. A stamp derived from the environment is exactly the class of number this page has spent the night removing - a real date from somewhere else, printed as this build's. So the red is the guard working: a lane that "fixes" it by setting the variable to something plausible has not cleared the red, it has reintroduced the fault the guard exists to catch.
+
+## 9. A writer that rebuilds an artefact removes what another writer put in it
+
+**Defect.** `sync_figures.py --write` rebuilds every hub row from `figures.json`, and `collect_figure_notes.py` writes each figure's note into that row. Run the row pass after the note pass and the notes are gone; run the note pass after the row pass and they are there. On 2027-01-01 the hub was regenerated in the wrong order and the page came back with 78 rows and no notes - which `check_figure_notes.py` refused, so the fault was caught, but only because that check exists.
+
+**Rule.** Either one writer owns the artefact, or the order is written down. Two writers over one region is not a bug while the order holds and is a bug the moment someone reorders a script or runs one of them by hand.
+
+**The order has to be checkable.** "The order is written down" means a reader can run something that fails when it is wrong, not that a commit message once listed the sequence. Here that is `check_figure_notes.py`: it asks whether each figure's note is present in the page and whether the note writer, re-run over the committed page, would change anything. A reader who reorders the pipeline gets a red on the first run rather than a page that is quietly missing its conditions.
