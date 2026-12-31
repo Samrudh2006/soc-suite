@@ -40,6 +40,15 @@ INDEX = os.path.join(ROOT, "index.html")
 RECORD = os.path.join(ROOT, "docs", "figure-proofs.json")
 
 PIN = re.compile(r'<span class="pin">pinned ([0-9a-f]{7,40})([^<]*)</span>')
+# What a pin cell may contain, and nothing else. check_page.py stops reading the cell as
+# figures - it is provenance, not a measurement - and that is only safe if the cell's
+# permitted shape is written down: otherwise it becomes a place numbers can live that no
+# check reads, which is the same hole as a span nothing renders. So: the sha, optionally the
+# hold wording the row already carried, optionally the derived date. A third thing fails.
+CELL = re.compile(r'^pinned [0-9a-f]{7,40}'
+                  r'(?:, holds at HEAD [0-9a-f]{7,40})?'
+                  r'(?:, reproduced here with [^<]{1,80})?'
+                  r'(?: &middot; figures re-measured \d{4}-\d{2}-\d{2})?$')
 SUFFIX = re.compile(r'\s*&middot;\s*figures re-measured \d{4}-\d{2}-\d{2}')
 DOT = "&middot;"
 
@@ -118,6 +127,12 @@ def main(argv=None) -> int:
 
     if args.check:
         problems = []
+        for cell in re.findall(r'<span class="pin">(.*?)</span>', html, re.S):
+            if not CELL.match(cell.strip()):
+                problems.append("a pin cell carries something a pin cell may not: %r - it may "
+                                "carry the pin hash, a hold, and the derived date, and nothing "
+                                "else, because check_page.py does not read it as figures"
+                                % cell.strip()[:120])
         if record_now != proofs:
             problems.append("docs/figure-proofs.json is not what the history says; "
                             "run scripts/build_proofs.py --write")

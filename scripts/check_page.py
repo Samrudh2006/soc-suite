@@ -27,12 +27,21 @@ WINDOW = 45
 def visible(page: str) -> str:
     page = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
     page = re.sub(r"<style\b.*?</style>", " ", page, flags=re.S | re.I)
-    # The pin cell is provenance, not a measurement: a commit sha and the date the figures
-    # were last re-measured. Its sha is checked by pin_problems() and its date by
-    # build_proofs.py --check, so reading its digits as figures here only produced false
-    # failures the day the date arrived ("the page states '30' and figures.json does not
-    # produce it"). Strip it before the number scan rather than allow-listing 30 and 31.
-    page = re.sub(r'<span class="pin">.*?</span>', " ", page, flags=re.S)
+    # The pin cell is provenance, not a measurement: a commit sha, the date the figures were
+    # last re-measured, a hold, and sometimes the command that reproduces them. Its sha is
+    # checked by pin_problems(), its date and its permitted shape by build_proofs.py --check.
+    # What must NOT happen is the whole cell leaving the number scan - that would make it a
+    # place numbers can live that no check reads. So the known provenance tokens are scrubbed
+    # and everything else in the cell is still read as a figure, which is what caught the day
+    # the date first appeared ("the page states '30' and figures.json does not produce it").
+    def _scrub(match: re.Match) -> str:
+        text = match.group(1)
+        text = re.sub(r"pinned [0-9a-f]{7,40}", " ", text)
+        text = re.sub(r"holds at HEAD [0-9a-f]{7,40}", " ", text)
+        text = re.sub(r"figures re-measured \d{4}-\d{2}-\d{2}", " ", text)
+        return " " + text + " "
+
+    page = re.sub(r'<span class="pin">(.*?)</span>', _scrub, page, flags=re.S)
     page = re.sub(r"<[^>]+>", " ", page)
     return re.sub(r"\s+", " ", html.unescape(page))
 
