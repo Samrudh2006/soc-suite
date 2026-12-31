@@ -606,7 +606,7 @@
   "anveshana": {
    "source": {
     "repo": "Samrudh2006/anveshana",
-    "commit": "9f4dde2",
+    "commit": "a440601",
     "path": "ACCURACY.md"
    },
    "jsonld": [
@@ -616,7 +616,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/anveshana",
-       "commit": "9f4dde2",
+       "commit": "a440601",
        "path": "ACCURACY.md"
       }
      ],
@@ -628,7 +628,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/anveshana",
-       "commit": "9f4dde2",
+       "commit": "a440601",
        "path": "ACCURACY.md"
       }
      ],
@@ -640,7 +640,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/anveshana",
-       "commit": "9f4dde2",
+       "commit": "a440601",
        "path": "ACCURACY.md"
       }
      ],
@@ -1305,7 +1305,7 @@
   "kavacham": {
    "source": {
     "repo": "Samrudh2006/kavacham",
-    "commit": "2d7b210",
+    "commit": "bcb15a5",
     "path": "results/measurement.json"
    },
    "jsonld": [
@@ -1315,7 +1315,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "2d7b210",
+       "commit": "bcb15a5",
        "path": "results/measurement.json"
       }
      ],
@@ -1327,7 +1327,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "2d7b210",
+       "commit": "bcb15a5",
        "path": "results/measurement.json"
       }
      ],
@@ -1339,7 +1339,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "2d7b210",
+       "commit": "bcb15a5",
        "path": "results/measurement.json"
       }
      ],
@@ -1351,7 +1351,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/kavacham",
-       "commit": "2d7b210",
+       "commit": "bcb15a5",
        "path": "results/measurement.json"
       }
      ],
