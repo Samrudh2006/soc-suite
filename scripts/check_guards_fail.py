@@ -682,6 +682,18 @@ def main(argv=None) -> int:
               "defaulting to 1 would quietly weaken it." % (config, exc), file=sys.stderr)
         return 3
 
+    # The floor is a ratchet only while it cannot be lowered. Measured 2026-12-31: setting
+    # guards_fail_floor to 1 left every run green, so the note's claim - "the run fails when that
+    # count drops" - held only because nobody had edited the number. The number of cases this
+    # file declares is the floor's own source: a case deleted from the table lowers the
+    # arithmetic with it, and a floor below the arithmetic is a red build.
+    declared = len(CASES)
+    if floor != declared:
+        print("STALE guards_fail_floor is %d and this file declares %d case(s) that can prove a "
+              "guard can fail; a floor below that number lets a case be deleted without a red "
+              "build" % (floor, declared), file=sys.stderr)
+        return 1
+
     clean = {}
     for name, guard_args in guards:
         if name in EXCEPTIONS:
