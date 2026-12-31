@@ -46,6 +46,32 @@ class StampNamesTheRealChange(unittest.TestCase):
         return subprocess.run(["git", "-C", self.repo, "rev-parse", "HEAD"], capture_output=True,
                               text=True).stdout.strip()
 
+    def test_a_crlf_checkout_hashes_the_same_as_an_lf_one(self):
+        """A Windows checkout writes CRLF where the blob holds LF; the hash is about content.
+
+        Measured 2026-12-31 in ioctrace, which fixed this in one guard and reintroduced it four
+        hours later in another: the comparison has to be about content, not the bytes a
+        particular checkout happens to hold, or the guard is red on Windows and green everywhere
+        the lane runs.
+        """
+        lf = os.path.join(self.repo, "lf.html")
+        crlf = os.path.join(self.repo, "crlf.html")
+        with open(lf, "wb") as handle:
+            handle.write(b"<html>\n<body>\n</body>\n</html>\n")
+        with open(crlf, "wb") as handle:
+            handle.write(b"<html>\r\n<body>\r\n</body>\r\n</html>\r\n")
+        self.assertEqual(published.sha256("lf.html", root=self.repo),
+                         published.sha256("crlf.html", root=self.repo),
+                         "a CRLF checkout hashed differently from the same content with LF")
+
+    def test_a_real_difference_is_still_a_difference(self):
+        with open(os.path.join(self.repo, "a.html"), "wb") as handle:
+            handle.write(b"<html>one</html>\n")
+        with open(os.path.join(self.repo, "b.html"), "wb") as handle:
+            handle.write(b"<html>two</html>\n")
+        self.assertNotEqual(published.sha256("a.html", root=self.repo),
+                            published.sha256("b.html", root=self.repo))
+
     def test_a_stamp_only_commit_does_not_move_the_name(self):
         self.write("index.html", "<html><head></head><body>two</body></html>\n")
         real = self.commit("a real change to a published page")

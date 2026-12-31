@@ -93,8 +93,16 @@ def newest_published_commit(root: str | None = None) -> str:
 
 
 def sha256(path: str, root: str | None = None) -> str:
+    """The hash of the page's content, with line endings normalised to LF on both sides.
+
+    A working tree is not the same bytes on every machine: a checkout with core.autocrlf writes
+    CRLF where the blob holds LF, so a hash taken from disk disagrees with the file a reader
+    downloads - on Windows only, which is the leg nobody runs locally. The comparison is about
+    content, and the served file holds LF, so both sides are normalised before hashing and the
+    note beside the hash says so.
+    """
     with open(os.path.join(root or ROOT, path), "rb") as handle:
-        return hashlib.sha256(handle.read()).hexdigest()
+        return hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def write(commit: str, root: str | None = None) -> int:
@@ -121,7 +129,8 @@ def write(commit: str, root: str | None = None) -> int:
         json.dump({"commit": commit, "short": commit[:7],
                    "html_sha256": sha256("index.html", root=root),
                    "note": "the commit that last changed a published file; html_sha256 is the "
-                           "served index.html, so a reader can check the tag with two curls"},
+                           "served index.html with line endings normalised to LF, so a "
+                           "reader can check the tag with two curls"},
                   handle, indent=1, sort_keys=True)
         handle.write("\n")
     print("stamped %s into %d page(s), build.txt and build.json" % (commit, stamped))
@@ -135,7 +144,7 @@ def verify() -> int:
     commit = manifest.get("commit", "")
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as handle:
         found = TAG.search(handle.read())
-    served = sha256("index.html")
+    served = sha256("index.html")   # content, with line endings normalised on both sides
     if not found:
         problems.append("index.html carries no meta[name=build] tag")
     elif found.group(1) != commit:
