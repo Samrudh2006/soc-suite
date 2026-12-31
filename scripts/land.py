@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Land a change only through the guards, in an environment that can show the faults CI shows.
+
+The fleet's landing path was `check_all > log; read the log; push.sh`. That reads the guards as
+prose, and on 2027-01-01 PhishScope found what reading prose costs: check_all prints a failing
+suite as "FAIL the test suite  483 tests (pytest)", its gate took the name by position, and "the"
+was in the deferred set - so the suite was deferred as though it were a guard that cannot pass
+before a commit exists, and the commit landed.
+
+This gate writes the parsing down, and it runs the guards in an environment that can fail them:
+
+* the name is everything between the verb and the double space the runner prints before its
+  detail, so "the test suite" is a name like any other and can never be deferred;
+* the deferrals live in a file the lane edits (scripts/land_skip.json), each an exact guard name
+  and the reason it cannot pass before a commit or a deploy exists. An entry naming a guard that
+  is not in the tree is a refusal: a waiver that outlives its guard is how a gap becomes permanent;
+* a line this gate cannot read a name from is blocking, never deferred;
+* the guards run in the working tree by default, and `--shallow` runs them in a depth-1 clone of
+  the tree with this landing applied - the way CI checks it out. That half exists because two of
+  the night's reds were invisible in a full local clone and appeared only in CI: a build-stamp
+  test comparing an author date in +0530 against a commit date in UTC, and an os.path.relpath that
+  cannot cross Windows drives. It is not the default here, and the reason is measured rather than
+  assumed: soc-suite's build_proofs.py dates each pin cell from the commit that last changed that
+  tool's block, so in a one-commit clone it fails on an untouched tree - deferring it to make the
+  shallow run pass would switch off the guard that catches a stale pin cell. A lane whose guards
+  do not read history should make --shallow its default;
+* `--full` adds the half that a browser on PATH hides: each guard declared browser-dependent in
+  scripts/land.json runs again with the browser binaries hidden, and must exit 3 (cannot decide).
+  A browser guard that passes with no browser measured nothing, which is the shape that made five
+  guards decorative.
+
+    python3 scripts/land.py "the message" path [path ...]
+    python3 scripts/land.py --shallow "the message" path [path ...]
+    python3 scripts/land.py --full "the message" path [path ...]
+    python3 scripts/land.py --dry-run "the message" path [path ...]
+
+Exit 0 landed, 1 refused by a guard, 2 bad arguments, and the push command's own exit code when it
+refuses for its own reasons. The push command is a per-lane setting: this file does not push, and
+it never holds a credential.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SETTINGS = os.path.join(ROOT, "scripts", "land.json")
+IDENT = ("Venkata Satya Samrudh Dwivedula", "samrudhdwivedula12@gmail.com")
+
+
+def settings() -> dict:
+    with open(SETTINGS, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def skip_list(path: str) -> dict:
+    """The lane's deferrals: exact guard name -> why it cannot pass before this landing."""
+    full = path if os.path.isabs(path) else os.path.join(ROOT, path)
+    if not os.path.exists(full):
+        return {}
+    with open(full, encoding="utf-8") as handle:
+        data = json.load(handle)
+    return {name: str(why) for name, why in data.items() if not name.startswith("_")}
+
+
+def guard_of(line: str) -> str:
+    """The guard's name: between the verb and the double space before its detail.
+
+    "FAIL the test suite  483 tests (pytest)" is the line that started this. Splitting on
+    whitespace yields "the", and a word from the middle of a sentence is not a guard.
+    """
+    for verb in ("FAIL", "cannot decide"):
+        if line.startswith(verb + " "):
+            return line[len(verb) + 1:].split("  ")[0].strip()
+    return ""
+
+
+def verdict(output: str, defer: dict) -> tuple:
+    """(blocking, deferred, unreadable) from a gate run's output.
+
+    Both verbs count: exit 1 and exit 3 are both "this landing has not been proved", and the only
+    difference allowed is whether the lane has written the guard down as impossible pre-commit.
+    """
+    blocking, deferred, unreadable = [], [], []
+    for raw in output.splitlines():
+        # Only the runner's own verdicts, which start at column 0. A guard's captured output is
+        # indented under its own verdict, and a guard that prints "FAIL something" of its own is
+        # reporting a detail - reading that as a guard name invents guards that do not exist, and
+        # the shallow run printed seventeen of them.
+        if raw.startswith((" ", "\t")) or not raw.startswith(("FAIL ", "cannot decide ")):
+            continue
+        line = raw.rstrip()
+        name = guard_of(line)
+        if not name:
+            unreadable.append(line)
+        elif name in defer:
+            deferred.append(name)
+        else:
+            blocking.append(name)
+    return blocking, deferred, unreadable
+
+
+def stale_waivers(defer: dict) -> list:
+    return [name for name in defer if not os.path.exists(os.path.join(ROOT, name))]
+
+
+def shallow_clone(work: str) -> str:
+    """A depth-1 clone of this tree with the landing applied: what CI checks out, plus the change.
+
+    One commit of history is the point. A guard that reads the past - an author date, an
+    ancestry, a commit that last changed a file - has to refuse here rather than pass on a clone
+    CI will not have, and two of the night's reds were exactly that shape.
+    """
+    target = os.path.join(work, "tree")
+    env = dict(os.environ, GIT_AUTHOR_NAME=IDENT[0], GIT_AUTHOR_EMAIL=IDENT[1],
+               GIT_COMMITTER_NAME=IDENT[0], GIT_COMMITTER_EMAIL=IDENT[1])
+    steps = [["git", "clone", "-q", "--depth", "1", "file://" + ROOT, target]]
+    for command in steps:
+        done = subprocess.run(command, capture_output=True, text=True, env=env)
+        if done.returncode != 0:
+            raise SystemExit("land: could not clone the tree: %s"
+                             % ((done.stderr or done.stdout).strip()[-200:]))
+    # The landing itself: every tracked change and every untracked file, carried over as they
+    # stand, so the gate reads the bytes that would be pushed rather than HEAD's.
+    changed = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all"],
+                             capture_output=True, text=True).stdout
+    for line in changed.splitlines():
+        path = line[3:].strip()
+        if not path or path.startswith(".."):
+            continue
+        source = os.path.join(ROOT, path)
+        destination = os.path.join(target, path)
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        if os.path.isdir(source):
+            shutil.copytree(source, destination, dirs_exist_ok=True)
+        elif os.path.exists(source):
+            shutil.copy2(source, destination)
+    for command in (["git", "add", "-A"],
+                    ["git", "-c", "user.name=" + IDENT[0], "-c", "user.email=" + IDENT[1],
+                     "commit", "-q", "-m", "the tree this landing would push"]):
+        done = subprocess.run(command, cwd=target, capture_output=True, text=True, env=env)
+        if done.returncode != 0:
+            raise SystemExit("land: could not apply the landing to the clone: %s"
+                             % ((done.stderr or done.stdout).strip()[-200:]))
+    return target
+
+
+def run_gate(tree: str, gate: list, env: dict) -> tuple:
+    done = subprocess.run([part.replace("{tree}", tree) for part in gate], cwd=tree,
+                          capture_output=True, text=True, env=env)
+    return done.returncode, (done.stdout or "") + (done.stderr or "")
+
+
+def browserless_path(work: str, hidden: list) -> str:
+    """A PATH with every executable except the browser's, so a browser guard must refuse."""
+    shim = os.path.join(work, "path")
+    os.makedirs(shim, exist_ok=True)
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        if not os.path.isdir(folder):
+            continue
+        for name in os.listdir(folder):
+            if name in hidden or os.path.exists(os.path.join(shim, name)):
+                continue
+            source = os.path.join(folder, name)
+            if os.access(source, os.X_OK) and not os.path.isdir(source):
+                try:
+                    os.symlink(source, os.path.join(shim, name))
+                except OSError:
+                    pass
+    return shim
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("message")
+    parser.add_argument("paths", nargs="+")
+    parser.add_argument("--shallow", action="store_true",
+                        help="run the guards in a depth-1 clone with this landing applied, the way "
+                             "CI checks the tree out")
+    parser.add_argument("--full", action="store_true",
+                        help="also run the declared browser guards with the browser hidden")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="run the gate and say what would be pushed, writing nothing")
+    args = parser.parse_args(argv)
+
+    conf = settings()
+    missing = [path for path in args.paths if not os.path.exists(os.path.join(ROOT, path))]
+    if missing:
+        print("REFUSED: these paths are not in the tree, so nothing was checked: %s"
+              % ", ".join(missing), file=sys.stderr)
+        return 2
+
+    defer = skip_list(conf.get("skip", "scripts/land_skip.json"))
+    stale = stale_waivers(defer)
+    if stale:
+        print("REFUSED: the skip file defers %s, which is not in this tree. A waiver that "
+              "outlives its guard hides whatever replaced it." % ", ".join(stale), file=sys.stderr)
+        return 1
+
+    work = tempfile.mkdtemp(prefix="land-")
+    try:
+        if args.shallow:
+            tree = shallow_clone(work)
+            count = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=tree,
+                                   capture_output=True, text=True).stdout.strip()
+            print("gate run in a depth-1 clone with this landing applied: %s commit(s) of history, "
+                  "so a guard that reads the past has to refuse here rather than pass on a clone "
+                  "CI will not have" % count)
+        else:
+            tree = ROOT
+            print("gate run in the working tree; --shallow runs it in a depth-1 clone, the way CI "
+                  "checks the tree out")
+        env = dict(os.environ)
+        env.pop("SOCSUITE_REPOS", None) if conf.get("isolate_repos") else None
+        for key, value in (conf.get("env") or {}).items():
+            env[key] = value
+        code, output = run_gate(tree, conf["gate"], env)
+        blocking, deferred, unreadable = verdict(output, defer)
+
+        for name in sorted(set(deferred)):
+            print("deferred %s: %s" % (name, defer[name]))
+        if unreadable:
+            print("REFUSED: %d line(s) of the gate's output named no guard, and a name this gate "
+                  "cannot read is never deferred: %s" % (len(unreadable), unreadable[0][:120]),
+                  file=sys.stderr)
+            return 1
+        if blocking:
+            print("REFUSED: %d guard(s) failed: %s"
+                  % (len(set(blocking)), ", ".join(sorted(set(blocking)))), file=sys.stderr)
+            return 1
+        if code != 0 and not deferred:
+            # A non-zero exit with nothing named is not a pass and is not a deferral: the gate
+            # either crashed or printed something this parser does not understand.
+            print("REFUSED: the gate exited %d and named no guard, so this gate will not claim it "
+                  "passed" % code, file=sys.stderr)
+            return 1
+        if code != 0:
+            print("the gate exited %d, and every guard it named is deferred above, so the landing "
+                  "continues with those named rather than silently" % code)
+
+        guards = conf.get("browser_guards") or []
+        if args.full:
+            hidden = conf.get("hidden_binaries") or []
+            bare = dict(env, PATH=browserless_path(work, hidden))
+            for guard in guards:
+                if not os.path.exists(os.path.join(tree, guard)):
+                    print("REFUSED: %s is declared browser-dependent and is not in the tree, so its "
+                          "refusal was not proved" % guard, file=sys.stderr)
+                    return 1
+                done = subprocess.run([sys.executable, guard], cwd=tree, capture_output=True,
+                                      text=True, env=bare)
+                if done.returncode != 3:
+                    print("REFUSED: %s exited %d with no browser on PATH. A browser guard that does "
+                          "not refuse when the browser is absent measured nothing, and this is the "
+                          "shape that made five guards decorative." % (guard, done.returncode),
+                          file=sys.stderr)
+                    return 1
+                print("refused without a browser %s: exit 3, as declared" % guard)
+        else:
+            print("land: %d declared browser guard(s) not run with the browser hidden; --full does "
+                  "that before a release" % len(guards))
+
+        if args.dry_run:
+            print("land: the gate passed; would push %s with message %r"
+                  % (", ".join(args.paths), args.message))
+            return 0
+
+        push = [part.replace("{root}", ROOT) for part in conf["push"]]
+        return subprocess.run(push + [args.message] + list(args.paths),
+                              env=dict(os.environ, **(conf.get("push_env") or {}))).returncode
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

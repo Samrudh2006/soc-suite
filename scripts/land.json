@@ -1,0 +1,32 @@
+{
+  "_note": "This lane's landing settings. The gate runs in a shallow copy of the tree; the push is a command the lane names, so a lane with a hooks path or an askpass helper sets it here and this file never holds a credential. The env block is passed to the gate: soc-suite's figure guards read sibling clones, and in a copy of the tree their default would be the copy's own directory.",
+  "gate": [
+    "python3",
+    "scripts/check_all.py",
+    "--profile",
+    "ci"
+  ],
+  "skip": "scripts/land_skip.json",
+  "push": [
+    "/workspace/push.sh",
+    "{root}"
+  ],
+  "push_env": {},
+  "browser_guards": [
+    "scripts/check_table_scroll.py",
+    "scripts/check_browser_teardown.py"
+  ],
+  "hidden_binaries": [
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "google-chrome-stable",
+    "chrome",
+    "node",
+    "npx",
+    "playwright"
+  ],
+  "env": {
+    "SOCSUITE_REPOS": "/tmp"
+  }
+}
