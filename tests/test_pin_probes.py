@@ -59,3 +59,66 @@ def test_a_probe_on_a_data_file_is_not_fetched_from_pages():
             and spec["source"]["path"].lower().endswith((".html", ".md"))]
     assert "chainfish" not in live, "chainfish's source is a data file, not a page"
     assert "loghawk" in live, "loghawk's source is a published page and must stay checked"
+
+
+# --- the three forms -------------------------------------------------------------
+# A probe used to be an equality, always. That is right for a promise the tool makes -
+# a budget, a grade, a zero false positives - and wrong for a measurement, because a new
+# capture moves it and the pin then reads as broken. ioctrace on 2026-12-31: 118 was the
+# previous capture's number, held in a dated sibling file, and the equality called the
+# right value wrong. So a probe now states which of the three things it is.
+
+from check_pins import probe_problem  # noqa: E402
+
+
+def test_a_measurement_may_move_and_a_promise_may_not():
+    measured = {"path": "hosts.reachable", "has": True, "kind": "integer"}
+    promised = {"path": "hosts.reachable", "equals": 24}
+    moved = '{"hosts": {"reachable": 25}}'
+    assert probe_problem(measured, moved) is None, "a measurement that moved is not a fault"
+    assert probe_problem(promised, moved) is not None, "a promise that moved is the fault"
+
+
+def test_a_measurement_must_still_be_the_kind_it_names():
+    measured = {"path": "hosts.reachable", "has": True, "kind": "integer"}
+    assert probe_problem(measured, '{"hosts": {"reachable": "24"}}') is not None
+    assert probe_problem(measured, '{"hosts": {}}') is not None
+    assert probe_problem(measured, "not json at all") is not None
+
+
+def test_a_monotone_count_may_grow_and_must_not_shrink():
+    """A rubric size is a promise about a direction, not about a number.
+
+    Adding a check is fine; a check disappearing is the fault. Lowering the fixture by one
+    is the case that has to fail, and it is the case an equality would have failed for the
+    wrong reason - it would also have failed when a check was added.
+    """
+    floor = {"path": "hosts.reachable", "at_least": 24, "kind": "integer"}
+    assert probe_problem(floor, '{"hosts": {"reachable": 25}}') is None, "growing must pass"
+    assert probe_problem(floor, '{"hosts": {"reachable": 24}}') is None, "equal to the floor"
+    assert probe_problem(floor, '{"hosts": {"reachable": 23}}') is not None, "shrinking must fail"
+
+
+def test_a_probe_states_exactly_one_form():
+    """The guard that keeps the class from coming back.
+
+    A row that states no form cannot say what it asserts, and a row that states two has
+    two meanings and will be read as whichever the reader prefers.
+    """
+    text = '{"hosts": {"reachable": 24}}'
+    assert probe_problem({"path": "hosts.reachable"}, text) is not None, "no form"
+    assert probe_problem({"path": "hosts.reachable", "equals": 24, "has": True,
+                          "kind": "integer"}, text) is not None, "two forms"
+    assert probe_problem({"path": "hosts.reachable", "has": True, "kind": "integer"},
+                         text) is None
+
+
+def test_every_row_states_one_form():
+    import json
+    figures = json.load(open(os.path.join(ROOT, "figures.json"), encoding="utf-8"))
+    for tool, spec in figures["tools"].items():
+        for probe in spec.get("probe_json") or []:
+            forms = [f for f in ("equals", "has", "at_least") if f in probe]
+            assert len(forms) == 1, "%s %s states %s" % (tool, probe["path"], forms)
+            if forms[0] != "equals":
+                assert probe.get("kind"), "%s %s has no kind" % (tool, probe["path"])

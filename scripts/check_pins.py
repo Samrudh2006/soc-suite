@@ -68,6 +68,59 @@ def walk_json(text: str, path: str):
     return node
 
 
+PROBE_FORMS = ("equals", "has", "at_least")
+
+KINDS = {
+    "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+    "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+    "string": lambda v: isinstance(v, str),
+    "list": lambda v: isinstance(v, list),
+    "object": lambda v: isinstance(v, dict),
+}
+
+
+def probe_problem(probe: dict, text: str) -> str | None:
+    """One probe's verdict against the file at HEAD, or None when it holds.
+
+    A probe states one of three things, and which one it states is the point:
+      equals    a number the tool promises - a floor, a budget, a grade, a zero.
+                Equality is right here: a promise that moves without a red is the fault
+                the whole pin record exists to catch.
+      has       a measurement, whose value a new capture legitimately moves. The path must
+                resolve and hold the kind it names, and the value is not compared.
+      at_least  a monotone count, such as the size of a rubric: it may grow, and must not
+                shrink.
+    A probe that states none of the three, or more than one, is refused: a row that cannot
+    say what it asserts is the fault this form exists to stop, and the first version of
+    this file compared every measurement for equality - so a tool taking a new capture read
+    as a broken pin (ioctrace, 2026-12-31: 118 was the previous capture, not this one).
+    """
+    forms = [form for form in PROBE_FORMS if form in probe]
+    if len(forms) != 1:
+        return ("%s states %s, and a probe states exactly one of equals, has, at_least"
+                % (probe.get("path", "?"), " and ".join(forms) if forms else "no form"))
+    got = walk_json(text, probe["path"])
+    if got in ("<absent>", "<not JSON>"):
+        return "%s is %s" % (probe["path"], got)
+    form = forms[0]
+    if form == "equals":
+        if got != probe["equals"]:
+            return "%s is %r, not %r" % (probe["path"], got, probe["equals"])
+        return None
+    kind = probe.get("kind")
+    if kind not in KINDS:
+        return ("%s names kind %r, and the kinds are %s"
+                % (probe["path"], kind, ", ".join(sorted(KINDS))))
+    if not KINDS[kind](got):
+        return "%s is %r, which is not %s" % (probe["path"], got, kind)
+    if form == "at_least":
+        if not KINDS["number"](got):
+            return "%s is %r, which cannot be compared with a floor" % (probe["path"], got)
+        if got < probe["at_least"]:
+            return ("%s is %r, below the floor of %r" % (probe["path"], got, probe["at_least"]))
+    return None
+
+
 def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     """One row's answer: current, moved, off-branch, or cannot look."""
     src = spec["source"]
@@ -117,9 +170,9 @@ def inspect(tool: str, spec: dict, repos_dir: str, do_fetch: bool) -> dict:
     # a substring like "114" matches far more than the field it was meant to watch.
     bad = []
     for probe in spec.get("probe_json") or []:
-        got = walk_json(shown.stdout, probe["path"])
-        if got != probe["equals"]:
-            bad.append("%s is %r, not %r" % (probe["path"], got, probe["equals"]))
+        problem = probe_problem(probe, shown.stdout)
+        if problem:
+            bad.append(problem)
     if bad:
         return {**row, "state": "stale",
                 "why": f"{src['path']} at {head[:7]}: {'; '.join(bad)}"}

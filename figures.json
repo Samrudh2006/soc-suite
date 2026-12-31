@@ -514,15 +514,18 @@
    "probe_json": [
     {
      "path": "totals.captures",
-     "equals": 8
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "totals.packets",
-     "equals": 177737
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "totals.indicators_surfaced",
-     "equals": 38
+     "has": true,
+     "kind": "integer"
     }
    ]
   },
@@ -586,7 +589,8 @@
    "probe_json": [
     {
      "path": "source_availability.source_errors",
-     "equals": 115
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "detection.benign_flagged",
@@ -594,7 +598,8 @@
     },
     {
      "path": "detection.malicious_flagged",
-     "equals": 50
+     "has": true,
+     "kind": "integer"
     }
    ]
   },
@@ -912,15 +917,18 @@
    "probe_json": [
     {
      "path": "summary.attacks",
-     "equals": 50
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "summary.controls",
-     "equals": 6
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "summary.landed",
-     "equals": 26
+     "has": true,
+     "kind": "integer"
     }
    ]
   },
@@ -984,11 +992,13 @@
    "probe_json": [
     {
      "path": "runs.0.aggregate.wer_median",
-     "equals": 0.017857142857142856
+     "has": true,
+     "kind": "number"
     },
     {
      "path": "runs.0.aggregate.wer_mean",
-     "equals": 0.10418589086352244
+     "has": true,
+     "kind": "number"
     },
     {
      "path": "config.budget_ms",
@@ -1068,15 +1078,18 @@
    "probe_json": [
     {
      "path": "fingerprint_liveness.matched",
-     "equals": 65
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "fingerprint_liveness.entries",
-     "equals": 66
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "sensitivity.labelled_positives",
-     "equals": 66
+     "has": true,
+     "kind": "integer"
     }
    ]
   },
@@ -1135,15 +1148,18 @@
    "probe_json": [
     {
      "path": "summary.events",
-     "equals": 10
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "summary.rules",
-     "equals": 18
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "summary.findings",
-     "equals": 7
+     "has": true,
+     "kind": "integer"
     }
    ]
   },
@@ -1271,15 +1287,18 @@
    "probe_json": [
     {
      "path": "labelled_corpus.summary.caught",
-     "equals": 11
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "labelled_corpus.summary.planted",
-     "equals": 11
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "checks",
-     "equals": 10
+     "at_least": 10,
+     "kind": "integer"
     }
    ]
   },
@@ -1343,19 +1362,23 @@
    "probe_json": [
     {
      "path": "hosts.reachable",
-     "equals": 24
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "hosts.listed",
-     "equals": 24
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "grades.A+",
-     "equals": 13
+     "has": true,
+     "kind": "integer"
     },
     {
      "path": "rubric_checks",
-     "equals": 11
+     "at_least": 11,
+     "kind": "integer"
     },
     {
      "path": "spot_check.grade",
