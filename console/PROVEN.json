@@ -2,14 +2,15 @@
  "_comment": "Every console the hub links, with the run that proved it. A link here is a claim that the page runs an engine in the tab on input the visitor supplies; the evidence is the two inputs and the two different results recorded beside it. tests/test_hub_links.py fails when index.html links a console that is not in this file, or when an entry has no two-result evidence. Add an entry only after driving the page, not after reading it.",
  "consoles": {
   "anveshana": {
-   "commit": "610e4198394139174ed6924ff45ebe044bb95866",
-   "commit_kind": "repository head when this entry was recorded, observed 2026-12-28",
+   "commit": "9b21bea7707e7b9fbb30b377325a544728cadaaa",
+   "commit_kind": "repository head when this entry was re-driven, observed 2026-12-31",
+   "commit_note": "The commit this entry originally named, 610e4198394139174ed6924ff45ebe044bb95866, was erased by an identity rewrite of anveshana on 2026-12-30, so a reader could no longer fetch what the console was proven against. The console was re-driven against the deployed page at the current head on 2026-12-31 and produced the same two results: example.com gave 3 address records, null MX, v=spf1 -all and DMARC p=reject; test@example.org gave a mailbox breakdown and a 14-selector DKIM sweep. The results are unchanged, so the pin moved to the fetchable commit.",
    "engine": "anveshana",
    "inputs": [
     "example.com",
     "test@example.org"
    ],
-   "proven": "2026-12-27",
+   "proven": "2026-12-31",
    "results": [
     "address records, null MX, SPF -all, DMARC p=reject",
     "mailbox breakdown plus a 14-selector DKIM sweep"
