@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Say on the row when its figures were last re-measured, beside the pin that says where from.
+
+A pin answers "which commit were these numbers read at" and nothing answers "when was that
+last checked". On 2026-12-31 the hub printed figures whose tools had moved days past their
+pins, and the reader had no way to see the age of the claim: a green badge is not a date. So
+each row carries one more fact, in the pin cell where the reader already looks for provenance:
+
+    pinned 7528b9e · figures re-measured 2026-12-30
+
+The date is derived, not typed: it is the newest commit that changed that tool's block in
+figures.json, which is the commit that moved its pin or re-measured its numbers. A generator
+that read the Actions API instead would need a token and a network at build time and would
+make the page depend on a run it cannot see; this one reads the repository.
+
+    python3 scripts/build_proofs.py --write    # write docs/figure-proofs.json and the pin cells
+    python3 scripts/build_proofs.py --check    # fail when the page or the record is stale
+
+Both run in the publish gate, so a row cannot carry a date the repository does not support.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+
+try:
+    import atomic_io
+except ImportError:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import atomic_io
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIGURES = os.path.join(ROOT, "figures.json")
+INDEX = os.path.join(ROOT, "index.html")
+RECORD = os.path.join(ROOT, "docs", "figure-proofs.json")
+
+PIN = re.compile(r'<span class="pin">pinned ([0-9a-f]{7,40})([^<]*)</span>')
+SUFFIX = re.compile(r'\s*&middot;\s*figures re-measured \d{4}-\d{2}-\d{2}')
+DOT = "&middot;"
+
+
+def git(*args: str) -> str:
+    run = subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True)
+    return run.stdout if run.returncode == 0 else ""
+
+
+def block_at(commit: str, tool: str):
+    text = git("show", "%s:figures.json" % commit)
+    try:
+        return json.dumps(json.loads(text)["tools"].get(tool), sort_keys=True)
+    except ValueError:
+        return None
+
+
+def last_changed(tools: dict) -> dict:
+    """The newest commit that changed each tool's block, with its date."""
+    history = [line.split("|") for line in git("log", "--format=%H|%ad", "--date=short",
+                                               "--", "figures.json").splitlines() if "|" in line]
+    out = {}
+    for tool, spec in tools.items():
+        current = json.dumps(spec, sort_keys=True)
+        for sha, day in history:
+            if block_at(sha, tool) != current:
+                out[tool] = {"commit": sha, "proved_at": day}
+                break
+        else:
+            out[tool] = {"commit": "", "proved_at": ""}
+    return out
+
+
+def rewrite(html: str, proofs: dict, tools: dict) -> tuple:
+    """Put each row's date in its pin cell, once, and count what changed."""
+    changed = 0
+    for tool, spec in tools.items():
+        pin = (spec.get("source") or {}).get("commit", "")
+        proof = proofs.get(tool) or {}
+        if not pin or not proof.get("proved_at"):
+            continue
+        want = "%s %s figures re-measured %s" % (pin[:7] if len(pin) > 7 else pin, DOT,
+                                                 proof["proved_at"])
+        for match in PIN.finditer(html):
+            if not match.group(1).startswith(pin[:7]):
+                continue
+            head = match.group(2)
+            bare = SUFFIX.sub("", head)
+            rebuilt = '<span class="pin">pinned %s%s</span>' % (match.group(1), bare)
+            if bare.strip() in ("", "-"):
+                rebuilt = ('<span class="pin">pinned %s %s figures re-measured %s</span>'
+                           % (match.group(1), DOT, proof["proved_at"]))
+            else:
+                rebuilt = ('<span class="pin">pinned %s%s %s figures re-measured %s</span>'
+                           % (match.group(1), bare, DOT, proof["proved_at"]))
+            if rebuilt != match.group(0):
+                html = html[:match.start()] + rebuilt + html[match.end():]
+                changed += 1
+            break
+    return html, changed
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args(argv)
+    if not (args.write or args.check):
+        ap.error("pass --write or --check")
+
+    tools = json.load(open(FIGURES, encoding="utf-8"))["tools"]
+    proofs = last_changed(tools)
+    html = open(INDEX, encoding="utf-8").read()
+    rebuilt, changed = rewrite(html, proofs, tools)
+    record_now = json.load(open(RECORD, encoding="utf-8")) if os.path.exists(RECORD) else {}
+
+    if args.check:
+        problems = []
+        if record_now != proofs:
+            problems.append("docs/figure-proofs.json is not what the history says; "
+                            "run scripts/build_proofs.py --write")
+        if changed:
+            problems.append("%d pin cell(s) do not carry the date their record states; "
+                            "run scripts/build_proofs.py --write" % changed)
+        for problem in problems:
+            print("FAIL %s" % problem, file=sys.stderr)
+        if problems:
+            return 1
+        print("every pin cell carries the date its figures were last re-measured")
+        return 0
+
+    atomic_io.write_text(RECORD, json.dumps(proofs, indent=1, sort_keys=True) + "\n")
+    atomic_io.write_text(INDEX, rebuilt)
+    print("wrote %d proof(s) to docs/figure-proofs.json and dated %d pin cell(s)"
+          % (len(proofs), changed))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

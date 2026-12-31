@@ -145,6 +145,14 @@ jobs:
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
         run: python3 scripts/build_console.py --check-distance
+      - name: Every pin cell says when its figures were last re-measured
+        # A pin says where the numbers came from and nothing said when they were last checked:
+        # on 2026-12-31 the hub printed figures whose tools had moved days past their pins and
+        # the reader could not see the age of the claim. The date is derived from the commit
+        # that last changed that tool's block, so the page cannot carry a date the repository
+        # does not support, and this step fails when the page and the record disagree.
+        run: python3 scripts/build_proofs.py --check
+
       - name: Documentation page matches its sources
         # docs.html is built from the three repositories at the pinned commits.
         # This is the check that fails when a page and its source disagree.

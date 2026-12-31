@@ -3,6 +3,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import re
 import unittest
 
 
@@ -72,8 +73,14 @@ class VisibleFigureTests(unittest.TestCase):
                           "figures.json records")
 
     def test_the_guard_fails_when_a_row_loses_its_pin(self):
-        pin = '<span class="pin">pinned %s</span>' % self.figures("kavacham", None, source=True)
-        self.assertIn(pin, self.page)
+        # The pin cell carries the date its figures were last re-measured as well as the sha
+        # ("pinned <sha> &middot; figures re-measured <date>"), so this matches the cell rather
+        # than an exact string: the test's subject is a row that loses its pin, not the cell's
+        # wording.
+        sha = self.figures("kavacham", None, source=True)
+        match = re.search(r'<span class="pin">pinned %s[^<]*</span>' % re.escape(sha), self.page)
+        self.assertIsNotNone(match, "the kavacham row shows no pin for %s" % sha)
+        pin = match.group(0)
         self.assert_fails(self.page.replace(pin, ""),
                           "shows no pin")
 

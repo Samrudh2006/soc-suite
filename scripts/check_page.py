@@ -27,6 +27,12 @@ WINDOW = 45
 def visible(page: str) -> str:
     page = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
     page = re.sub(r"<style\b.*?</style>", " ", page, flags=re.S | re.I)
+    # The pin cell is provenance, not a measurement: a commit sha and the date the figures
+    # were last re-measured. Its sha is checked by pin_problems() and its date by
+    # build_proofs.py --check, so reading its digits as figures here only produced false
+    # failures the day the date arrived ("the page states '30' and figures.json does not
+    # produce it"). Strip it before the number scan rather than allow-listing 30 and 31.
+    page = re.sub(r'<span class="pin">.*?</span>', " ", page, flags=re.S)
     page = re.sub(r"<[^>]+>", " ", page)
     return re.sub(r"\s+", " ", html.unescape(page))
 
