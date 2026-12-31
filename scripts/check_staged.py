@@ -185,10 +185,23 @@ def main(argv: list[str] | None = None) -> int:
         print("%d tracked file(s) examined, each identical to its index blob" % len(tracked))
         return 0
     if not intended:
-        # --intends-all with an empty list: the tree is identical to HEAD, so there is nothing to
-        # commit. Say so and fail, because a hook that passes here is a hook that never ran.
-        print("STAGING: --intends-all named no files: the tree matches HEAD, so there is nothing "
-              "to check and nothing to commit", file=sys.stderr)
+        # --intends-all with an empty list. Before calling the tree identical to HEAD, ask git for
+        # the files HEAD has never seen: a comparison against HEAD cannot see one, and neither can
+        # the index. ioctrace shipped a commit whose changelog described a module and a test that
+        # were not in it, while its check printed "the tree matches HEAD" over two untracked files.
+        untracked = [p for p in git("status", "--porcelain", "--untracked-files=all").splitlines()
+                     if p.startswith("?? ")]
+        if untracked:
+            for line in untracked[:20]:
+                print("STAGING: %s is in the tree, is not in HEAD, and would not be in the commit"
+                      % line[3:].strip(), file=sys.stderr)
+            print("STAGING: --intends-all named no tracked change, but %d file(s) above are "
+                  "untracked: a commit now would leave them out" % len(untracked), file=sys.stderr)
+            return 1
+        # No untracked files either: the tree really is HEAD, so there is nothing to commit. Say
+        # so and fail, because a hook that passes here is a hook that never ran.
+        print("STAGING: --intends-all named no files: the tree matches HEAD and holds no "
+              "untracked file, so there is nothing to check and nothing to commit", file=sys.stderr)
         return 1
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops
