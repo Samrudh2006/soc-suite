@@ -103,7 +103,7 @@ The fix is one entry point with two profiles:
   runs, and what a developer runs before saying a change is green.
 - **`--profile ci`** runs every guard that can run in a build, and skips the rest *by name*.
   Each skip is an entry in `CI_EXCLUSIONS` holding two strings: why the guard cannot run in
-  the build, and the route it runs by instead - a workflow job, the hourly sweep, or a script
+  the build, and the route it runs by instead - a workflow job, the assistant's sweep, or a script
   that runs before every commit. The skipped guards print by name before the run and are
   counted in the verdict line:
 
@@ -116,7 +116,7 @@ The fix is one entry point with two profiles:
 
 The five exclusions here as of 2026-12-30, each with the route that runs it: `check_live`
 (the deployed site does not exist until after the build deploys; runs in the `pages.yml` live
-job), `check_build_stamp` (fetches each site's `build.json`; runs in the hourly sweep),
+job), `check_build_stamp` (fetches each site's `build.json`; runs in the assistant's sweep, which is not a GitHub cron and so is not subject to the scheduler's delay),
 `check_pins` and `check_quotable` (need the tool repositories cloned; run in `figures.yml`),
 and `check_staged` (reads the git index, which a fresh checkout does not have; runs in
 `push.sh` before every commit).
