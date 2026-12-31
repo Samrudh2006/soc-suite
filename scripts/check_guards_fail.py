@@ -48,6 +48,11 @@ EXCEPTIONS = {
     "check_pins.py": "reads sibling clones at their pins; planting a fault means rewriting "
                      "another repository's clone",
     "check_quotable.py": "reads cited results.json files from sibling clones, same reason",
+    "build_proofs.py": "derives each pin cell's date from the commit that last changed that tool's "
+                       "block; a shallow checkout has one commit, so the guard refuses (exit 3) "
+                       "rather than dating every cell from it. A planted fault cannot be isolated "
+                       "against a guard that will not run, and CI's test job checks out shallow - it "
+                       "runs in the hourly sweep, in a full clone",
     "check_staged.py": "reads the git index; a planted fault is a staged file, and staging in a "
                        "shared checkout is a side effect this harness will not take",
     "check_browser_teardown.py": "needs a browser process to leak before it can notice one",
