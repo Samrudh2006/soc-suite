@@ -31,3 +31,9 @@ Five rules, each one written by a defect found on 2026-12-31 across soc-suite, k
 **Defect.** A guard in sakshi printed "and no commit in this history carries a co-author trailer", assembled from its parsed arguments, while the scan that sentence described had never executed: another flag had taken the branch and returned.
 
 **Rule.** Build the success message from a value set where the work executes, so a scan that did not run cannot print a line saying it did.
+
+## 6. A log that shows you the script is not a log that shows you what ran
+
+**Defect.** sakshi's Termux leg went red three times: twice for a mirror that was genuinely serving a 404 for one index variant, and the third time for a step whose whole script was echoed into the log while the container had received a fragment of it. The script was passed as a quoted argument, `bash -lc '...'`, and an apostrophe in a comment closed the outer quote, so the `if` at line 6 never reached its `fi`. The log's first error was a syntax error, and the run before it had taught everyone to read the top of that log as a mirror fault.
+
+**Rule.** When a step fails before its own first line of output appears, suspect that the script never arrived rather than that it failed at what it was doing. A step that passes a script into another shell passes it on stdin with a quoted heredoc, never as a quoted argument, because one apostrophe anywhere in the body, comments included, closes the outer quote and truncates the script without saying so.
