@@ -126,11 +126,49 @@ def cannot_decide_half() -> list:
     return problems
 
 
+def spelling_half() -> list:
+    """A declaration written as `check_staged.py` must defer `scripts/check_staged.py`.
+
+    dangle's first fix refused a guard that was declared, because the sweep names it
+    `scripts/check_x.py` and the declaration said `check_x.py`. Two spellings of one guard not
+    comparing equal is a gate that refuses correct work, which is how a lane switches a gate off -
+    the mirror image of the hole the names file closes.
+    """
+    import json as _json
+    problems = []
+    skip = os.path.join(ROOT, "scripts", "land_skip.json")
+    original = open(skip, encoding="utf-8").read()
+    data = _json.loads(original)
+    short = {}
+    for name, why in data.items():
+        if name.startswith("_"):
+            short[name] = why
+        else:
+            short[os.path.basename(name)] = why
+    try:
+        with open(skip, "w", encoding="utf-8") as handle:
+            handle.write(_json.dumps(short, indent=2) + "\n")
+        code, output = run()
+    finally:
+        with open(skip, "w", encoding="utf-8") as handle:
+            handle.write(original)
+    if code != 0:
+        problems.append("a declaration written as a bare file name did not defer its guard: "
+                        "land.py exited %d: %r" % (code, [l for l in output.splitlines() if "REFUSED" in l][:2]))
+    if "deferred" not in output:
+        problems.append("the run deferred nothing, so this case proved nothing: %r"
+                        % output.splitlines()[-3:])
+    if not problems:
+        print("ok   a declaration spelled without its directory still defers its guard")
+    return problems
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--full", action="store_true", help="also prove the browser half")
     args = parser.parse_args()
-    problems = suite_half() + cannot_decide_half() + (browser_half() if args.full else [])
+    problems = (suite_half() + cannot_decide_half() + spelling_half()
+                + (browser_half() if args.full else []))
     for problem in problems:
         print("FAIL " + problem, file=sys.stderr)
     return 1 if problems else 0

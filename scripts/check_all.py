@@ -165,13 +165,30 @@ def ci_excluded(found: list) -> tuple:
     return skipped, stale
 
 
-def run_all(verbose: bool = True, profile: str = "") -> int:
+def _write_names(path: str, names: list) -> None:
+    """Write guard names, one per line, for a caller that must not parse this run's prose.
+
+    A name recovered by splitting a sentence is a name that will one day be the wrong word: on
+    2027-01-01 a gate took "the test suite" for "the" and deferred a failing suite. A sweep that
+    writes its own names removes the parse, and the file is deleted by the caller before the run
+    so a stale list cannot excuse a guard this run never excused.
+    """
+    if not path:
+        return
+    with open(path, "w", encoding="utf-8") as handle:
+        for name in names:
+            handle.write("%s\n" % name)
+
+
+def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
+            undecided_file: str = "") -> int:
     failures = 0
     # Aggregates inherit the codes they aggregate: 1 when something failed, 3 when nothing failed
     # but something could not be decided, 0 only when every check decided and agreed. The three
     # counts are printed so a reader sees "cannot decide: the deploy is 40 seconds behind" rather
     # than FAIL (fleet standard, 2026-12-31).
     undecided = []
+    failed_names = []
     before = _tree_state()
     found = guards()
     skipped = {}
@@ -204,6 +221,7 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
             continue
         if result.returncode != 0:
             failures += 1
+            failed_names.append(name)
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
@@ -235,6 +253,7 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
             collected, runner)
     if tests.returncode != 0:
         failures += 1
+        failed_names.append("the test suite")
         print("FAIL the test suite  " + summary, file=sys.stderr)
         for line in output.strip().splitlines()[-8:]:
             print("     " + line, file=sys.stderr)
@@ -247,6 +266,8 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     ran = len(found) - len(skipped)
+    _write_names(failed_file, failed_names)
+    _write_names(undecided_file, [name for name, _why in undecided])
     if failures:
         print("\n%d failed, %d could not be decided, %d ran"
               % (failures, len(undecided), ran), file=sys.stderr)
@@ -449,13 +470,19 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--failed-file", default="",
+                        help="write the guards that failed, one per line, for a landing gate that "
+                             "must not parse this run's prose")
+    parser.add_argument("--undecided-file", default="",
+                        help="write the guards that could not decide, one per line, for the same")
     parser.add_argument("--profile", default="", choices=["", "ci"],
                         help="ci skips the guards that cannot run in a build, by name, and "
                              "counts them in the verdict")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet, profile=args.profile)
+    return run_all(verbose=not args.quiet, profile=args.profile,
+                   failed_file=args.failed_file, undecided_file=args.undecided_file)
 
 
 if __name__ == "__main__":

@@ -1,10 +1,14 @@
 {
-  "_note": "This lane's landing settings. The gate runs in a shallow copy of the tree; the push is a command the lane names, so a lane with a hooks path or an askpass helper sets it here and this file never holds a credential. The env block is passed to the gate: soc-suite's figure guards read sibling clones, and in a copy of the tree their default would be the copy's own directory.",
+  "_note": "This lane's landing settings. The gate runs in a shallow copy of the tree; the push is a command the lane names, so a lane with a hooks path or an askpass helper sets it here and this file never holds a credential. The env block is passed to the gate: soc-suite's figure guards read sibling clones, and in a copy of the tree their default would be the copy's own directory. The gate command carries {failed} and {undecided}: the sweep writes the guard names to those paths, and this gate reads them rather than parsing its prose.",
   "gate": [
     "python3",
     "scripts/check_all.py",
     "--profile",
-    "ci"
+    "ci",
+    "--failed-file",
+    "{failed}",
+    "--undecided-file",
+    "{undecided}"
   ],
   "skip": "scripts/land_skip.json",
   "push": [

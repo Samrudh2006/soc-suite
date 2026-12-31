@@ -70,7 +70,19 @@ def skip_list(path: str) -> dict:
         return {}
     with open(full, encoding="utf-8") as handle:
         data = json.load(handle)
-    return {name: str(why) for name, why in data.items() if not name.startswith("_")}
+    return {norm(name): str(why) for name, why in data.items() if not name.startswith("_")}
+
+
+def norm(name: str) -> str:
+    """One spelling for a guard, so a declaration and a gate agree about which guard it is.
+
+    The sweep names a guard `scripts/check_x.py`; a lane writing its skip file will sooner or
+    later write `check_x.py`. Two spellings of one guard not comparing equal is a gate that
+    refuses a correct declaration - the mirror image of the hole this file closes - and a gate
+    that refuses correct work is one a lane switches off.
+    """
+    base = os.path.basename(name.strip())
+    return base[:-3].lower() if base.endswith(".py") else base.lower()
 
 
 def guard_of(line: str) -> str:
@@ -103,7 +115,7 @@ def verdict(output: str, defer: dict) -> tuple:
         name = guard_of(line)
         if not name:
             unreadable.append(line)
-        elif name in defer:
+        elif norm(name) in defer:
             deferred.append(name)
         else:
             blocking.append(name)
@@ -111,7 +123,14 @@ def verdict(output: str, defer: dict) -> tuple:
 
 
 def stale_waivers(defer: dict) -> list:
-    return [name for name in defer if not os.path.exists(os.path.join(ROOT, name))]
+    """A declaration naming something that is not a guard in this tree is a problem.
+
+    dangle's stricter checks, taken as they are: a name that is not a guard here, a reason too thin
+    to check, and a declaration for one guard never excusing another.
+    """
+    known = {norm(name) for name in os.listdir(os.path.join(ROOT, "scripts"))
+             if name.endswith(".py")}
+    return [name for name in defer if name not in known]
 
 
 def shallow_clone(work: str) -> str:
@@ -155,9 +174,14 @@ def shallow_clone(work: str) -> str:
     return target
 
 
-def run_gate(tree: str, gate: list, env: dict) -> tuple:
-    done = subprocess.run([part.replace("{tree}", tree) for part in gate], cwd=tree,
-                          capture_output=True, text=True, env=env)
+def run_gate(tree: str, gate: list, env: dict, failed_file: str = "",
+             undecided_file: str = "") -> tuple:
+    """Run the gate, expanding every placeholder, and return its code and its whole output."""
+    command = []
+    for part in gate:
+        command.append(part.replace("{tree}", tree).replace("{failed}", failed_file)
+                       .replace("{undecided}", undecided_file))
+    done = subprocess.run(command, cwd=tree, capture_output=True, text=True, env=env)
     return done.returncode, (done.stdout or "") + (done.stderr or "")
 
 
@@ -224,11 +248,34 @@ def main(argv=None) -> int:
         env.pop("SOCSUITE_REPOS", None) if conf.get("isolate_repos") else None
         for key, value in (conf.get("env") or {}).items():
             env[key] = value
-        code, output = run_gate(tree, conf["gate"], env)
-        blocking, deferred, unreadable = verdict(output, defer)
+        failed_file = os.path.join(work, "failed.txt")
+        undecided_file = os.path.join(work, "undecided.txt")
+        for stale_file in (failed_file, undecided_file):
+            # Deleted before the run: a list left from an earlier run would excuse a guard this
+            # one never excused, which is the same fault as a stale number on a page.
+            if os.path.exists(stale_file):
+                os.unlink(stale_file)
+        code, output = run_gate(tree, conf["gate"], env, failed_file, undecided_file)
+        if os.path.exists(failed_file) or os.path.exists(undecided_file):
+            # The sweep wrote its own names, so nothing here parses a sentence. A name recovered
+            # by splitting prose is a name that will one day be the wrong word - on 2027-01-01 a
+            # gate took "the test suite" for "the" and deferred a failing suite.
+            def read(path: str) -> list:
+                if not os.path.exists(path):
+                    return []
+                with open(path, encoding="utf-8") as handle:
+                    return [line.strip() for line in handle if line.strip()]
+            names = read(failed_file) + read(undecided_file)
+            blocking = [name for name in names if norm(name) not in defer]
+            deferred = [name for name in names if norm(name) in defer]
+            unreadable = []
+            print("gate names read from the sweep's own list (%d named, %d declared)"
+                  % (len(names), len(deferred)))
+        else:
+            blocking, deferred, unreadable = verdict(output, defer)
 
         for name in sorted(set(deferred)):
-            print("deferred %s: %s" % (name, defer[name]))
+            print("deferred %s: %s" % (name, defer[norm(name)]))
         if unreadable:
             print("REFUSED: %d line(s) of the gate's output named no guard, and a name this gate "
                   "cannot read is never deferred: %s" % (len(unreadable), unreadable[0][:120]),
