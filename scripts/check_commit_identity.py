@@ -88,6 +88,20 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     return problems
 
 
+def shallow_clone(root: str = ROOT) -> bool:
+    """Whether this clone has a truncated history.
+
+    A guard that reads history has to know when it cannot see it. On 2026-12-31 four
+    lanes found the same thing from different ends: a checkout at the default depth of
+    one commit ran this kind of check, it read one commit, and it printed a green line.
+    The number it printed was true and the claim a reader took from it was not, so the
+    clone is refused here rather than summarised.
+    """
+    out = subprocess.run(["git", "-C", root, "rev-parse", "--is-shallow-repository"],
+                         capture_output=True, text=True)
+    return out.stdout.strip() == "true"
+
+
 def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
     """(ref, author name, author email, committer name, committer email) per commit."""
     out = subprocess.run(
@@ -149,6 +163,13 @@ def main(argv=None) -> int:
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
+    if not args.staged_identity and shallow_clone():
+        print("REFUSED: this clone is shallow, so \"the last %d commits\" is not a history "
+              "this check can read. A shallow clone answers with the commits it has and reads "
+              "green while seeing one. Fetch the full history - actions/checkout with "
+              "fetch-depth: 0, or git fetch --unshallow - and run again." % args.limit,
+              file=sys.stderr)
+        return 3
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
     if problems:
         for problem in problems:

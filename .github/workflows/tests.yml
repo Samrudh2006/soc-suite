@@ -15,7 +15,14 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
+      # fetch-depth: 0, because check_commit_identity.py reads the last fifty commits and a
+      # default checkout holds one. It would have read one commit and printed a green line -
+      # a true number and a false claim, which is the shape four lanes hit on 2026-12-31.
+      # The guard now refuses a shallow clone as well, so this line and that refusal are two
+      # ways of the same thing being caught rather than one way twice.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

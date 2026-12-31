@@ -69,3 +69,35 @@ def test_a_plain_foreign_name_fails():
 def test_this_repositorys_history_is_clean():
     """The guard's own answer on the real history, so a bad commit here is a test failure."""
     assert check_history(50) == []
+
+
+def test_a_shallow_clone_is_refused_rather_than_summarised():
+    """A guard that reads history must say when it cannot see it.
+
+    On 2026-12-31 four lanes found a checkout at the default depth running a history
+    guard: it read one commit and printed a green line. The number was true and the
+    claim a reader took from it was not. This builds a real shallow clone of a real
+    repository and asks the guard which one it is looking at.
+    """
+    import subprocess
+    import tempfile
+    from scripts.check_commit_identity import shallow_clone
+
+    with tempfile.TemporaryDirectory() as tmp:
+        origin = os.path.join(tmp, "origin")
+        os.makedirs(origin)
+        env = dict(os.environ, GIT_AUTHOR_NAME="A", GIT_AUTHOR_EMAIL="a@example.com",
+                   GIT_COMMITTER_NAME="A", GIT_COMMITTER_EMAIL="a@example.com")
+        subprocess.run(["git", "init", "-q", origin], check=True, env=env)
+        for n in range(3):
+            with open(os.path.join(origin, "f.txt"), "a", encoding="utf-8") as fh:
+                fh.write("%d\n" % n)
+            subprocess.run(["git", "-C", origin, "add", "f.txt"], check=True, env=env)
+            subprocess.run(["git", "-C", origin, "commit", "-q", "-m", "c%d" % n], check=True, env=env)
+        shallow = os.path.join(tmp, "shallow")
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + origin, shallow],
+                       check=True, env=env)
+        full = os.path.join(tmp, "full")
+        subprocess.run(["git", "clone", "-q", "file://" + origin, full], check=True, env=env)
+        assert shallow_clone(shallow) is True
+        assert shallow_clone(full) is False
