@@ -75,7 +75,12 @@ def guards() -> list:
     # whoever remembers the flag. check_svg_claims had one - unowned numbers were notes unless
     # --strict-unowned was passed, and this runner did not pass it - so a chart could draw a
     # number no record owns and the gate stayed green. The flag is the gate's now.
-    strict = {"check_svg_claims.py": ["--strict-unowned"]}
+    # sync_figures.py's own runner used --check while the publish gate also ran --check-states,
+    # and that difference was invisible: on 2026-12-31 a row cited a commit whose record no
+    # longer stated its value, the local gate said "0 failed", and the publish gate went red and
+    # froze the hub. The strict flag is the gate's now, so the two run the same thing.
+    strict = {"check_svg_claims.py": ["--strict-unowned"],
+              "sync_figures.py": ["--check", "--check-states"]}
     return [(path, strict.get(os.path.basename(path), args)) for path, args in found]
 
 
