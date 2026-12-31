@@ -37,9 +37,8 @@
    },
    {
     "label": "ATT&CK alerts per 1,000 events",
-    "value": "1.7",
-    "note": "68 alerts over 39,339 events of attack captures",
-    "divergence": "1.7 is the figure at the pinned commit; the tool's current record says 1.8, which publishes when its CI is green"
+    "value": "1.8",
+    "note": "68 alerts over 39,339 events of attack captures"
    },
    {
     "label": "Windows benign alerts per 1,000 events",

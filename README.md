@@ -125,7 +125,7 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 13,144 of them held-out attacks | precision **1.0000**, recall **0.9628**, F1 0.9810, 0 false positives on 36,000 normal requests | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 1,561 held-out blocks, 69 of them anomalous | precision 1.0000, recall 0.4928, F1 **0.6602** | `eval/results.json` → `suites[1]` |
-| MITRE ATT&CK captures | 18 scenarios, 17 evaluable, 39,339 events | coverage **17 of 17**, 68 alerts, **1.7 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
+| MITRE ATT&CK captures | 18 scenarios, 17 evaluable, 39,339 events | coverage **17 of 17**, 71 alerts, **1.8 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
 | Held-out ATT&CK techniques | 11 techniques frozen with no rule written for any of them, 153,824 events | coverage **0 of 11**, 31 alerts, 0.2 per 1,000 events | `eval/results.json` → `suites[3]` |
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 35 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |

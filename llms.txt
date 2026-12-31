@@ -13,7 +13,7 @@ Measured results:
 
 - CSIC 2010 web requests (61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file): precision 1.0000, recall 0.9628, F1 0.9810; 0 flags on the 36,000 normal requests; payload-bearing recall 0.9883 (2,448 of 2,477).
 - HDFS 100k block baseline (7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous): precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
-- MITRE ATT&CK captures, internal (18 scenarios, 17 evaluable, 39,339 events; rules were written against these captures): 17 of 17 evaluable scenarios detected, 68 alerts, 1.7 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
+- MITRE ATT&CK captures, internal (18 scenarios, 17 evaluable, 39,339 events; rules were written against these captures): 17 of 17 evaluable scenarios detected, 71 alerts, 1.8 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
 - Held-out ATT&CK techniques, external (11 techniques frozen with no rule written for them, 153,824 events, fetched from splunk/attack_data on 2026-12-23): 0 of 11 techniques detected; 31 alerts raised, 0.2 per 1,000 events.
 - Windows benign corpus (Nextron evtx-baseline) (1,026,289 events in 682 files of ordinary Windows activity): 34 alerts, 0.03 alerts per 1,000 events; 11 of the 31 Windows rules fired at least once.
 - A public corpus it was never written against (1,000,000 NASA Kennedy HTTP requests, no labels): 46 alerts, 0.046 alerts per 1,000 events.

@@ -4,7 +4,7 @@
   "loghawk": {
    "source": {
     "repo": "Samrudh2006/loghawk",
-    "commit": "45b9ebc",
+    "commit": "7528b9e",
     "path": "facts.html"
    },
    "jsonld": [
@@ -14,7 +14,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "eval/results.json"
       }
      ],
@@ -26,7 +26,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -39,7 +39,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -52,7 +52,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "facts.html"
       }
      ],
@@ -64,7 +64,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -77,7 +77,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -85,17 +85,16 @@
     },
     {
      "name": "ATT&CK alerts per 1,000 events",
-     "value": "1.7",
+     "value": "1.8",
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
      "anchor": "ATT&CK captures",
-     "note": "68 alerts over 39,339 events of attack captures",
-     "divergence": "1.7 is the figure at the pinned commit; the tool's current record says 1.8, which publishes when its CI is green"
+     "note": "68 alerts over 39,339 events of attack captures"
     },
     {
      "name": "Windows benign alerts per 1,000 events",
@@ -103,7 +102,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -115,7 +114,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "docs/STREAMING.md"
       }
      ],
@@ -127,7 +126,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "MEASUREMENTS.md"
       }
      ],
@@ -139,7 +138,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/loghawk",
-       "commit": "45b9ebc",
+       "commit": "7528b9e",
        "path": "docs/MANY-FILES.md"
       }
      ],
@@ -150,23 +149,23 @@
     "facts.html": [
      "0.9628",
      "1.0000",
-     "1.7",
+     "1.8",
      "0.03"
     ],
     "llms.txt": [
      "0.9628",
-     "1.7"
+     "1.8"
     ],
     "README.md": [
      "0.9628",
-     "1.7",
+     "1.8",
      "0.03"
     ]
    },
    "probe": [
     "61,065",
     "0.6602",
-    "1.7"
+    "1.8"
    ]
   },
   "beaconhunter": {
