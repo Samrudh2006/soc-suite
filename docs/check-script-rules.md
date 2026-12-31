@@ -41,3 +41,11 @@ Five rules, each one written by a defect found on 2026-12-31 across soc-suite, k
 And pass the script as a **file**: written on the host and mounted into the container, `cat > "$RUNNER_TEMP/x.sh" <<'TERMUX'` then `docker run -v "$RUNNER_TEMP/x.sh:/x.sh:ro" ... bash /x.sh`.
 
 The rule rests on what the file shape removes, not on the heredoc having failed here, because it did not: the heredoc delivered the script, the script ran, and it failed on its first assertion - which was right, the image had no python. So the honest reason for the file is that it removes two failure modes rather than one. A quoted argument breaks on any apostrophe in the body, comments included, silently and with the whole script echoed into the log as though it had run. A script on stdin depends on nothing upstream consuming the stream, and a login shell adds a profile between the container and the script. A file on disk has no quoting to break and no stream to lose. A rule justified by a cause that did not happen gets discarded the first time someone disproves the cause; this one is justified by what it eliminates.
+
+## 7. A stale number is usually a real number from an older run
+
+**Defect.** ioctrace's page said "1458 of 1458 fields in this capture" while the capture held 1511. Three other copies of that number on the same page said 1511, because they were generated regions; the one that was wrong was typed prose. A guard that asked "does this number exist anywhere in the repository" passed the sentence, and it was right to: 1458 of 1458 was a real figure, from an archived capture. The question it asked was not the question the sentence raised.
+
+**Rule.** Compare against the run the sentence names. "In this capture" means the current one, and the guard has to resolve that to the file the page is about rather than to any file that once held the number; "the 24 December capture" means that one, and then it must match that one. A guard that accepts either is a guard that accepts the fault.
+
+**And the prose half.** Generated regions get guards because they are generated, and the sentence that argues the product's value is often the one number on the page nothing checks. That is also where a reader is persuaded, which makes it the worst place to be unguarded rather than the safest.
