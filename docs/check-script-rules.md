@@ -59,3 +59,11 @@ The rule rests on what the file shape removes, not on the heredoc having failed 
 **The reference.** ioctrace `tests/test_theme_cannot_decide.py` at `968ac07`: it forces `cases()` to `None` and requires exit 3 with a message naming what was not operated. That test is the proof; the source scan is not.
 
 **What a source scan can and cannot see.** When the rule is enforced by scanning source, write down its shape in the guard itself. ioctrace's note is the model: it scans `main()` only, deliberately, because a helper returning `None` is data rather than a decision, and a scanner that followed the value through every call would be re-implementing the program. The consequence is stated with the limit: the scan catches the same-block shape and cannot catch this one, and the unit test that forces the helper to `None` is what covers the rest. A scan whose limit is unwritten reads as complete coverage, which is the same fault one level up.
+
+## Sandbox note: this box exports an old `SOURCE_DATE_EPOCH`
+
+This box sets `SOURCE_DATE_EPOCH` to **1641013200**, which is 2022-01-01 - years before the first commit in any of these repositories. ioctrace's `scripts/stamp_build.py` records it and refuses it in so many words ("this sandbox exports 1641013200, which is 2022-01-01"), and beaconhunter's build-stamp guard reports the same leak against its own first commit. The refusal is correct and the box is wrong, so a lane that sees this red is reading its environment, not its code.
+
+**Workaround.** `env -u SOURCE_DATE_EPOCH <gate>`, which is what the CI runner has anyway: the variable is a local export, not part of the build.
+
+**The rule underneath it.** A build stamp must refuse an epoch older than the repository's first commit rather than adopt it. A stamp derived from the environment is exactly the class of number this page has spent the night removing - a real date from somewhere else, printed as this build's. So the red is the guard working: a lane that "fixes" it by setting the variable to something plausible has not cleared the red, it has reintroduced the fault the guard exists to catch.
