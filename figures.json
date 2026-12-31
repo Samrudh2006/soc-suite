@@ -586,7 +586,7 @@
    "probe_json": [
     {
      "path": "source_availability.source_errors",
-     "equals": 118
+     "equals": 115
     },
     {
      "path": "detection.benign_flagged",
