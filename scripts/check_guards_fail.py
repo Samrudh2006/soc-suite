@@ -246,6 +246,26 @@ def m_sync_figures():
     raise AssertionError("no figure in index.html to change")
 
 
+def m_citation_at_pin():
+    """Cite a figure at a commit that is not its tool's pin.
+
+    The fault check_citations_at_pin.py exists to catch: a row that keeps citing the commit it
+    was read at after the pin moved. One hex digit is enough - the guard compares the two
+    strings, and a citation that is neither the pin nor a prefix of it cannot be right.
+    """
+    path = os.path.join(ROOT, "figures.json")
+    data = json.loads(open(path, encoding="utf-8").read())
+    for _tool, spec in data["tools"].items():
+        pin = (spec.get("source") or {}).get("commit") or ""
+        for figure in spec.get("jsonld") or []:
+            for source in figure.get("sources") or []:
+                if pin and source.get("commit") == pin:
+                    source["commit"] = pin[:-1] + ("0" if pin[-1] != "0" else "1")
+                    atomic_io.write_text(path, json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+                    return [path]
+    raise AssertionError("no citation sits on its tool's pin to move")
+
+
 def m_cited_path():
     """Cite a result path git does not track, outside any tool's section or row.
 
@@ -541,6 +561,8 @@ CASES = [
          ["coverage.html"], m_coverage_artefact, ""),
     Case("build_console.py", "a console engine changed under its pin",
          [ENGINE], m_console_engine, ""),
+    Case("check_citations_at_pin.py", "a figure cites a commit that is not its tool's pin",
+         ["figures.json"], m_citation_at_pin, "cites"),
     Case("sync_figures.py", "the served page states a number the record does not",
          ["index.html"], m_sync_figures, ""),
     Case("check_readme_row_numbers.py", "a row states a number its source does not carry",
