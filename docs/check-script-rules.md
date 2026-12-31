@@ -1,6 +1,6 @@
 # Rules for check scripts
 
-Five rules, each one written by a defect found on 2026-12-31 across soc-suite, keyhawk, sakshi and dastavej. They live here rather than in a message history because every one of them was relearned at least once that evening.
+Eight rules, each written by a defect found across soc-suite, keyhawk, sakshi, dastavej and ioctrace between 2026-12-31 and 2027-01-01. They live here rather than in a message history because every one of them was relearned at least once.
 
 ## 1. A flag that adds a check accumulates; it does not return early
 
@@ -49,3 +49,13 @@ The rule rests on what the file shape removes, not on the heredoc having failed 
 **Rule.** Compare against the run the sentence names. "In this capture" means the current one, and the guard has to resolve that to the file the page is about rather than to any file that once held the number; "the 24 December capture" means that one, and then it must match that one. A guard that accepts either is a guard that accepts the fault.
 
 **And the prose half.** Generated regions get guards because they are generated, and the sentence that argues the product's value is often the one number on the page nothing checks. That is also where a reader is persuaded, which makes it the worst place to be unguarded rather than the safest.
+
+## 8. A rule about exit codes follows the value across functions, not only within `main()`
+
+**Defect.** ioctrace's `check_theme.py` printed "the browser never answered" inside `cases()`, and decided its exit status in `decide()`, which returned 0 when `cases()` handed it nothing. A browser launch that never came up - the environment fault that turned two of its CI jobs red the same night - therefore made the guard report a pass without operating the theme control at all. Its own source-level rule paired a did-not-decide print with the return that follows it in the same block, in `main()` only, and so could not see this: the print and the return were in different functions.
+
+**Rule.** The function that knows a check did not run returns that fact as a value; the function that exits turns it into a status. A helper never prints-and-returns and never exits: a helper that prints is a helper whose refusal can be lost between it and the caller. In practice the shape is a helper returning `None` (or raising) and the caller mapping `None` to "cannot decide" and exit 3, which is what ioctrace now does - `cases()` returns `None`, `decide()` treats it as cannot-decide and leaves with 3.
+
+**The reference.** ioctrace `tests/test_theme_cannot_decide.py` at `968ac07`: it forces `cases()` to `None` and requires exit 3 with a message naming what was not operated. That test is the proof; the source scan is not.
+
+**What a source scan can and cannot see.** When the rule is enforced by scanning source, write down its shape in the guard itself. ioctrace's note is the model: it scans `main()` only, deliberately, because a helper returning `None` is data rather than a decision, and a scanner that followed the value through every call would be re-implementing the program. The consequence is stated with the limit: the scan catches the same-block shape and cannot catch this one, and the unit test that forces the helper to `None` is what covers the rest. A scan whose limit is unwritten reads as complete coverage, which is the same fault one level up.
