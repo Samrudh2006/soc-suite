@@ -21,6 +21,7 @@ Exit 0 identical, 1 different, 3 cannot decide (no clone of the tree could be ma
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -38,15 +39,28 @@ def main() -> int:
         # The whole tree including .git: build_proofs reads history, and a copy without it would
         # refuse rather than compare, which would read as a pass on a check that examined nothing.
         shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        gaps = 0
         for command in WRITERS:
             done = subprocess.run([sys.executable] + command, cwd=tree, capture_output=True,
                                   text=True, env=dict(os.environ))
+            found = re.search(r"stated a gap for (\d+) figure", (done.stdout or ""))
+            if found:
+                gaps += int(found.group(1))
             if done.returncode != 0:
                 print("cannot decide: %s exited %d in the copy, so the page was not rebuilt: %s"
                       % (" ".join(command), done.returncode,
                          (done.stderr or done.stdout).strip().splitlines()[-1][:160]),
                       file=sys.stderr)
                 return 3
+        if gaps:
+            # A writer that could not reach a tool's clone writes a gap sentence where the note
+            # belongs, so a rebuild here would differ from a page built where every clone exists -
+            # for a reason that is not the page's fault. CI has three clones, not sixteen.
+            print("cannot decide: %d figure(s) could not be verified against a clone in this "
+                  "environment, so the rebuilt page would differ for a reason that is not the "
+                  "page's fault. Run it where the clones are, as the sweep does" % gaps,
+                  file=sys.stderr)
+            return 3
         original = open(os.path.join(ROOT, "index.html"), "rb").read()
         rebuilt = open(os.path.join(tree, "index.html"), "rb").read()
         if original == rebuilt:

@@ -140,6 +140,11 @@ CI_EXCLUSIONS = {
     "scripts/check_quotable.py": (
         "reads each cited results.json at a pinned commit from a tool repository's clone",
         "figures.yml, which clones the three tool repositories"),
+    "scripts/check_hub_rebuild.py": (
+        "rebuilds the hub from figures.json and needs a clone of every tool to write each figure's "
+        "note; the build checks out three, so it would write gap sentences and compare a page that "
+        "differs for a reason that is not the page's fault",
+        "the sweep, hourly, where all sixteen clones are: check_all in /tmp/soc-suite"),
     "scripts/build_proofs.py": (
         "derives each pin cell's date from the commit that last changed that tool's block, which a "
         "shallow checkout does not contain; it refuses a shallow clone with exit 3 rather than "
