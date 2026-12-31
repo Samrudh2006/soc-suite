@@ -37,29 +37,71 @@ STAMP_FILES = {"build.json", "build.txt"}
 TAG = re.compile(r'<meta name="build" content="([^"]*)">')
 
 
-def git(*args: str) -> str:
-    out = subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True)
+def git(*args: str, root: str | None = None) -> str:
+    out = subprocess.run(["git", "-C", root or ROOT] + list(args), capture_output=True, text=True)
     return out.stdout.strip()
 
 
-def newest_published_commit() -> str:
+def is_stamp_commit(sha: str, root: str | None = None) -> bool:
+    """True when this commit changed nothing a reader reads except the stamp itself.
+
+    soc-suite writes the tag into the artifact at deploy, so a committed stamp is unusual here -
+    but anveshana commits its stamp, and the two paths must agree on the answer or the fleet has
+    two definitions of one word. The test is a diff, not a path list: inserting the tag also
+    rewrites the line it goes into, and build.json is published and changes on every stamp.
+    """
+    changed = [p for p in git("show", "--format=", "--name-only", sha, root=root).split() if p]
+    if not changed or not set(changed) <= (set(PAGES) | STAMP_FILES):
+        return False
+
+    def body(text: str) -> str:
+        return "".join(TAG.sub("", text).split())
+
+    for name in sorted(set(changed) & set(PAGES)):
+        if body(git("show", "%s^:%s" % (sha, name), root=root)) != \
+                body(git("show", "%s:%s" % (sha, name), root=root)):
+            return False
+    return True
+
+
+def newest_published_commit(root: str | None = None) -> str:
     """The newest commit that changed something a reader can fetch, or "" if git cannot say."""
-    paths = [p for p in PUBLISHED if os.path.exists(os.path.join(ROOT, p))]
+    paths = [p for p in PUBLISHED if os.path.exists(os.path.join(root or ROOT, p))]
     if not paths:
         return ""
-    return git("log", "-1", "--format=%H", "HEAD", "--", *paths)
+    # One git call for the whole list, then a content comparison only for the commits that are
+    # stamp candidates. Asking per commit spawns a process each time and made this take minutes on
+    # a repository with a long docs history.
+    listing = git("log", "--max-count=200", "--format=%H", "--name-only", "HEAD", "--", *paths,
+                 root=root)
+    commits, current = [], None
+    for line in listing.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if len(line) == 40 and all(c in "0123456789abcdef" for c in line):
+            current = (line, [])
+            commits.append(current)
+        elif current is not None:
+            current[1].append(line)
+    for sha, files in commits:
+        if not set(files) <= (set(PAGES) | STAMP_FILES):
+            return sha
+        if not is_stamp_commit(sha, root=root):
+            return sha
+    return ""
 
 
-def sha256(path: str) -> str:
-    with open(os.path.join(ROOT, path), "rb") as handle:
+def sha256(path: str, root: str | None = None) -> str:
+    with open(os.path.join(root or ROOT, path), "rb") as handle:
         return hashlib.sha256(handle.read()).hexdigest()
 
 
-def write(commit: str) -> int:
+def write(commit: str, root: str | None = None) -> int:
     tag = '<meta name="build" content="%s">' % commit
     stamped = 0
     for name in PAGES:
-        path = os.path.join(ROOT, name)
+        path = os.path.join(root or ROOT, name)
         if not os.path.exists(path):
             continue
         with open(path, encoding="utf-8") as handle:
@@ -73,11 +115,11 @@ def write(commit: str) -> int:
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(text)
         stamped += 1
-    with open(os.path.join(ROOT, "build.txt"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(root or ROOT, "build.txt"), "w", encoding="utf-8") as handle:
         handle.write(commit + "\n")
-    with open(os.path.join(ROOT, "build.json"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(root or ROOT, "build.json"), "w", encoding="utf-8") as handle:
         json.dump({"commit": commit, "short": commit[:7],
-                   "html_sha256": sha256("index.html"),
+                   "html_sha256": sha256("index.html", root=root),
                    "note": "the commit that last changed a published file; html_sha256 is the "
                            "served index.html, so a reader can check the tag with two curls"},
                   handle, indent=1, sort_keys=True)
