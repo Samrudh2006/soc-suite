@@ -61,6 +61,15 @@ jobs:
           done
       - name: Figures agree with the tool repositories
         run: python3 scripts/sync_figures.py --check --verify-repos "$RUNNER_TEMP/repos"
+      - name: Every figure cites the commit its tool is pinned at
+        # A figure has two commits - the pin on its row and the commit its citation names - and
+        # nothing compared them. On 2026-12-31 a row cited keyhawk f12469b after the pin moved to
+        # 5385e16, and the two records disagreed. The pin move had said so in one line of output
+        # and a transcript is not a place a check can read.
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/check_citations_at_pin.py
+
       - name: Every figure is the number its tool's HEAD states
         # The gate this workflow was missing until 2026-12-31. Every other check here
         # compares the hub with its own pinned copy, which is a different question: a
