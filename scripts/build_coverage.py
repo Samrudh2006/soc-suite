@@ -259,7 +259,8 @@ def main() -> int:
     if missing:
         print("cannot build coverage: matrix missing for %s under %s. Set SOCSUITE_REPOS."
               % (", ".join(missing), SIBLING), file=sys.stderr)
-        return 2
+        # Cannot decide, so 3: 2 belongs to argparse alone.
+        return 3
 
     # The check has to compare what the writer would write, wrapper included, or it reports the
     # page stale every time the table wrapper changes.

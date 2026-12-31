@@ -585,7 +585,8 @@ def main() -> int:
         page, record = build()
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
-        return 2
+        # An input that is not there is "cannot decide", so 3; 2 belongs to argparse alone.
+        return 3
 
     sources_text = json.dumps(record, indent=1, sort_keys=True) + "\n"
     # The page that lands on disk is the scrollable one; comparing --check against

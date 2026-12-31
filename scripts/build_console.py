@@ -297,7 +297,7 @@ def check() -> int:
               "Set SOCSUITE_REPOS to the directory holding the three repositories, "
               "or clone them beside this one." % (", ".join(missing), SIBLING),
               file=sys.stderr)
-        return 2
+        return 3
     try:
         with open(MANIFEST, encoding="utf-8") as handle:
             manifest = json.load(handle)

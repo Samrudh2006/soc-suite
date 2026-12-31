@@ -171,7 +171,7 @@ def main() -> int:
         return 1
     if network_failed and len(dead) == len(results):
         print("cannot look: no page answered, so this run checked nothing", file=sys.stderr)
-        return 2
+        return 3
     return 0
 
 
