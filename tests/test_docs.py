@@ -40,12 +40,13 @@ class DocsPageTests(unittest.TestCase):
         self.assertIn("hub", record)
 
     def test_it_refuses_to_build_without_its_sources(self):
-        # A missing clone must be exit 2, not a page with the sections quietly
-        # dropped: an empty section reads as "this tool documents nothing".
+        # A missing clone must be exit 3 - "cannot decide" - not a page with the sections
+        # quietly dropped: an empty section reads as "this tool documents nothing". 2 is
+        # argparse's alone (fleet standard, 2026-12-31).
         run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build_docs.py"),
                               "--check"], capture_output=True, text=True,
                              env=dict(os.environ, SOCSUITE_REPOS="/nonexistent"))
-        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
         self.assertIn("SOCSUITE_REPOS", run.stderr)
 
 

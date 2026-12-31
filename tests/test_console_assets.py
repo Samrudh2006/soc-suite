@@ -47,7 +47,9 @@ class ConsoleAssetTests(unittest.TestCase):
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertIn("match their pins", run.stdout)
         else:
-            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            # 3, not 2: a missing clone is "cannot decide", and 2 belongs to argparse alone
+            # (fleet standard, 2026-12-31).
+            self.assertEqual(run.returncode, 3, run.stdout + run.stderr)
             self.assertIn("cannot verify the pins", run.stderr)
 
     def test_the_page_loads_one_worker_and_names_the_download(self):
