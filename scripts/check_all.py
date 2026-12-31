@@ -86,11 +86,24 @@ def _floor() -> int:
     keep printing a ratio nobody reads. Widening a guard is rewarded, narrowing it
     turns the self-test red.
     """
+    # A config that cannot be read is not a floor of 1. Measured 2026-12-31: a malformed
+    # check_all.json was swallowed here and in check_guards_fail.py, and both floors fell from
+    # their written values (5 and 22) to 1 without a word - a threshold that narrows itself in
+    # silence is the fault this file exists to catch, one layer up. So the two cases are named
+    # and refused, exit 3, which is "cannot decide".
     try:
         with open(CONFIG, encoding="utf-8") as fh:
             return int(json.load(fh).get("self_test_floor", 1))
-    except (OSError, ValueError):
-        return 1
+    except OSError as exc:
+        print("REFUSED: %s cannot be read (%s), so the self-test floor is unknown and this run "
+              "cannot say whether the guards are passing or failing."
+              % (CONFIG, getattr(exc, "strerror", None) or exc), file=sys.stderr)
+        raise SystemExit(3)
+    except ValueError as exc:
+        print("REFUSED: %s is not valid JSON (%s), so the self-test floor is unknown; defaulting "
+              "to 1 would quietly weaken the floor the file exists to state."
+              % (CONFIG, exc), file=sys.stderr)
+        raise SystemExit(3)
 
 
 def _tree_state() -> str:

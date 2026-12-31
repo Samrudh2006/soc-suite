@@ -582,15 +582,39 @@ def main(argv=None) -> int:
             print("STALE EXCEPTION %s: not a guard any more" % name, file=sys.stderr)
         return 1
 
+    # Not .strip() on the whole output: that eats the leading space of the first line, which is
+    # half of git's two-column status, so line[3:] then takes a character off the path and the
+    # recovery command names a file that does not exist ("cripts/check_all.json"). Measured
+    # 2026-12-31 in a scratch copy with one modified file.
     dirty_tree = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no"],
-                               capture_output=True, text=True).stdout.strip()
-    if dirty_tree:
-        paths = [line[3:].strip() for line in dirty_tree.splitlines() if line.strip()]
+                               capture_output=True, text=True).stdout
+    dirty_lines = [line for line in dirty_tree.splitlines() if line.strip()]
+    if dirty_lines:
+        paths = [line[3:].strip() for line in dirty_lines]
         print("refusing to run on a checkout that is not clean: this harness edits files in "
               "place and puts them back, so an uncommitted change could be restored to the "
               "wrong state.\n%s\nTo recover, put those files back:\n  git checkout -- %s"
-              % (dirty_tree, " ".join(paths)), file=sys.stderr)
-        return 1
+              % ("\n".join(dirty_lines), " ".join(paths)), file=sys.stderr)
+        # "Cannot decide" is 3, not 1: nothing here failed, the state this harness needs is absent.
+        return 3
+
+    # The floor is read before the harness edits a single file, not after the case loop. Not
+    # "pass and carry on with 1" either: a config that cannot be read used to drop this floor
+    # from 22 to 1 without a word, which is a threshold narrowing itself in silence - measured
+    # 2026-12-31, together with the same swallow in check_all.py's _floor().
+    config = os.path.join(SCRIPTS, "check_all.json")
+    try:
+        with open(config, encoding="utf-8") as fh:
+            floor = int(json.load(fh).get("guards_fail_floor", 1))
+    except OSError as exc:
+        print("REFUSED: %s cannot be read (%s), so the floor for this harness is unknown and no "
+              "count here can be called passing or failing."
+              % (config, getattr(exc, "strerror", None) or exc), file=sys.stderr)
+        return 3
+    except ValueError as exc:
+        print("REFUSED: %s is not valid JSON (%s), so the floor for this harness is unknown; "
+              "defaulting to 1 would quietly weaken it." % (config, exc), file=sys.stderr)
+        return 3
 
     clean = {}
     for name, guard_args in guards:
@@ -686,12 +710,6 @@ def main(argv=None) -> int:
                     print("RESTORE FAILED %s" % ", ".join(changed), file=sys.stderr)
                     return 1
 
-    floor = 1
-    try:
-        with open(os.path.join(SCRIPTS, "check_all.json"), encoding="utf-8") as fh:
-            floor = int(json.load(fh).get("guards_fail_floor", 1))
-    except (OSError, ValueError):
-        pass
     print("%d of %d case(s) prove a guard can fail, %d is the floor; %d guard(s) have a case, "
           "%d are excepted with a reason, %d have neither"
           % (proved, len(CASES), floor, len(covered), len(EXCEPTIONS), len(missing)))
