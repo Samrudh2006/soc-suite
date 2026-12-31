@@ -1230,7 +1230,7 @@
   "pramana": {
    "source": {
     "repo": "Samrudh2006/pramana",
-    "commit": "25f3454",
+    "commit": "f7bc63e",
     "path": "results/measurement.json"
    },
    "jsonld": [
@@ -1240,7 +1240,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "25f3454",
+       "commit": "f7bc63e",
        "path": "results/measurement.json"
       }
      ],
@@ -1252,7 +1252,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "25f3454",
+       "commit": "f7bc63e",
        "path": "results/measurement.json"
       }
      ],
@@ -1264,7 +1264,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "25f3454",
+       "commit": "f7bc63e",
        "path": "results/measurement.json"
       }
      ],
@@ -1276,7 +1276,7 @@
      "sources": [
       {
        "repo": "Samrudh2006/pramana",
-       "commit": "25f3454",
+       "commit": "f7bc63e",
        "path": "results/measurement.json"
       }
      ],
