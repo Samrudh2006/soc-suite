@@ -27,3 +27,17 @@ A skip file holding anything else is a list of things the lane has decided not t
 ## A lane that already has its own gate
 
 Apply the same rule to its own code rather than adopting this one on top of it: a gate that treats a non-zero exit from a guard it could not name as a pass is the fault this file exists to prevent, and it does not matter which script contains it.
+
+## Names come from the sweep, not from its sentences
+
+The gate does not read guard names out of the runner's prose. `check_all --failed-file P --undecided-file Q` writes the names, one per line, and the gate's `gate` command carries `{failed}` and `{undecided}` so a lane's own sweep can name its guards however it likes. Both files are deleted before the run, because a list left from an earlier run would excuse a guard this one never excused.
+
+If a lane's runner has no such flags, the gate falls back to reading the verdict lines - `FAIL <name>` and `cannot decide <name>`, name taken up to the double space. That is the weaker half: a name recovered by splitting a sentence is a name that will one day be the wrong word. On 2027-01-01 a gate took "the test suite" for "the" and deferred a failing suite, which is the fault this whole file exists for.
+
+## Two spellings of one guard compare equal
+
+The sweep names `scripts/check_x.py`; a lane writing its skip file will sooner or later write `check_x.py`. Names are normalised on both sides - basename, without `.py` - so a correct declaration is not refused. dangle's first fix refused a guard that was declared, which is the mirror image of the hole and just as good a reason for a lane to switch the gate off. The selftest has a case for it.
+
+## A declaration is checked, not just found
+
+Three checks, taken from dangle's version: a name that is not a guard in this tree is a problem; a reason too thin to check is a problem; and a declaration for one guard never excuses another.
