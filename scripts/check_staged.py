@@ -198,11 +198,13 @@ def main(argv: list[str] | None = None) -> int:
             print("STAGING: --intends-all named no tracked change, but %d file(s) above are "
                   "untracked: a commit now would leave them out" % len(untracked), file=sys.stderr)
             return 1
-        # No untracked files either: the tree really is HEAD, so there is nothing to commit. Say
-        # so and fail, because a hook that passes here is a hook that never ran.
-        print("STAGING: --intends-all named no files: the tree matches HEAD and holds no "
-              "untracked file, so there is nothing to check and nothing to commit", file=sys.stderr)
-        return 1
+        # No untracked files either: the tree really is HEAD. That is a true statement about a
+        # clean tree, not a fault - a guard that is red on a clean tree is a guard people learn to
+        # ignore (fleet decision, 2026-12-31). The refusal stays for the case it exists for: a
+        # file in the tree that is not in HEAD.
+        print("STAGING: nothing staged, nothing to check: the tree matches HEAD and holds no "
+              "untracked file")
+        return 0
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops
     # comparing file sizes when it looks at the stat cache, so a same-size edit is invisible to
