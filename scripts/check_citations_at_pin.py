@@ -105,7 +105,18 @@ def main() -> int:
     if problems:
         print("%d citation(s) do not name the commit their tool is pinned at" % problems)
         return 1
-    print("every citation names the commit its tool is pinned at")
+    # The half of this guard that reads the records at the pins needs the clones, and a
+    # directory that exists and is empty looks exactly like a correct one to a check that only
+    # counts what it found. On 2027-01-01 land.json pointed SOCSUITE_REPOS at a directory with
+    # no clone in it and this line printed a whole-guard claim over a half-run guard. The claim
+    # now says which half it is.
+    readable = [tool for tool, spec in tools.items()
+                if os.path.isdir(clone((spec.get("source") or {}).get("repo", "")))]
+    if readable:
+        print("every citation names the commit its tool is pinned at")
+    else:
+        print("every citation names the commit its tool is pinned at, but no clone of any tool "
+              "was read under %s, so what the records at the pins state was not compared" % REPOS)
     return 0
 
 
