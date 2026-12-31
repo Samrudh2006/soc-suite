@@ -490,6 +490,37 @@ def m_readme_row_in_temp():
 
 
 
+def m_readme_single_digit_row_in_temp():
+    """A row stating a one-digit figure its source does not carry, committed in a throwaway repo.
+
+    The guard dropped single digits with `len(norm(n)) > 1` until 2026-12-31, so this is the shape
+    that stayed green: 5 against a source carrying 6. The source cannot hold 5, and the fixture
+    repeats the figure nowhere else, so the case fails for the right reason when the guard reads it.
+    """
+    readme = (
+        "| Suite | Data | Result | Read from |\n"
+        "| --- | --- | --- | --- |\n"
+        "| A capture | 100 packets | **5 alerts** | `results/x.json` |\n")
+    source = json.dumps({"alerts": 6})
+    return [temp_repo({"README.md": readme, "results/x.json": source},
+                      "a row stating a one-digit figure its source does not carry")]
+
+
+def m_readme_first_cell_row_in_temp():
+    """A row stating its figure in the first cell, which the parser used to skip as the label.
+
+    Reading only the detail cells compared the wrong part of the row: a figure stated first was
+    never read, so a row that drifted there passed. 42 against a source carrying 43.
+    """
+    readme = (
+        "| Suite | Data | Result | Read from |\n"
+        "| --- | --- | --- | --- |\n"
+        "| **42** alerts | 100 packets | high | `results/x.json` |\n")
+    source = json.dumps({"alerts": 43})
+    return [temp_repo({"README.md": readme, "results/x.json": source},
+                      "a row stating its figure in the first cell")]
+
+
 CASES = [
     Case("check_assets.py", "a page asks for a file that is not in the repo",
          ["index.html"], m_missing_asset, "missing"),
@@ -518,6 +549,10 @@ CASES = [
          ["index.html"], m_sync_figures, ""),
     Case("check_readme_row_numbers.py", "a row states a number its source does not carry",
          [], m_readme_row_in_temp, "42", temp=True),
+    Case("check_readme_row_numbers.py", "a one-digit figure the source does not carry",
+         [], m_readme_single_digit_row_in_temp, "5", temp=True),
+    Case("check_readme_row_numbers.py", "a figure stated in the first cell, drifted",
+         [], m_readme_first_cell_row_in_temp, "42", temp=True),
     Case("check_cited_sources.py", "a page cites a result path git does not track",
          ["README.md"], m_cited_path, "not-there"),
     Case("check_figures_against_head.py", "the hub prints a number its tool's HEAD does not",
