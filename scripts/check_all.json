@@ -2,5 +2,19 @@
  "ci_parity_exceptions": {},
  "guards_fail_floor": 24,
  "note": "self_test_floor: broken figures the self-test proves today; ci_parity_exceptions: checks CI runs that this runner cannot, each with the reason - check_ci_parity.py fails when one of those is stale or unexplained | guards_fail_floor: guards whose failure branch is proved by a planted fault in check_guards_fail.py; the run fails when that count drops",
- "self_test_floor": 5
+ "self_test_floor": 5,
+ "flag_exceptions": {
+  "build_console": {
+   "--check-distance": "counts the commits between each pin and its origin/main, which needs the sixteen clones; the publish gate runs it with them"
+  },
+  "sync_figures": {
+   "--check-drift": "reads the pinned files out of the clones to say which pins have fallen behind; a local run has no clones",
+   "--verify-live": "fetches the deployed pages as a reader gets them; a local run has no deploy to read",
+   "--verify-repos": "checks each tool's facts page at its pinned commit from a clone; a local run has no clones"
+  },
+  "published": {
+   "--write": "records what the deploy published, so it runs in pages.yml after deploy-pages",
+   "--verify": "reads the deployed pages back, so it needs the site the deploy just published"
+  }
+ }
 }

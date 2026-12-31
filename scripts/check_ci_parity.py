@@ -94,6 +94,54 @@ def local_checks() -> set:
     return {os.path.basename(path)[:-3] for path, _ in check_all.guards()}
 
 
+FLAG = re.compile(r"(?<![\w-])(--[A-Za-z][\w-]*)")
+
+
+def ci_flags() -> dict:
+    """Every flag each workflow passes to a check it runs."""
+    found: dict = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, ".github", "workflows", "*.y*ml"))):
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                for match in INVOCATION.finditer(line):
+                    name, rest = match.group(2), match.group(3)
+                    if name == "check_all":
+                        continue
+                    flags = set(FLAG.findall(rest))
+                    if flags:
+                        found.setdefault(name, set()).update(flags)
+    return {name: sorted(flags) for name, flags in found.items()}
+
+
+def local_flags() -> dict:
+    """The flags the runner passes to each guard it runs."""
+    return {os.path.basename(path)[:-3]: set(args) for path, args in check_all.guards()}
+
+
+def flag_gaps(declared: dict) -> list:
+    """Flags CI passes that the runner does not, and nothing explains.
+
+    Comparing scripts and not invocations is how sync_figures --check here and
+    sync_figures --check-states in the publish gate read as the same check to this
+    file. On 2026-12-31 that difference let a row cite a commit whose record no
+    longer stated its value: the local gate said 0 failed, the publish gate went
+    red and froze the hub. A flag the runner cannot pass - because it needs the
+    clones or the deployed site - is fine, but it is declared with its reason in
+    check_all.json, the same shape as the exclusions.
+    """
+    problems = []
+    local = local_flags()
+    for name, flags in ci_flags().items():
+        missing = sorted(flag for flag in flags if flag not in local.get(name, set()))
+        allowed = declared.get(name) or {}
+        for flag in missing:
+            if flag in allowed:
+                continue
+            problems.append("%s: CI passes %s and the runner does not, and nothing declares why"
+                            % (name, flag))
+    return problems
+
+
 def mentions() -> dict:
     """Which scripts the tests and guards run, with which flag, and where."""
     seen: dict = {}
@@ -171,10 +219,22 @@ def main(argv=None) -> int:
     seen = mentions()
     states = classify(ci, local, declared, seen)
 
+    flags_declared = {}
+    try:
+        with open(CONFIG, encoding="utf-8") as handle:
+            flags_declared = json.load(handle).get("flag_exceptions") or {}
+    except (OSError, ValueError):
+        flags_declared = {}
     stale = sorted(name for name in declared
                    if name in local or name in states["covered_by_guard"]
                    or name in states["covered_by_test"])
     thin = sorted(name for name, why in declared.items() if len(str(why).strip()) < 20)
+    # A check a guard or a test runs with the same flag is covered; the flags it passes are that
+    # caller's business, and demanding them of check_all.guards() would report a difference that
+    # is not one. Everything else has to match the publish gate's invocation, flag for flag.
+    covered = set(states["covered_by_guard"]) | set(states["covered_by_test"]) | set(declared)
+    gaps = [gap for gap in flag_gaps(flags_declared)
+            if gap.split(":")[0] not in covered]
 
     report = {
         "ci_checks": len(ci),
@@ -214,7 +274,11 @@ def main(argv=None) -> int:
         for name in thin:
             print("THIN %s  is declared without a reason; a declaration that does not say what "
                   "is missing is the same as none" % name, file=sys.stderr)
-    return 1 if (states["unaccounted"] or states["unproven"] or stale or thin) else 0
+        for gap in gaps:
+            print("FLAG %s" % gap, file=sys.stderr)
+        print("%d flag(s) CI passes that the runner does not, and nothing declares"
+              % len(gaps), file=sys.stderr) if gaps else None
+    return 1 if (states["unaccounted"] or states["unproven"] or stale or thin or gaps) else 0
 
 
 if __name__ == "__main__":
