@@ -146,8 +146,42 @@ def check_page_is_canonical() -> list:
     return []
 
 
+
+def value_problems(doc: dict, html: str) -> list:
+    """Each figure appears once in its own row, and the number there is figures.json's.
+
+    The note check reads a span it found by value and name, so a value that moved left the old
+    span in place: pramana's row carried both "11 of 11" and "13 of 13" for the same figure on
+    2027-01-01, and the old one carried the note, so the stale number read as the annotated one.
+    The writer now drops the stale span; this is the check that would have said so.
+    """
+    import re as _re
+    import collect_figure_notes as writer
+
+    found = []
+    for tool, spec in doc["tools"].items():
+        start, end = writer.row_bounds(html, spec)
+        row = html[start:end]
+        for figure in spec.get("jsonld") or []:
+            pattern = r'<span class="f"><b>([^<]*)</b> %s(?=[,<\s])' % _re.escape(figure["name"])
+            stated = _re.findall(pattern, row)
+            if not stated:
+                found.append("%s %r: the hub row does not carry this figure" % (tool, figure["name"]))
+                continue
+            if len(stated) > 1:
+                found.append("%s %r: the hub row states this figure %d times (%s), so a reader "
+                             "meets the number more than once"
+                             % (tool, figure["name"], len(stated), ", ".join(stated)))
+            if figure["value"] not in stated:
+                found.append("%s %r: the hub row states %s and figures.json records %r"
+                             % (tool, figure["name"], ", ".join(stated), figure["value"]))
+    return found
+
+
 def main() -> int:
-    found = problems() + check_page_is_canonical()
+    html = open(INDEX, encoding="utf-8").read()
+    doc = json.load(open(FIGURES, encoding="utf-8"))
+    found = problems() + check_page_is_canonical() + value_problems(doc, html)
     if found:
         for line in found:
             print("FAIL %s" % line, file=sys.stderr)

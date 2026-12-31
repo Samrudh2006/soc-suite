@@ -143,6 +143,50 @@ def note_for(figure: dict, doc: dict) -> str | None:
     return None
 
 
+
+def row_bounds(html: str, spec: dict) -> tuple:
+    """The tool's own row in the hub table, so a figure is looked for in the right row.
+
+    A figure's name is not unique across the table - two tools can both publish a
+    "Precision" - so a search from the top of the page can find another tool's span and
+    rebuild that one. The row is identified by the repository link every row carries.
+    """
+    repo = ((spec.get("source") or {}).get("repo") or "").split("/")[-1]
+    if repo:
+        for spelling in (repo, repo.lower()):
+            at = html.find("github.com/Samrudh2006/%s" % spelling)
+            if at >= 0:
+                return html.rfind("<tr", 0, at), html.find("</tr>", at) + len("</tr>")
+    return 0, len(html)
+
+
+def drop_stale(html: str, spec: dict, figure: dict) -> tuple:
+    """Remove a span for this figure's name that states a value figures.json no longer does.
+
+    The span is keyed by value and name, so the moment a figure's value moves - pramana's
+    corpus grew from 11 to 13 scenarios on 2027-01-01 - the writer stops finding the old span
+    and annotates the new one, leaving the old span in place. A reader then met both numbers
+    on one row, and the old one carried the note, so it read as the annotated value. The
+    name is the stable key; the value is what has to be checked against the record.
+    """
+    pattern = re.compile(r'<span class="f"><b>([^<]*)</b> %s(?=[,<\s])' % re.escape(figure["name"]))
+    removed = 0
+    start, end = row_bounds(html, spec)
+    pos = start
+    while True:
+        match = pattern.search(html, pos, end)
+        if not match:
+            return html, removed
+        stop = html.index("</span>", match.end()) + len("</span>")
+        if match.group(1) != figure["value"]:
+            html = html[:match.start()] + html[stop:]
+            end -= stop - match.start()
+            pos = match.start()
+            removed += 1
+            continue
+        pos = stop
+
+
 def render(doc: dict, html: str) -> tuple:
     """Put each note in the hub row beside its figure, once, and count what changed.
 
@@ -158,6 +202,8 @@ def render(doc: dict, html: str) -> tuple:
         for figure in spec.get("jsonld") or []:
             pieces = [figure.get("note") or figure.get("gap"), figure.get("divergence")]
             note = " - ".join(piece for piece in pieces if piece)
+            html, dropped = drop_stale(html, spec, figure)
+            changed += dropped
             key = '<b>%s</b> %s' % (figure["value"], figure["name"])
             needle = '<span class="f">' + key
             # Canonical means one span per figure per row. The row had been growing a second,
