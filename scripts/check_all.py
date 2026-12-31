@@ -152,6 +152,11 @@ def ci_excluded(found: list) -> tuple:
 
 def run_all(verbose: bool = True, profile: str = "") -> int:
     failures = 0
+    # Aggregates inherit the codes they aggregate: 1 when something failed, 3 when nothing failed
+    # but something could not be decided, 0 only when every check decided and agreed. The three
+    # counts are printed so a reader sees "cannot decide: the deploy is 40 seconds behind" rather
+    # than FAIL (fleet standard, 2026-12-31).
+    undecided = []
     before = _tree_state()
     found = guards()
     skipped = {}
@@ -172,6 +177,15 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            undecided.append((name, "needs arguments of its own"))
+            continue
+        if result.returncode == 3:
+            # Not a failure: the guard could not ask its question. Flattening 3 into 1 is how a
+            # gate goes red for a known reason on every push, and a gate that is red for a known
+            # reason teaches people to ignore red.
+            tail = (result.stdout + result.stderr).strip().splitlines()
+            undecided.append((name, tail[-1] if tail else "exit 3"))
+            print("cannot decide %s  %s" % (name, tail[-1] if tail else "exit 3"))
             continue
         if result.returncode != 0:
             failures += 1
@@ -217,12 +231,21 @@ def run_all(verbose: bool = True, profile: str = "") -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    ran = len(found) - len(skipped)
     if failures:
-        print("\n%d guard(s) failed" % failures, file=sys.stderr)
+        print("\n%d failed, %d could not be decided, %d ran"
+              % (failures, len(undecided), ran), file=sys.stderr)
+        for name, why in undecided:
+            print("  cannot decide %s  %s" % (name, why), file=sys.stderr)
         return 1
+    if undecided:
+        print("\n0 failed, %d could not be decided, %d ran" % (len(undecided), ran))
+        for name, why in undecided:
+            print("  cannot decide %s  %s" % (name, why))
+        return 3
     if skipped:
         print("\nall guards pass (%d run, %d excluded from this profile by name above)"
-              % (len(found) - len(skipped), len(skipped)))
+              % (ran, len(skipped)))
         return 0
     print("\nall guards pass")
     return 0
