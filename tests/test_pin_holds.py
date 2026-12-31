@@ -22,9 +22,10 @@ TOOL = "pramana"
 PIN = "a202f3bf9af75722fb4e5f90afdaee2876ade2fe"
 HOLD = {"held_since": "2027-01-01",
         "reason": "the row serves the figures measured at a202f3b",
-        "unblocked_by": "its scenario set is settled for an hour",
+        "unblocked_by": "its scenario set is settled for an hour, or 09:00 IST on 2027-01-01",
         "page": "its scenario set is still growing, so these are the numbers measured at the "
-                "pin; releases when the set settles for an hour and its record at HEAD agrees"}
+                "pin; releases when the set settles for an hour or at 09:00 IST on 2027-01-01, "
+                "whichever comes first"}
 
 
 def tools():
@@ -48,7 +49,7 @@ def test_a_held_pin_states_the_hold_and_its_condition(monkeypatch):
     out, changed = rewrite(monkeypatch, page())
     assert changed == 1, out
     assert "held since 2027-01-01:" in out, out
-    assert "releases when the set settles for an hour" in out, out
+    assert "releases when the set settles for an hour or at 09:00 IST on 2027-01-01" in out, out
 
 
 def test_the_hold_sentence_is_the_same_in_every_clone(monkeypatch):
@@ -106,8 +107,8 @@ def test_a_hold_no_clone_can_confirm_exits_three(monkeypatch, tmp_path):
     figures.write_text('{"tools": {"%s": {"source": {"commit": "%s"}, '
                        '"jsonld": [{"name": "x", "value": "1"}]}}}' % (TOOL, PIN))
     monkeypatch.setattr(guard, "FIGURES", str(figures))
-    monkeypatch.setattr(guard, "REPOS", str(tmp_path / "empty"))
-    (tmp_path / "empty").mkdir()
+    monkeypatch.setattr(guard, "REPOS", str(tmp_path / "repos"))
+    (tmp_path / "repos" / TOOL).mkdir(parents=True)   # a directory, not a clone
     monkeypatch.setattr(build_console, "PIN_HOLD", {TOOL: HOLD})
     assert guard.main() == 3
 
@@ -119,7 +120,21 @@ def test_an_unheld_tool_with_no_clone_still_passes(monkeypatch, tmp_path):
     figures.write_text('{"tools": {"%s": {"source": {"commit": "%s"}, '
                        '"jsonld": [{"name": "x", "value": "1"}]}}}' % (TOOL, PIN))
     monkeypatch.setattr(guard, "FIGURES", str(figures))
+    monkeypatch.setattr(guard, "REPOS", str(tmp_path / "repos"))
+    (tmp_path / "repos" / TOOL).mkdir(parents=True)
+    monkeypatch.setattr(build_console, "PIN_HOLD", {})
+    assert guard.main() == 0
+
+
+def test_a_repos_directory_with_no_clones_in_it_is_a_refusal(monkeypatch, tmp_path, capsys):
+    # The land.json fault of 2027-01-01: SOCSUITE_REPOS pointed at a directory that exists and
+    # holds no clone, every tool reported "no clone here", and the guard exited 0.
+    figures = tmp_path / "figures.json"
+    figures.write_text('{"tools": {"%s": {"source": {"commit": "%s"}, '
+                       '"jsonld": [{"name": "x", "value": "1"}]}}}' % (TOOL, PIN))
+    monkeypatch.setattr(guard, "FIGURES", str(figures))
     monkeypatch.setattr(guard, "REPOS", str(tmp_path / "empty"))
     (tmp_path / "empty").mkdir()
     monkeypatch.setattr(build_console, "PIN_HOLD", {})
-    assert guard.main() == 0
+    assert guard.main() == 3
+    assert "no clone of any tool is under" in capsys.readouterr().err

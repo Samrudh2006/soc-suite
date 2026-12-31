@@ -207,6 +207,17 @@ def main() -> int:
     held = 0
     unrecorded = 0
     holds = PIN_HOLD or {}
+    # A directory that exists and is empty looks exactly like a correct one to a check that only
+    # counts what it found. On 2027-01-01 land.json pointed SOCSUITE_REPOS at /tmp, which holds
+    # no clone of any tool, so every tool reported "no clone here", the guard compared nothing,
+    # and it exited 0 on every landing through that gate - the guard for a stale number was the
+    # guard the gate had switched off. Zero clones where clones are expected is not a pass.
+    if not any(repo_for(tool) for tool in doc):
+        print("cannot decide: no clone of any tool is under %s, so no figure was compared with a "
+              "HEAD and a green line here would say only that the directory was empty. Point "
+              "SOCSUITE_REPOS at the clones (the publish gate clones all sixteen)." % REPOS,
+              file=sys.stderr)
+        return 3
     compared: set = set()      # a figure of this tool was read at HEAD and bridged
     differed: set = set()      # a held line was printed for it
     seen: dict = {}            # the head this clone has, per tool

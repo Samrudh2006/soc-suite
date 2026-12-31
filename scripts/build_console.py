@@ -407,9 +407,11 @@ PIN_HOLD: dict[str, dict] = {
         "reason": "its labelled corpus is growing faster than a shared hub should re-measure; the "
                   "row serves the figures measured at a202f3b",
         "unblocked_by": "pramana's scenario set is settled for an hour and its record at HEAD "
-                        "agrees with the published figures; then re-measure and move the pin",
+                        "agrees with the published figures, or 09:00 IST on 2027-01-01 whichever "
+                        "comes first; then re-measure and move the pin",
         "page": "its scenario set is still growing, so these are the numbers measured at the pin; "
-                "releases when the set settles for an hour and its record at HEAD agrees",
+                "releases when the set settles for an hour or at 09:00 IST on 2027-01-01, "
+                "whichever comes first, and the pin moves to the head that is then current",
     },
 
     # loghawk's hold came off on 2026-12-31, released by the condition it named rather than by
