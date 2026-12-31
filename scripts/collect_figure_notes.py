@@ -159,9 +159,21 @@ def render(doc: dict, html: str) -> tuple:
             pieces = [figure.get("note") or figure.get("gap"), figure.get("divergence")]
             note = " - ".join(piece for piece in pieces if piece)
             key = '<b>%s</b> %s' % (figure["value"], figure["name"])
-            start = html.find('<span class="f">' + key)
+            needle = '<span class="f">' + key
+            # Canonical means one span per figure per row. The row had been growing a second,
+            # noteless span beside the noted one - the renderer rebuilt the first and never
+            # looked for another - so a reader met every number twice and a later edit could
+            # change one of them. Drop the repeats first, then rebuild the one that stays.
+            start = html.find(needle)
             if start < 0:
                 continue
+            while True:
+                later = html.find(needle, start + 1)
+                if later < 0:
+                    break
+                stop = html.index("</span>", later) + len("</span>")
+                html = html[:later] + html[stop:]
+                changed += 1
             end = html.index("</span>", start)
             span = html[start:end]
             want = ' <i class="nt">- %s</i>' % note if note else ""
