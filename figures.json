@@ -1183,20 +1183,6 @@
      "note": "the quoted run of scripts/check_cli_memory.py on a 200 MB artefact; runs print 18.4-19.4 MB, so the range is the claim and the guard holds a 5 MB tolerance around 18.6"
     },
     {
-     "name": "Independently reproduced peak resident set",
-     "value": "18.4-18.9 MB across runs (18.6 MB on the quoted run), reproduced with python3 scripts/check_cli_memory.py",
-     "sources": [
-      {
-       "repo": "Samrudh2006/dastavej",
-       "commit": "e76a64b",
-       "path": "FACTS.md"
-      }
-     ],
-     "hub_owned": true,
-     "how": "run by the hub with scripts/check_cli_memory.py on a different machine from dastavej's own measurement; the tool's figures.json does not and should not carry it",
-     "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
-    },
-    {
      "name": "Case size both figures were measured on",
      "value": "200 MB",
      "sources": [

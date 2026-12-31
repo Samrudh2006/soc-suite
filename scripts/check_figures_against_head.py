@@ -217,8 +217,20 @@ def main() -> int:
                          hold.get("held_since", "?"), hold.get("unblocked_by", "?")))
             else:
                 failures += 1
+                source = spec.get("source") or {}
                 print("FAIL %s %r: the hub prints %r and the record at %s says %r"
                       % (tool, figure["name"], figure["value"], head[:7], entry.get("value")),
+                      file=sys.stderr)
+                # The remedy, in this check's own words. A gate that says only "disagree" sends the
+                # next person to rediscover which of four generators and two commands a pin move
+                # needs; on 2026-12-31 that rediscovery was the whole evening.
+                print("     remedy: %s states %r at %s in %s. Move the pin and re-measure:\n"
+                      "       python3 scripts/move_pin.py %s %s\n"
+                      "       then set this row's value in figures.json to what that file states, and run\n"
+                      "       python3 scripts/collect_figure_notes.py && python3 scripts/sync_figures.py --write\n"
+                      "       before re-running this check"
+                      % (source.get("repo", tool), entry.get("value"), head[:7],
+                         source.get("path", "its record"), tool, head),
                       file=sys.stderr)
     print("%d figure(s) held against a differing record, %d with no record at HEAD"
           % (held, unrecorded))

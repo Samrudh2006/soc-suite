@@ -377,11 +377,6 @@
     "note": "the quoted run of scripts/check_cli_memory.py on a 200 MB artefact; runs print 18.4-19.4 MB, so the range is the claim and the guard holds a 5 MB tolerance around 18.6"
    },
    {
-    "label": "Independently reproduced peak resident set",
-    "value": "18.4-18.9 MB across runs (18.6 MB on the quoted run), reproduced with python3 scripts/check_cli_memory.py",
-    "gap": "the tool's record carries no note for this figure; its conditions are in FACTS.md"
-   },
-   {
     "label": "Case size both figures were measured on",
     "value": "200 MB",
     "note": "one 200 MB artefact, built by scripts/check_cli_memory.py and check_big_case.mjs; the hash is not written down because it changes each run"

@@ -61,6 +61,18 @@ jobs:
           done
       - name: Figures agree with the tool repositories
         run: python3 scripts/sync_figures.py --check --verify-repos "$RUNNER_TEMP/repos"
+      - name: Every figure is the number its tool's HEAD states
+        # The gate this workflow was missing until 2026-12-31. Every other check here
+        # compares the hub with its own pinned copy, which is a different question: a
+        # number can be right at the pin and stale in the world, and on 2026-12-31 four
+        # figures were published against a tool whose own record had moved past them
+        # while pages.yml deployed anyway. It blocks the deploy rather than warning,
+        # because a warning on a gate is a comment, and its failure names the tool, the
+        # figure, the commit and the commands that fix it.
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/check_figures_against_head.py
+
       - name: Every published number is stated by a file that is named for it
         # The gate. A figure is published only if a file named for it states it, in
         # every place that file states it. This is the rule that stops the hub being
