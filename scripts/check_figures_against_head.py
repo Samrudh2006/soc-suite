@@ -43,6 +43,20 @@ REPOS = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 RECORD_PATHS = ("results/figures.json", "docs/figures.json", "figures.json",
                 "docs/data/figures.json")
 
+# The record shapes this check can read, declared rather than inferred. A fallback that walks any
+# JSON it is handed will read a shape nobody declared and pass it, which is how a check quietly
+# stops checking: the next lane adds a fourth file, the walk finds nothing, and the row goes green
+# because nothing was compared. An undeclared shape is exit 3 - it is the reader that is missing,
+# not the number.
+RECORD_SHAPES = {
+    "results/figures.json": "figures-array",
+    "docs/figures.json": "figures-array",
+    "figures.json": "figures-array",
+    "docs/data/figures.json": "figures-array",
+    "bench/results.json": "scalars",      # sakshi: captures, indicators, packets, labels
+    "runs/en-base.json": "scalars",       # shruti: word error rate, latency, budget
+}
+
 
 def git(repo: str, *args: str) -> str:
     out = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
@@ -181,6 +195,9 @@ def source_values(tool: str, pin: str, path: str) -> list:
     repo = repo_for(tool)
     if not repo or not pin or not path:
         return []
+    # The file has to be committed at the pin. A row citing something a workflow writes at build
+    # time compares the page with a file that did not exist at the commit the page names - the same
+    # fault as a stamp naming a commit that does not carry its pages.
     raw = git(repo, "show", "%s:%s" % (pin, path))
     if not raw:
         return []
@@ -339,7 +356,16 @@ def main() -> int:
             # No figures.json: fall back to the file the row itself cites, and require that file
             # to state the value. A row nothing in the tree supports is a failure, not a report -
             # the hub printing a number no record carries is the loghawk fault exactly.
-            cited = source_values(tool, pin, source.get("path", ""))
+            path = source.get("path", "")
+            shape = RECORD_SHAPES.get(path)
+            if shape is None:
+                print("cannot decide: %s cites %s at %s, a record shape no reader here declares. "
+                      "Declare it in RECORD_SHAPES: a shape nobody declared is not a pass, because "
+                      "the reader is what is missing, not the number."
+                      % (tool, path or "no file", pin[:7]), file=sys.stderr)
+                cannot += 1
+                continue
+            cited = source_values(tool, pin, path)
             if not cited:
                 failures += 1
                 print("FAIL %s: the pinned commit %s carries no figure record and no %s, so "
