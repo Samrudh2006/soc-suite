@@ -577,12 +577,84 @@ def write_hold_record() -> None:
     atomic_io.write_text(HOLD_RECORD, json.dumps(record, indent=1, sort_keys=True) + "\n")
 
 
+DISTANCE_RECORD = os.path.join(ROOT, "console", "pin-distance.json")
+
+
+def measure_distance(repos_root: str | None = None, pins: dict | None = None) -> dict:
+    """How far each pin sits behind origin/main, as a record the page can state.
+
+    The gate compares the hub with the commit it names; this is the other half - a reader who can
+    see "pinned at 5cf0f78, 12 commits behind, measured 2027-01-01" learns more than a red build
+    learns, and the hub stops being blocked by work it does not own. It carries when it was
+    measured because a distance without a date is a claim about a moving target the reader cannot
+    date.
+    """
+    repos_root = SIBLING if repos_root is None else repos_root
+    pins = PINS if pins is None else pins
+    rows: dict = {}
+    # The console pins three engines; the hub prints figures for sixteen tools. A distance record
+    # that covered only the three would leave the reader of the other thirteen with a number and no
+    # date, so every tool figures.json carries a source for is measured here.
+    wanted = {tool: (directory, commit) for tool, (directory, commit, _f) in pins.items()}
+    try:
+        doc = json.load(open(os.path.join(ROOT, "figures.json"), encoding="utf-8"))["tools"]
+    except (OSError, ValueError, KeyError):
+        doc = {}
+    for tool, spec in doc.items():
+        source = spec.get("source") or {}
+        commit = source.get("commit") or ""
+        repo_name = (source.get("repo") or "").split("/")[-1] or tool
+        if tool not in wanted and commit:
+            wanted[tool] = (repo_name, commit)
+    for tool, (directory, commit) in sorted(wanted.items()):
+        repo = os.path.join(repos_root, directory)
+        try:
+            shallow = git(repo, "rev-parse", "--is-shallow-repository").decode().strip() == "true"
+            fetch = ["fetch", "-q", "origin", "main"]
+            if shallow:
+                fetch.insert(1, "--deepen=500")
+            git(repo, *fetch)
+            head = git(repo, "rev-parse", "FETCH_HEAD").decode().strip()
+            count = int(git(repo, "rev-list", "--count", "%s..FETCH_HEAD" % commit).decode().strip())
+            pin_date = _commit_date(repo, commit)
+            head_date = _commit_date(repo, "FETCH_HEAD")
+        except (SystemExit, ValueError, TypeError) as exc:
+            rows[tool] = {"pin": commit, "head": "", "commits": None,
+                          "unreadable": "%s: %s" % (type(exc).__name__, exc)}
+            continue
+        rows[tool] = {
+            "pin": commit,
+            "head": head,
+            "commits": count,
+            "days": (head_date - pin_date).days if (pin_date and head_date) else None,
+        }
+    return {
+        "generated_by": "scripts/build_console.py --write-distance",
+        "measured_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "tools": rows,
+    }
+
+
+def write_distance() -> int:
+    record = measure_distance()
+    atomic_io.write_text(DISTANCE_RECORD, json.dumps(record, indent=1, sort_keys=True) + "\n")
+    behind = [t for t, r in record["tools"].items() if r.get("commits")]
+    print("measured %d pin(s) against origin/main, %d of them behind, at %s; wrote %s"
+          % (len(record["tools"]), len(behind), record["measured_at"],
+             os.path.relpath(DISTANCE_RECORD, ROOT)))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--check-distance", action="store_true",
                         help="fail when a pin is further behind origin/main than its budget")
+    parser.add_argument("--write-distance", action="store_true",
+                        help="write console/pin-distance.json: how far each pin is behind, and when")
     args = parser.parse_args()
+    if args.write_distance:
+        return write_distance()
     if args.check_distance:
         return check_distance()
     if args.check:

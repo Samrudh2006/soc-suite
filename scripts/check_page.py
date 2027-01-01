@@ -109,7 +109,21 @@ def _rendered(value) -> set:
     return forms
 
 
+PIN_DISTANCE_START = "<!-- pin-distance:start -->"
+PIN_DISTANCE_END = "<!-- pin-distance:end -->"
+
+
 def unaccounted_figures(text: str) -> list:
+    # The pin-distance block is provenance, not a measurement, and it has its own guard:
+    # check_pin_distance_page.py compares every row of it with console/pin-distance.json, so a
+    # distance on the page that the record does not carry is already a failure. Its numbers are a
+    # commit count, a day count, a seven-character sha and the date it was measured - the same
+    # provenance a pin cell carries, and scrubbed here for the same reason. Removing it from this
+    # scan is only sound because that guard exists; a block with no owner would be a place numbers
+    # could live that nothing reads.
+    start, end = text.find(PIN_DISTANCE_START), text.find(PIN_DISTANCE_END)
+    if start >= 0 and end > start:
+        text = text[:start] + " " + text[end + len(PIN_DISTANCE_END):]
     values: list = []
     _numbers(json.load(open(FIGURES, encoding="utf-8")), values)
     accounted = set()
@@ -162,6 +176,14 @@ def main(argv: list[str] | None = None) -> int:
     if argv[:1] == ["--page"] and len(argv) > 1:
         page_path = argv[1]
     page_html = open(page_path, encoding="utf-8").read()
+    # Strip the pin-distance block before the visible-text pass: its markers are HTML comments and
+    # visible() removes comments, so the block would otherwise reach the number scan with nothing
+    # left to say which numbers are its own. It is scrubbed here, at the page, while the markers
+    # still exist; unaccounted_figures keeps its own scrub for a caller that hands it raw text.
+    start, end = page_html.find(PIN_DISTANCE_START), page_html.find(PIN_DISTANCE_END)
+    if start >= 0 and end > start:
+        page_html = (page_html[:start] + " "
+                     + page_html[end + len(PIN_DISTANCE_END):])
     text = visible(page_html)
     figures = json.load(open(FIGURES, encoding="utf-8"))
 

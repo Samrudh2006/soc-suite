@@ -1,0 +1,102 @@
+{
+ "generated_by": "scripts/build_console.py --write-distance",
+ "measured_at": "2027-01-01T09:35:14Z",
+ "tools": {
+  "anveshana": {
+   "commits": 30,
+   "days": 0,
+   "head": "a6b4dbe1bcfe6ee3d8982d1a2394e209cb130070",
+   "pin": "a440601"
+  },
+  "beaconhunter": {
+   "commits": 226,
+   "days": 2,
+   "head": "5cf0f785bab25f42e2e4c9538b1442056f35d514",
+   "pin": "b28709e"
+  },
+  "chainfish": {
+   "commits": 197,
+   "days": 3,
+   "head": "8dadfe3770ed13a0b185c34f9122096695f3472e",
+   "pin": "98baa4c"
+  },
+  "dangle": {
+   "commits": 95,
+   "days": 2,
+   "head": "461e9b5ae94553cb1338120f74d14219b688aee4",
+   "pin": "7a8c313"
+  },
+  "dastavej": {
+   "commits": 198,
+   "days": 3,
+   "head": "c2d68351919104432073adf92fea3df8d35d901b",
+   "pin": "e76a64b"
+  },
+  "ioctrace": {
+   "commits": 143,
+   "days": 1,
+   "head": "dbb0025e39de508716c4717b4a6104b70be5c633",
+   "pin": "7448aea"
+  },
+  "kapala": {
+   "commits": 24,
+   "days": 2,
+   "head": "6807d0e18be36398e236531faa7de778199ece68",
+   "pin": "9824c95"
+  },
+  "kavacham": {
+   "commits": 35,
+   "days": 0,
+   "head": "70c01e4cddfc036b2c59fe4359d8ac232bae133b",
+   "pin": "bcb15a5"
+  },
+  "keyhawk": {
+   "commits": 0,
+   "days": 0,
+   "head": "5385e166363a9816a549c447c5c2c6dba3aec651",
+   "pin": "5385e16"
+  },
+  "loghawk": {
+   "commits": 83,
+   "days": 1,
+   "head": "b2d306c4833de6efd16b0a7ec521dd7b96f338f9",
+   "pin": "7528b9e"
+  },
+  "overmatch": {
+   "commits": 34,
+   "days": 2,
+   "head": "ad143b34256df6ceca42a1710b3aa040bb990e2a",
+   "pin": "92ff2eb"
+  },
+  "phishscope": {
+   "commits": 6,
+   "days": 0,
+   "head": "13a980f538e464bd38ed3f76598f54927cb53b43",
+   "pin": "67080fe54bb9ff21dc98fc61b54f55599c92ab17"
+  },
+  "pramana": {
+   "commits": 66,
+   "days": 0,
+   "head": "5d545b59cf64f4ed6fbd8fccf5679ebdb9c191a6",
+   "pin": "b7e1d654c226f2900328848f9e7a21a7ab9b8fb5"
+  },
+  "sakshi": {
+   "commits": 244,
+   "days": 4,
+   "head": "9831ebb6830923d9cab81495dd94fb5477dd2f03",
+   "pin": "f22dcf2"
+  },
+  "shruti": {
+   "commits": 31,
+   "days": 2,
+   "head": "6a177757427fd404bfbfbe034aba6ebe2d08908d",
+   "pin": "ebdf957"
+  },
+  "vajra": {
+   "commits": 114,
+   "days": 2,
+   "head": "886e59e79010fc9b66a02499a9774873312dee1b",
+   "pin": "037932f"
+  }
+ }
+}
