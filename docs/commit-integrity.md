@@ -291,3 +291,22 @@ scan. With the packets read once into a list, the split is read 16-21, decode 27
 report 2-6 per cent - **protocol handling is the largest phase**. The document's first bullet now
 names it by reading the table rather than asserting a phase, so the sentence cannot outlive the
 numbers.
+
+## A measurement is only comparable to another measurement on the same machine
+
+sakshi, 2027-01-01. The IPv4 formatting change moved a scan from 431.3 to 410.4 ms on the capture it
+was tuned against, and 488.0 to 469.9 on the one it was not - a real win, reported with both captures
+and the spread rather than one number. `docs/PERFORMANCE.md` quotes the older, slower times, so the
+page is one build behind.
+
+It stayed behind. Re-running the profiler here produced **515.0 and 578.4 ms**, because this box is an
+AMD EPYC 9654 and the published table was measured on a 9655P - about 20 per cent slower on the same
+code. A refreshed number from a different machine is not a fresher version of the old one; it is a
+different measurement wearing the same row, and the row's only value is that a reader can compare it
+to their own run. **A figure that waits is better than a figure that lies about its machine.**
+
+So the page now states the machine and the date together - `measured_at`, written in UTC when the
+script measures, because a local date is the runner's and not the measurement's - and a render-only
+path (`bench/profile_phases.py --from-json`) exists so a wording fix can land without pretending to
+have re-measured. A record that carries the CPU is what makes comparability checkable; a record that
+carries a number alone invites exactly the substitution this note refuses.
