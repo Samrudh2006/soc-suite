@@ -167,6 +167,19 @@ def m_tool_count():
     return edit("index.html", "Sixteen tools for one shift", "Fifteen tools for one shift")
 
 
+def m_pin_distance():
+    """Move one tool's distance in the record and leave the page stating the old one.
+
+    The guard reads the record and the row on the page and refuses when they differ, so the fault
+    goes in the field it actually compares - the count - rather than in the markup around it.
+    """
+    def bump(doc):
+        tools = doc["tools"]
+        tool = sorted(tools)[0]
+        tools[tool]["commits"] = (tools[tool].get("commits") or 0) + 1
+    return edit_json("console/pin-distance.json", bump)
+
+
 def m_page_figure():
     def bump(doc):
         figure = first_figure(doc)
@@ -563,6 +576,8 @@ CASES = [
          ["index.html"], m_tool_count, "count"),
     Case("check_page.py", "a number on the page disagrees with the record",
          ["figures.json"], m_page_figure, ""),
+    Case("check_pin_distance_page.py", "the record's distance disagrees with the row on the page",
+         ["console/pin-distance.json"], m_pin_distance, "does not state it"),
     Case("check_figure_notes.py", "a figure loses the note its tool publishes",
          ["figures.json"], m_figure_note, "note"),
     Case("check_page_complete.py", "a generated page is a prefix of itself",
