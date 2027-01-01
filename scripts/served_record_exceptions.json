@@ -12,12 +12,6 @@
   "lane": "beaconhunter",
   "review_by": "2027-01-15"
  },
- "dangle": {
-  "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "dangle",
-  "review_by": "2027-01-15"
- },
  "ioctrace": {
   "reason": "names cb332ac, and the served file(s) console.html, index.html changed after it. A record describes the bytes of the commit it names, so it has to be written after the last change to a served file",
   "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
