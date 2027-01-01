@@ -60,6 +60,11 @@ EXCEPTIONS = {
                        "runs in the hourly sweep, in a full clone",
     "check_staged.py": "reads the git index; a planted fault is a staged file, and staging in a "
                        "shared checkout is a side effect this harness will not take",
+    "check_served_files.py": "fetches every file the page asks for at load from the deployed site, "
+                             "and a build has no deploy to read: on an untouched tree it exits 2 "
+                             "because there is no site, which is not a fault a plant can prove. It "
+                             "runs in pages.yml's live job after deploy-pages, where a planted "
+                             "fault would be a file the deploy does not serve",
     "check_browser_teardown.py": "needs a browser process to leak before it can notice one",
     "check_table_scroll.py": "measures a real scroll box in a browser at two widths",
     "check_guards_fail.py": "this is the harness itself; running it inside the suite it runs "
