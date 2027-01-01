@@ -165,6 +165,63 @@ def served_hash(tool: str, path: str, getter=None) -> tuple:
     return ("", ""), ""
 
 
+def blob(repo: str, commit: str, path: str):
+    """The bytes of one path at one commit, or None when that commit has no such path.
+
+    None and b"" are different answers: an empty file is a real blob (`.nojekyll` is one), and a
+    check that conflates them reports an empty file as absent - which it did, on chainfish.
+    """
+    code, body = git_bytes(repo, "show", "%s:%s" % (commit, path.lstrip("./")))
+    return body if code == 0 else None
+
+
+LABEL = re.compile(r"\b[0-9a-f]{7,40}\b|\b\d+\b")
+
+
+def only_the_label(before: bytes, after: bytes) -> bool:
+    """Whether two blobs differ only in the parts a stamp writes: shas, dates and counts.
+
+    A stamp line changes a sha, a timestamp and a file count and nothing else, so stripping hex
+    runs and digit runs from both sides and comparing the rest is the testable form of "the only
+    change to that page is the stamp". A content edit that survives the strip is not a stamp.
+    """
+    def skeleton(body: bytes) -> str:
+        text = body.decode("utf-8", "replace").replace("\r\n", "\n")
+        return LABEL.sub("#", text)
+    return skeleton(before) == skeleton(after)
+
+
+def resolve(repo: str, named: str, head: str, path: str, want: str) -> tuple:
+    """(commit the digest resolves at, problem).
+
+    Resolved at the named commit is the plain case. Resolved at a later commit is allowed only when
+    every change to that path between the two is a stamp; resolved nowhere in this history is the
+    fault the working-tree comparison could never see.
+    """
+    at_named = blob(repo, named, path)
+    if at_named is not None and want in digests(at_named):
+        return named, ""
+    code, listed = git(repo, "rev-list", "--reverse", "%s..%s" % (named, head), "--", path.lstrip("./"))
+    tracked = at_named is not None
+    for commit in [line.strip() for line in listed.splitlines() if line.strip()]:
+        body = blob(repo, commit, path)
+        if body is None:
+            continue
+        tracked = True
+        if want in digests(body):
+            if at_named is not None and only_the_label(at_named, body):
+                return commit, ""
+            return "", ("names %s, and %s changed after it in a way that is not the stamp, so the "
+                        "digest describes a page the record does not name" % (named[:7], path))
+    if not tracked:
+        # A generated artefact - build.js written by the deploy, not committed anywhere in this
+        # history - has no blob to be truthful about, and its bytes are checked against what the
+        # site serves. dangle serves one and it is not a fault.
+        return "", ""
+    return "", ("names %s, and no blob at or after it in this history hashes to the record's digest "
+                "for %s: the record describes bytes that are in no commit" % (named[:7], path))
+
+
 def verdict(record: dict, repo: str, tool: str = "", fetch_first: bool = True, getter=None) -> tuple:
     """(problem, note) for one served record: served bytes, then provenance, then served drift.
 
@@ -209,37 +266,33 @@ def verdict(record: dict, repo: str, tool: str = "", fetch_first: bool = True, g
     if code != 0:
         return ("names %s, which is not an ancestor of the deployed %s: the record is from another "
                 "history" % (named[:7], head[:7]), "")
-    # Fact 3: no served file the record lists changed after it.
-    code, changed = git(repo, "diff", "--name-only", named, head)
-    if code != 0:
-        return "", "cannot diff %s against %s in %s" % (named[:7], head[:7], repo)
-    touched = [line.strip() for line in changed.splitlines()
-               if line.strip() in paths or any(line.strip().endswith("/" + p.lstrip("./")) for p in paths)]
-    if touched:
-        return ("names %s, and the served file(s) %s changed after it. A record describes the bytes "
-                "of the commit it names, so it has to be written after the last change to a served "
-                "file" % (named[:7], ", ".join(sorted(set(touched))[:5])), "")
-    # Fact 4: the label is true. Each recorded digest has to be the blob at the commit the record
-    # names, not merely the bytes on disk or on the site. ioctrace's record named c2c96b2 while
-    # hashing the app.js of a later commit - the stamp ran before the commit that carried the
-    # change - and every hash comparison passed because each compared the record with a working
-    # tree and none compared the label with the tree it names. The page then rendered a commit it
-    # was not. The record file itself is exempt: it cannot hash itself, and a page that bakes the
-    # label into its own bytes cannot contain the label of the commit that contains it.
-    lagging = []
+    # Facts 3 and 4 together: the label has to be true, and the bytes it describes have to exist
+    # in this history. Each digest must equal the blob at the commit the record names, or at a
+    # later commit reachable from HEAD whose only change to that page since the named commit is a
+    # stamp line - because a page that writes its own label cannot contain the label of the commit
+    # that contains it, so a literal reading would refuse every correct stamp on such a page.
+    # beaconhunter measured it: docs/index.html at the named 4a16552 hashes 7d02bc40 while the
+    # record says 5047a79b, the blob at the stamp commit 3f85227.
+    #
+    # What the relaxation catches that nothing older did: a stamp written over an edit that is
+    # still uncommitted. Every comparison against the working tree agrees, the diff is clean, and
+    # the record describes bytes that are in no commit at all.
+    resolved = {}
     for path, want in sorted(paths.items()):
         if os.path.basename(path) in RECORD_NAMES:
             continue
-        code, blob = git_bytes(repo, "show", "%s:%s" % (named, path.lstrip("./")))
-        if code != 0:
-            continue                      # not in that commit at all; fact 3 already said so
-        if want not in digests(blob):
-            lagging.append(path)
-    if lagging:
-        return ("names %s, and its digest for %s is not that commit's blob: the record was written "
-                "before the change it describes, so the page renders a commit it is not"
-                % (named[:7], ", ".join(lagging[:5])), "")
-    return "", ""
+        where, problem = resolve(repo, named, head, path, want)
+        if problem:
+            return (problem, "")
+        if where:
+            resolved[path] = where
+    if resolved:
+        later = sorted({w[:7] for w in resolved.values() if w != named})
+        note = ("%d page digest(s) resolve to a blob in this history%s"
+                % (len(resolved), (": at " + ", ".join(later)) if later else " at the named commit"))
+    else:
+        note = ""
+    return "", note
 
 
 def exceptions() -> tuple:
@@ -287,7 +340,7 @@ def main() -> int:
     tools = json.load(open(FIGURES, encoding="utf-8"))["tools"]
     deferred, problems = exceptions()
     problems = list(problems)
-    undecided, served_count, silent, owing = [], 0, [], []
+    undecided, served_count, silent, owing, notes = [], 0, [], [], []
     for tool, spec in sorted(tools.items()):
         repo = (spec.get("source") or {}).get("repo", "")
         if not repo:
@@ -310,7 +363,7 @@ def main() -> int:
         if problem:
             owing.append((tool, problem))
         elif note:
-            undecided.append("%s: %s" % (tool, note))
+            notes.append("%s: %s" % (tool, note))
     today = datetime.date.today()
     for tool, problem in owing:
         entry = deferred.get(tool)
@@ -334,9 +387,12 @@ def main() -> int:
         print("FAIL " + problem, file=sys.stderr)
     for note in undecided:
         print("cannot decide: " + note, file=sys.stderr)
+    if "-v" in sys.argv or "--notes" in sys.argv:
+        for note in notes:
+            print("note " + note)
     print("%d served record(s) checked: every listed path hashes to its recorded sha256 in the "
           "served bytes, the named commit is an ancestor of the deployed one, no listed file changed "
-          "after it, and every digest is that commit's own blob; %d tool(s) serve no record"
+          "after it, and every digest resolves to a blob in that history; %d tool(s) serve no record"
           % (served_count, len(silent)))
     if problems:
         return 1

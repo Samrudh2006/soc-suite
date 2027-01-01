@@ -69,7 +69,7 @@ def test_a_record_whose_served_bytes_match_passes(tmp_path):
     git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
     problem, note = guard.verdict(record_for(named), path, "tool", fetch_first=False,
                                   getter=served({"tool/index.html": b"page one\n"}))
-    assert (problem, note) == ("", ""), (problem, note)
+    assert problem == "", (problem, note)
 
 
 def test_an_unrelated_commit_after_the_record_still_passes(tmp_path):
@@ -82,7 +82,7 @@ def test_an_unrelated_commit_after_the_record_still_passes(tmp_path):
     git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
     problem, note = guard.verdict(record_for(named), path, "tool", fetch_first=False,
                                   getter=served({"tool/index.html": b"page one\n"}))
-    assert (problem, note) == ("", ""), (problem, note)
+    assert problem == "", (problem, note)
 
 
 def test_a_served_file_changed_after_the_record_fails(tmp_path):
@@ -117,14 +117,15 @@ def test_a_listed_path_the_site_does_not_serve_fails(tmp_path):
 
 
 def test_a_docs_prefix_is_served_at_the_site_root(tmp_path):
-    path = repo(tmp_path, page="docs page\n")
+    path = repo(tmp_path)
+    commit(path, {"docs/index.html": "docs page\n"}, "the docs page")
     named = git(path, "rev-parse", "HEAD")
     commit(path, {"build.json": "{}\n"}, "the record")
     git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
     problem, note = guard.verdict({"commit": named, "files": {"docs/index.html": sha("docs page\n")}},
                                   path, "tool", fetch_first=False,
                                   getter=served({"tool/index.html": b"docs page\n"}))
-    assert (problem, note) == ("", ""), (problem, note)
+    assert problem == "", (problem, note)
 
 
 def test_a_single_page_record_is_read_as_one_listed_file(tmp_path):
@@ -134,7 +135,7 @@ def test_a_single_page_record_is_read_as_one_listed_file(tmp_path):
     git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
     problem, note = guard.verdict({"commit": named, "html_sha256": sha("page one\n")}, path, "tool",
                                   fetch_first=False, getter=served({"tool/index.html": b"page one\n"}))
-    assert (problem, note) == ("", ""), (problem, note)
+    assert problem == "", (problem, note)
 
 
 def test_a_record_from_another_history_fails(tmp_path):
@@ -192,23 +193,59 @@ def test_an_exception_for_a_tool_that_now_passes_is_stale():
     assert guard.stale({"kapala"}, {"kapala": {}, "vajra": {}}) == ["vajra"]
 
 
-def test_a_record_whose_digest_is_not_the_named_commits_blob_fails(tmp_path):
-    # ioctrace's fault: the stamp ran before the commit that carried the change, so the record named
-    # the old commit while hashing the new file. Served bytes and the label both look fine on their
-    # own; only comparing the digest with the named commit's blob catches it.
-    path = repo(tmp_path)
-    commit(path, {"index.html": "page two\n"}, "the page change")
-    named = git(path, "rev-parse", "HEAD")          # names the commit that holds page two
-    commit(path, {"build.json": "{}\n"}, "the record, carrying the old digest")
+def test_a_digest_that_resolves_at_the_stamp_commit_passes(tmp_path):
+    # A page that bakes its own label cannot contain the label of the commit that contains it, so
+    # the stamped blob is the stamp commit's. The digest resolves there and the pass line names it.
+    path = repo(tmp_path, page="page one\nbuild 1111111\n")
+    named = git(path, "rev-parse", "HEAD")
+    commit(path, {"index.html": "page one\nbuild 2222222\n"}, "the stamp writes the label")
+    stamp = git(path, "rev-parse", "HEAD")
+    commit(path, {"build.json": "{}\n"}, "the record")
     git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
-    # Nothing the record lists changed between the named commit and the head, so only the label
-    # check can catch a digest taken from an older tree.
-    problem, _ = guard.verdict({"commit": named, "files": {"index.html": sha("page one\n")}}, path,
-                               "tool", fetch_first=False,
-                               getter=served({"tool/index.html": b"page one\n"}))
-    assert "not that commit's blob" in problem and "index.html" in problem, problem
-    # And the same record carrying the digest of the named commit's own blob passes.
-    problem, note = guard.verdict({"commit": named, "files": {"index.html": sha("page two\n")}},
+    stamped = "page one\nbuild 2222222\n"
+    problem, note = guard.verdict({"commit": named, "files": {"index.html": sha(stamped)}}, path,
+                                  "tool", fetch_first=False,
+                                  getter=served({"tool/index.html": stamped.encode()}))
+    assert problem == "", problem
+    assert stamp[:7] in note, note
+
+
+def test_a_page_changed_after_the_named_commit_beyond_the_stamp_fails(tmp_path):
+    path = repo(tmp_path)
+    named = git(path, "rev-parse", "HEAD")
+    commit(path, {"index.html": "page two, and a new paragraph\n"}, "a content edit, not a stamp")
+    commit(path, {"build.json": "{}\n"}, "the record")
+    git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
+    problem, _ = guard.verdict({"commit": named, "files": {"index.html": sha("page two, and a new paragraph\n")}},
+                               path, "tool", fetch_first=False,
+                               getter=served({"tool/index.html": b"page two, and a new paragraph\n"}))
+    assert "not the stamp" in problem and "index.html" in problem, problem
+
+
+def test_a_digest_that_is_in_no_commit_fails(tmp_path):
+    # The stamp ran over an uncommitted edit: every working-tree comparison agrees and the record
+    # describes bytes that exist nowhere in this history.
+    path = repo(tmp_path)
+    named = git(path, "rev-parse", "HEAD")
+    commit(path, {"build.json": "{}\n"}, "the record")
+    git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
+    problem, _ = guard.verdict({"commit": named, "files": {"index.html": sha("bytes in no commit\n")}},
+                               path, "tool", fetch_first=False,
+                               getter=served({"tool/index.html": b"bytes in no commit\n"}))
+    assert "in no commit" in problem, problem
+
+
+def test_a_generated_file_with_no_blob_in_history_passes(tmp_path):
+    # build.js is written by the deploy and committed nowhere, so it has no blob to be truthful
+    # about; its bytes are still checked against what the site serves. dangle serves one.
+    path = repo(tmp_path)
+    named = git(path, "rev-parse", "HEAD")
+    commit(path, {"build.json": "{}\n"}, "the record")
+    git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
+    problem, note = guard.verdict({"commit": named,
+                                   "files": {"index.html": sha("page one\n"),
+                                             "build.js": sha("generated at deploy\n")}},
                                   path, "tool", fetch_first=False,
-                                  getter=served({"tool/index.html": b"page two\n"}))
-    assert (problem, note) == ("", ""), (problem, note)
+                                  getter=served({"tool/index.html": b"page one\n",
+                                                 "tool/build.js": b"generated at deploy\n"}))
+    assert problem == "", (problem, note)

@@ -6,12 +6,6 @@
   "lane": "anveshana",
   "review_by": "2027-01-15"
  },
- "beaconhunter": {
-  "reason": "names 0d0f49d, and the served file(s) docs/demo/index.html, docs/index.html changed after it. A record describes the bytes of the commit it names, so it has to be written after the last change to a served file",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "beaconhunter",
-  "review_by": "2027-01-15"
- },
  "ioctrace": {
   "reason": "names cb332ac, and the served file(s) console.html, index.html changed after it. A record describes the bytes of the commit it names, so it has to be written after the last change to a served file",
   "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
