@@ -330,3 +330,23 @@ The companion case, from the same evening: dastavej's lane found it already had 
 was about to copy in from overmatch, because it looked at the diff before writing the file. Copying
 over an existing guard would have produced a second one that agreed with the first until one of them
 learned something - the one-writer rule in a different costume.
+
+## The second half: the record must name the commit that carries the bytes
+
+dastavej, 2027-01-01, an hour after the rule above was written. A landing restamped `index.html` and
+regenerated `build.json` in the same commit - the artefact travelled with the change, which is the
+first half. The record still named the commit *before* the restamp, because that is what it had named
+when it was written, and `check_build_record.py` refused: *"index.html is not the file commit c38b829
+carries"*.
+
+**A record describes the bytes of the commit it names.** Regenerating the artefact is only half the
+job; the record has to be regenerated *after* the change that moves the bytes, and it names that
+commit, not the one the previous record named. Writing it in the same commit as the change produces a
+record that is stale the moment it lands - which is why the pattern in this fleet is a change commit
+followed by a record commit, and why a record written before its own commit is a record of the wrong
+thing.
+
+The trap is that it is invisible locally in exactly the way the first half is not: the artefact is
+regenerated and every guard that reads the working tree is green. Only a guard that compares the tree
+against the *named commit* sees it, and that guard needs the history to see it at all - the same
+shallow-clone hazard from the other side.
