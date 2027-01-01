@@ -219,6 +219,16 @@ def main() -> int:
         atomic_io.write_text(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     for problem in problems:
         print("STALE " + problem)
+    if check and not problems:
+        # A gate that says nothing on success cannot be told from one that crashed and exited 0.
+        # The count is what makes the pass checkable: how many reports were compared, and how many
+        # figures and pages are inside them.
+        compared = sum(1 for tool in tools if tool in NAMES)
+        figures = sum(len(rows(tool, spec)) for tool, spec in tools.items() if tool in NAMES)
+        pages = sum(int(manifest.get("%s-technical-report.pdf" % tool, {}).get("pages") or 0)
+                    for tool in tools if tool in NAMES)
+        print("%d report(s) match their figures and their own recorded bytes (%d figures, %d pages)"
+              % (compared, figures, pages))
     return 1 if problems else 0
 
 

@@ -1,0 +1,66 @@
+{
+  "_comment": "Gates whose success line carries no count of what they examined, with the line each prints today and the count each will print when fixed. check_all.py fails any gate not on this list that passes without a positive count, and fails when this list is longer than `ceiling` - so removing an entry is free and adding one is a visible diff. A gate on this list that starts printing its count is reported as cleared and should be deleted from here. Three states are recorded: silent (prints nothing at all), count-without-unit (a number with no unit of work), and count-of-zero (a count of faults only). The ratchet counts all three.",
+  "ceiling": 10,
+  "gates": [
+    {
+      "name": "scripts/check_ci_parity.py",
+      "prints": "0 unaccounted, 0 unproven, 0 declared, 0 stale",
+      "will_print": "the number of gate(s) compared",
+      "state": "count-of-zero"
+    },
+    {
+      "name": "scripts/check_figures_against_head.py",
+      "prints": "0 figure(s) held against a differing record, 0 with no record at HEAD",
+      "will_print": "the number of figure(s) checked against how many tools",
+      "state": "count-of-zero"
+    },
+    {
+      "name": "scripts/check_citations_at_pin.py",
+      "prints": "every citation names the commit its tool is pinned at",
+      "will_print": "the number of citation(s) checked",
+      "state": "count-without-unit"
+    },
+    {
+      "name": "scripts/check_image_claims.py",
+      "prints": "a per-image ok line, with no total",
+      "will_print": "the number of image claim(s) verified",
+      "state": "count-without-unit"
+    },
+    {
+      "name": "scripts/check_no_raw_hex.py",
+      "prints": "no page paints with a raw colour literal outside its token block",
+      "will_print": "the number of page(s) scanned for raw colour literals",
+      "state": "count-without-unit"
+    },
+    {
+      "name": "scripts/check_pins.py",
+      "prints": "published values: 0 wrong, 0 stale against their pin, 0 cited behind their pin, 0 could not be read",
+      "will_print": "the number of tool(s) looked at and published value(s) checked, beside its fault counts",
+      "state": "count-of-zero"
+    },
+    {
+      "name": "scripts/build_docs.py",
+      "prints": "docs.html matches its sources",
+      "will_print": "the number of source(s) compared",
+      "state": "count-without-unit"
+    },
+    {
+      "name": "scripts/build_proofs.py",
+      "prints": "every pin cell carries the date and the hold its record states",
+      "will_print": "the number of pin cell(s) checked",
+      "state": "count-without-unit"
+    },
+    {
+      "name": "scripts/build_readme_assets.py",
+      "prints": "charts match figures.json",
+      "will_print": "the number of chart(s) compared",
+      "state": "count-without-unit"
+    },
+    {
+      "name": "scripts/sync_figures.py",
+      "prints": "figures agree across index.html, facts.html, llms.txt, README.md",
+      "will_print": "the number of figure(s) that agreed, across how many file(s)",
+      "state": "count-without-unit"
+    }
+  ]
+}

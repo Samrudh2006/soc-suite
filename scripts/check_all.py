@@ -51,6 +51,36 @@ def _supports(path: str, flag: str) -> bool:
         return False
 
 
+def _counted(line: str):
+    """The largest count-with-a-unit on a success line, or None.
+
+    A digit is not evidence: a page's byte count or a file size is a number the gate did not
+    examine. The unit is what makes it a count of work - "18 fixtures", "23 figures", "4,562
+    strings", "8 pages scanned", "16 of 16 tools looked at".
+    """
+    pairs = re.findall(r"\b(\d[\d,]*)\s+(?:of\s+\d[\d,]*\s+)?([A-Za-z][A-Za-z-]*)", line)
+    return max(int(number.replace(",", "")) for number, _unit in pairs) if pairs else None
+
+
+def _count_state(line: str) -> str:
+    """silent, count-without-unit, count-of-zero, or counted - the three debt states and a pass."""
+    if not line.strip():
+        return "silent"
+    counted = _counted(line)
+    if counted is None:
+        return "count-without-unit"
+    return "counted" if counted > 0 else "count-of-zero"
+
+
+def _debt() -> dict:
+    """The gates that still pass without saying what they examined, and the ceiling on them."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uncounted-debt.json")
+    if not os.path.exists(path):
+        return {"ceiling": 0, "gates": []}
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 def guards() -> list:
     """Every check script, plus every builder that can verify without writing.
 
@@ -188,7 +218,9 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
     # counts are printed so a reader sees "cannot decide: the deploy is 40 seconds behind" rather
     # than FAIL (fleet standard, 2026-12-31).
     undecided = []
+    uncounted = []
     failed_names = []
+    debt = _debt()
     before = _tree_state()
     found = guards()
     skipped = {}
@@ -225,9 +257,31 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
-        elif verbose:
-            tail = (result.stdout or result.stderr).strip().splitlines()
-            print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
+        else:
+            # The last NON-EMPTY line of stdout: three gates in the fleet end with a blank line,
+            # so a rule keyed on the last line would pass or fail on a trailing newline.
+            tail = [line for line in (result.stdout or "").splitlines() if line.strip()]
+            if not tail:
+                tail = [line for line in (result.stderr or "").splitlines() if line.strip()]
+            last = tail[-1] if tail else ""
+            # A gate that says ok because it examined nothing is the same fault as one that says
+            # no because it could not look. The success line has to carry the count it examined,
+            # and zero is the exact failure. The count is read off the line, never assumed.
+            state = _count_state(last)
+            if state != "counted":
+                entry = next((item for item in debt["gates"] if item["name"] == name), None)
+                if entry is None:
+                    uncounted.append((name, "%s: %s" % (state, last or "no output on success")))
+                    print("NOCOUNT %s  %s: %s" % (name, state, last or "no output on success"))
+                elif verbose:
+                    print("debt %s  [%s] prints: %s  will print: %s"
+                          % (name, state, entry.get("prints", ""), entry.get("will_print", "")))
+            else:
+                if any(item["name"] == name for item in debt["gates"]):
+                    print("debt cleared %s  now prints: %s - remove it from "
+                          "scripts/uncounted-debt.json" % (name, last))
+                elif verbose:
+                    print("ok   %s%s" % (name, "  " + last))
     # Which runner, and how many tests it collected, is printed whether the suite
     # passes or not. unittest and pytest do not collect the same set: a module that
     # imports pytest is invisible to unittest, so a smaller suite can look like a
@@ -266,6 +320,22 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     ran = len(found) - len(skipped)
+    if len(debt["gates"]) > int(debt.get("ceiling", 0)):
+        print("FAIL the uncounted-gate debt list grew to %d entries, past its ceiling of %d: fix a "
+              "gate or raise the ceiling deliberately, never by adding a name"
+              % (len(debt["gates"]), int(debt.get("ceiling", 0))), file=sys.stderr)
+        failures += 1
+        failed_names.append("the uncounted-gate debt list")
+    elif debt["gates"]:
+        print("debt %d gate(s) still pass without a count of what they examined: %s"
+              % (len(debt["gates"]), ", ".join(sorted(item["name"].split("/")[-1]
+                                                       for item in debt["gates"]))))
+    if uncounted:
+        for name, line in uncounted:
+            print("FAIL %s  its success line carries no count greater than zero: %s"
+                  % (name, line), file=sys.stderr)
+            failed_names.append(name)
+        failures += len(uncounted)
     _write_names(failed_file, failed_names)
     _write_names(undecided_file, [name for name, _why in undecided])
     if failures:
