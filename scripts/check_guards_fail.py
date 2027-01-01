@@ -841,6 +841,12 @@ def main(argv=None) -> int:
         print("%d case(s) proved, below the floor of %d - a case that used to catch something "
               "stopped catching it" % (proved, floor), file=sys.stderr)
         return 1
+    if not failures:
+        # The success line has to carry what this run examined, with its unit: a sweep that reads
+        # the last line of a passing gate cannot tell "ok, and here is the count" from "ok, and
+        # nothing was looked at". The guards-without-a-case line above is the debt, this is the work.
+        print("%d case(s) proved against %d guard(s), %d guard(s) still without a case"
+              % (proved, len(CASES), len(missing)))
     return 1 if failures else 0
 
 
