@@ -330,7 +330,10 @@ def m_ci_step():
     with open(workflow, "w", encoding="utf-8") as fh:
         fh.write(text + "\n      - name: a check nothing local runs\n"
                        "        run: python3 tools/check_planted.py\n")
-    planted = os.path.join(ROOT, "tools", "check_planted.py")
+    # Not tools/: check_all enumerates scripts/, bench/ and tools/ since the canonical guards
+    # landed there, so a check in any of the three is known and the plant proves nothing. The
+    # fault has to sit somewhere the local runner cannot enumerate at all.
+    planted = os.path.join(ROOT, "ops", "check_planted.py")
     os.makedirs(os.path.dirname(planted), exist_ok=True)
     with open(planted, "w", encoding="utf-8") as fh:
         fh.write('print("planted")\n')
@@ -606,7 +609,7 @@ CASES = [
     Case("check_figures_against_head.py", "the hub prints a number its tool's HEAD does not",
          ["figures.json"], m_head_value, ""),
     Case("check_ci_parity.py", "CI runs a check the local runner does not",
-         [".github/workflows/tests.yml", "tools/check_planted.py"], m_ci_step, "UNACCOUNTED"),
+         [".github/workflows/tests.yml", "ops/check_planted.py"], m_ci_step, "UNACCOUNTED"),
     Case("check_image_claims.py", "an image's claim disagrees with the record",
          ["figures.json"], m_image_claim, ""),
     Case("check_svg_claims.py", "a chart draws a number its claim does not carry",
