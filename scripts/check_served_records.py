@@ -340,7 +340,7 @@ def main() -> int:
     tools = json.load(open(FIGURES, encoding="utf-8"))["tools"]
     deferred, problems = exceptions()
     problems = list(problems)
-    undecided, served_count, silent, owing, notes = [], 0, [], [], []
+    undecided, served_count, silent, owing, notes, unknown = [], 0, [], [], [], set()
     for tool, spec in sorted(tools.items()):
         repo = (spec.get("source") or {}).get("repo", "")
         if not repo:
@@ -357,7 +357,11 @@ def main() -> int:
         served_count += 1
         path = clone(repo)
         if not path:
+            # Not decided is not passing. A tool whose clone is missing must not fall through to
+            # the stale-exception test, or every waiver reads as "this tool passes now" the moment
+            # the clones are somewhere else - which is what a cleaned /tmp did to five of them.
             undecided.append("%s serves a record and no clone of it is under %s" % (tool, REPOS))
+            unknown.add(tool)
             continue
         problem, note = verdict(record, path, tool)
         if problem:
@@ -379,7 +383,7 @@ def main() -> int:
               % (tool, entry.get("reason", ""), problem, entry.get("owner_agent", ""),
                  entry.get("lane", "lane not named"), due.isoformat()))
     owing_tools = {tool for tool, _ in owing}
-    for tool in stale(owing_tools, deferred):
+    for tool in stale(owing_tools | unknown, deferred):
         if not any(p.startswith(tool + ":") for p in problems):
             problems.append("%s: the exception is stale - this tool passes now, so delete the "
                             "entry rather than leaving a waiver that outlives its fault" % tool)

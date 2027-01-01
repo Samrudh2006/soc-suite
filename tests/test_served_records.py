@@ -249,3 +249,12 @@ def test_a_generated_file_with_no_blob_in_history_passes(tmp_path):
                                   getter=served({"tool/index.html": b"page one\n",
                                                  "tool/build.js": b"generated at deploy\n"}))
     assert problem == "", (problem, note)
+
+
+def test_an_undecided_tool_is_not_a_tool_that_passes():
+    # A tool whose clone is missing has not been measured, so its waiver is not stale - the stale
+    # test is about a fault that is gone, and "we could not look" is not that.
+    deferred = {"dangle": {"reason": "x", "owner_agent": "agent-" + "A" * 22, "review_by": "2027-01-15"}}
+    owing = set()
+    unknown = {"dangle"}
+    assert guard.stale(owing | unknown, deferred) == []
