@@ -64,8 +64,10 @@ EXCEPTIONS = {
                                "tool's record, so on a push build it reads the previous deploy and "
                                "refuses: red at 87adf5f minutes after the commit and green by hand "
                                "once Pages finished, which is a timing red, not a code one. It runs "
-                               "in pages.yml's live job after deploy-pages, where the deploy it reads "
-                               "is the one this build made",
+                               "in figures.yml's nightly schedule (01:17, live defaults to true), "
+                               "which fetches the clones it reads; the live job in pages.yml has no "
+                               "clones, and putting it there made the publish gate red for a missing "
+                               "clone rather than for a served record",
     "check_served_files.py": "fetches every file the page asks for at load from the deployed site, "
                              "and a build has no deploy to read: on an untouched tree it exits 2 "
                              "because there is no site, which is not a fault a plant can prove. It "

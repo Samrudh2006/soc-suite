@@ -100,22 +100,6 @@ jobs:
           echo "the published pages still do not carry the committed figures after 90s" >&2
           exit 1
 
-      - name: Every served build record describes the bytes a reader now gets
-        # The record names a commit and hashes every file it lists; this asks the deployed
-        # site whether that is still true of the bytes it serves. It runs here because it
-        # cannot answer before the deploy: on the push route it reads the previous deploy
-        # and refuses, which is a red that says "not yet" rather than "wrong".
-        run: |
-          for attempt in 1 2 3 4 5 6; do
-            if python3 scripts/check_served_records.py; then
-              exit 0
-            fi
-            echo "attempt $attempt: the served records do not match the deploy yet, waiting 15s"
-            sleep 15
-          done
-          echo "the served records still do not describe the deployed bytes after 90s" >&2
-          exit 1
-
       - name: Every file the served page asks for is served
         # A repository cannot prove a hosting rule. gumpu's Use now fetched a file that was
         # committed, hashed and in its build record, and the site answered 404 for the whole time
