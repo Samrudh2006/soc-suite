@@ -111,6 +111,14 @@ def _rendered(value) -> set:
 
 PIN_DISTANCE_START = "<!-- pin-distance:start -->"
 PIN_DISTANCE_END = "<!-- pin-distance:end -->"
+# The block is excused from the number scan only while its own guard is in the tree. A hardcoded
+# exemption would outlive the guard: delete check_pin_distance_page.py and the block would become
+# exactly the place numbers live that nothing reads, which is the fault this scan exists to catch.
+PIN_DISTANCE_OWNER = os.path.join(ROOT, "scripts", "check_pin_distance_page.py")
+
+
+def pin_distance_is_owned() -> bool:
+    return os.path.exists(PIN_DISTANCE_OWNER)
 
 
 def unaccounted_figures(text: str) -> list:
@@ -122,7 +130,7 @@ def unaccounted_figures(text: str) -> list:
     # scan is only sound because that guard exists; a block with no owner would be a place numbers
     # could live that nothing reads.
     start, end = text.find(PIN_DISTANCE_START), text.find(PIN_DISTANCE_END)
-    if start >= 0 and end > start:
+    if pin_distance_is_owned() and start >= 0 and end > start:
         text = text[:start] + " " + text[end + len(PIN_DISTANCE_END):]
     values: list = []
     _numbers(json.load(open(FIGURES, encoding="utf-8")), values)
@@ -181,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     # left to say which numbers are its own. It is scrubbed here, at the page, while the markers
     # still exist; unaccounted_figures keeps its own scrub for a caller that hands it raw text.
     start, end = page_html.find(PIN_DISTANCE_START), page_html.find(PIN_DISTANCE_END)
-    if start >= 0 and end > start:
+    if pin_distance_is_owned() and start >= 0 and end > start:
         page_html = (page_html[:start] + " "
                      + page_html[end + len(PIN_DISTANCE_END):])
     text = visible(page_html)
