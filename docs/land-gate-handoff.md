@@ -42,6 +42,14 @@ The sweep names `scripts/check_x.py`; a lane writing its skip file will sooner o
 
 Three checks, taken from dangle's version: a name that is not a guard in this tree is a problem; a reason too thin to check is a problem; and a declaration for one guard never excuses another.
 
+## Turn off git's background repack in every clone you push from
+
+`git config gc.auto 0` and `git config maintenance.auto false`, in each working clone, before it is used for a landing. Measured in dangle on 2027-01-01: a git command read `.git/objects/pack/pack-9671...pack` while a repack was writing it and got "file is not a GIT packfile". Its landing completed and `git fsck` was clean, and that is what makes it worth a rule rather than a retry - a pack read during a repack can leave a repository that looks fine until it does not, and no guard on a page catches it. Most lanes push from /tmp clones nobody configured, and auto-gc fires on its own schedule inside them.
+
+`land.py` now sets both keys in the clone it lands from and reads them back, refusing (exit 3) if it cannot; it prints "background repack off in this clone: gc.auto=0, maintenance.auto=false" on every run. If a lane does not use land.py, run the two commands by hand in its clone, or take the same two lines into its own push wrapper.
+
+If a pack error appears again, the check is `git fsck --full` in that clone plus a fresh clone from the remote compared against the working tree - not `git status`, which looks clean either way.
+
 ## A "proved able to fail" count is a claim about refusals
 
 A census line that counts guards proved able to fail is a claim about refusals, not about coverage. A case that asserts the guard accepts a good input proves the guard is not broken on the happy path and nothing else - and test files open with exactly that case, so taking the first block that names a guard will find the wrong one more often than the right one.

@@ -204,6 +204,34 @@ def browserless_path(work: str, hidden: list) -> str:
     return shim
 
 
+def quiet_maintenance(root: str) -> list:
+    """Turn off git's background repack in the clone this landing pushes from, and read it back.
+
+    Measured 2027-01-01 in dangle: a git command read .git/objects/pack/pack-9671...pack while a
+    repack was writing it and got "file is not a GIT packfile". The landing completed and
+    git fsck was clean - and that is the point, because a pack read during a repack can leave a
+    repository that looks fine until it does not, and no guard on a page would ever catch it.
+    Auto-gc fires on its own schedule inside a clone nobody configured, and most lanes push from
+    /tmp clones that nobody configured at all, so it is turned off here: the one place every
+    landing in the fleet passes through. Maintenance stays available to whoever wants it, run
+    explicitly at a quiet moment rather than racing a push.
+    """
+    set_ = []
+    for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
+        done = subprocess.run(["git", "-C", root, "config", key, value],
+                              capture_output=True, text=True)
+        back = subprocess.run(["git", "-C", root, "config", "--get", key],
+                              capture_output=True, text=True).stdout.strip()
+        if done.returncode != 0 or back != value:
+            print("REFUSED: %s could not be set to %r in %s (%s), so a background repack could "
+                  "still run behind this landing" % (key, value, root,
+                                                     (done.stderr or "").strip()[:200]),
+                  file=sys.stderr)
+            return []
+        set_.append("%s=%s" % (key, back))
+    return set_
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("message")
@@ -218,6 +246,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     conf = settings()
+    quiet = quiet_maintenance(ROOT)
+    if not quiet:
+        return 3
+    print("background repack off in this clone: %s" % ", ".join(quiet))
     missing = [path for path in args.paths if not os.path.exists(os.path.join(ROOT, path))]
     if missing:
         print("REFUSED: these paths are not in the tree, so nothing was checked: %s"
