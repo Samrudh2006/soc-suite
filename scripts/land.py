@@ -53,6 +53,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_git  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETTINGS = os.path.join(ROOT, "scripts", "land.json")
 IDENT = ("Venkata Satya Samrudh Dwivedula", "samrudhdwivedula12@gmail.com")
@@ -141,18 +144,22 @@ def shallow_clone(work: str) -> str:
     CI will not have, and two of the night's reds were exactly that shape.
     """
     target = os.path.join(work, "tree")
-    env = dict(os.environ, GIT_AUTHOR_NAME=IDENT[0], GIT_AUTHOR_EMAIL=IDENT[1],
-               GIT_COMMITTER_NAME=IDENT[0], GIT_COMMITTER_EMAIL=IDENT[1])
+    env = quiet_git_env({"GIT_AUTHOR_NAME": IDENT[0], "GIT_AUTHOR_EMAIL": IDENT[1],
+                         "GIT_COMMITTER_NAME": IDENT[0], "GIT_COMMITTER_EMAIL": IDENT[1]})
     steps = [["git", "clone", "-q", "--depth", "1", "file://" + ROOT, target]]
     for command in steps:
         done = subprocess.run(command, capture_output=True, text=True, env=env)
         if done.returncode != 0:
             raise SystemExit("land: could not clone the tree: %s"
                              % ((done.stderr or done.stdout).strip()[-200:]))
+    # The config backstop in the tree the guards run in, so a guard that shells out to git gets
+    # the same quiet store the landing has.
+    for key, value in QUIET_GIT:
+        subprocess.run(["git", "-C", target, "config", key, value], capture_output=True, text=True)
     # The landing itself: every tracked change and every untracked file, carried over as they
     # stand, so the gate reads the bytes that would be pushed rather than HEAD's.
     changed = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all"],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, env=quiet_git_env()).stdout
     for line in changed.splitlines():
         path = line[3:].strip()
         if not path or path.startswith(".."):
@@ -202,6 +209,22 @@ def browserless_path(work: str, hidden: list) -> str:
                 except OSError:
                     pass
     return shim
+
+
+QUIET_GIT = quiet_git.QUIET
+
+
+def quiet_git_env(extra: dict = None) -> dict:
+    """The environment every git command in this landing runs with, children included.
+
+    The config backstop below covers this clone. This covers the commands nobody remembered: git
+    reads GIT_CONFIG_COUNT/KEY_n/VALUE_n as if they were `-c` flags, so a command gets the override
+    because it is a child process, not because somebody passed it. dangle found the fault on
+    2027-01-01: the override reached the credential probe, the commit and the push, every other git
+    call ran without it, a detached repack started behind a landing, and the next read caught the
+    pack mid-write while the store itself was sound and fsck clean.
+    """
+    return quiet_git.env(extra)
 
 
 def quiet_maintenance(root: str) -> list:
@@ -268,7 +291,8 @@ def main(argv=None) -> int:
         if args.shallow:
             tree = shallow_clone(work)
             count = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=tree,
-                                   capture_output=True, text=True).stdout.strip()
+                                   capture_output=True, text=True,
+                                   env=quiet_git_env()).stdout.strip()
             print("gate run in a depth-1 clone with this landing applied: %s commit(s) of history, "
                   "so a guard that reads the past has to refuse here rather than pass on a clone "
                   "CI will not have" % count)
@@ -276,7 +300,7 @@ def main(argv=None) -> int:
             tree = ROOT
             print("gate run in the working tree; --shallow runs it in a depth-1 clone, the way CI "
                   "checks the tree out")
-        env = dict(os.environ)
+        env = quiet_git_env()
         env.pop("SOCSUITE_REPOS", None) if conf.get("isolate_repos") else None
         for key, value in (conf.get("env") or {}).items():
             env[key] = value
@@ -356,7 +380,7 @@ def main(argv=None) -> int:
 
         push = [part.replace("{root}", ROOT) for part in conf["push"]]
         return subprocess.run(push + [args.message] + list(args.paths),
-                              env=dict(os.environ, **(conf.get("push_env") or {}))).returncode
+                              env=quiet_git_env(conf.get("push_env") or {})).returncode
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

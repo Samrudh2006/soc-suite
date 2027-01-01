@@ -36,6 +36,9 @@ import subprocess
 import sys
 from typing import List, Tuple
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_git  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 NAME = "Venkata Satya Samrudh Dwivedula"
@@ -98,7 +101,7 @@ def shallow_clone(root: str = ROOT) -> bool:
     clone is refused here rather than summarised.
     """
     out = subprocess.run(["git", "-C", root, "rev-parse", "--is-shallow-repository"],
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, env=quiet_git.env())
     return out.stdout.strip() == "true"
 
 
@@ -108,6 +111,7 @@ def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
         ["git", "-C", ROOT, "log", "-n", str(limit), "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
         capture_output=True,
         text=True,
+        env=quiet_git.env(),
     )
     if out.returncode != 0:
         return []
@@ -141,7 +145,8 @@ def staged_identity() -> List[str]:
     """
     problems = []
     for role, var in (("author", "GIT_AUTHOR_IDENT"), ("committer", "GIT_COMMITTER_IDENT")):
-        out = subprocess.run(["git", "-C", ROOT, "var", var], capture_output=True, text=True)
+        out = subprocess.run(["git", "-C", ROOT, "var", var], capture_output=True, text=True,
+                             env=quiet_git.env())
         if out.returncode != 0:
             problems.append(
                 "%s identity: git cannot resolve one in this clone, so a commit here would "
