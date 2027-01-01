@@ -129,7 +129,7 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | Held-out ATT&CK techniques | 11 techniques frozen with no rule written for any of them, 153,824 events | coverage **0 of 11**, 37 alerts, 0.24 per 1,000 events | `eval/results.json` → `suites[3]` |
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 36 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
-| Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **148,297 events per second**, 6.4 MB resident growth, bound 31.3 MB, 9,995,904 evictions | `eval/stream.json` |
+| Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **148,297 events per second**, 6.4 MB resident growth, bound 31,318,400 bytes, 9,995,904 evictions | `eval/stream.json` |
 | Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **174,634 lines per second and 12,770 events per second** (0.0731 events per line, because most lines are fields inside a request), 57.2 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
 | Chainsaw with SigmaHQ, same files | 6 EVTX captures, 69 events, both tools | LogHawk **10 alerts / 9 techniques**, Chainsaw 20 / 9 | `docs/data/comparison.json` |
 
@@ -142,7 +142,7 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 | Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.913**, recall **0.955** (21 TP, 2 FP, 1 FN) | `results/eval.json` → `combined`; capture count from `results/eval.json` → `captures`; packets and flows from `results/bench.json` → `totals` |
 | Leave-one-capture-out, what the tool ships | 24 folds, each cutoff chosen on the other captures | 21 TP, 2 FP, 1 FN: precision **0.913**, recall **0.955**, F1 **0.933** | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
-| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **94.6 MB/s**, 15.61 s total, median capture 0.20 s, peak memory 345.3 MB | `results/bench.json` -> `totals` |
+| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **46.6 MB/s**, 31.73 s total, median capture 0.41 s, peak memory 345.6 MB | `results/bench.json` -> `totals` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
 | A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/no_handshake.json` |
 
@@ -154,9 +154,9 @@ The RITA v5 port on the same corpus is in `comparison/results.json`, written up 
 | --- | --- | --- | --- |
 | Held-out test split | 5,112 real messages: 3,094 phishing, 1,475 ham, 543 spam, split out of 16,786 grouped by sender domain and normalised subject | precision **0.968**, recall **0.918**, F1 **0.942**, accuracy 0.932, ROC AUC 0.972, **0.81%** of ham flagged (12 of 1,475) | `eval/results/metrics.json` → `test_pooled`; corpus total from `docs/facts.html` |
 | Cross-corpus transfer | fit on one phishing source, score the other | F1 **0.573** one way, **0.271** the other; ROC AUC 0.864 against 0.659 | `eval/results/cross_corpus.json` |
-| Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
+| Live URL feed | 300 OpenPhish URLs and 300 Tranco top-100k URLs, URL half of the engine only | recall **54.33%** (0.5433, 163 of 300), benign flag rate 1.00% (3 of 300) | `eval/results/external_urls.json` |
 | The cutoff is a choice | held-out precision **0.968** / recall **0.918** / F1 **0.942** at the shipped cutoff of **51** on **5,112** held-out messages; the dev split at the same cutoff reads precision **0.964** / recall **0.919** / F1 **0.941** | 51 ships: it is the threshold the model's 0.951 dev-precision floor lands on, and the held-out split holds it | `eval/results/metrics.json` |
-| 2024-2026 mailing-list mail | **191** held-out modern legitimate messages | **1.05%** flagged (**2** of **191**) | `eval/results/per_source_test.csv` |
+| 2024-2026 mailing-list mail | **191** held-out modern legitimate messages | **1.05%** (0.0105) flagged (**2** of **191**) | `eval/results/per_source_test.csv` |
 
 The per-source table, the ablation against a TF-IDF baseline and the calibration curve are in `eval/results/`.
 

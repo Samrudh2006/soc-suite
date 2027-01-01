@@ -26,6 +26,27 @@ is blamed on a page:
     path answers 404. Both effects are real and they overlap, so one 404 tells you nothing until
     you know the publish root.
 
+The rule, settled on 2027-01-01 with the deploy type attached, because it reads as universal while
+one repository looked like a counter-example:
+
+  * A legacy Pages build (build_type legacy, source branch main) does not serve a path with a
+    segment starting with an underscore unless a `.nojekyll` sits at the published root.
+  * A workflow build (build_type workflow) has no Jekyll step, so the underscore is served either
+    way. soc-suite is the only workflow build in the fleet; every other repository is legacy.
+  * PhishScope was the apparent exception - legacy from /docs, and it serves engine/__init__.py.
+    It is not an exception: it carries docs/.nojekyll, committed, and that is the file the legacy
+    build reads. Checked with `gh api repos/<repo>/pages`, not inferred from the served result.
+
+Measured the same day on ioctrace, legacy, same host, two minutes apart, cache-busted, with a
+known-good control: `.nojekyll` 200 (was 404), ioctrace/__init__.py 200 (was 404),
+ioctrace/__main__.py 200 (was 404), ioctrace/sources/__init__.py 200 (was 404). So the rule holds
+for files on a legacy deploy, and it is the absence of the file that decides, not the underscore.
+
+In proportion: ioctrace's own page never fetched those paths, so nothing a reader did was broken
+there. The case that mattered was gumpu, whose Use now control fetched data/index/_techniques.json -
+committed, hashed, in its build record - and the site answered 404 for the whole time the control
+was thought to be done.
+
 So the underscore is not a failure on its own - a page with no underscored path does not need the
 file - it is the explanation attached to a 404 the guard has already found.
 

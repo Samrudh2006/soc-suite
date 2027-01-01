@@ -52,7 +52,7 @@ Measured results:
 - RITA v5 scoring port on the same corpus (same labelled endpoints, different units and filtering): 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182.
 - External captures, not in the corpus (5 Malware Traffic Analysis captures measured 2026-12-29, 15 published C2 names): 4 of 15 names found (0.267). The misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
 - DNS tunnelling (The one labelled domain in the corpus, cutoff 51): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
-- Throughput (1,477.1 MB, 2,603,094 packets, one CPU, Python 3.10): 15.61 s total, 94.6 MB/s, median capture 0.20 s, peak memory 345.3 MB.
+- Throughput (1,477.1 MB, 2,603,094 packets, one CPU, Python 3.10): 31.73 s total, 46.6 MB/s, median capture 0.41 s, peak memory 345.6 MB.
 - A capture with no TCP handshakes (three constructed fixtures, not corpus traffic; the same 65 check-ins to one address 60 s apart): no handshake, fresh port each time gives 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0.
 
 Limits:
