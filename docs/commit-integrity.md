@@ -265,3 +265,29 @@ follows from that, not from preference.** pramana, kavacham and keyhawk commit t
 page carries a stamped token inside the tree, so a deploy-time write would leave the tree naming one
 thing and the site another. soc-suite writes its record at deploy because its generator regenerates
 the pages, so a committed record is stale the moment the pages are rebuilt.
+
+## A revert is an outcome, and a script that only runs where it was written is unverified
+
+sakshi, 2027-01-01. Two findings from one lane's performance work, and both are things a green build
+cannot show.
+
+**The optimisation was measured at one per cent and reverted.** The lane took the decode phase, tuned
+it, measured on the capture it had not tuned against, and got 1 per cent with overlapping spreads. It
+shipped the revert rather than the change. A fleet that only records its landings will read "no
+change" as "not tried", and the next lane will spend the same evening rediscovering that the fast path
+buys nothing on this corpus. So the record keeps the measurement and the decision: the number, the
+capture it was measured on, and the fact that it was reverted rather than shipped.
+
+**The landed script could not run from a bare checkout.** The atomic writer lived in `scripts/` and
+`scripts/` was not on `sys.path`, so it worked in the author's shell and failed for anyone who ran the
+script the way a stranger would. This is the same defect as a guard verified only where it was
+written: the environment that proved it was not the environment that runs it. Run the entry point from
+a clean checkout, with the working directory somewhere else, before calling a script landed.
+
+The corrected measurement also settled which phase is largest, and it was not the one the first
+version named: timing `for pkt in read_capture(...): decode.decode(...)` counts the file I/O inside
+the decoder and then subtracts it again from the residual, so decoding read as 47-58 per cent of a
+scan. With the packets read once into a list, the split is read 16-21, decode 27-32, handle 47-57,
+report 2-6 per cent - **protocol handling is the largest phase**. The document's first bullet now
+names it by reading the table rather than asserting a phase, so the sentence cannot outlive the
+numbers.
