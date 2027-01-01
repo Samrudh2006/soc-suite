@@ -76,7 +76,13 @@ import urllib.request
 # --root overrides it: run from somewhere else, the default reads a directory with no
 # pages in it, and a guard that examined nothing must not report ok.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "https://samrudh2006.github.io/soc-suite/"
+# Derived from the repository this file lives in, not written down: a copy that carries a constant
+# is a copy that checks the origin repository's site from somewhere else, which is what happened when
+# gumpu's default shipped with this file into soc-suite and the live job reported gumpu's paths as
+# 404s from soc-suite's deploy. A default that happens to be right in the origin repository is the
+# most dangerous kind, because it passes there and fails everywhere it spreads.
+BASE = "https://samrudh2006.github.io/%s/" % os.path.basename(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
 PAGES = ("index.html",)
 
 # Paths a page fetches without the literal being findable. This copy came from gumpu carrying
