@@ -99,3 +99,19 @@ This box sets `SOURCE_DATE_EPOCH` to **1641013200**, which is 2022-01-01 - years
 **The checkable form.** The generator's `--check` form is in the gate: it writes nothing and exits non-zero when the committed file is not what the generator would write. soc-suite's `scripts/land.py` gate already runs `--check` for `build_proofs.py`, `build_docs.py`, `build_coverage.py`, `build_reports.py` and `build_readme_assets.py`, which is why a stale generated file cannot land in this repository; `scripts/check_hub_rebuild.py` adds the byte-identical rebuild for the hub. A generator with no `--check` form has no guard at all, so writing that form is part of writing the generator rather than an extra.
 
 **The corollary, which is the part that cost the night.** When a guard fails because a generated file is stale, the fix is to run the generator. Rewriting the assertion is the one response that guarantees the same failure returns: PhishScope's three stamp assertions were three correct statements about the same unrun command.
+
+## 12. A selftest that plants a fault must be able to restore it without finishing
+
+**Defect.** loghawk's cannot-decide case was cut at 110 s by the sandbox's command cap on 2027-01-01 and left its planted stub in `scripts/check_quantity_phrases.py`. It was noticed, restored from HEAD and amended before pushing, so nothing was lost - and that is the whole problem with the evidence: what saved it was a person reading the diff. A killed selftest leaves a mutated guard in the tree with nothing saying why, and the next run inherits it. Its first failure is then a red nobody can attribute, in a file whose last editor has no reason to look.
+
+**Rule.** Every planted fault gets a restore path that does not depend on the process finishing. Three parts, and the third is not optional:
+
+1. **Register before writing.** The original bytes (or the fact that the file did not exist) are recorded in memory before the planted text is written, so the restore knows what to put back.
+2. **Handle the polite kill.** SIGTERM and SIGINT handlers restore and then exit non-zero. A `finally` block covers an exception; it does not cover a signal, which is how the 110-second cap took loghawk's case out mid-run.
+3. **Refuse at startup on a leftover.** A planted file must carry a marker of its own, and the run refuses (exit 3, naming the file and the `git checkout --` that clears it) when it finds one. This is the only part that covers `kill -9`, and it is also what stops a leftover from being read as a legitimate edit: the marker, not a diff against HEAD, is what identifies it.
+
+**Why a marker rather than a diff.** A lane may have uncommitted work when a selftest runs, so "this file differs from HEAD" proves nothing. "This file contains the sentence the selftest writes" proves exactly one thing, and it is the thing that matters.
+
+**What soc-suite's `scripts/land_selftest.py` does now.** A `_PLANTED` registry, `plant()` and `restore_all()`; SIGTERM and SIGINT both restore and exit 128+signal; `leftover()` reads the three plant targets for the marker and, for the skip file, for a `_planted_by` key it writes into the planted JSON; `main()` refuses with exit 3 before planting anything when one is found. Five cases in `tests/test_land_selftest_restore.py` pin the properties: a signal puts the bytes back, a created file is removed, a leftover is found by its marker, a real skip file is not a leftover, and the run refuses on one and prints the command that clears it.
+
+**The general shape.** A test that mutates the tree is a test whose failure mode is a corrupted tree. The restore path is part of the test, and a lane that has only `finally` has covered the exception and not the kill.

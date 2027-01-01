@@ -30,6 +30,14 @@ Every name that comes back should appear in the gate's step list in its `--check
 
 And when such a guard fails, run the generator. Rewriting the assertion is the one response that guarantees the failure returns.
 
+## A selftest that plants a fault must be able to restore it without finishing
+
+If the gate's selftest plants a fault in the tree, the restore path is part of the selftest. A `finally` covers an exception and not a signal; on 2027-01-01 a 110-second command cap killed loghawk's cannot-decide case mid-run and left its planted stub in a guard, and only a person reading the diff caught it.
+
+Three things to check about your own selftest, in this order: it records the original bytes before it writes; it handles SIGTERM and SIGINT by restoring and exiting non-zero; and it refuses at startup (exit 3, naming the file and the `git checkout --` that clears it) when it finds a planted file a previous run left behind. The planted text must carry a marker of its own - a diff against HEAD proves nothing in a tree that may have uncommitted work.
+
+soc-suite's `scripts/land_selftest.py` is the reference: `plant()`, `restore_all()`, `_on_signal`, and `leftover()`, with `tests/test_land_selftest_restore.py` proving each property.
+
 ## The skip file is the mechanism, not a formality
 
 `scripts/land_skip.json` holds guards that genuinely cannot pass before a commit or a deploy exists - a guard that reads the git index, one that plants faults in the working tree, one that compares the served site with the checkout. That is the whole list.
