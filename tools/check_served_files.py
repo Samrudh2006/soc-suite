@@ -19,8 +19,13 @@ is blamed on a page:
     _techniques.json at 13:56); 2 of 2 without it serve none (ioctrace, beaconhunter). The rest
     have no underscored path, so they are silent rather than contrary. gumpu's path answering 200
     and then 404 two minutes later was the rename landing between the two readings, not a rule
-    changing. `.nojekyll` itself is served when present - 200 on ten sites - so this is not a
-    dotfile-exclusion story, which is a different and wrong explanation that has been given.
+    changing. `.nojekyll` itself may or may not be served, and a 404 on it proves nothing about
+    whether it exists: measured 2027-01-01, ioctrace answered 200 for it on a legacy deploy and
+    netram answered 404 with the file committed at the root and the page built from that commit
+    live. So this is not a dotfile-exclusion story either, and a 404 on the marker is not the
+    answer to "does this repository have one" - read the tracked tree for that
+    (`git ls-tree -r --name-only HEAD | grep nojekyll`), because the marker is a Jekyll control
+    file and whether the site hands it back is a separate question.
   * Some repositories publish a subdirectory as the site root: PhishScope and chainfish publish
     from docs/, so docs/engine/__init__.py is served at /engine/__init__.py and the repository
     path answers 404. Both effects are real and they overlap, so one 404 tells you nothing until
@@ -71,10 +76,17 @@ import urllib.request
 # --root overrides it: run from somewhere else, the default reads a directory with no
 # pages in it, and a guard that examined nothing must not report ok.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "https://samrudh2006.github.io/gumpu/"
+BASE = "https://samrudh2006.github.io/soc-suite/"
 PAGES = ("index.html",)
 
-EXTRA_PATHS = ("results/measurement.json", "build.json", "data/index/techniques.json")
+# Paths a page fetches without the literal being findable. This copy came from gumpu carrying
+# gumpu's list, and two of those files are not soc-suite's: the first run against soc-suite's own
+# site reported results/measurement.json and data/index/techniques.json as 404 when nothing on this
+# page asks for them. A copied constant is a false FAIL here and a false PASS in the other
+# direction, so the list is per repository: soc-suite's page fetches its own fonts, mech.js and
+# suite-mark.svg, and those are found by the extraction. build.json stays because the stamp fetch
+# is real.
+EXTRA_PATHS = ("build.json",)
 
 FETCH = re.compile(r"""fetch\(\s*['"]([^'"]+)['"]""")
 # A page usually does not fetch at the call site: it calls a helper, getJSON("data/x.json").

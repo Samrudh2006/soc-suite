@@ -15,6 +15,9 @@
   "published": {
    "--write": "records what the deploy published, so it runs in pages.yml after deploy-pages",
    "--verify": "reads the deployed pages back, so it needs the site the deploy just published"
+  },
+  "check_served_files": {
+   "--base": "the live job names the site it checks, so a copied default cannot point the guard at another repository's deployment - which is what happened when gumpu's default shipped with the file and the live job reported 404s on gumpu's paths from soc-suite's deploy. The runner uses the default, which is now soc-suite's own site, and a local run against a different build passes --base itself"
   }
  }
 }

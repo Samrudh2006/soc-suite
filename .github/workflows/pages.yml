@@ -106,7 +106,7 @@ jobs:
         # the control was thought to be done, so this asks the server, after the deploy.
         run: |
           for attempt in 1 2 3; do
-            python3 tools/check_served_files.py
+            python3 tools/check_served_files.py --base https://samrudh2006.github.io/soc-suite/
             rc=$?
             if [ "$rc" -eq 0 ]; then
               exit 0
