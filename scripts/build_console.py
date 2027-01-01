@@ -391,29 +391,12 @@ HOLD_MAX_AGE_DAYS = 14
 
 PIN_HOLD: dict[str, dict] = {
 
-    # pramana, held 2027-01-01. Its labelled corpus grew from 11 to 16 scenarios in one night,
-    # one every fifteen to twenty minutes, and every addition changed the two figures the hub
-    # publishes. Re-pinning each time chased a moving tool and put a fresh number on the page
-    # every few minutes; the hold serves the figures measured at the pin and says so, which is
-    # the honest version of being behind. The page states it in its own words: build_proofs
-    # writes ", held since <date>: <the `page` sentence>" into the row's pin cell, derived from
-    # this table on every run and needing no clone to read. Until 2027-01-01 it wrote
-    # ", holds at HEAD <sha>" from whatever clone happened to be at hand, so a stale clone
-    # erased the hold from the page and a reader saw a plain pin - the live page said nothing
-    # about a hold that existed. The condition is in the sentence for the same reason: a reader
-    # who is not watching CI cannot read `unblocked_by`.
-    "pramana": {
-        "held_since": "2027-01-01",
-        "reason": "its labelled corpus is growing faster than a shared hub should re-measure; the "
-                  "row serves the figures measured at a202f3b",
-        "unblocked_by": "pramana's scenario set is settled for an hour and its record at HEAD "
-                        "agrees with the published figures, or 09:00 IST on 2027-01-01 whichever "
-                        "comes first; then re-measure and move the pin",
-        "page": "its scenario set is still growing, so these are the numbers measured at the pin; "
-                "releases when the set settles for an hour or at 09:00 IST on 2027-01-01, "
-                "whichever comes first, and the pin moves to the head that is then current",
-    },
-
+    # pramana's hold came off on 2027-01-01 at the ceiling it named: its set had not
+    # settled, and a hold is honest for hours and unhelpful for days - at 16 against 20
+    # the number had stopped being a measurement of the tool and become a measurement of
+    # when the pin was taken. Re-pinned to b7e1d65 and re-measured there: 20 of 20 planted
+    # caught, 9 of 9 normal clean, 10 checks, 4 identical runs. The page sentence and the
+    # ceiling came off with the entry.
     # loghawk's hold came off on 2026-12-31, released by the condition it named rather than by
     # the field being moved: 7528b9e is green (ci, container and pages all passed on it) and its
     # facts.html, MEASUREMENTS.md and eval/results.json all state 1.8 for the ATT&CK alerts per

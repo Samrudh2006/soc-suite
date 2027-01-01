@@ -7,7 +7,7 @@
    "held_since": "2027-01-01",
    "max_age_days": 14,
    "reason": "its labelled corpus is growing faster than a shared hub should re-measure; the row serves the figures measured at a202f3b",
-   "unblocked_by": "pramana's scenario set is settled for an hour and its record at HEAD agrees with the published figures; then re-measure and move the pin"
+   "unblocked_by": "pramana's scenario set is settled for an hour and its record at HEAD agrees with the published figures, or 09:00 IST on 2027-01-01 whichever comes first; then re-measure and move the pin"
   }
  }
 }
