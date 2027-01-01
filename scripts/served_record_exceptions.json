@@ -1,51 +1,45 @@
 {
- "_note": "Tools that do not yet meet the publishable-page standard in docs/land-gate-handoff.md, by exact tool name, each with the reason it does not, the agent that owes the change, and a review date. The guard prints every entry on every run so the list is the worklist; an entry for a tool that now passes fails, and an entry past its review date fails, so this file cannot become a permanent exemption. Fourteen days is enough for a one-line rename and a CI step.",
- "anveshana": {
-  "reason": "serves no build record",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "anveshana",
-  "review_by": "2027-01-15"
- },
- "ioctrace": {
-  "reason": "names cb332ac, and the served file(s) console.html, index.html changed after it. A record describes the bytes of the commit it names, so it has to be written after the last change to a served file",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "ioctrace",
-  "review_by": "2027-01-15"
- },
- "kavacham": {
-  "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "kavacham",
-  "review_by": "2027-01-15"
- },
- "keyhawk": {
-  "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "keyhawk",
-  "review_by": "2027-01-15"
- },
- "loghawk": {
-  "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "loghawk",
-  "review_by": "2027-01-15"
- },
- "pramana": {
-  "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "pramana",
-  "review_by": "2027-01-15"
- },
- "sakshi": {
-  "reason": "lists .nojekyll, which the site does not serve, so the record cannot be checked against a reader's bytes",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "sakshi",
-  "review_by": "2027-01-15"
- },
- "shruti": {
-  "reason": "serves no build record",
-  "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-  "lane": "shruti",
-  "review_by": "2027-01-15"
- }
+  "_note": "Tools that do not yet meet the publishable-page standard in docs/land-gate-handoff.md, by exact tool name, each with the reason it does not, the agent that owes the change, and a review date. The guard prints every entry on every run so the list is the worklist; an entry for a tool that now passes fails, and an entry past its review date fails, so this file cannot become a permanent exemption. Fourteen days is enough for a one-line rename and a CI step.",
+  "anveshana": {
+    "reason": "serves no build record",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "anveshana",
+    "review_by": "2027-01-15"
+  },
+  "ioctrace": {
+    "reason": "names cb332ac, and the served file(s) console.html, index.html changed after it. A record describes the bytes of the commit it names, so it has to be written after the last change to a served file",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "ioctrace",
+    "review_by": "2027-01-15"
+  },
+  "kavacham": {
+    "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "kavacham",
+    "review_by": "2027-01-15"
+  },
+  "keyhawk": {
+    "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "keyhawk",
+    "review_by": "2027-01-15"
+  },
+  "loghawk": {
+    "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "loghawk",
+    "review_by": "2027-01-15"
+  },
+  "sakshi": {
+    "reason": "lists .nojekyll, which the site does not serve, so the record cannot be checked against a reader's bytes",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "sakshi",
+    "review_by": "2027-01-15"
+  },
+  "shruti": {
+    "reason": "serves no build record",
+    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
+    "lane": "shruti",
+    "review_by": "2027-01-15"
+  }
 }

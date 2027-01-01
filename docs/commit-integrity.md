@@ -236,3 +236,32 @@ is the record of it.
 One copy is worse than weak and is not on that list: **PhishScope's accepts `Samrudh Dwivedula`,
 the first two words of his name**, which has never been his name on any commit. That one is a
 one-line change for its lane rather than a tightening, and it is being sent there.
+
+## A record has one writer, and it reads the site root from the configuration
+
+Both found on kavacham, 2027-01-01, within an hour of its record gaining a files map - and both were
+invisible until something compared the served bytes against the recorded ones.
+
+**A second writer produces a record that looks current and proves nothing.** kavacham's stamp
+workflow did not call `scripts/stamp.py`; it inlined its own JSON writer in a heredoc. The map landed
+in one commit and the workflow overwrote it in the next: the served `build.json` named `78ca87a`, a
+real commit, with **no files at all**. Every field a reader could check was right, and the record
+could not answer the one question it exists for. The step now runs the script, and the run URL it used
+to add itself is produced there from `GITHUB_RUN_ID`. Two implementations of one record disagree the
+moment one of them learns something - the same shape as a guard copied from another repository, and
+the same fix: one place writes it, everything else reads it.
+
+**The site root is a fact about the repository, not about its layout.** kavacham publishes from the
+repository root and serves `docs/` as a subdirectory; the page draws `docs/*.png` at `/docs/*.png`.
+The map was written on the assumption that `docs/` was the root, so six images were recorded at a path
+answering 404 while the record called them served. The sweep said `6 of 12` and named each one. Read
+the root from the repository's own serving configuration - the patterns in `scripts/served.json`, the
+`pages` job, the workflow that publishes - and key the map by the path a reader requests, which is the
+path that configuration serves.
+
+The general form, which is now how this fleet decides between the two ways of writing a record: **the
+record must describe the bytes actually served, and whether it is committed or written at deploy
+follows from that, not from preference.** pramana, kavacham and keyhawk commit theirs because each
+page carries a stamped token inside the tree, so a deploy-time write would leave the tree naming one
+thing and the site another. soc-suite writes its record at deploy because its generator regenerates
+the pages, so a committed record is stale the moment the pages are rebuilt.
