@@ -18,6 +18,18 @@ Four files, one command, four steps. The gate is in front of the push path every
 
 A lane that runs steps 1 to 3 has proved that a failing test refuses and that the browser half is exercised. Step 4 is the one that proves the property most lanes need most: a guard the lane cannot run locally must stop the landing unless it is declared.
 
+## A line a lane can verify about itself: every generator's --check form is in the gate
+
+Generated files are where a stale claim survives: a page, a stamp, a count, a report. The gate should run each generator's `--check` form - writes nothing, exits non-zero when the committed file is not what the generator would write - so a stale generated file cannot land. soc-suite's gate runs five of them (`build_proofs.py`, `build_docs.py`, `build_coverage.py`, `build_reports.py`, `build_readme_assets.py`) plus a byte-identical rebuild of the hub.
+
+To verify it about yourself, list the scripts that offer a `--write` and check that each one has a `--check` and that the gate names it:
+
+    grep -ln '\-\-write' scripts/*.py
+
+Every name that comes back should appear in the gate's step list in its `--check` form, or the lane is one forgotten command away from shipping a file its generator would not produce. On 2027-01-01 that happened four times across three lanes in a few hours - three PhishScope stamp assertions and one ioctrace test count - and in each case the guard was right and the generated file was stale.
+
+And when such a guard fails, run the generator. Rewriting the assertion is the one response that guarantees the failure returns.
+
 ## The skip file is the mechanism, not a formality
 
 `scripts/land_skip.json` holds guards that genuinely cannot pass before a commit or a deploy exists - a guard that reads the git index, one that plants faults in the working tree, one that compares the served site with the checkout. That is the whole list.
