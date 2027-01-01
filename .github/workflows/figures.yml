@@ -135,7 +135,19 @@ jobs:
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
         run: python3 scripts/build_console.py --check
-      - name: No pin has fallen further behind than its budget
+      - name: A served build record names the commit one behind its tree, and only that one
+        # A file cannot contain the commit that contains it, so every record is one commit behind
+        # by construction: the named commit must be an ancestor of the deployed one and the diff
+        # between them must be the record alone. "The diff is the record and nothing else" is
+        # equivalent to "exactly one commit behind", which tells a lane what its landing path has
+        # to do - run the stamp inside the landing - rather than leaving it to infer. Lanes that
+        # do not meet it yet are named in scripts/served_record_exceptions.json with an owner and
+        # a review date; the guard prints every entry, fails an expired one, and fails an entry
+        # for a tool that now passes.
+        env:
+          SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        run: python3 scripts/check_served_records.py
+      - name: No pin has fallen further behind the deployed head
         # A hash check passes on an engine that is 49 commits old: that is how the
         # console came to run a LogHawk missing a rule its own page advertised. This
         # step counts the commits between each pin and origin/main and fails past the
