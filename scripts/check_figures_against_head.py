@@ -170,6 +170,41 @@ def record_at(tool: str, commit: str) -> tuple:
     return None, commit
 
 
+def source_values(tool: str, pin: str, path: str) -> list:
+    """Every scalar the source file the hub cites carries at the pin, as strings.
+
+    sakshi and shruti publish no figures.json: their rows cite bench/results.json and
+    runs/en-base.json, and on 2027-01-01 this check called them "no record at the pin" - which
+    read as unsupported when the number was in the tree, in the file the row itself names. A row
+    is supported when the file it cites states the value, whatever shape that file has.
+    """
+    repo = repo_for(tool)
+    if not repo or not pin or not path:
+        return []
+    raw = git(repo, "show", "%s:%s" % (pin, path))
+    if not raw:
+        return []
+    try:
+        doc = json.loads(raw)
+    except ValueError:
+        return [line.strip() for line in raw.split("\n") if line.strip()]
+    out = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                out.append(str(key))
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+        elif node is not None:
+            out.append(str(node))
+
+    walk(doc)
+    return out
+
+
 def is_checkout(tool: str) -> bool:
     """Is there a git clone of this tool to read? A directory that is not a repository is not one."""
     repo = repo_for(tool)
@@ -301,8 +336,31 @@ def main() -> int:
             continue
         record, _ = record_at(tool, pin)
         if record is None:
-            print("%s: the pinned commit %s carries no figure record" % (tool, pin[:7]))
-            unrecorded += 1
+            # No figures.json: fall back to the file the row itself cites, and require that file
+            # to state the value. A row nothing in the tree supports is a failure, not a report -
+            # the hub printing a number no record carries is the loghawk fault exactly.
+            cited = source_values(tool, pin, source.get("path", ""))
+            if not cited:
+                failures += 1
+                print("FAIL %s: the pinned commit %s carries no figure record and no %s, so "
+                      "nothing in the tree supports the numbers the hub prints for it"
+                      % (tool, pin[:7], source.get("path") or "cited file"), file=sys.stderr)
+                continue
+            for figure in spec.get("jsonld") or []:
+                compared += 1
+                compared_tools.add(tool)
+                if any(bridge(figure["value"], value) for value in cited):
+                    continue
+                failures += 1
+                print("FAIL %s %r: the hub prints %r and %s at %s does not state it"
+                      % (tool, figure["name"], figure["value"], source.get("path"), pin[:7]),
+                      file=sys.stderr)
+            count = behind(repo, pin, head)
+            if count:
+                drifted += 1
+                print("drift   %s: the pin %s is %d commit(s) behind origin/main %s; the hub "
+                      "prints the pinned number, which is honest while the page states the "
+                      "distance" % (tool, pin[:7], count, (head or "?")[:7]))
             continue
         entries = record.get("figures") or []
         for figure in spec.get("jsonld") or []:
