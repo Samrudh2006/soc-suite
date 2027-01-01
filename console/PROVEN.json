@@ -125,7 +125,7 @@
    "url": "https://samrudh2006.github.io/overmatch/console.html"
   },
   "phishscope": {
-   "commit": "88abd5e",
+   "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
    "commit_note": "driven in the cloud browser on 2026-12-30 at 10:14 IST against the deployed console at engine bundle 09e98726..., which reports engine ready v1.0.2: the precomputed queue renders 92 messages - malicious 51, suspicious 18, benign 23, closed 0 - and the selected Huntington Bank notice scores 100 MALICIOUS with its evidence contribution listed (+14.86 URL: riskiest link 203.198.164.122, a bare IP with credential-harvest wording in the path, link text showing huntington.com). Identical to the 06:17 IST drive on the previous engine. The engine moved at e0b44c1, which changed only docs/engine/weights.json (ten weights, e1761ad3 -> 8d8e1d46): the shipped cutoff moves 50 -> 51, so precision 0.953 -> 0.959, recall 0.915 -> 0.909, ham false positives 1.90% (28 of 1,475) -> 1.36% (20 of 1,475), and F1 stays 0.934 with ROC AUC 0.975 and the held-out split of 5,112 unchanged - what a threshold move looks like when the model is untouched. The two pasted inputs recorded below were not re-run: their text is not in this repository.",
    "engine": "PhishScope",

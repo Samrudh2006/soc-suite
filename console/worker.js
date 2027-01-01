@@ -145,11 +145,15 @@ def hub_beaconhunter(buffer, filename):
 import sys
 sys.path.insert(0, "/ps")
 from phishscope.analyzer import analyze_bytes
-from phishscope import explain
+from phishscope.report import render_text
 def hub_phishscope(text, filename):
     import json
-    payload = analyze_bytes(text.encode("utf-8", "replace")).to_dict()
-    payload["explain"] = explain.explain_analysis(payload)
+    analysis = analyze_bytes(text.encode("utf-8", "replace"))
+    payload = analysis.to_dict()
+    # explain.py left the shipped engine at 67080fe, and this tab answered every file with
+    # "cannot import name 'explain' from 'phishscope'" until this line followed it. The engine's
+    # own words are now its report renderer, which takes the analysis rather than its dict.
+    payload["explain"] = render_text(analysis)
     return json.dumps(payload, default=str)
 `);
   } else {

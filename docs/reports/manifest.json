@@ -12,9 +12,9 @@
     "sha256": "20d881db4b1a8294f216e434905fafb6a4a04ed481e74658dbe6bb35df6a3f1f"
   },
   "phishscope-technical-report.pdf": {
-    "digest": "6f3168e56c7f4c0ba7100a75e96338d09373944fd980f9d8667869896f5fbfa7",
+    "digest": "48d6f9efc83aabcf76c26f6b9d297577eeab049e1b560b98effcc48d67c73615",
     "figures": 7,
     "pages": 3,
-    "sha256": "876c4b82a86bba7c8f7c39d71905e8bf8964e78d5303d65e9c05e721f4576f61"
+    "sha256": "9648f8eb754b2e2b9394f099f85f165e33801332d8844227d64cfda3d611117a"
   }
 }

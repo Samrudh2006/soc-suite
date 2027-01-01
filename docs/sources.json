@@ -7,15 +7,15 @@
  },
  "tools": {
   "PhishScope": {
-   "commit": "88abd5e",
+   "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
    "files": {
     "README.md": {
-     "bytes": 59782,
-     "sha256": "460d1f594e21c97615adcd22fa4602c4d37c4e425e20198570cbf5c9082a85ae"
+     "bytes": 62266,
+     "sha256": "df63ce2232cd9efd5899a43b63c73ff6ecf77e7bb6aa687c8fe03861feef11aa"
     },
     "docs/ATTACK-MATRIX.md": {
      "bytes": 4239,
-     "sha256": "94c2ca52a59023642bbdfcb8bd99ee53a481ea02062e133679af010efed626dc"
+     "sha256": "3d5b8fab2bff0c3ebc6c1dde4496379ad0858fd5885c95aaa4e23a61767bb268"
     },
     "docs/WALKTHROUGH.md": {
      "bytes": 9637,

@@ -62,17 +62,33 @@ def _is_http(url: str) -> bool:
 
 
 def _brand_hit(label_text: str) -> tuple[str, tuple[str, ...]] | None:
-    """Find a brand token in a host label or path segment."""
-    text = label_text.lower()
-    text = re.sub(r"[^a-z0-9]+", " ", text)
-    tokens = set(text.split())
+    """Find a brand token in a host label or path segment.
+
+    Two ways to match, and only two: the brand is a token of its own, or it is
+    spelled across adjacent tokens because the kit inserted a separator
+    ("pay-pal", "micro soft"). The separator tolerance used to be a substring
+    search over the joined text, which matched a brand inside any word that
+    happened to contain it: "/network/sales/purchase.pxt" on rhn.redhat.com
+    carried "chase" and scored as a Chase phish (+9), and a Hotmail theme GIF
+    at "/themes/pby/img/mail/mlstar.gif" carried "gmail" across "img"+"mail".
+    Six of the seventy hard_ham messages were flagged, and those two were among
+    the causes.
+    """
+    text = re.sub(r"[^a-z0-9]+", " ", label_text.lower()).strip()
+    tokens = text.split()
     for brand, domains in intel.BRANDS.items():
         if brand in tokens:
             return brand, domains
-        # tolerate separators used to dodge token matching: pay-pal, micro_soft
-        if brand in text.replace(" ", ""):
-            if len(brand) >= 5:
-                return brand, domains
+        if len(brand) < 5:
+            continue
+        for i in range(len(tokens)):
+            joined = ""
+            for j in range(i, min(i + 3, len(tokens))):
+                joined += tokens[j]
+                if joined == brand:
+                    return brand, domains
+                if len(joined) >= len(brand):
+                    break
     return None
 
 
@@ -186,7 +202,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[s
         record.add("userinfo", "URL hides the real host behind an @ sign", 12)
 
     if intel._looks_like_ip(host):
-        record.add("ip_literal", "host is a bare IP address", 12)
+        record.add("ip_literal", "bare IP host", 12)
 
     if host.startswith("xn--") or ".xn--" in host:
         record.add("punycode", "internationalised (punycode) hostname", 8)
@@ -312,7 +328,7 @@ def analyze_url(record: URLRecord, legacy_http: bool = False, own_domains: set[s
             if shown_dom and record.registrable and shown_dom != record.registrable:
                 record.add(
                     "display_mismatch",
-                    f"link text shows {shown_dom} but points to {record.registrable}",
+                    f"display text {shown_dom} points elsewhere",
                     14,
                 )
                 break

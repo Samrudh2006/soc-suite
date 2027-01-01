@@ -147,6 +147,15 @@ def index_problems(root: str, paths: list) -> list:
     return problems
 
 
+def _pins() -> dict:
+    """The engine table build_console.py generates the manifest from."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_build_console_pins", BUILD_CONSOLE)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return getattr(module, "PINS", {})
+
+
 def bundle_sha(repo: str, commit: str, sources: list) -> str:
     """The engine's bytes at a commit, as one hash.
 
@@ -227,15 +236,37 @@ def main(argv: list[str] | None = None) -> int:
     if args.console:
         manifest = json.load(open(MANIFEST, encoding="utf-8"))
         entry = manifest.get(args.tool) or {}
-        sources = [f.get("source") for f in (entry.get("files") or []) if f.get("source")]
+        # The file list comes from the table that generates the manifest, not from the manifest.
+        # The manifest is written *from* that table, so reading it back makes a layout change
+        # unpinnable: the new commit is asked for the old file list, the old commit for the new
+        # one, and both raise "does not carry" - a could-not-look reported as a red.
+        table = _pins()
+        if args.tool in table:
+            _directory, table_commit, sources = table[args.tool]
+            old_pin = table_commit
+        else:
+            sources = [f.get("source") for f in (entry.get("files") or []) if f.get("source")]
+            # Capture the pin before anything is written: `entry` is a reference into `manifest`,
+            # so reading it after the write returns the new commit and the pin table never matches.
+            old_pin = entry.get("commit") or ""
         if not sources:
             raise SystemExit("%s has no engine copy in the manifest" % args.tool)
-        # Capture the pin before anything is written: `entry` is a reference into `manifest`, so
-        # reading it after the write returns the new commit and the pin table never matches.
-        old_pin = entry.get("commit") or ""
         # Both sides of the comparison are the same shape: the bytes at the pinned commit and the
         # bytes at the commit being pinned, over every file the console copies.
-        was = bundle_sha(repo, old_pin, sources) if old_pin else ""
+        def carried(commit, paths):
+            """The paths a commit actually holds. A layout change means the new list names files
+            the old commit never had, and hashing the new list at the old commit raises "does not
+            carry" - a could-not-look reported as a red, which makes a layout change unpinnable."""
+            keep = []
+            for path in paths:
+                if subprocess.run(["git", "-C", repo, "cat-file", "-e", "%s:%s" % (commit, path)],
+                                  capture_output=True).returncode == 0:
+                    keep.append(path)
+            return keep
+
+        old_sources = carried(old_pin, sources) if old_pin else []
+        added = [path for path in sources if path not in old_sources]
+        was = bundle_sha(repo, old_pin, old_sources) if old_sources else ""
         now = bundle_sha(repo, args.commit, sources)
         if args.sha and now != args.sha:
             raise SystemExit("the bundle at %s is %s, not the %s you drove against"
@@ -248,6 +279,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.expect_changed and not args.sha:
                 console_note = ("engine bytes moved (%s -> %s); the console pin is NOT moved, "
                                 "a drive is owed" % (was[:12], now[:12]))
+            if added:
+                console_note += ("; the engine's file set changed, %d file(s) new to the copy: %s"
+                                 % (len(added), ", ".join(added)))
             else:
                 manifest[args.tool]["commit"] = args.commit
                 _write(MANIFEST, json.dumps(manifest, indent=2, sort_keys=True) + "\n")

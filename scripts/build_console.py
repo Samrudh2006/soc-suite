@@ -79,12 +79,17 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 PINS = {
     "loghawk": ("loghawk", "7528b9e", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "b28709e", ["docs/demo/beaconhunter.zip"]),
-    "phishscope": ("PhishScope", "88abd5e", [
+    # phishscope 2027-01-01  88abd5e -> 67080fe: the engine's file set changed, not just its
+    # bytes. explain.py left the shipped engine and params.py and redact.py arrived; the hub
+    # console's worker still imported `from phishscope import explain`, so the tab answered
+    # "cannot import name 'explain' from 'phishscope'" until that line was changed to the
+    # engine's own report.render_text. Found by driving the new engine, not by reading it.
+    "phishscope": ("PhishScope", "67080fe54bb9ff21dc98fc61b54f55599c92ab17", [
         "docs/engine/__init__.py", "docs/engine/analyzer.py", "docs/engine/attachments.py",
         "docs/engine/auth.py", "docs/engine/campaign.py", "docs/engine/content.py",
         "docs/engine/dnsq.py", "docs/engine/dom.py",
-        "docs/engine/eml.py", "docs/engine/explain.py", "docs/engine/htmlscan.py",
-        "docs/engine/intel.py",
+        "docs/engine/eml.py", "docs/engine/htmlscan.py",
+        "docs/engine/intel.py", "docs/engine/params.py", "docs/engine/redact.py",
         "docs/engine/report.py", "docs/engine/scoring.py", "docs/engine/urls.py",
         "docs/engine/weights.json",
     ]),
@@ -183,6 +188,18 @@ def build() -> dict:
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "bytes": len(data),
             })
+        # A copy that is not exactly the listed files is the same defect as a build record that
+        # does not list exactly what is served: explain.py stayed in the PhishScope copy after the
+        # engine stopped shipping it, and the copy would have carried a module the pin never had.
+        # Prune, do not overlay.
+        keep = {os.path.relpath(entry_file["path"], tool) for entry_file in entry["files"]}
+        root = os.path.join(OUT, tool)
+        for dirpath, _dirnames, filenames in os.walk(root):
+            for name in filenames:
+                rel = os.path.relpath(os.path.join(dirpath, name), root)
+                if rel not in keep:
+                    os.remove(os.path.join(dirpath, name))
+                    print("pruned %s/%s, which the pin no longer carries" % (tool, rel))
         manifest[tool] = entry
     # Through atomic_io: the manifest is what the console page loads its engines from, and a
     # kill between truncate and fill would leave it short rather than missing.

@@ -1009,7 +1009,7 @@
      "note": "de-duplicated real messages, grouped so campaign variants cannot straddle the split",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
@@ -1021,31 +1021,31 @@
      "note": "at the shipped cutoff of 50",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
      ],
-     "value": "0.967"
+     "value": "0.968"
     },
     {
      "name": "Recall",
      "note": "at the same cutoff",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
      ],
-     "value": "0.919"
+     "value": "0.918"
     },
     {
      "name": "F1",
      "note": "harmonic mean of the two above",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
@@ -1057,31 +1057,31 @@
      "note": "ranking quality, independent of the cutoff",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
      ],
-     "value": "0.971"
+     "value": "0.972"
     },
     {
      "name": "Ham false positive rate",
      "note": "false-positive rate over ham only, not over all non-phishing mail",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
      ],
-     "value": "0.95%"
+     "value": "0.81%"
     },
     {
      "name": "Deployed cutoff",
      "note": "the integer cutoff the shipped verdict uses; the model's own boundary is 49.5 and scores are integers, so the two agree at 50",
      "sources": [
       {
-       "commit": "88abd5e",
+       "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/PhishScope"
       }
@@ -1091,38 +1091,38 @@
    ],
    "phrases": {
     "README.md": [
-     "0.967",
-     "0.919",
+     "0.968",
+     "0.918",
      "0.942",
-     "0.95%",
+     "0.81%",
      "0.413",
      "54.33%",
      "2.62%"
     ],
     "facts.html": [
-     "0.967",
-     "0.919",
+     "0.968",
+     "0.918",
      "0.942",
-     "0.95%",
+     "0.81%",
      "0.413"
     ],
     "llms.txt": [
-     "0.967",
-     "0.919",
+     "0.968",
+     "0.918",
      "0.942",
-     "0.95%",
+     "0.81%",
      "0.413"
     ]
    },
    "probe": [
     "5,112",
-    "0.967",
-    "0.95%",
-    "0.919",
+    "0.968",
+    "0.81%",
+    "0.918",
     "0.942"
    ],
    "source": {
-    "commit": "88abd5e",
+    "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
     "path": "docs/facts.html",
     "repo": "Samrudh2006/PhishScope"
    }

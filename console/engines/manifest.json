@@ -22,7 +22,7 @@
     ]
   },
   "phishscope": {
-    "commit": "88abd5e",
+    "commit": "67080fe54bb9ff21dc98fc61b54f55599c92ab17",
     "files": [
       {
         "bytes": 393,
@@ -73,16 +73,10 @@
         "source": "docs/engine/dom.py"
       },
       {
-        "bytes": 12402,
+        "bytes": 12455,
         "path": "phishscope/eml.py",
-        "sha256": "bd39a536b8fb80934905a3c886cfb92f1730f6395e7c41a92dca59dc54944602",
+        "sha256": "acccdd220405b425ebd32117d1b352f55b36eaad9433a32dbc7dda7ca6a314d2",
         "source": "docs/engine/eml.py"
-      },
-      {
-        "bytes": 7441,
-        "path": "phishscope/explain.py",
-        "sha256": "ccc6f8a64de140b558533dad47dcb7e4b9b69a98aabbfa3ed53f62c3c3deb071",
-        "source": "docs/engine/explain.py"
       },
       {
         "bytes": 7156,
@@ -97,6 +91,18 @@
         "source": "docs/engine/intel.py"
       },
       {
+        "bytes": 1486,
+        "path": "phishscope/params.py",
+        "sha256": "df36ac0d6b284cee6aad445f0024f47bc9929ebf863885f7d31d6c3a1c485a18",
+        "source": "docs/engine/params.py"
+      },
+      {
+        "bytes": 5825,
+        "path": "phishscope/redact.py",
+        "sha256": "9e0d14aa5acad9a3bf7fb2b8bd84e794ccdaf8dd43d52c69f4d0fbc2fd082541",
+        "source": "docs/engine/redact.py"
+      },
+      {
         "bytes": 13077,
         "path": "phishscope/report.py",
         "sha256": "ac161821c71b1dc9a35961f0bfb0b5b0585947792aebc161ac6fbacb7491e6f4",
@@ -109,15 +115,15 @@
         "source": "docs/engine/scoring.py"
       },
       {
-        "bytes": 14830,
+        "bytes": 15580,
         "path": "phishscope/urls.py",
-        "sha256": "f15295aacd3c1078c8f4fe06f239c3d8956a8f5b389fae0aadcc58091209b270",
+        "sha256": "2c27e5fdc1e78d5295cdaa64950329c615acb982ff5712e2e87f7cab796903fb",
         "source": "docs/engine/urls.py"
       },
       {
-        "bytes": 2741,
+        "bytes": 2758,
         "path": "phishscope/weights.json",
-        "sha256": "99f4768faabe44e64d34386e6f6ce2896864e17c936a2ef5b5e21fbe1815e6c5",
+        "sha256": "414b9145a5650a7e1aa1597684056fdc8a8767036643ca292eeb57f98d07ccb6",
         "source": "docs/engine/weights.json"
       }
     ]

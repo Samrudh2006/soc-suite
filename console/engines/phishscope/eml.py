@@ -18,7 +18,9 @@ from email.message import Message
 from email.parser import BytesParser
 from email.utils import getaddresses, parsedate_to_datetime
 
-MAX_TEXT_CHARS = 400_000
+from .params import EXTRACTION
+
+MAX_TEXT_CHARS = EXTRACTION["max_text_chars"]
 
 _HEADER_LINE = re.compile(rb"^([!-9;-~]+):[ \t]?(.*)$")
 

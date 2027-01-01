@@ -314,12 +314,12 @@
    },
    {
     "label": "Precision",
-    "value": "0.967",
+    "value": "0.968",
     "note": "at the shipped cutoff of 50"
    },
    {
     "label": "Recall",
-    "value": "0.919",
+    "value": "0.918",
     "note": "at the same cutoff"
    },
    {
@@ -329,12 +329,12 @@
    },
    {
     "label": "ROC AUC",
-    "value": "0.971",
+    "value": "0.972",
     "note": "ranking quality, independent of the cutoff"
    },
    {
     "label": "Ham false positive rate",
-    "value": "0.95%",
+    "value": "0.81%",
     "note": "false-positive rate over ham only, not over all non-phishing mail"
    },
    {
