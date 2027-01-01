@@ -335,8 +335,9 @@ def main() -> int:
     for note in undecided:
         print("cannot decide: " + note, file=sys.stderr)
     print("%d served record(s) checked: every listed path hashes to its recorded sha256 in the "
-          "served bytes, the named commit is an ancestor of the deployed one, and no listed file "
-          "changed after it; %d tool(s) serve no record" % (served_count, len(silent)))
+          "served bytes, the named commit is an ancestor of the deployed one, no listed file changed "
+          "after it, and every digest is that commit's own blob; %d tool(s) serve no record"
+          % (served_count, len(silent)))
     if problems:
         return 1
     if undecided:
