@@ -51,6 +51,10 @@ RECORD_NAMES = ("build.json",)
 COMMIT_KEYS = ("commit", "sha", "build", "generated_from_commit")
 
 
+class CannotDecide(Exception):
+    """The site answered, and the answer is not about the record: a 5xx, a reset, a timeout."""
+
+
 def served(repo: str) -> dict | None:
     """The record the tool's Pages site serves now, or None when it serves none."""
     name = repo.split("/")[-1]
@@ -63,7 +67,7 @@ def served(repo: str) -> dict | None:
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
-        raise
+        raise CannotDecide("%s answered %d" % (url, exc.code))
     except (urllib.error.URLError, OSError, ValueError):
         return None
 
@@ -103,7 +107,7 @@ def fetch(path: str) -> bytes | None:
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
-        raise
+        raise CannotDecide("%s answered %d" % (url, exc.code))
     except (urllib.error.URLError, OSError):
         return None
 
@@ -372,7 +376,17 @@ def main() -> int:
             undecided.append("%s serves a record and no clone of it is under %s" % (tool, REPOS))
             unknown.add(tool)
             continue
-        problem, note = verdict(record, path, tool)
+        try:
+            problem, note = verdict(record, path, tool)
+        except Exception as exc:
+            # A fetch that answers something unexpected - a 503 from Pages while a deploy is in
+            # flight, a reset connection - is not a verdict about the record. It used to raise
+            # through here and take the whole run down with a traceback, which reads as a crash
+            # in the guard rather than "the site would not answer". Cannot decide, and say so.
+            undecided.append("%s: the served bytes could not be read (%s: %s)"
+                             % (tool, type(exc).__name__, str(exc)[:80]))
+            unknown.add(tool)
+            continue
         if problem:
             owing.append((tool, problem))
         elif note:
