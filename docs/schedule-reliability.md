@@ -32,6 +32,21 @@ Across every daily route that fired at all, the delay was **3.46 to 8.71 hours**
 
 None of this says a guard is wrong. It says that "the nightly will catch it" is not a guarantee on this account, so a route that has to fire is worth a second trigger that does not depend on the scheduler: `workflow_call` from the push workflow, as `pages.yml` already does with `figures.yml` here, or a push trigger that waits for the deploy instead of racing it, as keyhawk's `live.yml` and uptime-monitor's `served-build.yml` now do.
 
+## What was changed after this measurement
+
+**overmatch's served pages** was the route this window caught: due seven times, fired once. It has a
+second trigger now (overmatch `ba08168`) - `.github/workflows/live.yml` runs `check_live.py` on every
+push to main and waits for the deploy rather than racing it, retrying a 3 for ten minutes and failing a
+1 at once, with the schedule kept as a backstop for a deploy nobody pushed. Its first push verified on
+attempt 1 of 20: *"the served pages match commit ba08168"*.
+
+**The other two routes with misses already had the second route, and that is the difference between a
+miss and a hole.** soc-suite's figures is `workflow_call`ed by `pages.yml` on every push, so its 6 of 7
+on the schedule is a backstop that missed once, not a guard that did not run; uptime-monitor's
+served-build has run on push as well as on its `17 */6` cron since it landed, for the same reason. The
+next re-measurement should show overmatch in that group rather than this one, and if it does not, the
+push trigger is the thing to look at rather than the clock.
+
 ## Re-measuring
 
 For each repository, ask the API for the workflow's scheduled runs and compare the count with what its cron implies:
