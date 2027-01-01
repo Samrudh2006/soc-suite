@@ -8,7 +8,8 @@ is served, and it is three facts:
 
   * every path the record lists hashes to the sha256 it records, in the bytes the site serves;
   * the named commit is an ancestor of the deployed commit, so the record is provenance; and
-  * no file the record lists changed between that commit and the head.
+  * no file the record lists changed between that commit and the head; and
+  * each recorded digest is that commit's blob, not merely the bytes on disk or on the site.
 
 A later commit touching tests, scripts or unserved docs leaves the record true, because nothing a
 reader receives changed. A later commit changing a served page breaks it, correctly, and so does a
@@ -78,6 +79,12 @@ def clone(repo: str) -> str:
     except OSError:
         pass
     return ""
+
+
+def git_bytes(repo: str, *args: str) -> tuple:
+    """(returncode, stdout bytes) - a blob is not text, and decoding it would change its hash."""
+    done = subprocess.run(["git", "-C", repo] + list(args), capture_output=True)
+    return done.returncode, done.stdout
 
 
 def git(repo: str, *args: str) -> tuple:
@@ -212,6 +219,26 @@ def verdict(record: dict, repo: str, tool: str = "", fetch_first: bool = True, g
         return ("names %s, and the served file(s) %s changed after it. A record describes the bytes "
                 "of the commit it names, so it has to be written after the last change to a served "
                 "file" % (named[:7], ", ".join(sorted(set(touched))[:5])), "")
+    # Fact 4: the label is true. Each recorded digest has to be the blob at the commit the record
+    # names, not merely the bytes on disk or on the site. ioctrace's record named c2c96b2 while
+    # hashing the app.js of a later commit - the stamp ran before the commit that carried the
+    # change - and every hash comparison passed because each compared the record with a working
+    # tree and none compared the label with the tree it names. The page then rendered a commit it
+    # was not. The record file itself is exempt: it cannot hash itself, and a page that bakes the
+    # label into its own bytes cannot contain the label of the commit that contains it.
+    lagging = []
+    for path, want in sorted(paths.items()):
+        if os.path.basename(path) in RECORD_NAMES:
+            continue
+        code, blob = git_bytes(repo, "show", "%s:%s" % (named, path.lstrip("./")))
+        if code != 0:
+            continue                      # not in that commit at all; fact 3 already said so
+        if want not in digests(blob):
+            lagging.append(path)
+    if lagging:
+        return ("names %s, and its digest for %s is not that commit's blob: the record was written "
+                "before the change it describes, so the page renders a commit it is not"
+                % (named[:7], ", ".join(lagging[:5])), "")
     return "", ""
 
 

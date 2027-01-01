@@ -190,3 +190,25 @@ def test_an_expired_review_date_is_a_failure(tmp_path, monkeypatch):
 
 def test_an_exception_for_a_tool_that_now_passes_is_stale():
     assert guard.stale({"kapala"}, {"kapala": {}, "vajra": {}}) == ["vajra"]
+
+
+def test_a_record_whose_digest_is_not_the_named_commits_blob_fails(tmp_path):
+    # ioctrace's fault: the stamp ran before the commit that carried the change, so the record named
+    # the old commit while hashing the new file. Served bytes and the label both look fine on their
+    # own; only comparing the digest with the named commit's blob catches it.
+    path = repo(tmp_path)
+    commit(path, {"index.html": "page two\n"}, "the page change")
+    named = git(path, "rev-parse", "HEAD")          # names the commit that holds page two
+    commit(path, {"build.json": "{}\n"}, "the record, carrying the old digest")
+    git(path, "update-ref", "refs/remotes/origin/main", git(path, "rev-parse", "HEAD"))
+    # Nothing the record lists changed between the named commit and the head, so only the label
+    # check can catch a digest taken from an older tree.
+    problem, _ = guard.verdict({"commit": named, "files": {"index.html": sha("page one\n")}}, path,
+                               "tool", fetch_first=False,
+                               getter=served({"tool/index.html": b"page one\n"}))
+    assert "not that commit's blob" in problem and "index.html" in problem, problem
+    # And the same record carrying the digest of the named commit's own blob passes.
+    problem, note = guard.verdict({"commit": named, "files": {"index.html": sha("page two\n")}},
+                                  path, "tool", fetch_first=False,
+                                  getter=served({"tool/index.html": b"page two\n"}))
+    assert (problem, note) == ("", ""), (problem, note)
