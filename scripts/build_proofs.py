@@ -91,12 +91,19 @@ def last_changed(tools: dict) -> dict:
     out = {}
     for tool, spec in tools.items():
         current = json.dumps(spec, sort_keys=True)
+        # The commit that INTRODUCED the block this tree carries: walk newest-first while the
+        # block still matches, and keep the last one that matched. The earlier version stopped at
+        # the first commit whose block differed, which is the commit BEFORE the change - so every
+        # cell named the previous measurement and the page understated its own age. Measured
+        # 2027-01-01: pramana's block changed at 7bc44c6 that morning and its cell still said
+        # 2026-12-31, and the guard agreed with the generator, so nothing could see it.
+        introduced = None
         for sha, day in history:
             if block_at(sha, tool) != current:
-                out[tool] = {"commit": sha, "proved_at": day}
                 break
-        else:
-            out[tool] = {"commit": "", "proved_at": ""}
+            introduced = (sha, day)
+        out[tool] = ({"commit": introduced[0], "proved_at": introduced[1]} if introduced
+                     else {"commit": "", "proved_at": ""})
     return out
 
 

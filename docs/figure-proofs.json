@@ -1,66 +1,66 @@
 {
  "anveshana": {
-  "commit": "015aeb5a7ca1de0c4db839d2ee267bfddd0884fb",
-  "proved_at": "2026-12-31"
- },
- "beaconhunter": {
-  "commit": "42c84a9189239032cd55f1ea36b47171f0c3c3de",
-  "proved_at": "2026-12-31"
- },
- "chainfish": {
-  "commit": "b8bdbf9116aa765024ddf06a66466d91071637c2",
-  "proved_at": "2026-12-30"
- },
- "dangle": {
-  "commit": "73b609ce2aa907d071120b32d8aae66e1669131d",
-  "proved_at": "2026-12-31"
- },
- "dastavej": {
   "commit": "3afbd8b72092709217814acc4bc4d9227c0fcf68",
   "proved_at": "2026-12-31"
  },
- "ioctrace": {
-  "commit": "015aeb5a7ca1de0c4db839d2ee267bfddd0884fb",
+ "beaconhunter": {
+  "commit": "426d0055d8575971ef96d34fb1cf77bb3f321b89",
   "proved_at": "2026-12-31"
  },
- "kapala": {
-  "commit": "73b609ce2aa907d071120b32d8aae66e1669131d",
-  "proved_at": "2026-12-31"
+ "chainfish": {
+  "commit": "f3ddf53bce549955d9745431ed29e7e2f1c2c531",
+  "proved_at": "2026-12-30"
  },
- "kavacham": {
+ "dangle": {
   "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
   "proved_at": "2026-12-31"
  },
- "keyhawk": {
+ "dastavej": {
   "commit": "184174ce4971ab80a73519adb7eb88fb42fcde26",
   "proved_at": "2026-12-31"
  },
+ "ioctrace": {
+  "commit": "3afbd8b72092709217814acc4bc4d9227c0fcf68",
+  "proved_at": "2026-12-31"
+ },
+ "kapala": {
+  "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
+  "proved_at": "2026-12-31"
+ },
+ "kavacham": {
+  "commit": "f901acd814e71b03c1054f65892003a4db16967e",
+  "proved_at": "2026-12-31"
+ },
+ "keyhawk": {
+  "commit": "42c84a9189239032cd55f1ea36b47171f0c3c3de",
+  "proved_at": "2026-12-31"
+ },
  "loghawk": {
-  "commit": "2f72c7e14fa51c35742fc7e4e630e170065f8e06",
-  "proved_at": "2026-12-30"
+  "commit": "734fe5358b45a3b38c10461c51361341c5a73e73",
+  "proved_at": "2026-12-31"
  },
  "overmatch": {
-  "commit": "da8e117244a2f49952da315ff5be9f6d9c36ce0f",
+  "commit": "e7ebc88a18f77c71bf68d966c87aee1df0ee0022",
   "proved_at": "2026-12-30"
  },
  "phishscope": {
-  "commit": "b8bdbf9116aa765024ddf06a66466d91071637c2",
+  "commit": "f3ddf53bce549955d9745431ed29e7e2f1c2c531",
   "proved_at": "2026-12-30"
  },
  "pramana": {
-  "commit": "52e2c033d764b622ed266b51198661901f8c4ef4",
-  "proved_at": "2026-12-31"
+  "commit": "7bc44c650fdcfe8040d7917e92926387b3e514aa",
+  "proved_at": "2027-01-01"
  },
  "sakshi": {
-  "commit": "73b609ce2aa907d071120b32d8aae66e1669131d",
+  "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
   "proved_at": "2026-12-31"
  },
  "shruti": {
-  "commit": "73b609ce2aa907d071120b32d8aae66e1669131d",
+  "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
   "proved_at": "2026-12-31"
  },
  "vajra": {
-  "commit": "73b609ce2aa907d071120b32d8aae66e1669131d",
+  "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
   "proved_at": "2026-12-31"
  }
 }
