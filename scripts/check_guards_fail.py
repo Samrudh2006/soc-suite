@@ -334,6 +334,21 @@ def m_ci_step():
     # landed there, so a check in any of the three is known and the plant proves nothing. The
     # fault has to sit somewhere the local runner cannot enumerate at all.
     planted = os.path.join(ROOT, "ops", "check_planted.py")
+    # The plant has to be invisible to the local runner or the case cannot fail: on 2027-01-01 this
+    # planted into tools/, tools/ became enumerated by check_all, and the harness reported "the guard
+    # passed on the planted fault, so it cannot notice it". Asserting it here means the next person
+    # who enumerates ops/ gets told why the case stopped working instead of a mystery.
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_all
+    enumerated = set()
+    for pattern in ("check_*.py",):
+        for path in check_all._python_files(pattern):
+            enumerated.add(os.path.abspath(path))
+    if os.path.abspath(planted) in enumerated:
+        raise AssertionError(
+            "%s is enumerated by check_all (GUARD_DIRS %s), so a check planted there is known and "
+            "the CI-parity case cannot fail. Plant it somewhere no runner looks."
+            % (os.path.relpath(planted, ROOT), check_all.GUARD_DIRS))
     os.makedirs(os.path.dirname(planted), exist_ok=True)
     with open(planted, "w", encoding="utf-8") as fh:
         fh.write('print("planted")\n')

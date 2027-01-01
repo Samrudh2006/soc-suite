@@ -304,6 +304,30 @@ def main(argv=None) -> int:
         env.pop("SOCSUITE_REPOS", None) if conf.get("isolate_repos") else None
         for key, value in (conf.get("env") or {}).items():
             env[key] = value
+        # A guard that reads committed files can only pass after the commit, so a check-then-commit
+        # runner makes such a guard permanently unsatisfiable: on 2027-01-01 check_readme_row_numbers
+        # read the README at HEAD, the correction lived in the working tree, and the gate could never
+        # go green. So the tree is committed here first, the gate runs against that commit, and the
+        # commit is rolled back if anything fails. push.sh still makes the real commit with the real
+        # message; this one only exists for the length of the gate.
+        landed = False
+        if not args.shallow:
+            staged = subprocess.run(["git", "add", "--"] + list(args.paths), cwd=ROOT,
+                                    capture_output=True, text=True, env=quiet_git_env())
+            if staged.returncode != 0:
+                print("REFUSED: git add failed, so the gate would have read the previous commit: %s"
+                      % staged.stderr.strip()[:200], file=sys.stderr)
+                return 1
+            temp = subprocess.run(["git", "commit", "-q", "--no-verify", "-m",
+                                   "the tree this landing would push"], cwd=ROOT,
+                                  capture_output=True, text=True, env=quiet_git_env())
+            if temp.returncode == 0:
+                landed = True
+                print("gate run against a temporary commit of this landing, so a guard that reads "
+                      "committed files sees what would be pushed; it is rolled back below")
+            else:
+                print("gate run in the working tree: there was nothing to commit, so the tree and "
+                      "HEAD are the same")
         failed_file = os.path.join(work, "failed.txt")
         undecided_file = os.path.join(work, "undecided.txt")
         for stale_file in (failed_file, undecided_file):
@@ -338,6 +362,9 @@ def main(argv=None) -> int:
                   file=sys.stderr)
             return 1
         if blocking:
+            if landed:
+                subprocess.run(["git", "reset", "-q", "--soft", "HEAD~1"], cwd=ROOT,
+                               capture_output=True, env=quiet_git_env())
             print("REFUSED: %d guard(s) failed: %s"
                   % (len(set(blocking)), ", ".join(sorted(set(blocking)))), file=sys.stderr)
             return 1
@@ -379,9 +406,27 @@ def main(argv=None) -> int:
             return 0
 
         push = [part.replace("{root}", ROOT) for part in conf["push"]]
+        if landed:
+            # Uncommit and keep the index: push.sh stages these paths and writes the real message,
+            # and a landing that pushed the temporary commit would carry the wrong subject.
+            subprocess.run(["git", "reset", "-q", "--soft", "HEAD~1"], cwd=ROOT,
+                           capture_output=True, env=quiet_git_env())
         return subprocess.run(push + [args.message] + list(args.paths),
                               env=quiet_git_env(conf.get("push_env") or {})).returncode
     finally:
+        # Whatever path this took - a refusal, a dry run, a crash - a temporary commit made for
+        # the gate must not survive: one that outlived its landing would push a subject nobody
+        # wrote. The check is the subject, not a flag, so a run killed mid-way is cleaned up by
+        # the next one.
+        try:
+            subject = subprocess.run(["git", "log", "-1", "--format=%s"], cwd=ROOT,
+                                     capture_output=True, text=True).stdout.strip()
+            if subject == "the tree this landing would push":
+                subprocess.run(["git", "reset", "-q", "--soft", "HEAD~1"], cwd=ROOT,
+                               capture_output=True)
+                print("land: rolled back the temporary commit the gate ran against")
+        except Exception:
+            pass
         shutil.rmtree(work, ignore_errors=True)
 
 
