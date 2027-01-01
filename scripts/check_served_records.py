@@ -1,22 +1,28 @@
-#!/usr/bin/env python3
-"""The record a page serves names a commit one behind its tree, and only one.
+"""The record a page serves describes the bytes a reader receives, not a moment in history.
 
-A file cannot contain the commit that contains it, so every page that serves a build record names
-the commit before the deployed one: chainfish served 6f51220 while its tree was d08c0e9, and
-ganana serves 0dc1587 while its tree is 89476d7. That is correct, and the only difference between
-the two commits is the record itself. The wrong fix is to amend after landing, which puts a sha on
-main that no gate judged. The checkable form is a comparison:
+A file cannot contain the commit that contains it, so a page's record names the commit before the
+deploy that carried it. Phrased as "the diff between the named commit and the head is the record
+and nothing else", that is true for exactly one commit and breaks on the next unrelated landing -
+the tell that it described an instant rather than an invariant. The stable form is scoped to what
+is served, and it is three facts:
 
-  * the served record's commit is an ancestor of the deployed commit, and
-  * the diff between them is the record file and nothing else.
+  * every path the record lists hashes to the sha256 it records, in the bytes the site serves;
+  * the named commit is an ancestor of the deployed commit, so the record is provenance; and
+  * no file the record lists changed between that commit and the head.
 
-A record naming a commit two pages behind fails the diff test; a one-behind-by-construction passes
-on the file list. That is the difference between a rule that is checkable and a rule every lane
-quietly exempts itself from.
+A later commit touching tests, scripts or unserved docs leaves the record true, because nothing a
+reader receives changed. A later commit changing a served page breaks it, correctly, and so does a
+record whose hashes describe a tree that was never deployed. The hash comparison subsumes the
+older "diff is the record alone" arithmetic: if served bytes match for every listed path, the
+record describes the served tree, and the commit is where it came from.
 
-A tool that serves no record is a note, not a failure: thirteen of sixteen do today, and failing
-them here would make this guard the reason nobody adopts the standard. A tool whose clone is
-missing is a refusal (exit 3), because a comparison that could not be made has not passed.
+Hashes are taken over the served bytes with line endings normalised to LF, because the writers
+normalise that way and a record that changed its verdict with the checkout's line endings would be
+measuring the checkout.
+
+A tool that serves no record is a note, not a failure: failing them here would make this guard the
+reason nobody adopts the standard. A tool whose clone is missing, or whose served file cannot be
+fetched, is a refusal (exit 3), because a comparison that could not be made has not passed.
 
     python3 scripts/check_served_records.py
 """
@@ -24,6 +30,7 @@ missing is a refusal (exit 3), because a comparison that could not be made has n
 from __future__ import annotations
 
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -78,14 +85,86 @@ def git(repo: str, *args: str) -> tuple:
     return done.returncode, done.stdout.strip()
 
 
-def verdict(record: dict, repo: str, fetch: bool = True) -> tuple:
-    """(problem, note) for one served record against its clone.
+def fetch(path: str) -> bytes | None:
+    """The bytes the site serves at a site-relative path, or None when it serves nothing there."""
+    url = "%s/%s?cb=%d" % (SITE, path.lstrip("/"), time.time_ns())
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "soc-suite-served-records", "Cache-Control": "no-cache", "Pragma": "no-cache"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return response.read()
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise
+    except (urllib.error.URLError, OSError):
+        return None
+
+
+def digests(body: bytes) -> tuple:
+    """(raw, normalised): the sha256 a reader's bytes have, and the same with line endings as LF.
+
+    Both are offered because the writers normalise text and never touch a PNG or a woff2, and a
+    check that normalised every byte would report a binary file as a changed page.
+    """
+    return (hashlib.sha256(body).hexdigest(),
+            hashlib.sha256(body.replace(b"\r\n", b"\n")).hexdigest())
+
+
+def listed(record: dict) -> dict:
+    """path -> recorded sha256, from whichever shape the tool's writer produces.
+
+    Three shapes are in service: a files map (ganana, chainfish, PhishScope), a single html_sha256
+    (soc-suite), and a single page_sha256 (PhishScope's landing page). The map is read first; a
+    single-page record is treated as one entry, because that is what it describes.
+    """
+    files = record.get("files")
+    out = {}
+    if isinstance(files, dict):
+        for name, value in files.items():
+            if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value.strip()):
+                out[str(name)] = value.strip()
+    if out:
+        return out
+    for key, name in (("html_sha256", "index.html"), ("page_sha256", "index.html")):
+        value = record.get(key)
+        if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value.strip()):
+            out[name] = value.strip()
+    return out
+
+
+def candidates(tool: str, path: str) -> list:
+    """Where a repo-relative path can live on the site.
+
+    A repository that publishes docs/ serves those files at the site root, so docs/index.html is
+    /index.html and everything else is tried as itself. Trying both costs one 404 and removes a
+    whole class of false refusal.
+    """
+    trimmed = path.lstrip("./")
+    out = ["%s/%s" % (tool, trimmed)]
+    for prefix in ("docs/", "public/", "site/", "dist/"):
+        if trimmed.startswith(prefix):
+            out.append("%s/%s" % (tool, trimmed[len(prefix):]))
+    return out
+
+
+def served_hash(tool: str, path: str, getter=None) -> tuple:
+    """((raw, normalised), where) for one listed path as served, or (("", ""), "") when none."""
+    get = getter or fetch
+    for candidate in candidates(tool, path):
+        body = get(candidate)
+        if body is not None:
+            return digests(body), candidate
+    return ("", ""), ""
+
+
+def verdict(record: dict, repo: str, tool: str = "", fetch_first: bool = True, getter=None) -> tuple:
+    """(problem, note) for one served record: served bytes, then provenance, then served drift.
 
     The clone is fetched first, because a stale origin/main reports a served record as "from
-    another history" when the only thing out of date is the clone - the same fault that made a
-    stale /tmp/pramana report a good pin as unreachable on 2027-01-01.
+    another history" when the only thing out of date is the clone.
     """
-    if fetch:
+    if fetch_first:
         code, _ = git(repo, "fetch", "--quiet", "origin")
         if code != 0:
             return "", "origin could not be fetched in %s" % repo
@@ -97,6 +176,25 @@ def verdict(record: dict, repo: str, fetch: bool = True) -> tuple:
     if not named:
         return ("names no commit under any of %s, so a reader cannot say which build it is"
                 % ", ".join(COMMIT_KEYS), "")
+    paths = listed(record)
+    if not paths:
+        return ("lists no served file with a sha256, so nothing in it can be checked against what "
+                "the site serves", "")
+    # Fact 1: the bytes a reader receives hash to what the record says.
+    missing, wrong = [], []
+    for path, want in sorted(paths.items()):
+        got, where = served_hash(repo.split("/")[-1] or tool, path, getter)
+        if not any(got):
+            missing.append(path)
+        elif want not in got:
+            wrong.append("%s (record %s, served %s)" % (path, want[:7], got[:7]))
+    if wrong:
+        return ("does not describe what is served: %s. The record was written for a tree that is "
+                "not the one deployed, or a served file changed after it" % ", ".join(wrong[:5]), "")
+    if missing:
+        return ("lists %s, which the site does not serve, so the record cannot be checked against a "
+                "reader's bytes" % ", ".join(missing[:5]), "")
+    # Fact 2: the named commit is provenance, an ancestor of what is deployed.
     head_code, head = git(repo, "rev-parse", "origin/main")
     if head_code != 0 or not head:
         return "", "cannot read origin/main in %s" % repo
@@ -104,15 +202,16 @@ def verdict(record: dict, repo: str, fetch: bool = True) -> tuple:
     if code != 0:
         return ("names %s, which is not an ancestor of the deployed %s: the record is from another "
                 "history" % (named[:7], head[:7]), "")
+    # Fact 3: no served file the record lists changed after it.
     code, changed = git(repo, "diff", "--name-only", named, head)
     if code != 0:
         return "", "cannot diff %s against %s in %s" % (named[:7], head[:7], repo)
-    files = [line.strip() for line in changed.splitlines() if line.strip()]
-    other = [f for f in files if os.path.basename(f) not in RECORD_NAMES]
-    if other:
-        return ("names %s and the deployed %s differs in %s as well as the record, so the record "
-                "describes a tree that was never deployed"
-                % (named[:7], head[:7], ", ".join(other[:5])), "")
+    touched = [line.strip() for line in changed.splitlines()
+               if line.strip() in paths or any(line.strip().endswith("/" + p.lstrip("./")) for p in paths)]
+    if touched:
+        return ("names %s, and the served file(s) %s changed after it. A record describes the bytes "
+                "of the commit it names, so it has to be written after the last change to a served "
+                "file" % (named[:7], ", ".join(sorted(set(touched))[:5])), "")
     return "", ""
 
 
@@ -180,7 +279,7 @@ def main() -> int:
         if not path:
             undecided.append("%s serves a record and no clone of it is under %s" % (tool, REPOS))
             continue
-        problem, note = verdict(record, path)
+        problem, note = verdict(record, path, tool)
         if problem:
             owing.append((tool, problem))
         elif note:
@@ -196,8 +295,8 @@ def main() -> int:
             problems.append("%s: the exception expired on %s and the fault is still here: %s"
                             % (tool, entry.get("review_by", "?"), problem))
             continue
-        print("deferred %-14s %s; owner %s (%s); review by %s"
-              % (tool, entry.get("reason", ""), entry.get("owner_agent", ""),
+        print("deferred %-14s %s; now: %s; owner %s (%s); review by %s"
+              % (tool, entry.get("reason", ""), problem, entry.get("owner_agent", ""),
                  entry.get("lane", "lane not named"), due.isoformat()))
     owing_tools = {tool for tool, _ in owing}
     for tool in stale(owing_tools, deferred):
@@ -208,8 +307,9 @@ def main() -> int:
         print("FAIL " + problem, file=sys.stderr)
     for note in undecided:
         print("cannot decide: " + note, file=sys.stderr)
-    print("%d served record(s) checked: the named commit is an ancestor of the deployed one and "
-          "the diff is the record alone; %d tool(s) serve no record" % (served_count, len(silent)))
+    print("%d served record(s) checked: every listed path hashes to its recorded sha256 in the "
+          "served bytes, the named commit is an ancestor of the deployed one, and no listed file "
+          "changed after it; %d tool(s) serve no record" % (served_count, len(silent)))
     if problems:
         return 1
     if undecided:
