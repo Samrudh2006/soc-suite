@@ -60,6 +60,12 @@ EXCEPTIONS = {
                        "runs in the hourly sweep, in a full clone",
     "check_staged.py": "reads the git index; a planted fault is a staged file, and staging in a "
                        "shared checkout is a side effect this harness will not take",
+    "check_served_records.py": "reads the bytes the deployed site serves and compares them with each "
+                               "tool's record, so on a push build it reads the previous deploy and "
+                               "refuses: red at 87adf5f minutes after the commit and green by hand "
+                               "once Pages finished, which is a timing red, not a code one. It runs "
+                               "in pages.yml's live job after deploy-pages, where the deploy it reads "
+                               "is the one this build made",
     "check_served_files.py": "fetches every file the page asks for at load from the deployed site, "
                              "and a build has no deploy to read: on an untouched tree it exits 2 "
                              "because there is no site, which is not a fault a plant can prove. It "

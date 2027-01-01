@@ -146,6 +146,12 @@ jobs:
         # for a tool that now passes.
         env:
           SOCSUITE_REPOS: ${{ runner.temp }}/repos
+        # Skipped when this workflow gates a deploy, for the reason sync_figures is skipped
+        # above: the guard reads the bytes the site serves, and when this run gates a deploy
+        # the site is still serving the previous one. It was red at 87adf5f minutes after the
+        # commit and green by hand once Pages finished. pages.yml's live job runs it after
+        # deploy-pages, where the deploy it reads is the one this build made.
+        if: ${{ inputs.live != false }}
         run: python3 scripts/check_served_records.py
       - name: No pin has fallen further behind the deployed head
         # A hash check passes on an engine that is 49 commits old: that is how the
