@@ -4,8 +4,8 @@
   "proved_at": "2026-12-31"
  },
  "beaconhunter": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "2f53ba88e2add08d297d1a077801cc1b44143972",
+  "proved_at": "2027-01-01"
  },
  "chainfish": {
   "commit": "f3ddf53bce549955d9745431ed29e7e2f1c2c531",
