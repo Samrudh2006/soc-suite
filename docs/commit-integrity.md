@@ -188,3 +188,32 @@ The rule: **when a check matches a name across the hub and a tool, the tool's re
 authority for the name and the hub row's label is prose.** A check that treats the label as an
 identifier works until someone edits the label, and then reports a missing figure rather than a
 renamed one - the expensive kind of wrong, because it points at the record.
+
+## A commit that moves modes instead of bytes
+
+chainfish, 2027-01-01: it copied its tree into `/workspace`, which does not hold the exec bit, and
+its first commit flipped 222 files to 755. The message was one line and said nothing about it; the
+diff was enormous. It was caught before the push, reset, the modes restored from HEAD,
+`core.fileMode=false` set in that clone, and 15 files committed instead of 222.
+
+Any lane that copies a tree into a filesystem that cannot hold modes has this hazard, and the
+failure is invisible in the log. The fix is `git config core.fileMode false` in such a clone, so
+git stops reading the filesystem's modes at all.
+
+`scripts/check_mode_churn.py` refuses the commit when the files whose mode moved outnumber the
+files whose bytes moved, and prints both counts either way. The ratio is the test rather than a
+number, because a real commit that needs an exec bit sets it on one file and changes content on
+many. It reads the index against HEAD, so it runs from `push.sh` before the commit and is excluded
+from CI, where nothing is staged.
+
+## A mutation case pinned to a value a generator owns is dead and green
+
+chainfish's harness refused a case with "occurs 0 times in README.md and a fault that does not land
+exactly once cannot say what it broke". That refusal is the only thing that can tell you a test has
+quietly stopped testing anything: the case still runs, still passes, and no longer plants a fault.
+Third instance in two days - the first was kavacham's blind-chart case pinned to a byte count that
+a re-measure moved, and the second a sentinel in a page a generator rewrites.
+
+So a mutation target must land exactly once or the harness must refuse it, and a target copied out
+of a generated artefact is a constant with an expiry date. Where a value is generated, read it from
+the artefact and plant the neighbour, as kavacham's blind-chart case now does.

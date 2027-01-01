@@ -189,6 +189,10 @@ CI_EXCLUSIONS = {
         "reads the git index for staged changes; a fresh checkout has none, so it would pass "
         "without testing anything",
         "push.sh, before every commit"),
+    "scripts/check_mode_churn.py": (
+        "compares the index against HEAD, and a fresh checkout has nothing staged; run there it "
+        "would compare an empty index and pass without testing anything",
+        "push.sh, before every commit"),
 }
 
 
