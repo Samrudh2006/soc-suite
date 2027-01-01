@@ -310,3 +310,23 @@ script measures, because a local date is the runner's and not the measurement's 
 path (`bench/profile_phases.py --from-json`) exists so a wording fix can land without pretending to
 have re-measured. A record that carries the CPU is what makes comparability checkable; a record that
 carries a number alone invites exactly the substitution this note refuses.
+
+## A generated artefact travels with the change that makes it stale
+
+loghawk, 2027-01-01. The MISP export landed as one commit: `export.py`, the tests, the CLI and the CI
+step. `engine-bundle.json` is generated from the engine sources the page fetches, and `export.py` is
+one of them, so the bundle no longer matched the code it was built from - `test_engine_bundle` failed
+on the new commit and passed on the one before it. The bundle was missing from the landing, not wrong
+in it.
+
+This is the same shape as a record naming a commit that does not contain the new bytes: a derived file
+describes something, the something changed, and the description stayed. **The rule: any landing that
+touches a file a generated artefact is built from regenerates that artefact in the same landing.** Run
+the generator, never hand-edit its output, and let the artefact's own test decide whether it is current
+- it caught this one before CI did, in a clone at the real remote rather than in the workspace the
+change was written in.
+
+The companion case, from the same evening: dastavej's lane found it already had the reader check it
+was about to copy in from overmatch, because it looked at the diff before writing the file. Copying
+over an existing guard would have produced a second one that agreed with the first until one of them
+learned something - the one-writer rule in a different costume.
