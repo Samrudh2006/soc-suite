@@ -131,3 +131,15 @@ This box sets `SOURCE_DATE_EPOCH` to **1641013200**, which is 2022-01-01 - years
 **The fifth surface, and the shape all five share.** A check can agree with the artefact it reads and never ask whether the label on it is true. Working tree against record, record against served bytes, page against record, README against page, and - ioctrace's find, 2027-01-01 - the label against the tree it names: a record that named `c2c96b2` while hashing a later commit's `app.js` passed every comparison, because each compared bytes and none compared the claim. So the assertion has a second half wherever a record carries both a label and digests: compare each digest with the blob at the named commit, not only with the working tree or the served file, exempting only the record's own files.
 
 **The general shape.** A check's subject is what a person receives. Everything else - the checkout, the writer, the guard's own output - is a proxy, and a proxy that agrees with itself is the fleet's standing failure mode rather than an unlucky one.
+
+## 14. A record that describes a commit is derived from that commit, never from the tree that will become it
+
+**Defect.** `build_proofs.py` finds the commit that introduced the block this tree carries by walking `git log -- figures.json` and comparing each commit's block with the working tree's. Run while `figures.json` had uncommitted changes, the first comparison differed, the walk stopped immediately, and the record came out naming nothing. CI, deriving from a clean tree, disagreed with the committed record and the publish gate went red at `a8f47de`.
+
+**The same defect in three shapes in one night.** A build stamp written before the commit it names (the page then carries a sha that exists nowhere). `land.py` checking before it committed, which made every guard that reads committed files permanently unsatisfiable. And this one. The rule is one sentence: **derive the record from the commit, then land the record.** Where the commit does not exist yet, that means commit first, derive second, land the record third - never derive from the tree that will become the commit.
+
+## 15. One derived figure, one value, and it is computed from the counts
+
+**Defect.** beaconhunter's `llms.txt` said F1 0.934 while its README and facts page said 0.933, all three describing the same run. The renderer behind `llms.txt` recomputed the F1 from **rounded** precision and recall (0.913 and 0.955 give 0.9335, which rounds to 0.934), while the other two read the value the evaluator stores from the counts (42 of 45, 0.9333). Two numbers, both defensible in isolation, one page contradicting another.
+
+**Rule.** A figure derived from other figures is computed from the counts, stored once, and read by every surface. Rounding a derived figure out of two rounded inputs is how a page acquires a second value for one measurement, and a guard that compares each surface with the stored value is what keeps it from coming back.
