@@ -820,6 +820,19 @@ def main(argv=None) -> int:
     print("%d of %d case(s) prove a guard can fail, %d is the floor; %d guard(s) have a case, "
           "%d are excepted with a reason, %d have neither"
           % (proved, len(CASES), floor, len(covered), len(EXCEPTIONS), len(missing)))
+    # Fleet rule, 2027-01-01, from dangle's census: it counted a guard "proved able to fail" when
+    # the case it ran only asserted that the guard ACCEPTS a good input, because test files open
+    # with the control case. So the count above names its evidence here, in two weaker categories
+    # rather than one sum.
+    print("0 case(s) assert only that a guard accepts a good input: every case in this table "
+          "plants a fault and requires the guard to refuse it")
+    # A case that requires a non-zero exit but names no message still asserts a refusal - it just
+    # cannot tell a guard that refuses from one that crashes. Counted, not folded in.
+    unnamed = sorted({case.guard for case in CASES if not (case.expect or "").strip()})
+    if unnamed:
+        print("%d case(s) prove a guard fails without naming the refusal it must print, so they "
+              "cannot tell a refusal from a crash: %s"
+              % (len([c for c in CASES if not (c.expect or "").strip()]), ", ".join(unnamed)))
     if missing:
         # Named every run on purpose: a guard with no case is the state this file exists to
         # shrink, and a number that is only mentioned once quietly stops being mentioned.

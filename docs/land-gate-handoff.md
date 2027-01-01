@@ -41,3 +41,11 @@ The sweep names `scripts/check_x.py`; a lane writing its skip file will sooner o
 ## A declaration is checked, not just found
 
 Three checks, taken from dangle's version: a name that is not a guard in this tree is a problem; a reason too thin to check is a problem; and a declaration for one guard never excuses another.
+
+## A "proved able to fail" count is a claim about refusals
+
+A census line that counts guards proved able to fail is a claim about refusals, not about coverage. A case that asserts the guard accepts a good input proves the guard is not broken on the happy path and nothing else - and test files open with exactly that case, so taking the first block that names a guard will find the wrong one more often than the right one.
+
+Collect every case that names a guard, prefer one that asserts a refusal, and when none exists run the best available and print it as its own count, with that count as a ceiling on the stronger number rather than an addition to it. A text match for "asserts a refusal" is a floor on the work: say so beside the number.
+
+soc-suite's harness (`scripts/check_guards_fail.py`) cannot express the weaker case at all. Every case declares a fault to plant and the refusal message the guard must print, and a case with no message is refused before it runs (exit 3, naming the guards). Its census prints 0 in that category and says it is the table's shape. A lane adopting this gate should adopt that shape with it, and a lane whose census keeps its own numbers should print both counts.
