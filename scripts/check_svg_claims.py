@@ -255,11 +255,11 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
     claims = {}
     if os.path.isfile(claims_path):
         claims = json.load(open(claims_path, encoding="utf-8"))
-    elif True:
-        try:
-            claims = json.loads(git(repo, "show", "HEAD:docs/svg-claims.json"))
-        except SystemExit:
-            claims = {}
+    # No fallback to HEAD. It was there so a run could see a claims file that only exists
+    # in the commit, and it made a deleted claims file invisible: the worktree is what a
+    # commit would carry, and the SVGs beside it were already read from the worktree, so
+    # the two halves of the comparison came from different trees. Found by a case that
+    # removed the file and watched the guard pass.
     svgs = svgs_of(repo)
     problems = []
     examined = 0
@@ -336,6 +336,25 @@ def check(repo: str, strict_unowned: bool) -> tuple[list[str], int, bool, int]:
     return problems, len(svgs), bool(claims), examined
 
 
+def drawn_in_tree(repo: str) -> list:
+    """Every number drawn into an SVG in this tree, whether or not a claim owns it.
+
+    The guard needs this to tell two states apart that both produce "0 numbers checked":
+    a repository whose pictures state nothing (nothing to check, and a pass is honest)
+    and a repository whose pictures state numbers with no claims file to own them
+    (cannot decide, and a pass would be a lie).
+    """
+    found = []
+    for path in svgs_of(repo):
+        try:
+            text = svg_text(repo, path)
+        except OSError:
+            continue
+        for value, label in drawn_numbers(text):
+            found.append((path, value, label))
+    return found
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".", help="one repository to check")
@@ -354,6 +373,7 @@ def main(argv: list[str] | None = None) -> int:
         repos = [os.path.abspath(args.repo)]
 
     failures = 0
+    undecided = 0
     for repo in repos:
         name = os.path.basename(repo.rstrip("/"))
         if not figures_of(repo):
@@ -378,10 +398,18 @@ def main(argv: list[str] | None = None) -> int:
                  len(mislabelled),
                  "" if has_claims else "  (no docs/svg-claims.json: advisory only)"))
         if examined == 0 and not has_claims:
-            # No claims file yet: this run advises a lane that has not written one, and says in
-            # its own line that it is not a pass. It compared nothing, so it cannot pass.
-            print("  ADVISORY %s: 0 number(s) checked - no docs/svg-claims.json, so this is not "
-                  "a pass; write the claims file and re-run" % name)
+            drawn = drawn_in_tree(repo)
+            if not drawn:
+                # Nothing to check is not cannot-decide. A tree whose pictures state no
+                # number has nothing for a claims file to own, and saying so is the honest
+                # pass - the old advisory called that "not a pass" and exited 0.
+                print("  nothing to check %s: no SVG in this tree states a number" % name)
+            else:
+                where = sorted({path for path, _value, _label in drawn})
+                print("  - CANNOT DECIDE %s: %d number(s) drawn in %d svg(s) and no "
+                      "docs/svg-claims.json to claim them (%s)"
+                      % (name, len(drawn), len(where), ", ".join(where[:3])))
+                undecided += 1
         elif examined == 0:
             # A claims file exists and nothing was compared: the check watched nothing.
             print("  - EXAMINED NOTHING %s: %d svg(s) and not one claimed number compared; "
@@ -392,7 +420,9 @@ def main(argv: list[str] | None = None) -> int:
             # UNCLAIMED here let a picture draw a figure under the wrong label, print the
             # problem, and still exit 0 - a guard that reports and passes.
             failures += 1
-    return 1 if failures else 0
+    if failures:
+        return 1
+    return 3 if undecided else 0
 
 
 if __name__ == "__main__":

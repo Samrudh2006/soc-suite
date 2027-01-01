@@ -149,6 +149,19 @@ def first_figure(doc, tool=None, field="value"):
 # in half. The expected string is what the guard prints when it rejects, so a guard that fails
 # for an unrelated reason - a crash - is not counted as a guard that caught the fault.
 
+def m_claims_file_removed():
+    """Remove docs/svg-claims.json from a tree whose pictures draw numbers.
+
+    That is cannot-decide, not nothing-to-check: the pictures state figures and no file
+    owns them. The guard used to call this an advisory and exit 0.
+    """
+    path = os.path.join(ROOT, "docs", "svg-claims.json")
+    if not os.path.exists(path):
+        raise SystemExit("no docs/svg-claims.json to remove")
+    os.remove(path)
+    return [path]
+
+
 def m_missing_asset():
     return edit("index.html", "</body>", '<img src="missing-guard-fail.png" alt="">\n</body>')
 
@@ -588,6 +601,8 @@ CASES = [
          ["index.html"], m_missing_asset, "missing"),
     Case("check_no_agent_credit.py", "a page credits a task agent with holding a key",
          ["index.html"], m_agent_credit, "credit"),
+    Case("check_svg_claims.py", "a drawn number with no claims file to own it",
+         ["docs/svg-claims.json"], m_claims_file_removed, "CANNOT DECIDE"),
     Case("check_no_raw_hex.py", "a page paints with a colour literal",
          ["index.html"], m_raw_hex, "colour literal"),
     Case("check_tool_count.py", "the hub's prose count disagrees with its table",
@@ -642,8 +657,17 @@ CASES = [
 
 
 def digest(paths) -> dict:
+    """The sha256 of each file, or None where a case removed it.
+
+    A case may delete a file - the claims file whose absence is the fault - and a digest
+    that raised on a missing path turned that case into a traceback instead of a verdict.
+    None means "not there", which is exactly what the case set out to prove.
+    """
     out = {}
     for path in paths:
+        if not os.path.exists(path):
+            out[path] = None
+            continue
         with open(path, "rb") as fh:
             out[path] = hashlib.sha256(fh.read()).hexdigest()
     return out

@@ -59,11 +59,16 @@ def test_a_number_no_claim_accounts_for_is_unclaimed(tmp_path):
     assert "UNCLAIMED" in result.stdout
 
 
-def test_without_a_claim_it_advises_and_does_not_fail(tmp_path):
+def test_without_a_claim_it_cannot_decide(tmp_path):
+    # This test used to require exit 0 and the word "advisory": a picture drawing a number
+    # with no claims file to own it reported success in the words "this is not a pass". The
+    # two states are different - nothing drawn is a pass, something drawn and unowned is
+    # cannot-decide - and this is the second.
     repo = make_repo(tmp_path, "29 of 29 packs", [{"name": "Packs verified", "value": "27 of 29"}])
     result = check(repo)
-    assert result.returncode == 0, result.stdout
-    assert "advisory" in result.stdout
+    assert result.returncode == 3, result.stdout
+    assert "CANNOT DECIDE" in result.stdout
+    assert "docs/header.svg" in result.stdout
 
 
 def test_the_pass_line_states_how_many_numbers_it_compared(tmp_path):
@@ -85,11 +90,18 @@ def test_a_claims_file_that_compares_nothing_fails(tmp_path):
     assert "EXAMINED NOTHING" in result.stdout
 
 
-def test_no_claims_file_advises_and_says_it_is_not_a_pass(tmp_path):
-    repo = make_repo(tmp_path, "29 of 29 packs", [{"name": "Packs verified", "value": "27 of 29"}])
+def test_a_tree_that_draws_no_number_says_there_is_nothing_to_check(tmp_path):
+    # The honest pass, and the state kavacham is in: a tree whose pictures state no number
+    # has nothing for a claims file to own. It has to say so, or a reader cannot tell it from
+    # a guard that watched nothing.
+    # One figure exists, so the tree is readable; the picture simply states no number, which
+    # is the state where "nothing to check" is the honest answer.
+    repo = make_repo(tmp_path, "a page with no figure drawn",
+                     [{"name": "Packs verified", "value": "29 of 29"}])
     result = check(repo)
     assert result.returncode == 0, result.stdout
-    assert "not a pass" in result.stdout
+    assert "nothing to check" in result.stdout
+    assert "no SVG in this tree states a number" in result.stdout
 
 
 def test_a_trailing_zero_value_matches_the_zero_it_draws(tmp_path):
