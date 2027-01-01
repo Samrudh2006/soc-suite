@@ -41,7 +41,7 @@
    },
    {
     "label": "Combined precision",
-    "value": "0.656",
+    "value": "0.913",
     "note": "per flagged finding, at beacon 55 / session 50"
    },
    {
@@ -56,8 +56,8 @@
    },
    {
     "label": "Leave-one-capture-out F1",
-    "value": "0.778",
-    "note": "computed from precision and recall; no field holds it"
+    "value": "0.933",
+    "note": "computed by the evaluator from the counts: 2TP/(2TP+FP+FN)"
    },
    {
     "label": "External captures, published C2 names found",
@@ -369,22 +369,22 @@
    {
     "label": "Captures scored",
     "value": "8",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "six malware exercises and two benign captures, all public"
    },
    {
     "label": "Observable indicators surfaced",
     "value": "38 of 38",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "the same 38, written the way the hub writes it: surfaced of observable"
    },
    {
     "label": "Packets reconciled",
     "value": "177,737",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "every packet in the eight captures"
    },
    {
     "label": "Benign captures in the bench",
     "value": "2",
-    "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed"
+    "note": "hao123-com_packet-injection.pcap and id1-cn_packet-injection.pcap, both carrying no malware answers to score against"
    }
   ],
   "Shruti": [

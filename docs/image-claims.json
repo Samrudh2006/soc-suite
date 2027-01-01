@@ -1,13 +1,13 @@
 {
  "beaconhunter.png": {
-  "digest": "36bd7092f7ead58e287f217c6fa237661883d760d89d46644b86a85a12ca89b5",
+  "digest": "838da97009b14aaeb861318abd062d6a94bf5c3a6785bf23eea70a9bd6ca8ac0",
   "figures": [
    "beaconhunter:Labelled C2 endpoints found",
    "beaconhunter:Malware captures detected",
    "beaconhunter:Combined precision"
   ],
-  "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel",
-  "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the header: 21/22 C2 endpoints, 16/17 captures hit, 0.66 precision, 1/1 DNS tunnel"
+  "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.91 precision, 1/1 DNS tunnel, with the Remcos RAT capture loaded",
+  "taken": "2027-01-01, re-shot after the console pin moved to 3176de6: the deployed demo page at that commit renders the header from the engine's own record, and it now reads 0.91 precision where the previous shot read 0.66. Same composition, a capture loaded, so a reader meets the console as it is rather than a landing page."
  },
  "card-loghawk.png": {
   "digest": "bf39be953e08417d425787caa3966c09756ffafd33218cf537e89220f643d856",

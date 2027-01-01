@@ -21,7 +21,7 @@ Measured: precision **1.0000** at recall **0.9628** on 13,144 held-out web reque
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
-Measured: **21 of 22** labelled C2 endpoints, precision **0.656**, recall **0.955** on 24 public captures, a leave-one-capture-out F1 of **0.778**, and **4 of 15** published C2 names on three external captures.
+Measured: **21 of 22** labelled C2 endpoints, precision **0.913**, recall **0.955** on 24 public captures, a leave-one-capture-out F1 of **0.933**, and **4 of 15** published C2 names on three external captures.
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
@@ -139,8 +139,8 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.656**, recall **0.955** (21 TP, 11 FP, 1 FN) | `results/eval.json` → `combined`; capture count from `results/eval.json` → `captures`; packets and flows from `results/bench.json` → `totals` |
-| Leave-one-capture-out, what the tool ships | 24 folds, each cutoff chosen on the other captures | 21 TP, 11 FP, 1 FN: precision **0.656**, recall **0.955**, F1 **0.778** | `results/holdout.json` |
+| Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.913**, recall **0.955** (21 TP, 2 FP, 1 FN) | `results/eval.json` → `combined`; capture count from `results/eval.json` → `captures`; packets and flows from `results/bench.json` → `totals` |
+| Leave-one-capture-out, what the tool ships | 24 folds, each cutoff chosen on the other captures | 21 TP, 2 FP, 1 FN: precision **0.913**, recall **0.955**, F1 **0.933** | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
 | Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **94.6 MB/s**, 15.61 s total, median capture 0.20 s, peak memory 345.3 MB | `results/bench.json` -> `totals` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
@@ -163,7 +163,7 @@ The per-source table, the ablation against a TF-IDF baseline and the calibration
 Four things worth knowing before quoting any of it:
 
 - **LogHawk's 17 of 17 is circular and 0 of 11 is the honest number.** The ATT&CK rules were written while reading those captures, so coverage there shows the rules fire on the data they were built from. Eleven techniques were frozen with no rule written for them, and on 153,824 events the engine raised 31 alerts and mapped none of them to the technique under test. `tests/test_holdout.py` fails if a rule starts targeting one of those eleven, because a rule for the capture would remove it from the benchmark instead of improving the score.
-- **BeaconHunter's corpus number is tuned on the corpus, and one parameter is not held out.** Both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that parameter; the tool's own facts page says so. The leave-one-capture-out folds (F1 **0.778**) and the three external captures (4 of 15) are the counterweight.
+- **BeaconHunter's corpus number is tuned on the corpus, and one parameter is not held out.** Both cutoffs were chosen by looking at the same 24 captures, and the telemetry discount was fitted on all of them, so the held-out rows are in-sample for that parameter; the tool's own facts page says so. The leave-one-capture-out folds (F1 **0.933**) and the three external captures (4 of 15) are the counterweight.
 - **PhishScope explains rather than wins.** A TF-IDF text baseline reaches F1 0.998 on this corpus, because the ham is 2002-2005 mail and the phishing is modern, and on 581 modern legitimate messages it flags 78% against PhishScope's 2.62%. PhishScope is a triage tool whose verdict an analyst can check line by line, and its cross-corpus transfer collapses to 0.413 and 0.259.
 - **The new detection families are negatives, and they stay published.** LogHawk's per-host baseline family raised 0 alerts on 11,158 benign Windows events, fired on 2 of 13 attack captures, and added no coverage the match rules did not already have, so it is written, tested and not shipped in `rules/`. BeaconHunter's anomaly family costs four false positives and finds no endpoint the other two miss.
 

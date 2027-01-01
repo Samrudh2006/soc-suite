@@ -108,7 +108,7 @@
      "note": "the corpus the cutoffs were tuned on",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -120,7 +120,7 @@
      "note": "the same 24 captures",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -132,7 +132,7 @@
      "note": "bidirectional flow table",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -144,7 +144,7 @@
      "note": "the recall denominator",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -156,19 +156,19 @@
      "note": "per flagged finding, at beacon 55 / session 50",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "0.656"
+     "value": "0.913"
     },
     {
      "name": "Combined recall",
      "note": "per labelled C2 endpoint",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -180,7 +180,7 @@
      "note": "17 malware captures in the corpus",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -189,22 +189,22 @@
     },
     {
      "name": "Leave-one-capture-out F1",
-     "note": "computed from precision and recall; no field holds it",
+     "note": "computed by the evaluator from the counts: 2TP/(2TP+FP+FN)",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "0.778"
+     "value": "0.933"
     },
     {
      "name": "External captures, published C2 names found",
      "note": "sum over the rows: 5 Malware Traffic Analysis captures, 15 published labels, each row's found and labelled",
      "sources": [
       {
-       "commit": "b28709e",
+       "commit": "3176de6",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -219,7 +219,7 @@
      "0.955",
      "94.6 MB/s",
      "4 of 15",
-     "0.778"
+     "0.933"
     ],
     "facts.html": [
      "21 of 22",
@@ -227,7 +227,7 @@
      "0.955",
      "94.6 MB/s",
      "4 of 15",
-     "0.778"
+     "0.933"
     ],
     "llms.txt": [
      "21 of 22",
@@ -235,17 +235,17 @@
      "0.955",
      "94.6 MB/s",
      "4 of 15",
-     "0.778"
+     "0.933"
     ]
    },
    "probe": [
     "21 of 22",
     "0.955",
     "4 of 15",
-    "0.778"
+    "0.933"
    ],
    "source": {
-    "commit": "b28709e",
+    "commit": "3176de6",
     "path": "docs/facts.html",
     "repo": "Samrudh2006/beaconhunter"
    }

@@ -78,7 +78,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # check cannot see any of the three; only loading the thing can.
 PINS = {
     "loghawk": ("loghawk", "7528b9e", ["engine-bundle.json"]),
-    "beaconhunter": ("beaconhunter", "b28709e", ["docs/demo/beaconhunter.zip"]),
+    "beaconhunter": ("beaconhunter", "3176de6", ["docs/demo/beaconhunter.zip"]),
     # phishscope 2027-01-01  88abd5e -> 67080fe: the engine's file set changed, not just its
     # bytes. explain.py left the shipped engine and params.py and redact.py arrived; the hub
     # console's worker still imported `from phishscope import explain`, so the tab answered

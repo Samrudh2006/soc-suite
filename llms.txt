@@ -41,14 +41,14 @@ Links:
 
 ## BeaconHunter
 
-C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 24 public captures and 504,864 flows: 21 of 22 labelled endpoints, precision 0.656, recall 0.955 (21 TP, 11 FP, 1 FN), and a leave-one-capture-out F1 of 0.778.
+C2 detection in packet captures: beacon timing, sustained sessions, DNS tunnelling and TLS fingerprints, with analyst-written detectors in JSON, Sigma and STIX export, and a live path for interfaces, Zeek logs and replayed pcap. Measured on 24 public captures and 504,864 flows: 21 of 22 labelled endpoints, precision 0.913, recall 0.955 (21 TP, 2 FP, 1 FN), and a leave-one-capture-out F1 of 0.933.
 
 Measured results:
 
 - Corpus (24 public captures: 17 malware, 6 benign, 1 DNS tunnel; 2,603,094 packets, 504,864 flows): the corpus the cutoffs were tuned on.
-- Combined detectors at cutoffs beacon 55 / session 50 (22 labelled C2 endpoints across the 24 captures): 21 of 22 endpoints, 16 of 17 malware captures, precision 0.656, recall 0.955 (21 TP, 11 FP, 1 FN).
-- Each detector alone (same corpus): beacon 10 TP, 11 FP, precision 0.476, recall 0.409; session 18 TP, 0 FP, precision 1.000, recall 0.818.
-- Leave-one-capture-out, what the tool ships (24 folds; both thresholds chosen on the other 23 captures and applied once): 21 TP, 11 FP, 1 FN, precision 0.656, recall 0.955, F1 0.778. Each detector alone over the same folds: beacon 9 TP, 11 FP, 13 FN (0.450 / 0.409); session 18 TP, 0 FP, 4 FN (1.000 / 0.818).
+- Combined detectors at cutoffs beacon 55 / session 50 (22 labelled C2 endpoints across the 24 captures): 21 of 22 endpoints, 16 of 17 malware captures, precision 0.913, recall 0.955 (21 TP, 2 FP, 1 FN).
+- Each detector alone (same corpus): beacon 9 TP, 2 FP, precision 0.818, recall 0.409; session 18 TP, 0 FP, precision 1.000, recall 0.818.
+- Leave-one-capture-out, what the tool ships (24 folds; both thresholds chosen on the other 23 captures and applied once): 21 TP, 2 FP, 1 FN, precision 0.913, recall 0.955, F1 0.933. Each detector alone over the same folds: beacon 9 TP, 11 FP, 13 FN (0.450 / 0.409); session 18 TP, 0 FP, 4 FN (1.000 / 0.818).
 - RITA v5 scoring port on the same corpus (same labelled endpoints, different units and filtering): 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182.
 - External captures, not in the corpus (5 Malware Traffic Analysis captures measured 2026-12-29, 15 published C2 names): 4 of 15 names found (0.267). The misses are one-shot fetches, short POST check-ins and payload transfers with no timing shape.
 - DNS tunnelling (The one labelled domain in the corpus, cutoff 51): 1 of 1 found, top score 76.7; no DNS flags on the three control captures.
