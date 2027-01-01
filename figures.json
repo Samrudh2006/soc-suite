@@ -1205,52 +1205,52 @@
   "sakshi": {
    "jsonld": [
     {
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed",
      "name": "Captures scored",
      "sources": [
       {
-       "commit": "f22dcf2",
+       "commit": "9831ebb",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
      ],
-     "value": "8"
+     "value": "8",
+     "note": "six malware exercises and two benign captures, all public"
     },
     {
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed",
      "name": "Observable indicators surfaced",
      "sources": [
       {
-       "commit": "f22dcf2",
+       "commit": "9831ebb",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
      ],
-     "value": "38 of 38"
+     "value": "38 of 38",
+     "note": "the same 38, written the way the hub writes it: surfaced of observable"
     },
     {
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed",
      "name": "Packets reconciled",
      "sources": [
       {
-       "commit": "f22dcf2",
+       "commit": "9831ebb",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
      ],
-     "value": "177,737"
+     "value": "177,737",
+     "note": "every packet in the eight captures"
     },
     {
-     "gap": "conditions are in this tool's FACTS.md; the tool's record first appears 2026-12-29 and this hub pins 2026-12-28, before the record existed",
      "name": "Benign captures in the bench",
      "sources": [
       {
-       "commit": "f22dcf2",
+       "commit": "9831ebb",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
      ],
-     "value": "2"
+     "value": "2",
+     "note": "hao123-com_packet-injection.pcap and id1-cn_packet-injection.pcap, both carrying no malware answers to score against"
     }
    ],
    "phrases": {},
@@ -1272,7 +1272,7 @@
     }
    ],
    "source": {
-    "commit": "f22dcf2",
+    "commit": "9831ebb",
     "path": "bench/results.json",
     "repo": "Samrudh2006/sakshi"
    }
