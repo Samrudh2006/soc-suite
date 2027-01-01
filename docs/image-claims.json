@@ -36,12 +36,12 @@
   "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
  },
  "phishscope.png": {
-  "digest": "2e1ea4e2d5bfe4e250caf48305955c2461f0d4b47bfb73cd300881bc55bf1149",
+  "digest": "bd6e983f4c8428d14d5024ea927df703903700ba645bcaac07d7f001838348a8",
   "engine": "phishscope",
   "figures": [],
-  "shows": "queue 92, malicious 51, suspicious 18, benign 23, and the sample's 100 MALICIOUS verdict with its evidence contribution listed",
-  "taken": "2026-12-29, re-shot in the cloud browser at 1600x813 against the deployed console, which reports engine v1.0.2 ready and renders queue 92, malicious 51, suspicious 18, benign 23, closed 0; the selected message scores 100 MALICIOUS. The engine changed at 66a7643 (docs/engine/scoring.py), so the previous shot's counts no longer described it",
-  "was": "queue 93, malicious 52, suspicious 18, benign 23 - the queue lost one message and one malicious verdict when the engine moved to 66a7643, whose scoring.py changed",
-  "reconfirmed": "2026-12-30: driven in the cloud browser at 12:30 IST against the deployed console at engine bundle a7236536... after the refit: queue 92, malicious 51, suspicious 18, benign 23, closed 0, and the selected Huntington Bank notice still 100 MALICIOUS with +14.86 URL on the bare IP 203.198.164.122 - identical to what this image shows, so it was re-confirmed rather than re-shot. The engine moved at 3d94aac (weights.json and auth.py), which is why the claim moved; the digest compares the pinned files' hashes."
+  "reconfirmed": "2026-12-30: driven in the cloud browser at 12:30 IST against the deployed console at engine bundle a7236536... after the refit: queue 92, malicious 51, suspicious 18, benign 23, closed 0, and the selected Huntington Bank notice still 100 MALICIOUS with +14.86 URL on the bare IP 203.198.164.122 - identical to what this image shows, so it was re-confirmed rather than re-shot. The engine moved at 3d94aac (weights.json and auth.py), which is why the claim moved; the digest compares the pinned files' hashes.",
+  "shows": "queue 92, malicious 53, suspicious 11, benign 28, closed 0, and the selected Huntington Bank notice's 100 MALICIOUS verdict with its evidence contribution listed",
+  "taken": "2027-01-01, against a local build of the engine at 67080fe: PhishScope's own console served from a checkout of that commit at 1600x813 in headless Chrome, which reports engine ready v1.0.2 and renders queue 92, malicious 53, suspicious 11, benign 28, closed 0; the selected message scores 100 MALICIOUS with +14.41 URL: riskiest link 203.198.164.122",
+  "was": "queue 92, malicious 51, suspicious 18, benign 23 at 88abd5e - the queue re-scored when the engine moved to 67080fe, whose shipped engine lost explain.py and gained params.py and redact.py"
  }
 }
