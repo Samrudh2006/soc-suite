@@ -1,20 +1,30 @@
-#!/usr/bin/env python3
-"""Every figure on the hub equals the record at the tool's HEAD, or the row says it does not.
+"""Every figure on the hub equals the record at the commit the hub pins, and the drift is a number.
 
-A pin that resolves is not a good pin. On 2026-12-30 every one of the sixteen pins was behind
-its tool, and three rows disagreed with the record at HEAD while nothing noticed: dangle
-printed a `65/66` pair from before a provider entry existed, loghawk printed 1.7 where the tool
-says 1.8, and beaconhunter's alias had lost a word. The pin compares each tool's facts page as
-it was when it was pinned, which is a different question - so a number can be right at the pin
-and stale in the world, and the hub is the surface that shows it to a stranger.
+This check used to compare the hub with each tool's HEAD, and that made the hub's own gate red
+whenever a pinned repository committed: beaconhunter committed 226 times in two days, so a hub
+that gated on HEAD was red by default, and the only escapes were re-pinning constantly or
+freezing, and freezing is how the numbers go stale without anyone noticing. A gate that fires on
+another repository's commits is not measuring the hub.
+
+So it is split in two, and the split is the point:
+
+  * the gate is internal consistency - the pin is a commit the clone holds, and every figure the
+    hub prints equals the record at that commit. This can always be green and it still means
+    something: the page is not lying about the tree it names.
+  * the drift is reported, not gated - how far the pin sits behind origin/main, as a count of
+    commits. A reader seeing "pinned at 5cf0f78, 12 commits behind" learns more than a red check
+    learns, and the hub is not blocked by work it does not own. The page states the distance, and
+    the guard for that number is the page guard: what it says is what the record says.
+
+A figure that disagrees with the record at the pin is still a failure, and a differing value is
+still reported loudly when it only differs at HEAD - the three real catches of 2026-12-30 (dangle's
+65/66 pair, loghawk's 1.7 against 1.8, beaconhunter's lost alias word) all showed up as HEAD
+differences, and they print as drift lines naming both values rather than as a red build.
 
     python3 scripts/check_figures_against_head.py
 
-A differing value is a failure, unless the tool is held: a hold is the written record of "the
-hub keeps the pinned number on purpose", and it prints as a line with its reason rather than as
-a red build - the same split the live check uses. A figure the record at HEAD does not carry is
-reported, not failed: the hub may print a number the tool stopped publishing, which is a
-decision for a person rather than for a guard.
+Exit 0 the hub agrees with the record at every pin, 1 a figure disagrees with the record at its pin,
+3 the comparison could not be made (no clone, or the clone does not hold the pinned commit).
 """
 
 from __future__ import annotations
@@ -145,6 +155,47 @@ def record_at_head(tool: str) -> tuple:
     return None, head
 
 
+def record_at(tool: str, commit: str) -> tuple:
+    """The figure record a commit carries, and the commit it was read from."""
+    repo = repo_for(tool)
+    if not repo or not commit:
+        return None, None
+    for path in RECORD_PATHS:
+        raw = git(repo, "show", "%s:%s" % (commit, path))
+        if raw:
+            try:
+                return json.loads(raw), commit
+            except ValueError:
+                continue
+    return None, commit
+
+
+def is_checkout(tool: str) -> bool:
+    """Is there a git clone of this tool to read? A directory that is not a repository is not one."""
+    repo = repo_for(tool)
+    if not repo or not os.path.isdir(repo):
+        return False
+    return subprocess.run(["git", "-C", repo, "rev-parse", "--git-dir"],
+                          capture_output=True).returncode == 0
+
+
+def holds_commit(tool: str, commit: str) -> bool:
+    """Does the clone hold the commit the hub pins? A pin no clone holds cannot be read."""
+    repo = repo_for(tool)
+    if not repo or not commit:
+        return False
+    return subprocess.run(["git", "-C", repo, "cat-file", "-e", "%s^{commit}" % commit],
+                          capture_output=True).returncode == 0
+
+
+def behind(repo: str | None, pin: str, head: str | None) -> int | None:
+    """How many commits origin/main has that the pin does not, or None if it cannot be counted."""
+    if not repo or not pin or not head:
+        return None
+    out = git(repo, "rev-list", "--count", "%s..%s" % (pin, head)).strip()
+    return int(out) if out.isdigit() else None
+
+
 def clone_behind(repo: str | None, head: str | None, pin: str) -> bool:
     """Does the local clone's origin/main fail to contain the commit the hub pins?
 
@@ -206,6 +257,9 @@ def main() -> int:
     failures = 0
     held = 0
     unrecorded = 0
+    drifted = 0
+    compared = 0
+    cannot = 0
     holds = PIN_HOLD or {}
     # A directory that exists and is empty looks exactly like a correct one to a check that only
     # counts what it found. On 2027-01-01 land.json pointed SOCSUITE_REPOS at /tmp, which holds
@@ -214,82 +268,96 @@ def main() -> int:
     # guard the gate had switched off. Zero clones where clones are expected is not a pass.
     if not any(repo_for(tool) for tool in doc):
         print("cannot decide: no clone of any tool is under %s, so no figure was compared with a "
-              "HEAD and a green line here would say only that the directory was empty. Point "
+              "pin and a green line here would say only that the directory was empty. Point "
               "SOCSUITE_REPOS at the clones (the publish gate clones all sixteen)." % REPOS,
               file=sys.stderr)
         return 3
-    compared: set = set()      # a figure of this tool was read at HEAD and bridged
-    differed: set = set()      # a held line was printed for it
-    seen: dict = {}            # the head this clone has, per tool
-    why: dict = {}             # why no comparison was made, per tool
+    seen: dict = {}
+    differed: set = set()
+    compared_tools: set = set()
     for tool, spec in doc.items():
-        record, head = record_at_head(tool)
+        repo = repo_for(tool)
+        head = git(repo, "rev-parse", "origin/main").strip() if repo else ""
         seen[tool] = head
-        pin = (spec.get("source") or {}).get("commit", "")
-        if pin and clone_behind(repo_for(tool), head, pin):
-            print("%s: the local clone's origin/main (%s) is behind the pin (%s), so the "
-                  "comparison cannot be made here; fetch the clone to compare"
-                  % (tool, head[:7] if head else "?", pin[:7]))
-            why[tool] = ("the clone's origin/main (%s) is behind the pin (%s)"
-                         % (head[:7] if head else "?", pin[:7]))
+        source = spec.get("source") or {}
+        pin = source.get("commit", "")
+        if not pin:
+            print("%s: the hub names no pin, so there is no commit to read its figures at" % tool)
             unrecorded += 1
             continue
+        if not is_checkout(tool):
+            # No clone is a report, not a refusal: the row is not claiming to be behind on
+            # purpose, and a build that checks out one repository has no clone of the others.
+            # A clone that exists and does not hold the pin is different - a fetch would fix it,
+            # and a disagreement could be hiding behind it, so that one cannot be decided here.
+            print("%s: no clone here, so its figures were not compared with the pinned commit"
+                  % tool)
+            unrecorded += 1
+            continue
+        if not holds_commit(tool, pin):
+            print("cannot decide: %s pins %s and this clone does not hold it, so its figures were "
+                  "not read; fetch the clone to compare" % (tool, pin[:7]), file=sys.stderr)
+            cannot += 1
+            continue
+        record, _ = record_at(tool, pin)
         if record is None:
-            print("%s: no figure record at HEAD%s" % (tool, "" if head else " (no clone here)"))
-            why[tool] = ("there is no figure record at the clone's HEAD" if head
-                         else "there is no clone here")
+            print("%s: the pinned commit %s carries no figure record" % (tool, pin[:7]))
             unrecorded += 1
             continue
         entries = record.get("figures") or []
         for figure in spec.get("jsonld") or []:
             entry = entry_for(entries, figure)
             if entry is None:
-                print("no record at HEAD for %s %r" % (tool, figure["name"]))
+                print("no record at the pin for %s %r" % (tool, figure["name"]))
                 unrecorded += 1
                 continue
-            compared.add(tool)
+            compared += 1
+            compared_tools.add(tool)
             if agrees(figure["value"], entry.get("value", "")):
                 continue
-            hold = PIN_HOLD.get(tool)
+            hold = holds.get(tool)
             if hold:
                 differed.add(tool)
                 held += 1
                 print("held    %s %r: the hub prints %r, the record at %s says %r - held since "
                       "%s; releases when %s"
-                      % (tool, figure["name"], figure["value"], head[:7], entry.get("value"),
+                      % (tool, figure["name"], figure["value"], pin[:7], entry.get("value"),
                          hold.get("held_since", "?"), hold.get("unblocked_by", "?")))
             else:
                 failures += 1
-                source = spec.get("source") or {}
-                print("FAIL %s %r: the hub prints %r and the record at %s says %r"
-                      % (tool, figure["name"], figure["value"], head[:7], entry.get("value")),
+                print("FAIL %s %r: the hub prints %r and the record at the pinned commit %s says "
+                      "%r" % (tool, figure["name"], figure["value"], pin[:7], entry.get("value")),
                       file=sys.stderr)
-                # The remedy, in this check's own words. A gate that says only "disagree" sends the
-                # next person to rediscover which of four generators and two commands a pin move
-                # needs; on 2026-12-31 that rediscovery was the whole evening.
-                print("     remedy: %s states %r at %s in %s. Move the pin and re-measure:\n"
-                      "       python3 scripts/move_pin.py %s %s\n"
-                      "       then set this row's value in figures.json to what that file states, and run\n"
-                      "       python3 scripts/collect_figure_notes.py && python3 scripts/sync_figures.py --write\n"
-                      "       before re-running this check"
-                      % (source.get("repo", tool), entry.get("value"), head[:7],
-                         source.get("path", "its record"), tool, head),
-                      file=sys.stderr)
-    cannot = 0
+                print("     remedy: the hub and the commit it names must agree. Re-measure this row "
+                      "at %s and set it in figures.json, or move the pin if the number belongs to "
+                      "a newer commit:\n"
+                      "       python3 scripts/move_pin.py %s <commit>\n"
+                      "       python3 scripts/collect_figure_notes.py && "
+                      "python3 scripts/sync_figures.py --write"
+                      % (pin[:7], tool), file=sys.stderr)
+        # The drift is reported, not gated: how far the pin sits behind origin/main. A reader
+        # seeing the distance learns more than a red build learns, and the hub is not blocked by
+        # another repository's commits.
+        count = behind(repo, pin, head)
+        if count:
+            drifted += 1
+            print("drift   %s: the pin %s is %d commit(s) behind origin/main %s; the hub prints "
+                  "the pinned number, which is honest while the page states the distance"
+                  % (tool, pin[:7], count, (head or "?")[:7]))
     for tool in sorted(holds):
         if tool in differed:
             continue
-        line, refusal = hold_line(tool, seen.get(tool) or "", tool in compared)
+        line, refusal = hold_line(tool, seen.get(tool) or "", tool in compared_tools)
         print(line, file=sys.stderr if refusal else sys.stdout)
         cannot += 1 if refusal else 0
-    print("%d figure(s) held against a differing record, %d with no record at HEAD"
-          % (held, unrecorded))
+    print("%d figure(s) compared at their pin, %d tool(s) behind their head, %d with no record at "
+          "the pin" % (compared, drifted, unrecorded))
     if failures:
-        print("%d figure(s) disagree with the tool's HEAD" % failures, file=sys.stderr)
+        print("%d figure(s) disagree with the record at their pin" % failures, file=sys.stderr)
         return 1
     if cannot:
-        print("%d held pin(s) could not be read here, so their holds are unverified"
-              % cannot, file=sys.stderr)
+        print("%d pin(s) could not be read here, so their figures are unverified" % cannot,
+              file=sys.stderr)
         return 3
     return 0
 

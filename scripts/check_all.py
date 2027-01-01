@@ -28,7 +28,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "scripts", "check_all.json")
-GUARD_DIRS = [d for d in ("scripts", "bench") if os.path.isdir(os.path.join(ROOT, d))]
+GUARD_DIRS = [d for d in ("scripts", "bench", "tools") if os.path.isdir(os.path.join(ROOT, d))]
 
 
 def _python_files(pattern: str) -> list:
@@ -158,6 +158,11 @@ def _tree_state() -> str:
 # guard that does not exist fails the run: an exclusion that outlives its guard is a claim about
 # coverage nobody is checking.
 CI_EXCLUSIONS = {
+    "tools/check_served_files.py": (
+        "fetches every file the page asks for at load from the deployed site, and a build has no "
+        "deploy to read; it also cannot decide from a repository alone, which is the whole point "
+        "of it",
+        "pages.yml, live job after deploy-pages, and by hand against a local server with --base"),
     "scripts/check_live.py": (
         "needs the deployed site, which does not exist until after this build deploys",
         "pages.yml, live job: sync_figures --check --verify-live, after deploy-pages"),

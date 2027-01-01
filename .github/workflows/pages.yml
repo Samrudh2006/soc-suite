@@ -100,6 +100,28 @@ jobs:
           echo "the published pages still do not carry the committed figures after 90s" >&2
           exit 1
 
+      - name: Every file the served page asks for is served
+        # A repository cannot prove a hosting rule. gumpu's Use now fetched a file that was
+        # committed, hashed and in its build record, and the site answered 404 for the whole time
+        # the control was thought to be done, so this asks the server, after the deploy.
+        run: |
+          for attempt in 1 2 3; do
+            python3 tools/check_served_files.py
+            rc=$?
+            if [ "$rc" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$rc" -eq 3 ]; then
+              echo "attempt $attempt: the deployed site could not be reached, waiting 15s"
+              sleep 15
+            else
+              echo "the deployed site does not serve a file the page asks for" >&2
+              exit "$rc"
+            fi
+          done
+          echo "the deployed site could not be reached after three attempts" >&2
+          exit 3
+
   blocked:
     needs: check
     if: failure()
