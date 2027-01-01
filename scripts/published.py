@@ -105,6 +105,37 @@ def sha256(path: str, root: str | None = None) -> str:
         return hashlib.sha256(handle.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def files_map(root: str | None = None) -> dict:
+    """{repository-relative path: sha256 of its bytes} for everything this site publishes.
+
+    Generated, never typed: a hand-kept file list is the same defect as a hand-kept citation list.
+    The bytes hashed are the bytes on disk at the moment the record is written, which is the stamp
+    commit's parent - the record names that commit, and it holds these exact bytes.
+
+    The map is what lets a served-files check ask the site for every path and compare the bytes,
+    rather than trusting a status. Without it a record proves one page hash and says nothing about
+    the rest, which is how six repositories in this fleet ended up unable to prove what they serve.
+    """
+    base = root or ROOT
+    found = {}
+    for entry in PUBLISHED:
+        path = os.path.join(base, entry)
+        if os.path.isdir(path):
+            for name in sorted(os.listdir(path)):
+                full = os.path.join(path, name)
+                if os.path.isfile(full) and name not in STAMP_FILES:
+                    found[os.path.relpath(full, base).replace(os.sep, "/")] = raw_sha256(full)
+        elif os.path.isfile(path) and entry not in STAMP_FILES:
+            found[entry] = raw_sha256(path)
+    return found
+
+
+def raw_sha256(path: str) -> str:
+    """The sha256 of the file's bytes as they are served - no normalisation, unlike html_sha256."""
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
 def write(commit: str, root: str | None = None) -> int:
     tag = '<meta name="build" content="%s">' % commit
     stamped = 0
@@ -128,6 +159,7 @@ def write(commit: str, root: str | None = None) -> int:
     with open(os.path.join(root or ROOT, "build.json"), "w", encoding="utf-8") as handle:
         json.dump({"commit": commit, "short": commit[:7],
                    "html_sha256": sha256("index.html", root=root),
+                   "files": files_map(root),
                    "note": "the commit that last changed a published file; html_sha256 is the "
                            "served index.html with line endings normalised to LF, so a "
                            "reader can check the tag with two curls"},
