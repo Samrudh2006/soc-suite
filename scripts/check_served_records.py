@@ -240,6 +240,15 @@ def verdict(record: dict, repo: str, tool: str = "", fetch_first: bool = True, g
     if not named:
         return ("names no commit under any of %s, so a reader cannot say which build it is"
                 % ", ".join(COMMIT_KEYS), "")
+    # A record may carry the commit as a URL: kavacham's build.json has
+    # "commit": "https://github.com/<slug>/commit/<sha>". Reading that as a sha made git answer
+    # "names https:/. which is not an ancestor of the deployed ...", which reads as a fault in the
+    # record when the fault is here. Take the last path segment of a URL and require hex.
+    if "/" in named:
+        named = named.rstrip("/").rsplit("/", 1)[-1]
+    if not re.fullmatch(r"[0-9a-f]{7,40}", named):
+        return ("names %r, which is not a commit sha - a short or full hex sha, or a commit URL, "
+                "so nothing here can be checked against a history" % named, "")
     paths = listed(record)
     if not paths:
         return ("lists no served file with a sha256, so nothing in it can be checked against what "

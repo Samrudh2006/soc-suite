@@ -12,12 +12,6 @@
     "lane": "ioctrace",
     "review_by": "2027-01-15"
   },
-  "kavacham": {
-    "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-    "lane": "kavacham",
-    "review_by": "2027-01-15"
-  },
   "keyhawk": {
     "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
     "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
@@ -34,12 +28,6 @@
     "reason": "lists .nojekyll, which the site does not serve, so the record cannot be checked against a reader's bytes",
     "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
     "lane": "sakshi",
-    "review_by": "2027-01-15"
-  },
-  "shruti": {
-    "reason": "serves no build record",
-    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-    "lane": "shruti",
     "review_by": "2027-01-15"
   }
 }
