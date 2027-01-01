@@ -12,12 +12,6 @@
     "lane": "ioctrace",
     "review_by": "2027-01-15"
   },
-  "keyhawk": {
-    "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
-    "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
-    "lane": "keyhawk",
-    "review_by": "2027-01-15"
-  },
   "loghawk": {
     "reason": "lists no served file with a sha256, so nothing in it can be checked against what the site serves",
     "owner_agent": "agent-01M3PHHYTWHG0EJRRJNZ1H90RH",
