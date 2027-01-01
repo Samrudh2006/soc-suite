@@ -44,16 +44,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
 
-# Other names that are still him, each valid only with EMAIL below - the name check
-# is separate from the email check, and the email check is unconditional, so a
-# commit that uses one of these with any other address still fails.
-#   Samrudh2006  the GitHub handle, which the web editor writes as the author name
-#   Samrudh      his first name alone; seven commits on 25 Dec between 01:27 and
-#                02:08 used it as the committer, in the same hours the sandbox was
-#                committing under an identity nobody had set. It is his name and his
-#                address, so it passes; it is here rather than widened further,
-#                because the next variant after a first name is somebody else.
-ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
+# The GitHub handle is his, but only with a users.noreply.github.com address: that is the pair the
+# web editor writes and no local clone produces by accident. It used to be accepted with his gmail
+# too, which is exactly the pair `push.sh` refuses - a clone with `user.name` set to the handle.
+# Three kavacham deltas arrived that way on 2027-01-01 and the guard passed every one of them while
+# the helper refused all three. A guard that answers "fine" while the helper refuses is worse than
+# no guard: the lane learns to distrust both. This now enforces what the helper does.
+HANDLE = "Samrudh2006"
+NOREPLY = "users.noreply.github.com"
+NOREPLY_ADDRESS = "samrudh2006@users.noreply.github.com"
+
+# His first name alone, allowed only for commits made before this instant: seven commits on 25 Dec
+# between 01:27 and 02:08 used it as the committer, in the same hours the sandbox was committing
+# under an identity nobody had set. The past is grandfathered rather than rewritten - rewriting
+# history would erase shas other repositories pin - and a new commit with this name fails.
+HISTORICAL_NAME = "Samrudh"
+HISTORICAL_BEFORE = 1767052800  # 2026-12-30T00:00:00Z, after the window and before tonight
 
 # GitHub's own web-flow identity, which is the committer on every pull-request
 # merge made in the browser. It is the forge recording a merge, not a person or
@@ -67,26 +73,44 @@ MERGE_COMMITTER = ("GitHub", "noreply@github.com")
 FORBIDDEN_NAME = re.compile(r"\b(instinct|agent|claude|copilot|openai|anthropic|bot|gpt|llm)\b", re.I)
 
 
-def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[str]:
-    """Everything wrong with one identity, as sentences a person can act on."""
+def identity_problems(name: str, email: str, role: str, ref: str = "",
+                      when: int = 0) -> List[str]:
+    """Everything wrong with one identity, as sentences a person can act on.
+
+    `when` is the commit time in seconds since the epoch, or 0 for an identity that has not been
+    committed yet - so a historical allowance can never be claimed by a new commit.
+    """
     problems = []
     where = (" (%s)" % ref) if ref else ""
     if role == "committer" and (name.strip(), email.strip().lower()) == MERGE_COMMITTER:
         return problems
-    if email.strip().lower() != EMAIL:
+    # His gmail, or the noreply address the web editor writes for him - which is still his, and
+    # calling a commit made in the browser somebody else's would be a false refusal. The tip check
+    # in push.sh is what stops a browser commit being pushed as the head; this guard's job is to
+    # say who wrote it.
+    address = email.strip().lower()
+    if address not in (EMAIL, NOREPLY_ADDRESS):
         problems.append(
-            "%s email%s is %r, and every commit on this repository must be %s"
-            % (role, where, email, EMAIL)
+            "%s email%s is %r, and every commit on this repository must be %s or the noreply "
+            "address the web editor writes, %s" % (role, where, email, EMAIL, NOREPLY_ADDRESS)
         )
     if FORBIDDEN_NAME.search(name or ""):
         problems.append(
             "%s name%s is %r, which names an agent or a bot; it must be %r"
             % (role, where, name, NAME)
         )
-    if (name or "").strip() not in (NAME,) + ALSO_HIS_NAMES and not FORBIDDEN_NAME.search(name or ""):
+    stripped = (name or "").strip()
+    allowed = stripped == NAME
+    if not allowed and stripped == HANDLE and NOREPLY in (email or "").lower():
+        allowed = True
+    if not allowed and stripped == HISTORICAL_NAME and 0 < when <= HISTORICAL_BEFORE:
+        allowed = True
+    if not allowed and not FORBIDDEN_NAME.search(name or ""):
         problems.append(
-            "%s name%s is %r, and every commit on this repository must be %r or %s"
-            % (role, where, name, NAME, " or ".join(repr(n) for n in ALSO_HIS_NAMES))
+            "%s name%s is %r, and every commit on this repository must be %r <%s> - the handle is "
+            "allowed only with a users.noreply.github.com address, and his first name only on the "
+            "seven commits from 25 Dec that already carry it"
+            % (role, where, name, NAME, EMAIL)
         )
     return problems
 
@@ -105,10 +129,11 @@ def shallow_clone(root: str = ROOT) -> bool:
     return out.stdout.strip() == "true"
 
 
-def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
-    """(ref, author name, author email, committer name, committer email) per commit."""
+def history(limit: int = 50) -> List[Tuple[str, str, str, str, str, str]]:
+    """(ref, author name, author email, committer name, committer email, committed at) per commit."""
     out = subprocess.run(
-        ["git", "-C", ROOT, "log", "-n", str(limit), "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
+        ["git", "-C", ROOT, "log", "-n", str(limit),
+         "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%ct"],
         capture_output=True,
         text=True,
         env=quiet_git.env(),
@@ -118,7 +143,7 @@ def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
     commits = []
     for line in out.stdout.splitlines():
         parts = line.split("\x00")
-        if len(parts) == 5:
+        if len(parts) == 6:
             commits.append(tuple(parts))
     return commits
 
@@ -128,9 +153,10 @@ def check_history(limit: int = 50) -> List[str]:
     commits = history(limit)
     if not commits:
         return problems
-    for ref, an, ae, cn, ce in commits:
-        problems += identity_problems(an, ae, "author", ref)
-        problems += identity_problems(cn, ce, "committer", ref)
+    for ref, an, ae, cn, ce, at in commits:
+        when = int(at) if at.isdigit() else 0
+        problems += identity_problems(an, ae, "author", ref, when)
+        problems += identity_problems(cn, ce, "committer", ref, when)
     return problems
 
 

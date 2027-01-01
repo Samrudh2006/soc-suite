@@ -21,8 +21,8 @@ from scripts.check_commit_identity import (  # noqa: E402
 )
 
 
-def problems(name, email, role="author"):
-    return identity_problems(name, email, role)
+def problems(name, email, role="author", when=0):
+    return identity_problems(name, email, role, when=when)
 
 
 def test_his_own_identity_passes():
@@ -47,10 +47,27 @@ def test_other_tool_names_fail():
         assert problems(name, EMAIL), f"{name!r} names a tool and must be refused"
 
 
-def test_his_first_name_with_his_address_is_allowed():
-    """Documented allowance: seven commits on 25 Dec used it, all with his address."""
-    assert problems("Samrudh", EMAIL) == []
-    assert problems("Samrudh2006", EMAIL) == []
+def test_his_first_name_is_allowed_only_on_the_commits_that_already_carry_it():
+    """Seven commits on 25 Dec used his first name with his address.
+
+    The allowance is for those commits, not for the name: it is granted by the commit time, so a
+    new commit cannot claim it. Rewriting the seven to remove the name would erase shas other
+    repositories pin, which is a worse change than grandfathering them.
+    """
+    assert problems("Samrudh", EMAIL, when=1766000000) == [], "a 25 Dec commit keeps its name"
+    assert problems("Samrudh", EMAIL), "a new commit with his first name must be refused"
+    assert problems("Samrudh", EMAIL, when=0), "an identity not yet committed cannot claim it"
+
+
+def test_the_handle_with_his_gmail_fails_and_with_a_noreply_address_passes():
+    """The pair push.sh refuses is the pair this guard must refuse.
+
+    Three kavacham deltas arrived as "Samrudh2006 <samrudhdwivedula12@gmail.com>" on 2027-01-01 and
+    this guard passed all three while push.sh refused them - a clone whose user.name is the handle.
+    The web editor writes the handle with a noreply address, and that pair is still his.
+    """
+    assert problems("Samrudh2006", EMAIL), "the handle with his gmail is a misconfigured clone"
+    assert problems("Samrudh2006", "Samrudh2006@users.noreply.github.com") == []
 
 
 def test_his_name_with_another_address_fails():

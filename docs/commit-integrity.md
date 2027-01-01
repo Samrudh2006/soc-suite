@@ -217,3 +217,22 @@ a re-measure moved, and the second a sentinel in a page a generator rewrites.
 So a mutation target must land exactly once or the harness must refuse it, and a target copied out
 of a generated artefact is a constant with an expiry date. Where a value is generated, read it from
 the artefact and plant the neighbour, as kavacham's blind-chart case now does.
+
+## The copies of the identity guard that are weaker, and why they stay that way tonight
+
+Surveyed 2027-01-01, when this repository's copy was tightened: **twelve repositories carry a copy
+that still accepts the GitHub handle `Samrudh2006` with his gmail**, which is the pair `push.sh`
+refuses - a clone with `user.name` set to the handle. They are anveshana, beaconhunter, chainfish,
+dangle, kapala, keyhawk, loghawk, overmatch, sakshi, shruti, vajra, and ioctrace, whose copy stays
+untouched while its lane is writing there.
+
+None of them is red and none of them has shipped a wrong commit, because **`push.sh` is the real
+gate and it compares the full `name <email>` on the tip**; the per-repository guards are advisory.
+Tightening twelve copies tonight would cost twelve lane interruptions to buy friction relief rather
+than safety, so they are fixed opportunistically - when a lane is next in that file for another
+reason, it brings the copy up to this one. **That is a plan, not an omission**, and this paragraph
+is the record of it.
+
+One copy is worse than weak and is not on that list: **PhishScope's accepts `Samrudh Dwivedula`,
+the first two words of his name**, which has never been his name on any commit. That one is a
+one-line change for its lane rather than a tightening, and it is being sent there.
