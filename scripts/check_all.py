@@ -219,6 +219,8 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
     # than FAIL (fleet standard, 2026-12-31).
     undecided = []
     uncounted = []
+    debt_seen = []
+    cleared = []
     failed_names = []
     debt = _debt()
     before = _tree_state()
@@ -273,13 +275,11 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
                 if entry is None:
                     uncounted.append((name, "%s: %s" % (state, last or "no output on success")))
                     print("NOCOUNT %s  %s: %s" % (name, state, last or "no output on success"))
-                elif verbose:
-                    print("debt %s  [%s] prints: %s  will print: %s"
-                          % (name, state, entry.get("prints", ""), entry.get("will_print", "")))
+                else:
+                    debt_seen.append((name, state, entry.get("prints", ""), entry.get("will_print", "")))
             else:
                 if any(item["name"] == name for item in debt["gates"]):
-                    print("debt cleared %s  now prints: %s - remove it from "
-                          "scripts/uncounted-debt.json" % (name, last))
+                    cleared.append((name, last))
                 elif verbose:
                     print("ok   %s%s" % (name, "  " + last))
     # Which runner, and how many tests it collected, is printed whether the suite
@@ -320,6 +320,18 @@ def run_all(verbose: bool = True, profile: str = "", failed_file: str = "",
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     ran = len(found) - len(skipped)
+    # A red gate never prints a success line, so a sweep that read it as silent would put a real
+    # gate into debt and send a lane to fix something that is not broken. The list is judged only
+    # on a green tree; on a red one the honest answer is that the success lines could not be read.
+    if failures:
+        print("cannot judge the success lines while %d gate(s) fail: the %d entr(ies) in "
+              "scripts/uncounted-debt.json were not re-read this run" % (failures, len(debt["gates"])))
+        debt_seen, cleared = [], []
+    for name, state, prints, will_print in debt_seen:
+        print("debt %s  [%s] prints: %s  will print: %s" % (name, state, prints, will_print))
+    for name, last in cleared:
+        print("debt cleared %s  now prints: %s - remove it from scripts/uncounted-debt.json"
+              % (name, last))
     if len(debt["gates"]) > int(debt.get("ceiling", 0)):
         print("FAIL the uncounted-gate debt list grew to %d entries, past its ceiling of %d: fix a "
               "gate or raise the ceiling deliberately, never by adding a name"
