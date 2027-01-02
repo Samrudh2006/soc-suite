@@ -317,6 +317,21 @@ def main(argv: list[str] | None = None) -> int:
             console_note = ("engine bytes unchanged (%s), so the drive still describes this "
                             "engine; console pin moved to %s" % (now[:12], args.commit))
 
+    # check_pins reads the sources figures.json declares. A README row names its own source -
+    # "loghawk:docs/SCALE.md" - which is a claim about loghawk at the pinned sha, and no part of
+    # this pre-flight looked at it: on 2027-01-02 loghawk's throughput row moved past a pin that
+    # changed the number it states, and the landing gate caught it one commit later. The rows are
+    # read here, at the commit about to be pinned, before anything is written.
+    rows = subprocess.run(
+        [sys.executable, os.path.join(ROOT, "scripts", "check_readme_row_numbers.py"),
+         "--pin", "%s=%s" % (args.tool, args.commit)],
+        cwd=ROOT, capture_output=True, text=True)
+    if rows.returncode != 0:
+        said = [line for line in ((rows.stdout or "") + (rows.stderr or "")).splitlines()
+                if line.strip()][-8:]
+        raise SystemExit("the pin move would leave a README row stating a number its own source "
+                         "does not carry at %s, so it is refused:\n  %s"
+                         % (args.commit[:8], "\n  ".join(said)))
     if args.dry_run:
         print("dry run: the figures pin would move to %s%s"
               % (args.commit, ("; " + console_note) if console_note else ""))

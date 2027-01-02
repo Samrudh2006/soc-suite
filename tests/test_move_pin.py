@@ -161,12 +161,16 @@ def test_a_dry_run_writes_nothing_at_all(tmp_path):
     """
     import json
     from pathlib import Path as _Path
-    sha = "90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69"
+    sha = "fd6624e420f93562e86dfeffc28f034648930d50fae58529de3950e28ae36645"
     # loghawk has two commits at this bundle, so whichever one is pinned today, the other is a
     # move that passes the bundle check and reaches the writes this test is about.
     pinned = re.search(r'"loghawk": \("loghawk", "([0-9a-f]+)"',
                        (_Path(ROOT) / "scripts" / "build_console.py").read_text(encoding="utf-8")).group(1)
-    target = "4d2ce74f" if pinned.startswith("071a8c2") else "071a8c2"
+    # Two commits that share the current bundle and the current docs/SCALE.md, so the move passes
+    # the bundle check and the README row pre-flight and reaches the writes this test is about.
+    # The older pair (071a8c2 / 4d2ce74f) is now refused by the row pre-flight, correctly: those
+    # commits state the previous throughput, so a move to them would strand the row.
+    target = "afdcf2c" if pinned.startswith("56353e3") else "56353e3"
     watched = [_Path(ROOT) / name for name in ("figures.json", "console/PROVEN.json",
                                                "console/engines/manifest.json",
                                                "scripts/build_console.py")]

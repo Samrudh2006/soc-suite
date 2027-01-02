@@ -235,7 +235,12 @@ def default_ref(repo: str) -> str:
     return "HEAD"
 
 
+PIN_OVERRIDE: dict = {}
+
+
 def pin_of(repo: str, other: str) -> str | None:
+    if other in PIN_OVERRIDE:
+        return PIN_OVERRIDE[other]
     # This repository's own record of the pins, read at HEAD for the same reason the rows are:
     # a commit that moves a pin must be judged against the pin it carries, not the one it is
     # about to replace.
@@ -551,7 +556,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ref", default="", help="git ref to read (default HEAD, the commit under test)")
     ap.add_argument("--index", action="store_true",
                     help="read the index snapshot, which is what a commit would carry")
+    ap.add_argument("--pin", action="append", default=[], metavar="TOOL=COMMIT",
+                        help="read this tool's sources at COMMIT instead of the pin this "
+                             "repository's HEAD carries; a pin move asks this before it writes")
     args = ap.parse_args(argv)
+    for pair in args.pin:
+        tool, _, commit = pair.partition("=")
+        if tool and commit:
+            PIN_OVERRIDE[tool] = commit
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
     try:
