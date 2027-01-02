@@ -7,7 +7,9 @@ lane runs before pushing, so a broken landing is caught in the lane rather than 
 
 | tag | state | what it is |
 | --- | --- | --- |
-| `v1.2` | current | the creep check has a 0.25 s floor, and a guard whose input is absent is skipped by name rather than counted as a pass |
+| `v1.4` | current | the --check probe reads the script's parser (an add_argument naming --check, or a comparison against argv) instead of the file's text, so a docstring mentioning --check no longer earns an argument the script refuses |
+| `v1.3` | superseded | the guard's pass line names the repository it checked |
+| `v1.2` | superseded | the creep check has a 0.25 s floor, and a guard whose input is absent is skipped by name rather than counted as a pass |
 | `v1.1` | superseded | fetch into an ordinary repository; `git init`, `fetch --depth 1`, `checkout FETCH_HEAD -- <paths>` |
 | `v1` | **known broken, do not pin** | created the fetch repository with `git init --bare` and then ran a paths checkout against it, so every run failed at the action's own step with `fatal: this operation must be run in a work tree`, exit 128 |
 

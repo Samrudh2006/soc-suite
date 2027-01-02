@@ -78,3 +78,26 @@ def test_a_tag_or_a_full_sha_is_a_pin() -> None:
     for good in ("v1", "v1.2", "0123456789abcdef0123456789abcdef01234567"):
         done = run("--check-ref", good)
         assert done.returncode == 0, done.stdout
+
+
+def test_the_check_probe_reads_the_parser_not_the_prose(tmp_path) -> None:
+    """A docstring that mentions --check is not a script that accepts it.
+
+    sakshi's check_flag_returns.py mentions --check in its docstring only, and the fast gate
+    handed it the argument, so the guard exited 2 on an argument it does not accept. The probe
+    asks the script's own parser instead of its text.
+    """
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import fast_gate
+
+    prose = tmp_path / "prose.py"
+    prose.write_text('"""Runs --check --check-states in one pass."""\n'
+                     "import argparse\n"
+                     "ap = argparse.ArgumentParser()\n"
+                     'ap.add_argument("--strict")\n', encoding="utf-8")
+    real = tmp_path / "real.py"
+    real.write_text("import argparse\n"
+                    "ap = argparse.ArgumentParser()\n"
+                    'ap.add_argument("--check", action="store_true")\n', encoding="utf-8")
+    assert fast_gate.accepts_check(str(prose)) is False
+    assert fast_gate.accepts_check(str(real)) is True

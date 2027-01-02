@@ -25,6 +25,7 @@ Its success line says "fast gate", never "gate", and it says what it did not run
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import re
 import os
@@ -85,16 +86,41 @@ def load(path: str) -> dict:
         return json.load(handle)
 
 
+def accepts_check(path: str) -> bool:
+    """Does this script's own argument parser accept --check?
+
+    The probe used to be `"--check" in the file's text`, and sakshi's check_flag_returns.py
+    mentions --check in its docstring only: the fast gate handed it an argument it does not
+    accept and the guard exited 2. A sentence in a file is not a fact about what the script
+    does with its argv, and this is the same defect as a guard whose docstring described
+    coverage it did not have. So the question is asked of the parser: an add_argument call
+    naming --check, or a comparison of --check against argv.
+    """
+    try:
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+    except (OSError, SyntaxError, ValueError):
+        return False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", None) or getattr(node.func, "id", None)
+            if name in ("add_argument", "add_option", "add_parser"):
+                for arg in list(node.args) + [kw.value for kw in node.keywords]:
+                    if isinstance(arg, ast.Constant) and arg.value == "--check":
+                        return True
+        if isinstance(node, ast.Compare):
+            sides = [node.left] + list(node.comparators)
+            if any(isinstance(side, ast.Constant) and side.value == "--check" for side in sides):
+                return True
+    return False
+
+
 def command(guard: str, root: str = "") -> list:
     """How the full gate runs this guard: python3 <path>, with --check where it declares one."""
     path = os.path.join(root or ROOT, guard)
     args = [sys.executable, path]
-    try:
-        with open(path, encoding="utf-8") as handle:
-            if "--check" in handle.read():
-                args.append("--check")
-    except OSError:
-        pass
+    if accepts_check(path):
+        args.append("--check")
     return args
 
 

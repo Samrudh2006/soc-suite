@@ -1,346 +1,346 @@
 {
- "repository": "soc-suite",
- "measured_on": "2027-01-02, this box, each guard run on its own with the same arguments check_all uses",
- "budget_seconds": 20,
- "guards": [
-  {
-   "guard": "scripts/check_served_records.py",
-   "cost_seconds": 38.97,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "39s and it reads the deployed site; real work, stays slow, runs in the full gate",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_build_stamp.py",
-   "cost_seconds": 4.48,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "fetches each site's build.json over the network; there is no deploy to read in a lane",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_readme_render.py",
-   "cost_seconds": 3.26,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_live.py",
-   "cost_seconds": 2.96,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "needs the deployed site, which does not exist until after a push",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_staged.py",
-   "cost_seconds": 0.82,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches an edit git will not stage - the shape that shipped yesterday's stamp",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_hub_rebuild.py",
-   "cost_seconds": 0.61,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "needs a clone of every tool to rebuild the hub; without them it is cannot-decide",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_proofs.py",
-   "cost_seconds": 0.44,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a proof cell whose date no longer follows its block",
-   "needs": "clones"
-  },
-  {
-   "guard": "tools/check_served_files.py",
-   "cost_seconds": 0.4,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_console.py",
-   "cost_seconds": 0.36,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a console page that no longer matches the pinned engines",
-   "needs": "clones"
-  },
-  {
-   "guard": "scripts/check_figures_against_head.py",
-   "cost_seconds": 0.32,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_pins.py",
-   "cost_seconds": 0.27,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "tools/check_guards_fail.py",
-   "cost_seconds": 0.16,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_readme_row_numbers.py",
-   "cost_seconds": 0.13,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a README row whose number its named source no longer states",
-   "needs": "clones"
-  },
-  {
-   "guard": "scripts/check_quotable.py",
-   "cost_seconds": 0.12,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_docs.py",
-   "cost_seconds": 0.08,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches docs.html built before the records it renders",
-   "needs": "clones"
-  },
-  {
-   "guard": "scripts/check_figure_notes.py",
-   "cost_seconds": 0.08,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a figure whose note no longer matches its source at the pin",
-   "needs": "clones"
-  },
-  {
-   "guard": "scripts/check_nojekyll.py",
-   "cost_seconds": 0.07,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_svg_claims.py",
-   "cost_seconds": 0.07,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_prose_numbers.py",
-   "cost_seconds": 0.05,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_no_agent_credit.py",
-   "cost_seconds": 0.04,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches credit language on a published surface",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_coverage.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_all.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "it is the full gate; running it inside a fast gate is the problem, not the solution",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_assets.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_browser_teardown.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_ci_parity.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "reads the CI profile, which a lane does not have",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_cited_sources.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_commit_identity.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a commit that is not his, before it leaves the box",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_guards_fail.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "plants faults in the checkout and refuses on a dirty tree, which a lane always is",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_mode_churn.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_pairs.py",
-   "cost_seconds": 0.03,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_pin_distance.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_readme_assets.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/build_reports.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_citations_at_pin.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_console_worker.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches the shared run name that broke the console's upload path",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_image_claims.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a screenshot claiming numbers its engine no longer produces",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_no_raw_hex.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a colour written where the palette belongs",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_page.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": true,
-   "why_fast": "catches a page stating a number figures.json does not carry - the mistake lanes make most",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_page_complete.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_pin_distance_page.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_table_scroll.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "starts a browser; the browser gate runs in the full gate",
-   "needs": "nothing"
-  },
-  {
-   "guard": "scripts/check_tool_count.py",
-   "cost_seconds": 0.02,
-   "reference_machine": "this box, 2027-01-02",
-   "fast": false,
-   "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
-   "needs": "nothing"
-  }
- ],
- "fast_total_seconds": 2.1,
- "note": "The fast gate is the thing a lane runs before pushing, so a broken landing is caught in the lane rather than in CI. It is not a smaller version of the full gate: a guard is in it because it catches a mistake a lane is likely to make, not because it is quick. The full gate is run in the background by scripts/full_gate.sh, and the matrix at the pushed sha is the verdict.",
- "fast_gate_version": "1.3"
+  "repository": "soc-suite",
+  "measured_on": "2027-01-02, this box, each guard run on its own with the same arguments check_all uses",
+  "budget_seconds": 20,
+  "guards": [
+    {
+      "guard": "scripts/check_served_records.py",
+      "cost_seconds": 38.97,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "39s and it reads the deployed site; real work, stays slow, runs in the full gate",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_build_stamp.py",
+      "cost_seconds": 4.48,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "fetches each site's build.json over the network; there is no deploy to read in a lane",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_readme_render.py",
+      "cost_seconds": 3.26,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_live.py",
+      "cost_seconds": 2.96,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "needs the deployed site, which does not exist until after a push",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_staged.py",
+      "cost_seconds": 0.82,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches an edit git will not stage - the shape that shipped yesterday's stamp",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_hub_rebuild.py",
+      "cost_seconds": 0.61,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "needs a clone of every tool to rebuild the hub; without them it is cannot-decide",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_proofs.py",
+      "cost_seconds": 0.44,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a proof cell whose date no longer follows its block",
+      "needs": "clones"
+    },
+    {
+      "guard": "tools/check_served_files.py",
+      "cost_seconds": 0.4,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_console.py",
+      "cost_seconds": 0.36,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a console page that no longer matches the pinned engines",
+      "needs": "clones"
+    },
+    {
+      "guard": "scripts/check_figures_against_head.py",
+      "cost_seconds": 0.32,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_pins.py",
+      "cost_seconds": 0.27,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "tools/check_guards_fail.py",
+      "cost_seconds": 0.16,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_readme_row_numbers.py",
+      "cost_seconds": 0.13,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a README row whose number its named source no longer states",
+      "needs": "clones"
+    },
+    {
+      "guard": "scripts/check_quotable.py",
+      "cost_seconds": 0.12,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_docs.py",
+      "cost_seconds": 0.08,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches docs.html built before the records it renders",
+      "needs": "clones"
+    },
+    {
+      "guard": "scripts/check_figure_notes.py",
+      "cost_seconds": 0.08,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a figure whose note no longer matches its source at the pin",
+      "needs": "clones"
+    },
+    {
+      "guard": "scripts/check_nojekyll.py",
+      "cost_seconds": 0.07,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_svg_claims.py",
+      "cost_seconds": 0.07,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_prose_numbers.py",
+      "cost_seconds": 0.05,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_no_agent_credit.py",
+      "cost_seconds": 0.04,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches credit language on a published surface",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_coverage.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_all.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "it is the full gate; running it inside a fast gate is the problem, not the solution",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_assets.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_browser_teardown.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_ci_parity.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "reads the CI profile, which a lane does not have",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_cited_sources.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_commit_identity.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a commit that is not his, before it leaves the box",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_guards_fail.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "plants faults in the checkout and refuses on a dirty tree, which a lane always is",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_mode_churn.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_pairs.py",
+      "cost_seconds": 0.03,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_pin_distance.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_readme_assets.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/build_reports.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_citations_at_pin.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_console_worker.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches the shared run name that broke the console's upload path",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_image_claims.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a screenshot claiming numbers its engine no longer produces",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_no_raw_hex.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a colour written where the palette belongs",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_page.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": true,
+      "why_fast": "catches a page stating a number figures.json does not carry - the mistake lanes make most",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_page_complete.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_pin_distance_page.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_table_scroll.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "starts a browser; the browser gate runs in the full gate",
+      "needs": "nothing"
+    },
+    {
+      "guard": "scripts/check_tool_count.py",
+      "cost_seconds": 0.02,
+      "reference_machine": "this box, 2027-01-02",
+      "fast": false,
+      "why_not": "not chosen: it catches no mistake a lane is likely to make, or it needs a deploy, a clone or a browser",
+      "needs": "nothing"
+    }
+  ],
+  "fast_total_seconds": 2.1,
+  "note": "The fast gate is the thing a lane runs before pushing, so a broken landing is caught in the lane rather than in CI. It is not a smaller version of the full gate: a guard is in it because it catches a mistake a lane is likely to make, not because it is quick. The full gate is run in the background by scripts/full_gate.sh, and the matrix at the pushed sha is the verdict.",
+  "fast_gate_version": "1.4"
 }
