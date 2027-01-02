@@ -13,10 +13,12 @@ Four files, one command, four steps. The gate is in front of the push path every
 
 1. `python3 scripts/land.py --dry-run "probe" README.md` - it prints which environment it ran in and then either passes or names the guards that failed.
 2. Plant a failing test, run the same command, require exit 1 and `REFUSED: 1 guard(s) failed: the test suite` - the name, not a word from the middle of the sentence.
-3. Plant a guard that prints `cannot decide - ...` and exits 3, run the same command, require exit 1 and a refusal that names that guard. **Cannot-decide is a refusal at a landing gate.** A guard that could not run has not passed, and a lane that wants to land anyway declares it by name in `scripts/land_skip.json` with a reason.
+3. Plant a guard that prints `cannot decide ...` and exits 3, run the same command, and require the landing to be **permitted** with that guard named in the output as undecided. **Cannot-decide is not a refusal at a landing gate** (changed 2027-01-02, `scripts/land.py` at 595e290; the outcome model is `docs/check-all-timings.md`). A run that returns 3 permits the push, the report names every guard that could not be decided, and that run is **never called green** - the matrix at the pushed sha is the verdict for what the gate could not decide. Only a failure (`FAIL`, exit 1) refuses, and a line this gate cannot read a guard's name from refuses too.
+
+   Why the rule changed: the old rule refused on both verbs, so a box missing an optional dependency could not land anything at all - measured 2027-01-02, when vajra's gate finished in 168 s and exited 1 on `check_font_coverage` reporting "unverified: No module named brotli", a guard that had never been red and could not look. The only way through was a standing waiver in `scripts/land_skip.json`, which is how a missing module becomes a permanent exception.
 4. `python3 scripts/land_selftest.py --full` - it plants both faults and the browser one itself, removes them in a finally, and exits 0 only when every fault was caught.
 
-A lane that runs steps 1 to 3 has proved that a failing test refuses and that the browser half is exercised. Step 4 is the one that proves the property most lanes need most: a guard the lane cannot run locally must stop the landing unless it is declared.
+A lane that runs steps 1 to 3 has proved that a failing test refuses, that a guard which could not look permits with its name in the report, and that the browser half is exercised. Step 4 proves the property most lanes need most: the gate's own selftest catches every planted fault and restores the tree on the way out.
 
 ## A line a lane can verify about itself: every generator's --check form is in the gate
 
