@@ -36,7 +36,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSION_FILE = os.path.join(ROOT, ".github", "actions", "fast-gate", "VERSION")
 DECLARATION = os.path.join(ROOT, "gate-declaration.json")
 DOCS = os.path.join(ROOT, "docs", "fast-gate.md")
+# A guard that takes 0.02s and takes 0.03s on the next run is measurement noise, not a creep. The
+# ceiling only means something once the declared cost is large enough to measure, so below that
+# the allowance is a flat margin rather than a ratio.
 CREEP = 1.2
+CREEP_FLOOR_SECONDS = 0.25
 
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -94,12 +98,27 @@ def command(guard: str, root: str = "") -> list:
     return args
 
 
+def _have(need: str) -> bool:
+    """Is the input this guard needs present here?"""
+    if need == "clones":
+        return bool(os.environ.get("SOCSUITE_REPOS")) or os.path.isdir(
+            os.path.join(os.path.dirname(ROOT), "loghawk"))
+    return True
+
+
 def run_fast(declaration: dict, verbose: bool = True, root: str = "") -> tuple:
     """(failures, total seconds). A failure is a string a reader can act on."""
     fast = sorted((g for g in declaration["guards"] if g.get("fast")), key=lambda g: g["cost_seconds"])
     failures = []
     total = 0.0
+    skipped = []
     for entry in fast:
+        need = entry.get("needs", "nothing")
+        if need != "nothing" and not _have(need):
+            skipped.append((entry["guard"], need))
+            if verbose:
+                print("%-7s %6s   %s (needs %s)" % ("SKIP", "-", entry["guard"], need))
+            continue
         started = time.time()
         try:
             done = subprocess.run(command(entry["guard"], root), cwd=root or ROOT,
@@ -117,7 +136,7 @@ def run_fast(declaration: dict, verbose: bool = True, root: str = "") -> tuple:
             failures.append("%s exited %s: %s" % (entry["guard"], code,
                                                   said[-1] if said else "it printed nothing"))
             continue
-        ceiling = entry["cost_seconds"] * CREEP
+        ceiling = max(entry["cost_seconds"] * CREEP, entry["cost_seconds"] + CREEP_FLOOR_SECONDS)
         if spent > ceiling:
             failures.append(
                 "%s took %.2fs against a declared %.2fs (%.0f%% over, ceiling %.2fs). Move it out of "
@@ -127,7 +146,7 @@ def run_fast(declaration: dict, verbose: bool = True, root: str = "") -> tuple:
     budget = declaration["budget_seconds"]
     if total > budget:
         failures.append("the fast set took %.1fs against a %.0fs budget" % (total, budget))
-    return failures, total
+    return failures, total, skipped
 
 
 def docs_section(declaration: dict) -> str:
@@ -159,7 +178,7 @@ def self_test() -> int:
         declaration = {"budget_seconds": 10, "guards": [
             {"guard": slow, "cost_seconds": 0.05, "fast": True},
             {"guard": quick, "cost_seconds": 0.05, "fast": True}]}
-        got, total = run_fast(declaration, verbose=False)
+        got, total, _skipped = run_fast(declaration, verbose=False)
         if not any("over" in f and "declared" in f for f in got):
             print("self-test FAILED: a guard 8x its declared cost was not reported")
             failures += 1
@@ -167,7 +186,7 @@ def self_test() -> int:
             print("self-test ok      a guard past its declared cost is refused")
         # A budget smaller than the set.
         declaration["budget_seconds"] = 0.01
-        got, total = run_fast(declaration, verbose=False)
+        got, total, _skipped = run_fast(declaration, verbose=False)
         if not any("budget" in f for f in got):
             print("self-test FAILED: a set over budget was not reported")
             failures += 1
@@ -179,7 +198,7 @@ def self_test() -> int:
             handle.write("raise SystemExit('nope')\n")
         declaration = {"budget_seconds": 10, "guards": [
             {"guard": broken, "cost_seconds": 0.5, "fast": True}]}
-        got, total = run_fast(declaration, verbose=False)
+        got, total, _skipped = run_fast(declaration, verbose=False)
         if not any("exited" in f for f in got):
             print("self-test FAILED: a failing guard was not reported")
             failures += 1
@@ -234,7 +253,7 @@ def main(argv: list = None) -> int:
             handle.write(docs_section(declaration))
         print("wrote %s from %s" % (os.path.relpath(DOCS, ROOT), os.path.relpath(args.declaration, ROOT)))
         return 0
-    failures, total = run_fast(declaration, root=root)
+    failures, total, skipped = run_fast(declaration, root=root)
     fast = [g for g in declaration["guards"] if g.get("fast")]
     for failure in failures:
         print("FAIL " + failure)
@@ -244,10 +263,15 @@ def main(argv: list = None) -> int:
                                                             declaration["budget_seconds"]))
         return 1
     print("fast-gate v%s" % version())
-    print("fast gate ok: %d of %d declared fast guard(s), %.1fs of %.0fs budget; the full gate is "
-          "not run (%d guard(s) are outside this set, see docs/fast-gate.md)"
-          % (len(fast), len(fast), total, declaration["budget_seconds"],
+    ran = len(fast) - len(skipped)
+    print("fast gate ok: %d of %d declared fast guard(s) ran, %.1fs of %.0fs budget; the full gate "
+          "is not run (%d guard(s) are outside this set, see docs/fast-gate.md)"
+          % (ran, len(fast), total, declaration["budget_seconds"],
              len(declaration["guards"]) - len(fast)))
+    if skipped:
+        # Never silently green: a guard that could not look is named, with what it needed.
+        print("not proven here: %d guard(s) skipped for a missing input - %s. This run does not "
+              "prove them." % (len(skipped), ", ".join("%s (needs %s)" % pair for pair in skipped)))
     return 0
 
 
