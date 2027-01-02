@@ -1,5 +1,9 @@
 name: fast gate
 
+# This job is not the gate and must never be cited as a reason to drop one. The full gate covers
+# all 42 guards; this covers 12, and in a CI checkout five of those are skipped for missing clones.
+# Removing the full gate because this one is green would remove 30 guards and 5 skips quietly.
+#
 # The first adopter is this repository, pointed at its own tag. It proves the two pieces that only
 # a real workflow exercises: the fetch at a pinned ref, and --root against a caller's checkout.
 # The ref is a tag, never a branch, and the version the caller declares is compared with the one
@@ -25,8 +29,8 @@ jobs:
           # depth-1 checkout makes it cannot-decide (exit 3, "this clone is shallow"). The action
           # is given what its guards need rather than having the set trimmed to fit the checkout.
           fetch-depth: 0
-      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.2
+      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.3
         with:
-          version: "1.2"
-          ref: v1.2
+          version: "1.3"
+          ref: v1.3
           declaration: gate-declaration.json

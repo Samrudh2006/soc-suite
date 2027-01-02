@@ -271,7 +271,12 @@ def main(argv: list = None) -> int:
     if skipped:
         # Never silently green: a guard that could not look is named, with what it needed.
         print("not proven here: %d guard(s) skipped for a missing input - %s. This run does not "
-              "prove them." % (len(skipped), ", ".join("%s (needs %s)" % pair for pair in skipped)))
+              "prove them; the full gate covers them where their input exists (figures.yml clones "
+              "the tool repositories, and the hourly sweep runs with all sixteen). A green fast "
+              "gate is never a reason to drop the full gate: %d guard(s) outside this set and %d "
+              "skipped here would disappear with it."
+              % (len(skipped), ", ".join("%s (needs %s)" % pair for pair in skipped),
+                 len(declaration["guards"]) - len(fast), len(skipped)))
     return 0
 
 
