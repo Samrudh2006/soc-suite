@@ -1,0 +1,29 @@
+name: push.sh copies
+
+# A report, not a gate. Every repository that lands itself carries a byte-identical copy of
+# tools/push.sh and a literal to prove it; this reads those literals once a day and names the ones
+# that are behind. It cannot turn the publish gate red - a repository being behind on push.sh is not
+# a reason to stop publishing the hub - and it is here so that a change to the canonical file cannot
+# leave a copy stale without anybody being told.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read every copy's literal and compare it with the canonical file
+        run: |
+          python3 scripts/report_push_copies.py | tee /tmp/copies.txt
+          {
+            echo "### push.sh copies"
+            echo '```'
+            cat /tmp/copies.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
