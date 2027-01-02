@@ -82,6 +82,11 @@ SKIP_WORDS = {
 
 ROUTE_WORDS = {"ci", "nightly", "post-deploy", "manual"}
 
+# "manual" is the one route no machine can confirm: a person runs the guard before a landing, or it
+# is a tool a lane invokes by hand. It cannot be checked, so it is counted against a ceiling and
+# printed every run - which makes an unverifiable route a decision rather than an accumulation.
+MANUAL_CEILING = 16
+
 BROWSER_NAMES = ("google-chrome", "chromium", "chromium-browser")
 
 
@@ -256,16 +261,58 @@ def key_of(script: str, word: str, head: str) -> str:
     return "%s :: %s :: %s" % (script, word, head)
 
 
+def workflow_routes(root: str) -> tuple:
+    """(triggers, run_text) per workflow file: what fires it, and what it actually runs.
+
+    The distinction sakshi's lane measured: a mention is not a route. One guard was "routed" to a
+    workflow that named it inside an echo in a failure handler - it read exactly like a route and
+    executed nothing - and another appeared in no scheduled workflow at all. So the text read here
+    is the `run:` lines only, never a comment, an echo argument inside a shell script, or the file's
+    prose.
+    """
+    found = []
+    for path in sorted(glob.glob(os.path.join(root, ".github", "workflows", "*.yml"))
+                       + glob.glob(os.path.join(root, ".github", "workflows", "*.yaml"))):
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        head = text.split("jobs:", 1)[0]
+        triggers = set(re.findall(r"^\s{0,4}(push|pull_request|schedule|workflow_dispatch|"
+                                  r"workflow_run|release)\s*:", head, re.MULTILINE))
+        runs = []
+        for match in re.finditer(r"^\s*-?\s*run:\s*(?P<first>[^\n]*)(?P<rest>(?:\n\s{2,}\S[^\n]*)*)",
+                                 text, re.MULTILINE):
+            runs.append(match.group("first") + "\n" + match.group("rest"))
+        found.append((os.path.relpath(path, root), triggers, "\n".join(runs)))
+    return found
+
+
 def route_runs(route: str, root: str) -> tuple:
     """(ok, why) for a route: it has to be something that actually runs.
 
     Existence was the whole test in the first version, and a path that exists is a token, not a
-    property. So a route is one of the route words, a path some workflow names, a path a runner
-    enumerates, or a test file the suite collects. The workflow and runner are read here rather
-    than imported, so this file works in a repository whose runner is not soc-suite's.
+    property. The rule now, from sakshi's lane:
+
+      * ci and post-deploy: a workflow that fires on push or pull_request must run the file by name
+        in a `run:` line, or run a runner that names it - which is how a gate reaches CI in a
+        repository whose runner enumerates its guards;
+      * nightly: a workflow that fires on a schedule must run it;
+      * manual: the one route no machine can confirm, so it is counted against a ceiling and
+        printed, which makes an unverifiable route a decision rather than an accumulation;
+      * a mention is not a route - only `run:` text is read.
     """
+    workflows = workflow_routes(root)
     if route in ROUTE_WORDS:
-        return True, ""
+        if route == "manual":
+            return True, ""
+        wanted = {"ci": {"push", "pull_request"}, "post-deploy": {"push", "pull_request"},
+                  "nightly": {"schedule"}}.get(route, {"push", "pull_request"})
+        for name, triggers, runs in workflows:
+            if triggers & wanted and runs:
+                return True, ""
+        return False, ("which is a route word, and no workflow that fires on %s runs anything: "
+                       "a mention is not a route" % "/".join(sorted(wanted)))
     normalised = route.replace(os.sep, "/").replace("\\", "/")
     full = os.path.join(root, normalised)
     if not os.path.exists(full):
@@ -274,9 +321,13 @@ def route_runs(route: str, root: str) -> tuple:
     if normalised.startswith("tests/") and os.path.basename(normalised).startswith("test_"):
         return True, ""
     named = set()
-    for pattern in (os.path.join(root, ".github", "workflows", "*.yml"),
-                    os.path.join(root, ".github", "workflows", "*.yaml"),
-                    os.path.join(root, "scripts", "check_all*.py"),
+    for name, triggers, runs in workflows:
+        if (triggers & {"push", "pull_request", "schedule"}) and (
+                normalised in runs or os.path.basename(normalised) in runs):
+            named.add(name)
+    # A gate reaches CI through the runner when the runner names it, so the runner counts as the
+    # route only when a workflow runs the runner itself.
+    for pattern in (os.path.join(root, "scripts", "check_all*.py"),
                     os.path.join(root, "tools", "check_all*.py"),
                     os.path.join(root, "scripts", "land*.py"),
                     os.path.join(root, "scripts", "*.sh")):
@@ -285,8 +336,13 @@ def route_runs(route: str, root: str) -> tuple:
                 text = open(path, encoding="utf-8", errors="replace").read()
             except OSError:
                 continue
-            if normalised in text or os.path.basename(normalised) in text:
-                named.add(path)
+            if normalised not in text and os.path.basename(normalised) not in text:
+                continue
+            runner = os.path.relpath(path, root).replace(os.sep, "/")
+            for name, triggers, runs in workflows:
+                if (triggers & {"push", "pull_request", "schedule"}) and (
+                        runner in runs or os.path.basename(runner) in runs):
+                    named.add(name)
     if named:
         return True, ""
     return False, ("which exists but nothing runs: no workflow, runner or landing script names "
@@ -467,6 +523,13 @@ def main(argv=None) -> int:
         problems.append("%s is registered with no reason or no route" % key)
     for key, route, why in bad_route:
         problems.append("%s names the route %r, %s" % (key, route, why))
+    manual = [key for key in sorted(keys & set(register))
+              if isinstance(register[key], dict) and str(register[key].get("route", "")).strip() == "manual"]
+    if len(manual) > MANUAL_CEILING:
+        problems.append("%d branch(es) name the route 'manual', over the ceiling of %d: a route no "
+                        "machine can confirm has to be a decision, so either find the workflow that "
+                        "runs one of them or raise this ceiling with the reason"
+                        % (len(manual), MANUAL_CEILING))
     if not messages:
         problems.append("no script says it cannot decide anywhere, so this rule examined nothing and "
                         "cannot say whether a check can skip silently")
@@ -494,6 +557,8 @@ def main(argv=None) -> int:
         print("silent skips: %d script(s) read and %d message(s) checked, but the runtime half could "
               "not run, so this is not a pass" % (read, messages), file=sys.stderr)
         return 3
+    print("routes: %d manual of a ceiling of %d (the only route no workflow can confirm)"
+          % (len(manual), MANUAL_CEILING))
     if stated:
         print("no silent skips: %d script(s) read, %d did-not-decide message(s), none of them exits 0; "
               "%d skip-shaped branch(es) registered with a route that runs; nothing to probe at "

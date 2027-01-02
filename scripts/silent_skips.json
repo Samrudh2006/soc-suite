@@ -85,7 +85,7 @@
   },
   "check_readme_row_numbers.py :: cannot :: cannot decide: %s could not be read (%s), so its README rows": {
     "reason": "the repository's rows could not be read at the ref it was asked for, so no row was checked",
-    "route": "scripts/land.py"
+    "route": "manual"
   },
   "check_tool_count.py :: cannot :: cannot decide: no %s under %s, so the hub's count was not co": {
     "reason": "a tree without the page or without figures.json has no count to compare, and this guard is pointed at other repositories with --root",
