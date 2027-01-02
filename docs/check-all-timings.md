@@ -136,3 +136,44 @@ object file under `.git/objects` and run `git fsck`. If fsck then reports a miss
 fresh `git clone --bare https://github.com/Samrudh2006/<repo>` pack and idx into `.git/objects/pack`, then run
 `git fsck` again and require it clean before committing. Never commit on the assumption that the heal worked:
 a repository that commits over a half-healed object store looks fine until someone clones it.
+
+## Changing a figure: the order, and what each step is for
+
+A figure lives in four places at once - the tool's record, figures.json, the hub row, and the note
+beside it - and the steps below are in the only order that keeps them in step. Each was learned by
+getting it wrong on 2027-01-02:
+
+1. **Set the value from the pinned copy, never from the tree at HEAD.** The pre-flight compares a
+   row against the pinned copy, so a row filled from anywhere else passes the comparison and lands
+   wrong. Two chainfish figures were re-derived from HEAD and one of them was published mixed.
+2. **`sync_figures.py --write`** rewrites the hub row and the JSON-LD from figures.json.
+3. **`collect_figure_notes.py`** copies each figure's note verbatim out of the tool's record. It has
+   to run after the value changes: the note carries the same number, and a page whose value moved
+   while its note did not fails check_page with "the page states X and figures.json does not
+   produce it" while figures.json is already correct.
+4. **`build_docs.py`, `build_reports.py`, `build_coverage.py`** - any page that renders the figure.
+5. **`build_proofs.py --write`, after the block is committed.** See below.
+6. **The checks**: check_page, check_figure_notes, check_figures_against_head, check_pins,
+   check_pairs.
+
+Two things about that list that are not obvious:
+
+- **A number stored without the punctuation its source uses will never match.** loghawk's streaming
+  figure was stored as 148297 while its record states 148,297, so the comparison failed forever and
+  looked like drift rather than formatting.
+- **A proof date that depends on a clone is not a date.** build_proofs dates each pin cell from the
+  commit that introduced that tool's block in this repository's history, so a landing that moves a
+  block IS that commit and the cells can only be correct one landing later. That is why a landing
+  which moves a block is followed by a second one that dates the cells, and why build_proofs now
+  refuses (exit 3) to date cells while figures.json has uncommitted changes: the commit it would
+  name does not exist yet.
+
+## Retracting a claim
+
+A withdrawal is a two-place operation until one writer owns both places. Removing a figure from
+figures.json is not enough: the hub row and the tool's own hand-written copy both carry the number,
+and a generator that rewrites rows but never removes one leaves a withdrawn claim on the page. The
+prune in sync_figures matches a row that carries its note - the first version required the row to
+end right after its label and so missed most rows - and facts.html's hand-typed duplicate has to go
+in the same change. A hub that can add a figure but not remove one is a hub whose every number is
+permanent by accident.
