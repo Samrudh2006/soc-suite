@@ -130,7 +130,7 @@ Every figure below is a field in a committed result file. "Data" is what was mea
 | Windows benign activity | 682 evtx files, 1,026,289 events | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 36 Windows rules fired | `eval/results.json` → `suites[4]` |
 | A public log corpus it was never written against | 1,000,000 NASA Kennedy HTTP requests, no labels | 46 alerts, **0.046 per 1,000 events** | `eval/unseen.json` |
 | Streaming core, at volume | 10,000,000 events, 200,000 hosts, one core | **148,297 events per second**, 6.4 MB resident growth, bound 31,318,400 bytes, 9,995,904 evictions | `eval/stream.json` |
-| Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **999,999 lines per second and 16,794 events per second** (0.0731 events per line, because most lines are fields inside a request), 57.2 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
+| Throughput on a real log | 1,000,000 log lines through parsing, rules, scoring and correlation | **229,662 lines per second and 16,794 events per second** (0.0731 events per line, because most lines are fields inside a request), 57.2 MB peak | `docs/SCALE.md`, `scripts/bench_scale.py` |
 | Chainsaw with SigmaHQ, same files | 6 EVTX captures, 69 events, both tools | LogHawk **10 alerts / 9 techniques**, Chainsaw 20 / 9 | `docs/data/comparison.json` |
 
 Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/RESULTS.md`. The per-rule false-positive table is in `docs/RULE-FALSE-POSITIVES.md`.
