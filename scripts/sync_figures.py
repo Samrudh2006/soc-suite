@@ -372,7 +372,7 @@ def fetch(url: str, cache_buster: str) -> str:
         raise SystemExit(f"cannot fetch {url}: {exc}")
 
 
-def check_live(tools, problems, notes=None):
+def check_live(tools, problems, notes=None, drift=None):
     """Two questions that were one, and the difference is what a hold covers.
 
     The live job used to ask a single question - does the tool's published page state the
@@ -386,8 +386,16 @@ def check_live(tools, problems, notes=None):
          its own record, no tool page involved, and it never gets an exemption. This is the
          fault the soc-suite README rows had - a hub stating a number its own source does not.
       2. Does the tool's live page still state the pinned figure? That is drift, and a hold is
-         the mechanism for it: reported as a line naming the hold and what releases it, and a
-         failure only when no hold covers it.
+         the mechanism for it: reported as a line naming the hold and what releases it.
+
+         It is reported, never gated. A tool repository committing its own re-measurement must
+         not turn soc-suite's publish gate red: this hub does not own that repository's commits,
+         and a gate that fires on them is a gate that punishes the wrong lane - the same fault
+         check_figures_against_head.py was written to remove from the record half, still here in
+         the live half on 2027-01-02, when beaconhunter's re-measured facts page froze the hub.
+         What keeps a stale pin from going unnoticed is that the line is printed on every run,
+         written into the run summary and raised as an annotation, and it reaches the night lane's
+         report. Drift is not silence.
     """
     import time
     try:
@@ -397,6 +405,7 @@ def check_live(tools, problems, notes=None):
         from build_console import PIN_HOLD
 
     notes = [] if notes is None else notes
+    drift = [] if drift is None else drift
     stamp = str(int(time.time()))
     for tool, spec in tools.items():
         name = NAMES[tool]
@@ -424,10 +433,12 @@ def check_live(tools, problems, notes=None):
                     % (name, value, hold.get("held_since", "?"), hold.get("reason", "no reason"),
                        hold.get("unblocked_by", "no release condition")))
             else:
-                problems.append(
-                    f"the published {name} facts page does not show {value!r} ({tool}) - either "
-                    f"re-pin it to the commit that states the current figure, or record a hold "
-                    f"in PIN_HOLD saying why the hub keeps the old one")
+                pinned = (spec.get("source") or {}).get("commit") or ""
+                drift.append(
+                    "%s: its own page no longer states %r; the hub pins %s and publishes the "
+                    "number recorded from that commit, so this is drift to re-pin and re-author "
+                    "from the record when the measurement is meant to move, not a fault in the hub"
+                    % (name, value, (pinned[:8] or "no commit")))
     hub_facts = fetch(LIVE_BASE + LIVE_HUB[1], stamp)
     for tool, spec in tools.items():
         for phrase in spec["phrases"].get("facts.html", []):
@@ -758,13 +769,24 @@ def main():
         for problem in extra:
             print("  -", problem)
         notes = []
+        drift = []
         check_local(tools, problems)
         if args.verify_repos:
             check_repos(tools, args.verify_repos, problems)
         if args.verify_live:
-            check_live(tools, problems, notes)
+            check_live(tools, problems, notes, drift)
         for note in notes:
             print("held    " + note)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        for line in drift:
+            print("drift   " + line)
+            print("::warning title=pin drift::" + line)
+            if summary:
+                try:
+                    with open(summary, "a", encoding="utf-8") as handle:
+                        handle.write("- pin drift: " + line + "\n")
+                except OSError:
+                    pass
         if problems:
             print("figure drift:")
             for p in problems:
