@@ -32,5 +32,5 @@ jobs:
       - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.5
         with:
           version: "1.5"
-          ref: v1.4
+          ref: v1.5
           declaration: gate-declaration.json
