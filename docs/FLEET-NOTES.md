@@ -1647,3 +1647,65 @@ The procedure, in order:
 
 The reading, in one line: for each job at the sha, `conclusion == "success"` or the row is not
 green; if any row is open, the sha is not yet answerable; if there are no rows, nothing was checked.
+
+## A planted fault must land in the field the guard reads, and the case must prove it landed (2027-01-02)
+
+Three instances in one night, all of them the same shape: a case that staged a fault in a field the
+guard does not read, or in a field the runner silently rewrote, and then reported the guard as
+broken or as working when it was neither.
+
+- **sakshi, the chmod-behind-edit case.** The plant changed a file's content behind a mode change,
+  and the guard read the mode. The fault was in the wrong field, so the guard's answer said nothing
+  about the defect the case claimed to be testing.
+- **loghawk, the tracked-symlink case.** The case staged a symlink with `git add`, which records mode
+  120000 only if the filesystem can actually create one. On a runner without that privilege `git add`
+  records a regular file, `check_tracked_symlinks` correctly says ok, and the case is wrong to expect
+  a failure. The same job was green at one head and red at the next with no relevant change between
+  them: runner-sensitive, not commit-sensitive, and nothing in the output said so.
+- **the general form.** Any case that plants a fault through a convenience command inherits that
+  command's behaviour on that machine.
+
+The rule, in three parts:
+
+1. **Plant in the field the guard reads.** The index, not the worktree, when the guard reads
+   `git ls-files`. The mode, not the content, when the guard reads the mode. The workflow's `run:`
+   text, not its file body, when the guard greps the workflow.
+2. **Plant through a mechanism the runner cannot silently downgrade.** `git update-index --add
+   --cacheinfo 120000,<blob>,path` writes the index entry the case means; `git add` writes whatever
+   the filesystem managed.
+3. **Assert the plant landed before asserting the guard refused.** `git ls-files -s` reports mode
+   120000, or the case aborts saying the plant did not take. Without this step a case that degrades
+   into "the fault was never planted" reports as "the guard passed", which is the most expensive
+   false green there is: it looks like coverage.
+
+## A check the lane does not run catches the work after it is offered (2027-01-02)
+
+Two instances, one night, same repository.
+
+- `bench/render_measurements.py` has a `--check` mode, and nothing in the gate list the sakshi lane
+  runs locally invoked it. Three prose patches went into the generated page, the lane's local run
+  passed, and the CI guards job rejected all three. Fixed from CI inward (8da1556) and, independently
+  and the same night, from the lane outward in its own patch - one hole found from both directions.
+- `scripts/check_decoder_equivalence.py` moves whenever the analysis output moves. A patch that added
+  a capability to the analyzer carried no re-record, the lane's local run did not include that guard,
+  and the fast gate caught it after the patch was offered.
+
+The rule: every repository with a generator needs that generator's `--check` in the gate list the
+**lane** runs, not only in CI, because the lane's list is what decides whether a patch is offered at
+all. A check that exists only in CI catches the work after it is done rather than before. And a
+generator with no `--check` registered anywhere - not in the lane's list, not in a workflow - is
+itself a finding: it means the generated file is the only copy of its own truth.
+
+## One commit's matrix is not the batch's matrix (2027-01-02)
+
+Only the head of a push gets a run. So, in one night:
+
+- a mid-batch commit carried a red fast gate (`cb11c38`, sakshi) while the head `234ff1e` was green,
+  because the re-record that fixed it came after it in the same batch;
+- earlier, a red at a push's head belonged to a commit two steps earlier in the batch, and the report
+  that read it named a guard rather than the commit that broke it.
+
+Read the head's matrix for the verdict on the batch. When a red names a guard rather than a change,
+bisect inside the batch before believing either end of it. And when reporting an intermediate commit,
+say that it is intermediate: a single commit's matrix read in isolation says the opposite of the
+truth about the batch it belongs to.
