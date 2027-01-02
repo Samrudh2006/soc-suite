@@ -322,6 +322,12 @@ def main(argv: list[str] | None = None) -> int:
 
     problems = []
     deletions = []
+    # The index's blobs, read once: `git diff --cached --name-only` answers "which paths does the
+    # staged diff name", and a path named only for a mode change is in that list while its content
+    # edit is not staged. Measured 2027-01-02: a file with a staged chmod and an unstaged content
+    # edit printed "1 file(s) intended, each staged" and exited 0. The comparison that sees it is
+    # the index blob against the worktree blob, which is what this map is for.
+    index = index_blobs()
     for path in intended:
         full = os.path.join(REPO, path)
         if not os.path.exists(full):
@@ -353,8 +359,10 @@ def main(argv: list[str] | None = None) -> int:
                 "%s is byte-identical to HEAD, so the commit cannot change it - if you edited "
                 "it, git's stat cache skipped it: run touch %s and stage it again" % (path, path))
             continue
-        if not staged(path):
-            problems.append("%s differs from HEAD but is not staged" % path)
+        if index.get(path) != working:
+            problems.append("%s differs from the index - its content is not staged (the index "
+                            "holds %s, the working tree has %s)"
+                            % (path, (index.get(path) or "no entry")[:12], working[:12]))
 
     if problems:
         for problem in problems:
