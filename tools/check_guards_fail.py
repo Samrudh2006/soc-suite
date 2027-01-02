@@ -248,13 +248,17 @@ def main(argv=None):
     declared = {name: why for name, why in (data.get("cannot_be_mutated_here") or {}).items()
                 if name in guards}
     unnamed = sorted(set(guards) - covered - set(declared))
+    # The list comes before the summary on purpose: a gate is judged by its LAST line, and a
+    # run whose last line is "to write: <guard>" carries no count at all - check_all read this
+    # harness as "count-without-unit" and failed the tests job on it (2027-01-02). The numbers
+    # a reader and a gate both want are the last thing printed.
+    for name in unnamed:
+        print("  to write: %s" % name)
     print("\n%d of %d guard(s) have a planted-fault case (floor %d); %d declared un-mutable here "
           "with the route that runs them; %d still to write; %d case(s) run, %d failure(s), "
           "%d unverified"
           % (proven, len(guards), floor, len(declared), len(unnamed), len(cases), failures,
              unverified))
-    for name in unnamed:
-        print("  to write: %s" % name)
     if proven < floor:
         print("FAIL %d guard(s) are short of the floor %d" % (proven, floor), file=sys.stderr)
         return 1
