@@ -43,6 +43,18 @@ DOCS = os.path.join(ROOT, "docs", "fast-gate.md")
 CREEP = 1.2
 CREEP_FLOOR_SECONDS = 0.25
 
+# A cost declared on one machine and enforced on another is a declaration about the wrong thing.
+# sakshi's lane measured the same guard on the same day: 0.562-0.597s on the authoring box where
+# 0.58s was declared, and 0.92s on ubuntu-latest, where the gate enforces it. The work had not
+# grown - the machine was different. So a declaration says which machine its numbers came from,
+# the declaration carries a factor per machine, and the ceiling is scaled by the ratio between
+# the machine running the gate and the machine the number was measured on.
+#
+# The default for an unnamed machine is 1.0, which applies NO factor. That is deliberately the
+# conservative direction: a gate that quietly loosens when it cannot tell what it is running on
+# is worse than one that fails loudly, because the loosening is invisible and permanent.
+DEFAULT_MACHINE_FACTORS = {"ubuntu-latest": 1.59, "this box": 1.0}
+
 
 SHA = re.compile(r"^[0-9a-f]{40}$")
 TAG = re.compile(r"^v[0-9]+(?:\.[0-9]+)*$")
@@ -132,8 +144,68 @@ def _have(need: str) -> bool:
     return True
 
 
-def run_fast(declaration: dict, verbose: bool = True, root: str = "") -> tuple:
-    """(failures, total seconds). A failure is a string a reader can act on."""
+def machine_factors(declaration: dict) -> dict:
+    """The factor table, from the declaration or the default above."""
+    table = declaration.get("machine_factors") or {}
+    merged = dict(DEFAULT_MACHINE_FACTORS)
+    for name, value in table.items():
+        # A table entry may be a bare number or a record carrying where the number came from: the
+        # record is the useful shape, because a factor nobody can trace is the same guess the
+        # declared costs used to be. Both are read here so an older declaration still runs.
+        number = value.get("factor") if isinstance(value, dict) else value
+        try:
+            merged[str(name)] = float(number)
+        except (TypeError, ValueError):
+            continue
+    return merged
+
+
+def current_machine(flag: str = "") -> str:
+    """The name of the machine this run is judged on, in the declaration's vocabulary.
+
+    Empty means unnamed, and unnamed is not guessed at: the caller applies no factor and says so.
+    A name is taken from --machine when a person gives one, and from the runner's own environment
+    when the gate is running on a GitHub runner, which is where it enforces anything.
+    """
+    if flag:
+        return flag
+    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("RUNNER_OS"):
+        os_name = os.environ["RUNNER_OS"].strip().lower()
+        if os_name == "linux":
+            return "ubuntu-latest"
+        return "windows-latest" if os_name == "windows" else os_name
+    return ""
+
+
+def machine_ratio(declaration: dict, running: str, declared: str) -> tuple:
+    """(ratio, note) for this pair of machines: how much slower the running machine is.
+
+    Both names have to be in the table. A name the table does not carry gets no factor, and the
+    note says which name it was, so a red is self-explaining rather than arithmetic a reader has
+    to reconstruct.
+    """
+    table = machine_factors(declaration)
+    if not running:
+        return 1.0, ("this machine is unnamed, so no factor was applied: the declared cost is "
+                     "enforced as it stands")
+    if not declared:
+        declared = running
+    if running not in table or declared not in table:
+        missing = running if running not in table else declared
+        return 1.0, ("%r has no recorded factor, so no factor was applied" % missing)
+    ratio = table[running] / table[declared]
+    return ratio, ("factor %.2f on %s against %.2f on %s, so the declared cost is scaled by %.2f"
+                   % (table[running], running, table[declared], declared, ratio))
+
+
+def run_fast(declaration: dict, verbose: bool = True, root: str = "", machine: str = "",
+             observed: dict = None) -> tuple:
+    """(failures, total seconds). A failure is a string a reader can act on.
+
+    `observed`, when given, is filled with {guard: seconds} for every guard that ran, which is what
+    --write-measured rewrites the declaration from: the figure this machine printed, on this
+    machine, rather than a number carried in from somewhere else.
+    """
     fast = sorted((g for g in declaration["guards"] if g.get("fast")), key=lambda g: g["cost_seconds"])
     failures = []
     total = 0.0
@@ -156,19 +228,25 @@ def run_fast(declaration: dict, verbose: bool = True, root: str = "") -> tuple:
             code, said = "timeout", []
         spent = time.time() - started
         total += spent
+        if observed is not None:
+            observed[entry["guard"]] = spent
         if verbose:
             print("%-7s %6.2fs  %s" % ("ok" if code == 0 else "FAIL", spent, entry["guard"]))
         if code != 0:
             failures.append("%s exited %s: %s" % (entry["guard"], code,
                                                   said[-1] if said else "it printed nothing"))
             continue
-        ceiling = max(entry["cost_seconds"] * CREEP, entry["cost_seconds"] + CREEP_FLOOR_SECONDS)
+        ratio, why = machine_ratio(declaration, machine, entry.get("reference_machine", ""))
+        allowed = entry["cost_seconds"] * ratio
+        ceiling = max(allowed * CREEP, allowed + CREEP_FLOOR_SECONDS)
         if spent > ceiling:
             failures.append(
-                "%s took %.2fs against a declared %.2fs (%.0f%% over, ceiling %.2fs). Move it out of "
-                "the fast set with a why_not, or re-measure the declaration - do not raise the budget."
+                "%s took %.2fs against a declared %.2fs measured on %s (%.0f%% over, %s; ceiling "
+                "%.2fs). Move it out of the fast set with a why_not, or re-measure the declaration "
+                "with --write-measured on the machine that runs the gate - do not raise the budget."
                 % (entry["guard"], spent, entry["cost_seconds"],
-                   (spent / entry["cost_seconds"] - 1) * 100, ceiling))
+                   entry.get("reference_machine") or "an unnamed machine",
+                   (spent / max(entry["cost_seconds"], 0.01) - 1) * 100, why, ceiling))
     budget = declaration["budget_seconds"]
     if total > budget:
         failures.append("the fast set took %.1fs against a %.0fs budget" % (total, budget))
@@ -233,6 +311,38 @@ def self_test() -> int:
     return 1 if failures else 0
 
 
+def write_measured(declaration: dict, observed: dict, machine: str, path: str) -> int:
+    """Rewrite the declaration's costs from what this machine just measured.
+
+    A declaration corrected from the figure the gate printed on the machine that printed it needs
+    no factor and no guess: the number and the machine it belongs to move together. An unnamed
+    machine is refused, because a cost with no machine attached is the defect this exists for.
+    """
+    if not machine:
+        print("REFUSED: this machine is unnamed, so a cost measured here would name no machine - "
+              "pass --machine <name> and add that name to machine_factors")
+        return 1
+    if not observed:
+        print("REFUSED: no guard ran, so there is nothing to write")
+        return 1
+    changed = 0
+    for entry in declaration["guards"]:
+        name = entry["guard"]
+        if name not in observed:
+            continue
+        new_cost = round(observed[name], 2)
+        if abs(new_cost - float(entry.get("cost_seconds", 0))) >= 0.005:
+            entry["cost_seconds"] = new_cost
+            changed += 1
+        entry["reference_machine"] = machine
+    declaration["measured_on"] = machine
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(declaration, indent=1, ensure_ascii=False) + "\n")
+    print("wrote %s: %d cost(s) changed, every cost now names %s as the machine it was measured on"
+          % (os.path.relpath(path, ROOT), changed, machine))
+    return 0
+
+
 def main(argv: list = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--declaration", default=DECLARATION)
@@ -248,6 +358,13 @@ def main(argv: list = None) -> int:
     parser.add_argument("--root", default="",
                         help="the repository whose declaration and guards to run; the action runs "
                              "the script from soc-suite against the caller's repository")
+    parser.add_argument("--machine", default="",
+                        help="the name of the machine this run is judged on, as machine_factors "
+                             "spells it; the gate reads it from the runner's own environment when "
+                             "it is running on one, and applies no factor when it is unnamed")
+    parser.add_argument("--write-measured", action="store_true",
+                        help="rewrite every fast guard's cost from what this machine just measured, "
+                             "naming this machine as the one the numbers belong to")
     args = parser.parse_args(argv)
     if args.check_ref:
         problem = ref_problem(args.check_ref)
@@ -279,8 +396,13 @@ def main(argv: list = None) -> int:
             handle.write(docs_section(declaration))
         print("wrote %s from %s" % (os.path.relpath(DOCS, ROOT), os.path.relpath(args.declaration, ROOT)))
         return 0
-    failures, total, skipped = run_fast(declaration, root=root)
+    machine = current_machine(args.machine)
+    observed = {} if args.write_measured else None
+    failures, total, skipped = run_fast(declaration, root=root, machine=machine, observed=observed)
+    if args.write_measured:
+        return write_measured(declaration, observed, machine, args.declaration)
     fast = [g for g in declaration["guards"] if g.get("fast")]
+    _, factor_note = machine_ratio(declaration, machine, "")
     for failure in failures:
         print("FAIL " + failure)
     if failures:
@@ -290,6 +412,7 @@ def main(argv: list = None) -> int:
         return 1
     print("fast-gate v%s" % version())
     ran = len(fast) - len(skipped)
+    print("judged on %s; %s" % (machine or "an unnamed machine", factor_note))
     print("fast gate ok: %d of %d declared fast guard(s) ran, %.1fs of %.0fs budget; the full gate "
           "is not run (%d guard(s) are outside this set, see docs/fast-gate.md)"
           % (ran, len(fast), total, declaration["budget_seconds"],

@@ -1,6 +1,6 @@
 {
  "repository": "soc-suite",
- "measured_on": "2027-01-02, this box, each guard run on its own with the same arguments check_all uses",
+ "measured_on": "this box",
  "budget_seconds": 20,
  "guards": [
   {
@@ -349,6 +349,18 @@
   }
  ],
  "fast_total_seconds": 2.1,
- "note": "The fast gate is the thing a lane runs before pushing, so a broken landing is caught in the lane rather than in CI. It is not a smaller version of the full gate: a guard is in it because it catches a mistake a lane is likely to make, not because it is quick. The full gate is run in the background by scripts/full_gate.sh, and the matrix at the pushed sha is the verdict.",
- "fast_gate_version": "1.4"
+ "note": "machine_factors: a cost declared on one machine and enforced on another is a declaration about the wrong thing. Each entry is how much slower that machine is than the unit the numbers are in (this box = 1.0), and the gate scales a declared cost by factor(running)/factor(declared) before applying the creep ceiling. A machine with no entry gets no factor, which is the conservative direction: a gate that loosens when it cannot tell what it is running on is worse than one that fails loudly. --write-measured rewrites a cost from the figure the gate printed on the machine that printed it, and names that machine as the one the number belongs to.",
+ "fast_gate_version": "1.5",
+ "machine_factors": {
+  "ubuntu-latest": {
+   "factor": 1.59,
+   "recorded_from": "sakshi's lane measured the same guard on the same day: 0.562-0.597s on the authoring box where 0.58s was declared, and 0.92s on ubuntu-latest where the gate enforces it, with samples() returning the same 13 inputs at both ends - so the work had not grown and the machine had",
+   "recorded_on": "2027-01-02"
+  },
+  "this box": {
+   "factor": 1.0,
+   "recorded_from": "the machine every cost in this declaration was measured on, so it is the unit the numbers are in",
+   "recorded_on": "2027-01-02"
+  }
+ }
 }
