@@ -19,6 +19,10 @@
     "reason": "a shallow clone cannot see the commit that last changed the figures, so the proof would name a commit it cannot read",
     "route": "ci"
   },
+  "cannot_decide.py :: cannot :: CANNOT CHECK: %s (%s), so %s. %s": {
+    "reason": "the shared cannot-decide answer itself: this module is the sentence and the exit code a guard uses when an instrument is missing, so its branch is the convention rather than a skip inside a check. sakshi's lane wrote it, seven guards there used to return 1 with an instrument taken away, and this is what they call instead",
+    "route": "scripts/check_staged.py"
+  },
   "check_build_stamp.py :: no :: no site on the hub serves build.json; nothing to check": {
     "reason": "no site on the hub serves a build record, so there is no stamp to compare; it says that instead of reporting the stamp clean",
     "route": "ci"

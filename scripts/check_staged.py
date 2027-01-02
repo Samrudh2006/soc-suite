@@ -29,6 +29,13 @@ Fixes in this copy, each one found in a real repository after the previous copy 
    call here reads with core.quotePath=false.
 4. Bare mode called `git hash-object` on a path deleted from the working tree but not staged,
    which raises. That state is now named.
+5. `--intends-all` built its list from `git diff HEAD --name-only`, which by definition cannot
+   name a file HEAD does not have. A brand-new file left untracked was therefore invisible: with
+   one staged edit beside it the check printed "1 file(s) intended, each staged" and exited 0
+   while `git status --porcelain` reported `?? new_module.py`. Measured 2026-12-31 in a scratch
+   repository with exactly that state. The list now also asks git for the untracked set
+   (`git ls-files --others --exclude-standard`), because a check that derives everything from a
+   diff against HEAD shares the writer's assumption that the file set is the set HEAD knows.
 
 The pass line counts what it examined and names any deletion, so a deletion is visible rather
 than silent.
@@ -41,15 +48,26 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cannot_decide  # noqa: E402  the third outcome: a guard that could not look
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = ROOT
 
 
 def git(*args: str) -> str:
     result = subprocess.run(["git", "-C", REPO, "-c", "core.quotePath=false"] + list(args),
-                            capture_output=True, text=True)
+                            capture_output=True, encoding="utf-8", errors="replace")
     if result.returncode != 0:
-        raise SystemExit("git %s failed: %s" % (" ".join(args), result.stderr.strip()))
+        why = result.stderr.strip()
+        if "not a git repository" in why:
+            # Measured 2027-01-02 by bench/sweep_instruments.py: with .git removed this guard exited
+            # 1, which reports a fault that is not there. No index is an instrument, not a finding.
+            raise SystemExit(cannot_decide.cannot_check(
+                "this tree has no git index to read", why,
+                "Run it in a clone with its history: `git fetch --unshallow` if it is shallow, or "
+                "clone the repository again."))
+        raise SystemExit("git %s failed: %s" % (" ".join(args), why))
     return result.stdout.strip()
 
 
@@ -57,8 +75,78 @@ def blob(path: str) -> str:
     return git("hash-object", path)
 
 
+def ls_files_z(*args: str) -> list:
+    """`git ls-files` split on NUL, so a path holding a newline survives intact.
+
+    The line-based output quotes such a name - `"odd\\nname.txt"` - and every later comparison
+    against the real name then fails, which reports a tracked file as deleted from the working tree.
+    Measured 2027-01-02 in a scratch repository with one newline in one file name: the sweep called
+    that file deleted and exited 1. NUL is the only separator a path cannot contain.
+    """
+    out = git(*(list(args) + ["-z"]))
+    return [chunk for chunk in out.split("\0") if chunk]
+
+
+def index_blobs() -> dict:
+    """path -> index blob sha for the whole index, from one `git ls-files -s -z`.
+
+    Measured 2027-01-02: asking this question one path at a time cost a git process per path, and
+    the bare sweep over 299 tracked files spent 2.41 s in 599 processes. The whole index is one
+    call and 5 ms, and it answers the same question for every path at once.
+    """
+    mapping = {}
+    for record in ls_files_z("ls-files", "-s"):
+        meta, _, path = record.partition("\t")
+        parts = meta.split()
+        if len(parts) >= 2 and path:
+            mapping[path] = parts[1]
+    return mapping
+
+
+def worktree_blobs(paths: list) -> tuple:
+    """path -> working-tree blob sha for every path, in one call, with a named fallback.
+
+    `git hash-object --stdin-paths` reads one path per line and hashes them all in one process:
+    299 paths in 146 ms against 1.2 s for the same 299 calls made separately. It cannot express a
+    path containing a newline, because the input format is line-based, so a batch that comes back
+    with a different number of hashes than it was given is not trusted: every path is then hashed
+    the old way, one call each, and the fallback is printed rather than left silent. A path this
+    function could not hash at all would be a path the sweep quietly skipped, which is the defect
+    this guard exists to catch.
+    """
+    batchable = [p for p in paths if "\n" not in p]
+    awkward = [p for p in paths if "\n" in p]
+    mapping = {}
+    why = ""
+    if batchable:
+        result = subprocess.run(["git", "-C", REPO, "-c", "core.quotePath=false",
+                                 "hash-object", "--stdin-paths"],
+                                input="\n".join(batchable) + "\n",
+                                capture_output=True, encoding="utf-8", errors="replace")
+        hashes = result.stdout.splitlines()
+        if result.returncode == 0 and len(hashes) == len(batchable):
+            mapping.update(dict(zip(batchable, hashes)))
+        else:
+            why = (result.stderr.strip() or "it returned %d hash(es) for %d path(s)"
+                   % (len(hashes), len(batchable)))
+            awkward = paths
+            mapping = {}
+    if awkward:
+        for path in awkward:
+            mapping[path] = blob(path)
+        if not why:
+            why = "%d path(s) hold a newline, which the line-based input cannot carry" % len(awkward)
+    return mapping, why
+
+
 def has_head() -> bool:
-    """False in a repository whose first commit has not been made yet."""
+    """False in a repository whose first commit has not been made yet.
+
+    `git diff HEAD` fails there, and that state is correct rather than a finding - it is how every
+    new repository starts. This helper was in soc-suite's copy and was lost when sakshi's batched
+    version was carried in, which turned a fresh repository into a crash; the test named
+    test_a_repository_with_no_commits_yet_is_not_a_finding is what caught it.
+    """
     result = subprocess.run(["git", "-C", REPO, "rev-parse", "--verify", "--quiet", "HEAD"],
                             capture_output=True, text=True)
     return result.returncode == 0
@@ -67,7 +155,7 @@ def has_head() -> bool:
 def at_head(path: str) -> str | None:
     result = subprocess.run(["git", "-C", REPO, "-c", "core.quotePath=false",
                              "rev-parse", "--verify", "--quiet", "HEAD:%s" % path],
-                            capture_output=True, text=True)
+                            capture_output=True, encoding="utf-8", errors="replace")
     return result.stdout.strip() if result.returncode == 0 else None
 
 
@@ -128,38 +216,47 @@ def main(argv: list[str] | None = None) -> int:
         # Everything a commit would carry, staged or not. `git diff --name-only` is the wrong
         # base: once the work is staged it is empty, so a pre-commit hook built on it compares
         # nothing and passes. That bug was in the shipped version of this file.
-        #
-        # A repository whose first commit has not been made yet has no HEAD to diff against and
-        # `git diff HEAD` fails there. That is a correct state, not a finding - it is how every
-        # new repository starts - so the staged paths are the commit.
         if has_head():
             changed = git("diff", "HEAD", "--name-only").splitlines()
         else:
+            # No HEAD to diff against: the staged paths are the commit, which is what a fresh
+            # repository has. Asking git for the diff here fails with "ambiguous argument 'HEAD'",
+            # and a guard that crashes on a new repository reports a fault that is not there.
             changed = git("ls-files").splitlines()
-        intended.extend(p for p in changed if p not in intended)
+        # `git diff HEAD` names files HEAD has. A new file is in neither side of that diff, so it
+        # is asked for separately; deriving the set from the diff alone is how a new module ships
+        # without ever being looked at. --exclude-standard keeps ignored scratch out of the list.
+        untracked = git("ls-files", "--others", "--exclude-standard").splitlines()
+        intended.extend(p for p in changed + untracked if p not in intended)
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to
         # check. Rather than reporting nothing to do (the "0 checks, ok" failure mode), compare
         # every tracked file against its index blob, which is never zero files of work.
-        tracked = [p for p in git("ls-files").splitlines() if p]
+        tracked = ls_files_z("ls-files")
         if not tracked:
             print("STAGING: examined no files at all - this is not a pass", file=sys.stderr)
             return 1
         skipped = []
         unreadable = []
         missing = []
+        index = index_blobs()
+        present = [p for p in tracked if os.path.exists(os.path.join(REPO, p))]
+        hashes, fell_back = worktree_blobs(present)
+        if fell_back:
+            print("note  the batched hash-object was not usable (%s), so every path was hashed "
+                  "one at a time: the answer is the same and this run is slower" % fell_back)
         for path in tracked:
-            entry = git("ls-files", "-s", "--", path).split()
-            if len(entry) < 2:
+            entry = index.get(path)
+            if not entry:
                 # No index entry for a path ls-files just named: report it, never crash on it.
                 unreadable.append(path)
                 continue
-            if not os.path.exists(os.path.join(REPO, path)):
+            if path not in hashes:
                 # In the index but gone from the working tree and not staged as a deletion:
                 # hashing it would raise, so name the state instead of crashing on it.
                 missing.append(path)
                 continue
-            if blob(path) != entry[1]:
+            if hashes[path] != entry:
                 skipped.append(path)
         for path in unreadable[:20]:
             print("STAGING: %s is tracked but has no readable index entry" % path,
@@ -185,25 +282,12 @@ def main(argv: list[str] | None = None) -> int:
         print("%d tracked file(s) examined, each identical to its index blob" % len(tracked))
         return 0
     if not intended:
-        # --intends-all with an empty list. Before calling the tree identical to HEAD, ask git for
-        # the files HEAD has never seen: a comparison against HEAD cannot see one, and neither can
-        # the index. ioctrace shipped a commit whose changelog described a module and a test that
-        # were not in it, while its check printed "the tree matches HEAD" over two untracked files.
-        untracked = [p for p in git("status", "--porcelain", "--untracked-files=all").splitlines()
-                     if p.startswith("?? ")]
-        if untracked:
-            for line in untracked[:20]:
-                print("STAGING: %s is in the tree, is not in HEAD, and would not be in the commit"
-                      % line[3:].strip(), file=sys.stderr)
-            print("STAGING: --intends-all named no tracked change, but %d file(s) above are "
-                  "untracked: a commit now would leave them out" % len(untracked), file=sys.stderr)
-            return 1
-        # No untracked files either: the tree really is HEAD. That is a true statement about a
-        # clean tree, not a fault - a guard that is red on a clean tree is a guard people learn to
-        # ignore (fleet decision, 2026-12-31). The refusal stays for the case it exists for: a
-        # file in the tree that is not in HEAD.
-        print("STAGING: nothing staged, nothing to check: the tree matches HEAD and holds no "
-              "untracked file")
+        # --intends-all with an empty list: the tree is identical to HEAD and holds no untracked
+        # file, so there is nothing to commit and nothing to check. That is a true statement about
+        # a clean tree, not a fault: a guard that is red on a clean tree is one people learn to
+        # ignore, which is the same failure as a gate red for a known reason on every push. The
+        # refusal stays where it belongs - files named and a file in the tree but not in HEAD.
+        print("nothing staged, nothing to check: the tree matches HEAD and holds no untracked file")
         return 0
 
     # core.checkStat=false is the setting that makes this environment dangerous: git stops
@@ -211,7 +295,7 @@ def main(argv: list[str] | None = None) -> int:
     # `git add` and `git status` reports the tree clean. Name the setting rather than only the
     # symptom, so a reader knows which edits are at risk.
     stat_check = subprocess.run(["git", "-C", REPO, "config", "--get", "core.checkStat"],
-                                capture_output=True, text=True).stdout.strip()
+                                capture_output=True, encoding="utf-8", errors="replace").stdout.strip()
     if stat_check.lower() == "false":
         print("note  core.checkStat=false in this repository: a same-size edit is invisible to "
               "git add and git status reports the tree clean. Blob hashes below are the evidence, "

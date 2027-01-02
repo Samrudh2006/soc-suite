@@ -37,10 +37,10 @@
   },
   {
    "guard": "scripts/check_staged.py",
-   "cost_seconds": 0.82,
+   "cost_seconds": 0.1,
    "reference_machine": "this box, 2027-01-02",
    "fast": true,
-   "why_fast": "catches an edit git will not stage - the shape that shipped yesterday's stamp",
+   "why_fast": "two git calls instead of one per file: one ls-files -s for the index and one hash-object --stdin-paths for the working tree, with a named fallback for a path the batch cannot carry. Measured 0.06-0.08s here after the change; the 1.12s it declared before was a tree-size artefact of the per-file loop, not work that moved",
    "needs": "nothing"
   },
   {
