@@ -11,7 +11,10 @@ inputs:
       gate it did not expect.
     required: true
   ref:
-    description: The soc-suite ref that carries the fast gate. Pin it to a sha or a tag, never a branch.
+    description: >-
+      The soc-suite ref that carries the fast gate. A tag (v1) or a full sha. A branch is refused
+      by name: a branch moves underneath the caller, and the version check cannot see a change that
+      did not bump VERSION.
     required: true
   declaration:
     description: Path to this repository's declaration, relative to the repository root.
@@ -25,6 +28,15 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
+        # A pin to a mutable ref is not a pin, so the ref is checked before anything is fetched.
+        python3 - <<'CHECK'
+        import re, sys
+        ref = "${{ inputs.ref }}"
+        if not (re.match(r"^[0-9a-f]{40}$", ref) or re.match(r"^v[0-9]+(?:\.[0-9]+)*$", ref)):
+            print("::error::%r is not a pin. Use a tag (v1) or a full sha; a branch moves underneath "
+                  "the caller and the version check cannot see a change that did not bump VERSION." % ref)
+            sys.exit(1)
+        CHECK
         # The action is downloaded on its own, not with its repository, so the runner is fetched
         # here at the pinned ref. That makes the pin an input a reader can see in the workflow,
         # and the version check below makes it a fact the run proves rather than a comment.

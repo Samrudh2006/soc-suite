@@ -65,3 +65,16 @@ def test_the_version_is_printed_by_every_run() -> None:
     done = run("--print-version")
     assert done.returncode == 0
     assert done.stdout.startswith("fast-gate v"), done.stdout
+
+
+def test_a_branch_is_not_a_pin() -> None:
+    for branch in ("main", "master", "HEAD"):
+        done = run("--check-ref", branch)
+        assert done.returncode == 1, done.stdout
+        assert "is not a pin" in done.stdout
+
+
+def test_a_tag_or_a_full_sha_is_a_pin() -> None:
+    for good in ("v1", "v1.2", "0123456789abcdef0123456789abcdef01234567"):
+        done = run("--check-ref", good)
+        assert done.returncode == 0, done.stdout

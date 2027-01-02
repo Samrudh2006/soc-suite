@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import os
 import subprocess
 import sys
@@ -36,6 +37,28 @@ VERSION_FILE = os.path.join(ROOT, ".github", "actions", "fast-gate", "VERSION")
 DECLARATION = os.path.join(ROOT, "gate-declaration.json")
 DOCS = os.path.join(ROOT, "docs", "fast-gate.md")
 CREEP = 1.2
+
+
+SHA = re.compile(r"^[0-9a-f]{40}$")
+TAG = re.compile(r"^v[0-9]+(?:\.[0-9]+)*$")
+
+
+def ref_problem(ref: str) -> str:
+    """Why this ref is not a pin, or "" when it is one.
+
+    A pin to a mutable ref is not a pin. A lane pointing at main gets whatever main holds when it
+    runs, so a change that lands without bumping VERSION reaches a lane that never agreed to it -
+    and the declaration still says v1, because it is still v1. That is the drift the version
+    comparison exists to stop, arriving through the door beside it. A tag or a sha is immutable;
+    a branch is a promise. Following a branch is a separate, deliberate mode with its own name,
+    not the default.
+    """
+    if not ref:
+        return "no ref was given"
+    if SHA.match(ref) or TAG.match(ref):
+        return ""
+    return ("%r is not a pin. Use a tag (v1) or a full sha; a branch moves underneath the caller "
+            "and the version check cannot see a change that did not bump VERSION." % ref)
 
 
 def version() -> str:
@@ -175,10 +198,19 @@ def main(argv: list = None) -> int:
                         help="the fast-gate version this repository declares; the run fails when it "
                              "is not the one that resolved")
     parser.add_argument("--print-version", action="store_true", help="print the version and exit")
+    parser.add_argument("--check-ref", default="",
+                        help="refuse a ref that is not a tag or a full sha")
     parser.add_argument("--root", default="",
                         help="the repository whose declaration and guards to run; the action runs "
                              "the script from soc-suite against the caller's repository")
     args = parser.parse_args(argv)
+    if args.check_ref:
+        problem = ref_problem(args.check_ref)
+        if problem:
+            print("REFUSED: " + problem)
+            return 1
+        print("ref ok: %s is a pin" % args.check_ref)
+        return 0
     if args.print_version:
         print("fast-gate v%s" % version())
         return 0
