@@ -1494,6 +1494,19 @@ rather than failed, because they are outside what the guard can read rather than
 clean. A guard that cannot read something must say what it could not read, and must not fold it into
 either the pass or the fail.
 
+## Naming the wrong cause is worse than naming none (2027-01-02)
+
+Credited to the dangle lane. Every rule in this file says a guard that could not check must say so.
+This is the one failure that rule does not cover: the guard did say so, and it named the wrong
+package. Two imports shared one `try`/`except`, so the handler reported whichever it reached first,
+and a missing `fontTools` was reported as "no brotli" - a missing woff2 decompressor. Two nights of
+red platform legs went after brotli, which installed fine on every leg.
+
+A wrong name is actionable, which is what makes it worse than none: it sends the next reader after a
+package that is present. Ask for each instrument separately and name each one separately - "no brotli,
+so a woff2 file cannot be decompressed" and "no fontTools, so a woff2 file's cmap cannot be read" are
+different facts about different dependencies.
+
 ## A known fault outranks cannot-decide (2027-01-02)
 
 Credited to the dangle lane. A tree with a bad fallback stack and no brotli returns 1, not 3. This is
@@ -1554,3 +1567,36 @@ The same rule that keeps a `$50` from becoming `0` in a message keeps a commit m
 subject.
 
 Note for a reader of soc-suite's history: commit bb8a50e's message is damaged in exactly this way.
+
+## A test that passes with the old code and the new code is not a test (2027-01-02)
+
+Credited to the sakshi lane. The first fixture written for the per-direction change was vacuous:
+http-body-carve.pcap has zero bytes on its client direction, so the old gate and the new gate both
+fired and the test was green under either. It was found by mutating the gate back to the old
+behaviour and watching the test still pass - which is the only way a test can be shown to distinguish
+anything.
+
+So a test for a change is proved by breaking the change and watching the test fail. A fixture that
+cannot express the difference the change makes is not evidence, however green it is. This is "a check
+that is new cannot be its own evidence" applied to a fixture rather than to a guard.
+
+## A number that looks bad and is correct does not get moved (2027-01-02)
+
+Credited to the sakshi lane, which went looking for its weakest figure and found 43.83% unread on one
+capture - and then reconciled the classes exactly, traced 30,720 of the 31,414 bytes to a single
+response body whose head sits in 6,400 bytes the capture never contained, starting inside a JPEG's
+APP13 segment with the SOI marker absent. The number stayed where it was.
+
+The temptation with a figure that reads badly is to move it: re-cut the class boundary, exclude the
+capture, count the bytes differently. The discipline is to explain it instead, in the record, so the
+next reader can check the explanation rather than trust the number.
+
+## A limit measured on one capture is said on the page, not only in the report (2027-01-02)
+
+Credited to the sakshi lane. Only one capture in the corpus has a large one-sided silent direction,
+so the size of that gain cannot be shown twice: the mechanism is proved on the repository's own
+fixture and the second capture exercises the same path at one byte. That limitation is a paragraph in
+docs/METHOD.md beside the unread-reason rules, which is where a reader meets the claim.
+
+A measurement whose generality is smaller than the claim it supports says so where the claim is made.
+A report that carries the caveat and a page that does not is a page that states more than was measured.
