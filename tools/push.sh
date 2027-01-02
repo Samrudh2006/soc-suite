@@ -241,6 +241,15 @@ if ! git -C "$d" push --dry-run -q "$url" HEAD:main 2>/tmp/push-dryrun.err; then
   exit 12
 fi
 
+# git decides a file is unmodified from its stat data, so a file rewritten to the same size in the
+# same second keeps the stat data the index remembers and `git add` below skips it silently.
+# --really-refresh re-stats every path and marks the ones whose stat data is stale as needing an
+# update, which is what makes the add look at them; measured 2027-01-02, a file whose index blob was
+# the pre-edit one went from "add skips it" to "add stages it" with one call, no per-path loop. Its
+# exit status is 1 when it found paths to update, which is the normal case here, so it is not a
+# failure and must not be read as one.
+git -C "$d" update-index --really-refresh >/dev/null 2>&1 || true
+
 if [ "${#paths[@]}" -gt 0 ]; then
   git -C "$d" add -- "${paths[@]}"
 else
@@ -257,9 +266,10 @@ fi
 # rewrote, a sweep that wrote a record it also hashed, and this script handing the repair back to a
 # person on every landing.
 #
-# Pin the index to the bytes on disk for every tracked path that differs, which is the repair dastavej's
-# land.py and shruti's land.py already use. Nothing that matches is touched, and a path gone from the
-# disk is left to `git add`, so a deletion is not resurrected into the index.
+# The refresh above is the cheap repair and it covers a stale stat. This pin is the fallback for what a
+# refresh cannot fix - an index blob that genuinely differs from the disk after the add - and it is the
+# same repair dastavej's land.py and shruti's land.py use. Nothing that matches is touched, and a path
+# gone from the disk is left to `git add`, so a deletion is not resurrected into the index.
 pinned=0
 while IFS= read -r -d '' f; do
   [ -n "$f" ] || continue
