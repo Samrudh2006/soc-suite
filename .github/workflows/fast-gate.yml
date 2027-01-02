@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1
+      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.1
         with:
-          version: "1"
-          ref: v1
+          version: "1.1"
+          ref: v1.1
           declaration: gate-declaration.json
