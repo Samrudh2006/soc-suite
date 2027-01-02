@@ -21,7 +21,7 @@ Measured: precision **1.0000** at recall **0.9628** on 13,144 held-out web reque
 
 **BeaconHunter** · network · [console](https://samrudh2006.github.io/beaconhunter/) · [source](https://github.com/Samrudh2006/beaconhunter)<br>
 Parses pcap and pcapng itself, scores periodic check-ins, sustained sessions, DNS tunnelling and TLS fingerprints, and ranks the flows that behave like C2. Detectors can be written as JSON and validated before they run, findings export as Sigma and STIX, and a case panel writes its decisions to the store the CLI reads.
-Measured: **21 of 22** labelled C2 endpoints, precision **0.913**, recall **0.955** on 24 public captures, a leave-one-capture-out F1 of **0.933**, and **4 of 15** published C2 names on three external captures.
+Measured: **22 of 22** labelled C2 endpoints, precision **0.917**, recall **1.000** on 25 public captures, a leave-one-capture-out F1 of **0.957**, and **4 of 15** published C2 names on three external captures.
 
 **PhishScope** · mail · [console](https://samrudh2006.github.io/PhishScope/) · [source](https://github.com/Samrudh2006/PhishScope)<br>
 Checks SPF, DKIM and DMARC, pulls links and attachments apart, scores the message and writes the analyst verdict. It also runs a queue: per-domain and per-sender history, analyst suppressions that keep working, several feeds, and Sigma or STIX out of any finding.
@@ -139,10 +139,10 @@ Per-rule precision, the HDFS threshold sweep and the ATT&CK table are in `eval/R
 
 | Suite | Data | Result | Read from |
 | --- | --- | --- | --- |
-| Labelled capture corpus | 24 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **21 of 22** endpoints, **16 of 17** malware captures, precision **0.913**, recall **0.955** (21 TP, 2 FP, 1 FN) | `results/eval.json` → `combined`; capture count from `results/eval.json` → `captures`; packets and flows from `results/bench.json` → `totals` |
-| Leave-one-capture-out, what the tool ships | 24 folds, each cutoff chosen on the other captures | 21 TP, 2 FP, 1 FN: precision **0.913**, recall **0.955**, F1 **0.933** | `results/holdout.json` |
+| Labelled capture corpus | 25 public captures (17 malware, 6 benign, 1 DNS tunnel), 2,603,094 packets, 504,864 flows | **22 of 22** endpoints, **17 of 17** malware captures, precision **0.917**, recall **1.000** (22 TP, 0 FP, 0 FN) | `results/eval.json` → `combined`; capture count from `results/eval.json` → `captures`; packets and flows from `results/bench.json` → `totals` |
+| Leave-one-capture-out, what the tool ships | 25 folds, each cutoff chosen on the other captures | 22 TP, 0 FP, 0 FN: precision **0.917**, recall **1.000**, F1 **0.957** | `results/holdout.json` |
 | External captures | 3 Malware Traffic Analysis captures, 12 published C2 names | **4 of 15** names found | `docs/EXTERNAL.md` |
-| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **46.6 MB/s**, 31.73 s total, median capture 0.41 s, peak memory 345.6 MB | `results/bench.json` -> `totals` |
+| Throughput | 1,477.1 MB, 2,603,094 packets, one CPU | **48.6 MB/s**, 30.39 s total, median capture 0.40 s, peak memory 345.6 MB | `results/bench.json` -> `totals` |
 | RITA v5 port on the same corpus | same labelled endpoints, different units and filtering | 4 of 22 endpoints, 272 unmatched flags, precision 0.014, recall 0.182 | `comparison/results.json` |
 | A capture with no TCP handshakes | three constructed fixtures, not corpus traffic | fresh port each check-in: 130 packets, 65 one-packet flows, 0 findings; one reused source port scores 89.5; handshake and teardown per check-in scores 69.0 | `results/no_handshake.json` |
 

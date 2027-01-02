@@ -1,9 +1,9 @@
 {
   "beaconhunter-technical-report.pdf": {
-    "digest": "48c3b677c8b2d56b8f291552e5abd929fbeb4e9d6d6e424bcac87c2e1a6614ee",
+    "digest": "ef7be6c07e418f2d8a4c29c2171e32bd903672bfb28663f4ec64ae680896c7db",
     "figures": 9,
     "pages": 3,
-    "sha256": "12e8fe8e7ef1c51584ed4390ac5917f7b9224f38922180f0ca68f5a9f9fc9cee"
+    "sha256": "b5e334d396abef549f56b57493904b285e471f94faf2216677814f8bcefdcf94"
   },
   "loghawk-technical-report.pdf": {
     "digest": "4b1d95efd3dcc7856373963f5641135fcfd1c03bab7bdf11ba33980628175f8b",

@@ -21,8 +21,8 @@
   "BeaconHunter": [
    {
     "label": "Captures evaluated",
-    "value": "24",
-    "note": "the corpus the cutoffs were tuned on"
+    "value": "25",
+    "note": "every capture in data/manifest.json, counted from the evaluation's own list"
    },
    {
     "label": "Packets parsed",
@@ -36,33 +36,33 @@
    },
    {
     "label": "Labelled C2 endpoints found",
-    "value": "21 of 22",
+    "value": "22 of 22",
     "note": "the recall denominator"
    },
    {
     "label": "Combined precision",
-    "value": "0.913",
+    "value": "0.917",
     "note": "per flagged finding, at beacon 55 / session 50"
    },
    {
     "label": "Combined recall",
-    "value": "0.955",
+    "value": "1.000",
     "note": "per labelled C2 endpoint"
    },
    {
     "label": "Malware captures detected",
-    "value": "16 of 17",
+    "value": "17 of 17",
     "note": "17 malware captures in the corpus"
-   },
-   {
-    "label": "Leave-one-capture-out F1",
-    "value": "0.933",
-    "note": "computed by the evaluator from the counts: 2TP/(2TP+FP+FN)"
    },
    {
     "label": "External captures, published C2 names found",
     "value": "4 of 15",
     "note": "sum over the rows: 5 Malware Traffic Analysis captures, 15 published labels, each row's found and labelled"
+   },
+   {
+    "label": "Throughput megabytes per second",
+    "value": "48.6",
+    "note": "the rate the benchmark ran at on the 24-capture subset"
    }
   ],
   "Chainfish": [

@@ -19,9 +19,9 @@
    "bars": [
     {
      "claim": "beaconhunter:Labelled C2 endpoints found",
-     "display": "21 of 22",
+     "display": "22 of 22",
      "label": "corpus the cutoffs were tuned on",
-     "value": 95.45
+     "value": 100.0
     },
     {
      "claim": "beaconhunter:External captures, published C2 names found",
@@ -105,22 +105,22 @@
    "jsonld": [
     {
      "name": "Captures evaluated",
-     "note": "the corpus the cutoffs were tuned on",
+     "note": "every capture in data/manifest.json, counted from the evaluation's own list",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "24"
+     "value": "25"
     },
     {
      "name": "Packets parsed",
      "note": "the same 24 captures",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -132,7 +132,7 @@
      "note": "bidirectional flow table",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
@@ -144,108 +144,108 @@
      "note": "the recall denominator",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "21 of 22"
+     "value": "22 of 22"
     },
     {
      "name": "Combined precision",
      "note": "per flagged finding, at beacon 55 / session 50",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "0.913"
+     "value": "0.917"
     },
     {
      "name": "Combined recall",
      "note": "per labelled C2 endpoint",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "0.955"
+     "value": "1.000"
     },
     {
      "name": "Malware captures detected",
      "note": "17 malware captures in the corpus",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
-     "value": "16 of 17"
-    },
-    {
-     "name": "Leave-one-capture-out F1",
-     "note": "computed by the evaluator from the counts: 2TP/(2TP+FP+FN)",
-     "sources": [
-      {
-       "commit": "3176de6",
-       "path": "docs/facts.html",
-       "repo": "Samrudh2006/beaconhunter"
-      }
-     ],
-     "value": "0.933"
+     "value": "17 of 17"
     },
     {
      "name": "External captures, published C2 names found",
      "note": "sum over the rows: 5 Malware Traffic Analysis captures, 15 published labels, each row's found and labelled",
      "sources": [
       {
-       "commit": "3176de6",
+       "commit": "780c10e",
        "path": "docs/facts.html",
        "repo": "Samrudh2006/beaconhunter"
       }
      ],
      "value": "4 of 15"
+    },
+    {
+     "name": "Throughput megabytes per second",
+     "value": "48.6",
+     "note": "same run",
+     "sources": [
+      {
+       "commit": "780c10e",
+       "path": "docs/facts.html",
+       "repo": "Samrudh2006/beaconhunter"
+      }
+     ]
     }
    ],
    "phrases": {
     "README.md": [
-     "21 of 22",
-     "16 of 17",
-     "0.955",
-     "46.6 MB/s",
+     "22 of 22",
+     "17 of 17",
+     "1.000",
+     "48.6 MB/s",
      "4 of 15",
-     "0.933"
+     "0.957"
     ],
     "facts.html": [
-     "21 of 22",
-     "16 of 17",
-     "0.955",
-     "46.6 MB/s",
+     "22 of 22",
+     "17 of 17",
+     "1.000",
+     "48.6 MB/s",
      "4 of 15",
-     "0.933"
+     "0.957"
     ],
     "llms.txt": [
-     "21 of 22",
-     "16 of 17",
-     "0.955",
-     "46.6 MB/s",
+     "22 of 22",
+     "17 of 17",
+     "1.000",
+     "48.6 MB/s",
      "4 of 15",
-     "0.933"
+     "0.957"
     ]
    },
    "probe": [
-    "21 of 22",
-    "0.955",
+    "22 of 22",
+    "1.000",
     "4 of 15",
-    "0.933"
+    "0.957"
    ],
    "source": {
-    "commit": "3176de6",
+    "commit": "780c10e",
     "path": "docs/facts.html",
     "repo": "Samrudh2006/beaconhunter"
    }

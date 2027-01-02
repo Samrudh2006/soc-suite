@@ -177,3 +177,22 @@ prune in sync_figures matches a row that carries its note - the first version re
 end right after its label and so missed most rows - and facts.html's hand-typed duplicate has to go
 in the same change. A hub that can add a figure but not remove one is a hub whose every number is
 permanent by accident.
+
+## Two defects written down (2027-01-02)
+
+**The duplicate class turned up live, twice.** Re-deriving beaconhunter's figures from its record
+meant editing three places, not one: the JSON-LD value in figures.json, the tool's `probe` list
+(`['21 of 22', '0.955', '4 of 15', '0.933']`), and the `bars` entry for the same figure (display
+`21 of 22`, value `95.45`). All three restate one number and only the first is compared by the
+value checks; the other two are compared by their own checks against the record, so a half-done
+re-derivation fails somewhere other than where it was made. That is now the second time in a day -
+the first was chainfish's probe list holding "36 of 41" after the figure moved - so treat "one
+number, three places" as the normal shape of a figure change and enumerate them before editing.
+
+**A defect in move_pin, introduced by me.** 4aa3128 removed the `modes` dict from move_pin's write
+pass and left its use behind, so the next pin move died with `NameError: name 'modes' is not
+defined` after it had already written figures.json and the console records. It is fixed, and the
+lesson is worth more than the fix: a tool that moves pins is the one place where a crash is not a
+safe failure, because it can leave four records disagreeing while reporting an error nobody reads.
+The pin-move sequence writes first and checks after, so its own code path needs the same care as
+the guards it runs.

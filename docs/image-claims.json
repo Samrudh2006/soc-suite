@@ -1,13 +1,13 @@
 {
  "beaconhunter.png": {
-  "digest": "838da97009b14aaeb861318abd062d6a94bf5c3a6785bf23eea70a9bd6ca8ac0",
+  "digest": "1662270c81ddcb7a6d3433df65e6ba355c5c04173f3d3bde52482d06d9042294",
   "figures": [
    "beaconhunter:Labelled C2 endpoints found",
    "beaconhunter:Malware captures detected",
    "beaconhunter:Combined precision"
   ],
-  "shows": "the header: 21/22 C2 endpoints, 16/17 captures hit, 0.91 precision, 1/1 DNS tunnel, with the Remcos RAT capture loaded",
-  "taken": "2027-01-01, re-shot after the console pin moved to 3176de6: the deployed demo page at that commit renders the header from the engine's own record, and it now reads 0.91 precision where the previous shot read 0.66. Same composition, a capture loaded, so a reader meets the console as it is rather than a landing page."
+  "shows": "the header: 22/22 C2 endpoints, 17/17 captures hit, 0.92 precision, 1/1 DNS tunnel, with the dns-tunnel-iodine capture loaded",
+  "taken": "2027-01-02, re-shot after the console pin moved to 780c10e: the demo page was driven locally through scripts/console_probe.mjs (Chrome over CDP, served from the repository's own docs/), the dns-tunnel-iodine capture opened through the page's own button, and the seven numbers PROVEN.json records reproduced exactly."
  },
  "card-loghawk.png": {
   "digest": "bf39be953e08417d425787caa3966c09756ffafd33218cf537e89220f643d856",

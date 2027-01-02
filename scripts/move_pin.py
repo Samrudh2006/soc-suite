@@ -402,8 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     run(sys.executable, "scripts/sync_figures.py", "--write")
     for generator in order:
         if generator in present:
-            run(sys.executable, os.path.join("scripts", generator),
-                *([modes[generator]] if generator in modes else []))
+            run(sys.executable, os.path.join("scripts", generator))
     run(sys.executable, "scripts/sync_figures.py", "--check", "--verify-repos", args.repos)
     for generator in present:
         if generator == "build_proofs.py":

@@ -7,6 +7,23 @@
  * interpreter, installs each engine into its own directory on first use, and
  * keeps them side by side.
  */
+/* A COUPLING TO ANOTHER PROJECT'S INTERNAL LAYOUT, recorded rather than changed (2027-01-02).
+ *
+ * The three engine blocks below import module paths that belong to repositories this one does not
+ * own: phishscope.report.render_text, phishscope.files, loghawk.parsers.parse_file,
+ * loghawk.rules.load_rules, loghawk.engine.Engine. A path is an internal detail of the engine, so
+ * any refactor upstream breaks this console silently - the page still renders, the queue is
+ * precomputed, and the only sign is that a control does nothing. Measured twice on 2027-01-02:
+ * PhishScope at a886075 has no docs/engine/report.py and nothing that defines render_text (its
+ * __init__ exports Analysis, analyze_bytes, analyze_file, and Analysis carries to_dict() and
+ * top_reasons()), and loghawk's bundle at 36db0ef no longer carries loghawk/parsers.py, which this
+ * worker imports.
+ *
+ * What would survive a refactor is the surface each engine already declares in its own __init__.
+ * Neither console pin has been moved over the change: the hub keeps serving the engines it was
+ * driven against, which is worth more than serving a newer engine nobody has driven. Changing
+ * these imports is a deliberate change with a browser drive behind it, not a path swap.
+ */
 const PYODIDE_VERSION = "v0.28.0";
 const BASE = `https://cdn.jsdelivr.net/pyodide/${PYODIDE_VERSION}/full/`;
 
