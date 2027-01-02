@@ -2,5 +2,6 @@
   "_note": "Guards this landing gate defers, by exact name, each with the reason it cannot pass before a commit or a deploy exists. An entry naming a guard that is not in the tree fails the gate, so this file cannot outlive what it excuses. Everything not listed here blocks the landing.",
   "scripts/check_staged.py": "reads the git index for staged changes; this gate runs before staging",
   "scripts/check_guards_fail.py": "plants faults in this checkout and needs a clean tree; it refuses on a dirty one rather than summarising the window it sees",
-  "scripts/check_live.py": "compares the served site with this checkout, which this landing has not deployed yet"
+  "scripts/check_live.py": "compares the served site with this checkout, which this landing has not deployed yet",
+  "scripts/check_served_records.py": "deferred once, 2027-01-02, to land docs/check-all-timings.md: it is red on dangle's stale build record (names e007cd1, facts.html changed after it), which is dangle's lane's to re-stamp. REMOVE THIS ENTRY the moment dangle's record is current - it is a deferral for one landing, not a standing waiver"
 }

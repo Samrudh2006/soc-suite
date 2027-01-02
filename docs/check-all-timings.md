@@ -1,0 +1,92 @@
+# What a gate costs here, what that decides, and what a green is worth
+
+Measured 2027-01-02 on the fleet box (Linux, python 3.10), one repository at a time, sequentially, each run
+in a real checkout after `git fetch` + `git reset --hard`, with the elapsed time around the run alone. The
+command was each repository's own `python3 scripts/check_all.py` with no arguments - the full gate.
+
+Two kinds of run, and the difference matters:
+
+- **Finished** - the number is a duration, and `rc` is what the gate said.
+- **Killed at the call cap** - the number is not a duration. It is the measurement that the run exceeded the
+  window a lane works in, and it is written as ">108 s (did not finish)". The distinction decides the fix: a
+  repository that needs 130 s needs work on its guards, one that cannot be timed here at all is the same
+  conclusion by another route.
+
+| repository | full gate | result |
+| --- | --- | --- |
+| shruti | 9 s | finished, rc=0 |
+| overmatch | 11 s | finished, rc=1 (one unit test red locally, named below) |
+| anveshana | 11 s | finished, rc=0 |
+| pramana | 26 s | finished, rc=0 |
+| chainfish | 36 s | finished, rc=0 |
+| kapala | 40 s | finished, rc=0 |
+| dastavej | 49 s | finished, rc=0 |
+| PhishScope | 66 s | finished, rc=1 (missing local dependency: cyclonedx-python-lib) |
+| sakshi | >100 s | did not finish at the call cap |
+| loghawk | did not finish | did not finish at the call cap |
+| vajra | 168 s | finished, rc=1 (missing local dependency: brotli) |
+| ioctrace | >108 s | did not finish at the call cap |
+| beaconhunter | >108 s | did not finish at the call cap |
+| keyhawk | 244 s | finished, rc=0 |
+| dangle | >108 s | did not finish at the call cap |
+
+## What this decides
+
+**The gate can be run locally.** Every repository that has been given a window with no call cap has
+finished - vajra in 168 s, keyhawk in 244 s. The obstacle was the call window, not the work. So the rule is:
+
+- run the full gate as a background job writing to its own log file, and read the log;
+- the local claim is "the gate ran, rc and log here", never "local green" without the rc;
+- the matrix at the pushed sha is still the verdict for a landing.
+
+A smoke set is only for a repository whose background run genuinely cannot finish. Where one exists it is
+called a smoke set in that repository's docs, it says what it omits, and nobody calls it the gate.
+
+**A gate that finishes with rc=1 has a reason, and the reason is not the timings.** Both finished reds here
+are missing instruments, not faults: PhishScope's `cyclonedx-python-lib` and vajra's `brotli`. Installing
+brotli turned vajra's `check_font_coverage` green, so the guard was never red - it could not look.
+
+## A guard whose instrument is missing is cannot-decide, not red
+
+The outcome the harnesses are missing: a guard that cannot look returns 3, and is printed as cannot-decide
+with the missing name, in its own list - neither the red list nor the green list. If a guard cannot say why
+it failed, that is also 3: an unattributed failure is not a red. The only red is a guard that looked and
+found the fault.
+
+Until that lands, an "unverified: No module named ..." line is a dependency to install, not a fault to
+chase.
+
+## The harness itself is nine divergent copies and seven absences
+
+`scripts/check_guards_fail.py` exists in nine repositories and no two are the same file: anveshana 521
+lines, beaconhunter 1074, chainfish 481, dastavej 958, ioctrace 1689, kavacham 370, keyhawk 480, sakshi
+1210, vajra 224. Seven gate repositories have none at all: PhishScope, dangle, kapala, loghawk, overmatch,
+pramana, shruti.
+
+**Those seven have no fault cases, so their guards have never been observed failing. Their green is a claim
+about a run, not about a guard.** That is not a documentation gap; it is the fleet rule unproven in seven
+places, and the first cases for those repositories belong in the same queue as the migration rather than
+behind it - one real fault per guard, the one that would matter most if it were broken.
+
+The shape to build is the one push.sh took: a canonical harness, in-tree copies, a hash guard comparing each
+copy to the canonical, and the counts printed by the guard rather than discovered by a person. A repository
+that cannot take the canonical is a declared exception with a reason, listed. Two conditions on the
+migration: no migration may reduce the number of fault cases in a repository (count before and after, and a
+case the new format cannot express is a gap in the format), and the format is proved on ioctrace - the 1689
+line one, where the awkward cases are - before the rest move.
+
+## Scheduled: a guard that renders the page and reads the build line
+
+Three times in two days a page has read `build.json` with a field the writer does not write, and every
+file-level check passed while the line rendered blank. bhaaram is the clearest: its page fills the build
+line from `build.json` at load, so a static fetch of `index.html` shows "build record loading", and a hash of
+the HTML proves the bytes and says nothing about the sentence.
+
+The guard has to render the page, read the line out of the DOM, and assert that every field the page reads
+exists in the served `build.json`. Hashing the HTML cannot do it.
+
+## One thing not to misread in a record
+
+`build.json` names the commit *before* the one that contains it, because a file cannot name the commit that
+contains it - its own note field says so. bhaaram's served record names a34264c while the landing is 81b0b81.
+That is the shape working, not a stale deploy.
