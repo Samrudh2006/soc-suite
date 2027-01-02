@@ -1,0 +1,94 @@
+{
+  "build_console.py :: cannot :: cannot verify the pins: %s not cloned under %s.\nSet SOCSUITE": {
+    "reason": "the console's pins are verified against a clone of each tool; with no clone it refuses rather than writing a console whose pins were never checked against the commits it names",
+    "route": "ci"
+  },
+  "build_coverage.py :: cannot :: cannot build coverage: matrix missing for %s under %s. Set S": {
+    "reason": "coverage is written from the matrix of measured figures; with the matrix missing it refuses rather than publishing a coverage page built from nothing",
+    "route": "ci"
+  },
+  "build_pin_distance.py :: cannot :: cannot decide: there is no %s, so no distance has been measu": {
+    "reason": "the distance record is measured from the tools' clones; with no clone there is no distance to measure, so it refuses rather than writing a zero it never measured",
+    "route": "manual"
+  },
+  "build_proofs.py :: cannot :: cannot decide: figures.json has changes that are not committ": {
+    "reason": "a proof records committed figures; with uncommitted figure changes the record would name values no commit contains",
+    "route": "ci"
+  },
+  "build_proofs.py :: cannot :: cannot decide: this clone is shallow, so the commit that las": {
+    "reason": "a shallow clone cannot see the commit that last changed the figures, so the proof would name a commit it cannot read",
+    "route": "ci"
+  },
+  "check_build_stamp.py :: no :: no site on the hub serves build.json; nothing to check": {
+    "reason": "no site on the hub serves a build record, so there is no stamp to compare; it says that instead of reporting the stamp clean",
+    "route": "ci"
+  },
+  "check_citations_at_pin.py :: cannot :: cannot decide: figures.json could not be read (%s)": {
+    "reason": "the pinned figures could not be read, so no citation was checked against them",
+    "route": "ci"
+  },
+  "check_console_worker.py :: cannot :: cannot decide: %s does not exist": {
+    "reason": "the console worker is absent, so nothing about it was compared",
+    "route": "manual"
+  },
+  "check_figures_against_head.py :: cannot :: cannot decide: no clone of any tool is under %s, so no figur": {
+    "reason": "no tool clone is present, so no figure could be compared with the commit it names",
+    "route": "ci"
+  },
+  "check_hub_rebuild.py :: cannot :: cannot decide: %d figure(s) could not be verified against a ": {
+    "reason": "the hub rebuild would publish figures this run could not verify, so it refuses rather than publishing unverified numbers",
+    "route": "ci"
+  },
+  "check_hub_rebuild.py :: cannot :: cannot decide: %s exited %d in the copy, so the page was not": {
+    "reason": "the builder failed inside the copy, so the page it would have published was never produced",
+    "route": "ci"
+  },
+  "check_live.py :: cannot :: cannot look: no page answered, so this run checked nothing": {
+    "reason": "no page answered, so nothing was measured against the live site",
+    "route": "ci"
+  },
+  "check_mode_churn.py :: cannot :: CANNOT CHECK: neither the index nor HEAD lists a file, so no": {
+    "reason": "there is no file whose modes could be compared, so the churn question was not answered",
+    "route": "ci"
+  },
+  "check_mode_churn.py :: cannot :: CANNOT CHECK: this is not a git checkout with a HEAD, so not": {
+    "reason": "with no HEAD there is no committed mode to compare the index against",
+    "route": "ci"
+  },
+  "check_no_raw_hex.py :: no :: no page paints with a raw colour literal outside its token b": {
+    "reason": "no page was read, so no colour literal was examined",
+    "route": "ci"
+  },
+  "check_nojekyll.py :: cannot :: CANNOT DECIDE: no sibling repository clones under %s, so not": {
+    "reason": "the sibling repositories are not cloned here, so the .nojekyll question was not asked of them",
+    "route": "manual"
+  },
+  "check_pin_distance_page.py :: cannot :: cannot decide: figures.json could not be read, so the set of": {
+    "reason": "the set of distances cannot be known without figures.json, so the page was not compared with it",
+    "route": "manual"
+  },
+  "check_pin_distance_page.py :: cannot :: cannot decide: there is no %s, so there is no distance recor": {
+    "reason": "there is no distance record to compare the page against",
+    "route": "manual"
+  },
+  "check_quotable.py :: no :: no cited JSON states a quotable field; nothing to hold": {
+    "reason": "no cited file states a quotable field, so there is nothing to hold to its source",
+    "route": "ci"
+  },
+  "check_readme_render.py :: cannot :: cannot decide: %d link(s) could not be reached, which is not": {
+    "reason": "unreachable links mean the render was not compared end to end, so the verdict is withheld",
+    "route": "manual"
+  },
+  "check_readme_row_numbers.py :: cannot :: cannot decide: %s could not be read (%s), so its README rows": {
+    "reason": "the repository's rows could not be read at the ref it was asked for, so no row was checked",
+    "route": "scripts/land.py"
+  },
+  "check_tool_count.py :: cannot :: cannot decide: no %s under %s, so the hub's count was not co": {
+    "reason": "a tree without the page or without figures.json has no count to compare, and this guard is pointed at other repositories with --root",
+    "route": "scripts/check_guards_fail.py"
+  },
+  "fast_gate.py :: cannot :: cannot decide: no declaration at %s, so there is no fast set": {
+    "reason": "without gate-declaration.json there is no fast set to run, so the gate says so rather than running nothing and calling it fast",
+    "route": "ci"
+  }
+}

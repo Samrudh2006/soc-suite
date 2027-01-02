@@ -28,8 +28,15 @@ def main(argv: list[str] | None = None) -> int:
     page = os.path.join(args.root, "index.html")
     figures = os.path.join(args.root, "figures.json")
     if not (os.path.isfile(page) and os.path.isfile(figures)):
-        print("skip  no index.html or figures.json here")
-        return 0
+        # A tree with no page has no count to compare, and saying so while exiting 0 is the fault
+        # check_no_silent_skips.py exists for: a sweep reports it as a pass over a count nothing
+        # measured. This guard is pointed at other repositories with --root, so the branch is
+        # reachable in normal use.
+        missing = [name for name in ("index.html", "figures.json")
+                   if not os.path.isfile(os.path.join(args.root, name))]
+        print("cannot decide: no %s under %s, so the hub's count was not compared with its table"
+              % (" or ".join(missing), args.root))
+        return 3
     html = open(page, encoding="utf-8").read()
     tools = {name.lower() for name in json.load(open(figures, encoding="utf-8"))["tools"]}
     table = re.search(r'<table class="hub".*?</table>', html, re.S)

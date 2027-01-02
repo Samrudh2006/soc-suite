@@ -1,7 +1,7 @@
 {
  "ci_parity_exceptions": {},
- "guards_fail_floor": 27,
- "note": "self_test_floor: broken figures the self-test proves today; ci_parity_exceptions: checks CI runs that this runner cannot, each with the reason - check_ci_parity.py fails when one of those is stale or unexplained | guards_fail_floor: guards whose failure branch is proved by a planted fault in check_guards_fail.py; the run fails when that count drops",
+ "guards_fail_floor": 28,
+ "note": "self_test_floor: broken figures the self-test proves today; ci_parity_exceptions: checks CI runs that this runner cannot, each with the reason - check_ci_parity.py fails when one of those is stale or unexplained | guards_fail_floor: guards whose failure branch is proved by a planted fault in check_guards_fail.py; the run fails when that count drops | guards_fail_floor rose to 28 when scripts/check_no_silent_skips.py was added: a script that says it could not decide and exits 0 is refused by name, and a skip that refuses and names no route it runs on is refused too, so both halves of the rule are proved by a planted fault rather than by the pass line.",
  "self_test_floor": 5,
  "flag_exceptions": {
   "build_console": {

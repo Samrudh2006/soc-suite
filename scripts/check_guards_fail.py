@@ -610,6 +610,52 @@ def m_readme_first_cell_row_in_temp():
                       "a row stating its figure in the first cell")]
 
 
+
+def m_planted_silent_skip():
+    """A guard that prints a did-not-decide sentence and returns 0.
+
+    The fault check_no_silent_skips.py exists for, in its smallest real form: the sentence a reader
+    takes as "this did not run", followed by a successful exit, so every sweep reports a pass.
+    """
+    path = os.path.join(SCRIPTS, "check_planted_silent_skip.py")
+    atomic_io.write_text(path, '#!/usr/bin/env python3\n'
+                               '"""A guard planted by check_guards_fail.py; it exits 0 having measured nothing."""\n'
+                               'import sys\n'
+                               '\n'
+                               '\n'
+                               'def main():\n'
+                               '    print("cannot decide: nothing was measured")\n'
+                               '    return 0\n'
+                               '\n'
+                               '\n'
+                               'if __name__ == "__main__":\n'
+                               '    sys.exit(main())\n')
+    return [path]
+
+
+def m_planted_unregistered_skip():
+    """A guard whose skip refuses properly and is written down nowhere.
+
+    The second half of the rule: returning 3 is right, and the next reader still has to be told
+    where the check does run instead. An unregistered branch is the shape that made a PhishScope
+    check say "CI is in this state by design" and answer no question at all.
+    """
+    path = os.path.join(SCRIPTS, "check_planted_unregistered_skip.py")
+    atomic_io.write_text(path, '#!/usr/bin/env python3\n'
+                               '"""A guard planted by check_guards_fail.py; its skip names no route."""\n'
+                               'import sys\n'
+                               '\n'
+                               '\n'
+                               'def main():\n'
+                               '    print("cannot decide: the planted instrument is absent")\n'
+                               '    return 3\n'
+                               '\n'
+                               '\n'
+                               'if __name__ == "__main__":\n'
+                               '    sys.exit(main())\n')
+    return [path]
+
+
 CASES = [
     Case("check_assets.py", "a page asks for a file that is not in the repo",
          ["index.html"], m_missing_asset, "missing"),
@@ -667,6 +713,11 @@ CASES = [
     Case("check_prose_numbers.py", "a declaration is checked against a commit where its quote "
          "is absent, so the gate has to read the commit it names rather than a branch",
          ["docs/reports/prose-allow.json"], m_prose_quote_commit, "does not state it as quoted"),
+    Case("check_no_silent_skips.py", "a script says it could not decide and exits 0",
+         ["scripts/check_planted_silent_skip.py"], m_planted_silent_skip, "says it did not decide and then exits 0"),
+    Case("check_no_silent_skips.py", "a skip refuses and names no route it runs on",
+         ["scripts/check_planted_unregistered_skip.py"], m_planted_unregistered_skip,
+         "is not registered with a reason and a route"),
 ]
 
 

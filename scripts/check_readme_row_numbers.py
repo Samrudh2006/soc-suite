@@ -570,8 +570,12 @@ def main(argv: list[str] | None = None) -> int:
         ref = index_snapshot(repo) if args.index else args.ref
         problems, rows, checked = check(repo, ref)
     except SystemExit as exc:
-        print("skip  %s: %s" % (name, exc))
-        return 0
+        # This branch used to print "skip" and return 0, which reads to a sweep as a pass over a
+        # repository whose rows were never looked at. The rows were not checked, so the answer is
+        # cannot-decide, and check_no_silent_skips.py refuses the old shape by name.
+        print("cannot decide: %s could not be read (%s), so its README rows were not checked"
+              % (name, exc))
+        return 3
     # A unit note is not a defect: the row states the right number in the unit a reader wants,
     # and the file stores it in another. It is worth printing and not worth failing.
     notes = [p for p in problems if p.startswith("NOTE")]
