@@ -1600,3 +1600,20 @@ docs/METHOD.md beside the unread-reason rules, which is where a reader meets the
 
 A measurement whose generality is smaller than the claim it supports says so where the claim is made.
 A report that carries the caveat and a page that does not is a page that states more than was measured.
+
+## A description that moves no number is still worth having (2027-01-02)
+
+Credited to the sakshi lane, and it is the positive form of every rule above. Its frame-grammar work
+tests four length-prefix grammars - ASCII decimal plus NUL, 2-byte big-endian, 4-byte big-endian,
+4-byte little-endian - and accepts one only when it consumes every byte of a direction with no
+remainder and at least two non-empty messages. On the XWorm capture both directions frame under the
+ASCII-decimal grammar with zero bytes left over; across all 28 captures only 2 of 8 silent directions
+frame at all, which is what makes it a measurement rather than a fit.
+
+None of that moved a figure. XWorm still reads 3,019 unread bytes at 27.65%, id1-cn still 31,414 at
+43.83%. The lane could have called the protocol identified and moved a number; it reported what the
+bytes prove and refused to name a protocol it cannot name.
+
+That is what makes the numbers that do move believable. A description that adds understanding without
+adding a claim is the cheapest kind of honest work, and a fleet that only counts the changes that move
+a figure will not do it - so say so when it happens.
