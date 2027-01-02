@@ -33,14 +33,32 @@ def test_no_answer_is_unreachable() -> None:
     assert readme_render.verdict_for(None) == "unreachable"
 
 
+def test_a_name_that_does_not_resolve_is_a_wrong_link() -> None:
+    # Deterministic: the name will not exist next time either, so it is a link to fix, not a fetch
+    # to retry. A dead domain that exits 3 sits in UNDECIDED forever, which is a permanent
+    # exception wearing cannot-decide's clothes.
+    assert readme_render.verdict_for("nxdomain") == "wrong"
+
+
 def test_a_live_link_is_ok() -> None:
     assert readme_render.verdict_for(200) == "ok"
     assert readme_render.verdict_for(301) == "ok"
 
 
-def test_an_unresolvable_host_exits_three(tmp_path) -> None:
+def test_an_unresolvable_host_exits_one(tmp_path) -> None:
     page = tmp_path / "README.md"
     page.write_text("| a | b |\n| --- | --- |\n| x | y |\n\n![](http://host.invalid/x.png)\n",
+                    encoding="utf-8")
+    done = subprocess.run([sys.executable, TOOL, "--readme", str(page)],
+                          capture_output=True, text=True)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "does not resolve" in done.stdout
+
+
+def test_a_refused_connection_exits_three(tmp_path) -> None:
+    # Port 9 on loopback refuses at once: a host that answers, a fetch that could not be made.
+    page = tmp_path / "README.md"
+    page.write_text("| a | b |\n| --- | --- |\n| x | y |\n\n![](http://127.0.0.1:9/x.png)\n",
                     encoding="utf-8")
     done = subprocess.run([sys.executable, TOOL, "--readme", str(page)],
                           capture_output=True, text=True)

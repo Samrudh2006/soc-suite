@@ -26,6 +26,7 @@ import argparse
 import os
 import re
 import sys
+import socket
 import urllib.error
 import urllib.request
 
@@ -46,7 +47,11 @@ UNREACHABLE = {408, 425, 500, 502, 503, 504}
 
 
 def verdict_for(code):
-    """What a status means for the reader: "gone", "unreachable", or "ok"."""
+    """What a status means for the reader: "gone", "wrong", "unreachable", or "ok"."""
+    if code == "nxdomain":
+        # Deterministic: the name does not exist and will not exist next time. A link that is
+        # wrong, not a fetch that could not be made - exit 1, so a dead domain gets fixed.
+        return "wrong"
     if code is None:
         return "unreachable"
     if code in GONE:
@@ -91,8 +96,16 @@ class Net:
                         code = r.status
                 except Exception:
                     pass
+        except urllib.error.URLError as e:
+            # A name that does not resolve is not a flaky fetch: asking again gives the same answer
+            # every time, so it is a wrong link rather than cannot-decide. Everything else - a
+            # timeout, a refused connection - could plausibly succeed on the next attempt.
+            code = "nxdomain" if isinstance(getattr(e, "reason", None), socket.gaierror) else None
         except Exception:
             code = None
+        if code == "nxdomain":
+            self.cache[url] = code
+            return code
         if code is None:
             self.offline = True
             self.skipped += 1
@@ -162,6 +175,8 @@ def main() -> int:
             code = net.status(src)
             if code in UNVERIFIABLE:
                 net.skipped += 1
+            elif verdict_for(code) == "wrong":
+                problems.append((line_no, "image host does not resolve", src[:70]))
             elif verdict_for(code) == "gone":
                 problems.append((line_no, "image answers %d" % code, src[:70]))
             elif verdict_for(code) == "unreachable" and not args.offline:
@@ -181,6 +196,8 @@ def main() -> int:
         code = net.status(url)
         if code in UNVERIFIABLE:
             net.skipped += 1
+        elif verdict_for(code) == "wrong":
+            problems.append((0, "live link host does not resolve", url[:70]))
         elif verdict_for(code) == "gone":
             problems.append((0, "live link answers %d" % code, url[:70]))
         elif verdict_for(code) == "unreachable" and not args.offline:
