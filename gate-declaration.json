@@ -299,5 +299,6 @@
   }
  ],
  "fast_total_seconds": 2.1,
- "note": "The fast gate is the thing a lane runs before pushing, so a broken landing is caught in the lane rather than in CI. It is not a smaller version of the full gate: a guard is in it because it catches a mistake a lane is likely to make, not because it is quick. The full gate is run in the background by scripts/full_gate.sh, and the matrix at the pushed sha is the verdict."
+ "note": "The fast gate is the thing a lane runs before pushing, so a broken landing is caught in the lane rather than in CI. It is not a smaller version of the full gate: a guard is in it because it catches a mistake a lane is likely to make, not because it is quick. The full gate is run in the background by scripts/full_gate.sh, and the matrix at the pushed sha is the verdict.",
+ "fast_gate_version": "1"
 }

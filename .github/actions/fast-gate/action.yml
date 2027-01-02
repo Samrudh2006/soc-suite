@@ -1,0 +1,40 @@
+name: fast gate
+description: >-
+  Run this repository's declared fast guards inside a budget. This is not the full gate: it is
+  what a lane runs before pushing, so a broken landing is caught in the lane rather than in CI.
+
+inputs:
+  version:
+    description: >-
+      The fast-gate version this repository declares in its gate-declaration.json. The run fails
+      when the action resolves a different version, so a repository never silently gets a fast
+      gate it did not expect.
+    required: true
+  ref:
+    description: The soc-suite ref that carries the fast gate. Pin it to a sha or a tag, never a branch.
+    required: true
+  declaration:
+    description: Path to this repository's declaration, relative to the repository root.
+    required: false
+    default: gate-declaration.json
+
+runs:
+  using: composite
+  steps:
+    - name: the fast gate, at the version this repository declares
+      shell: bash
+      run: |
+        set -euo pipefail
+        # The action is downloaded on its own, not with its repository, so the runner is fetched
+        # here at the pinned ref. That makes the pin an input a reader can see in the workflow,
+        # and the version check below makes it a fact the run proves rather than a comment.
+        git init -q --bare "$RUNNER_TEMP/fast-gate"
+        git --git-dir="$RUNNER_TEMP/fast-gate" fetch -q --depth 1 \
+          https://github.com/Samrudh2006/soc-suite "${{ inputs.ref }}"
+        git --git-dir="$RUNNER_TEMP/fast-gate" --work-tree="$RUNNER_TEMP/fast-gate-work" \
+          checkout -q FETCH_HEAD -- scripts/fast_gate.py .github/actions/fast-gate/VERSION
+        chmod -R u+w "$RUNNER_TEMP/fast-gate-work"
+        python3 "$RUNNER_TEMP/fast-gate-work/scripts/fast_gate.py" \
+          --root "$GITHUB_WORKSPACE" \
+          --declaration "$GITHUB_WORKSPACE/${{ inputs.declaration }}" \
+          --expect-version "${{ inputs.version }}"

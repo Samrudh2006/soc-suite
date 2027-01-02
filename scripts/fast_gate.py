@@ -32,9 +32,25 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VERSION_FILE = os.path.join(ROOT, ".github", "actions", "fast-gate", "VERSION")
 DECLARATION = os.path.join(ROOT, "gate-declaration.json")
 DOCS = os.path.join(ROOT, "docs", "fast-gate.md")
 CREEP = 1.2
+
+
+def version() -> str:
+    """The fast gate's own version, so a lane can see which one it got.
+
+    A repository that points at this action is pointing at whatever is at that ref, which is an
+    input it does not control. So the action carries a version, prints it in every run, and fails
+    when the version a repository declares is not the one that resolved - otherwise the first time
+    a lane silently gets a fast gate it did not expect is the first time it matters.
+    """
+    try:
+        with open(VERSION_FILE, encoding="utf-8") as handle:
+            return handle.read().strip()
+    except OSError:
+        return "unknown"
 
 
 def load(path: str) -> dict:
@@ -42,9 +58,9 @@ def load(path: str) -> dict:
         return json.load(handle)
 
 
-def command(guard: str) -> list:
+def command(guard: str, root: str = "") -> list:
     """How the full gate runs this guard: python3 <path>, with --check where it declares one."""
-    path = os.path.join(ROOT, guard)
+    path = os.path.join(root or ROOT, guard)
     args = [sys.executable, path]
     try:
         with open(path, encoding="utf-8") as handle:
@@ -55,7 +71,7 @@ def command(guard: str) -> list:
     return args
 
 
-def run_fast(declaration: dict, verbose: bool = True) -> tuple:
+def run_fast(declaration: dict, verbose: bool = True, root: str = "") -> tuple:
     """(failures, total seconds). A failure is a string a reader can act on."""
     fast = sorted((g for g in declaration["guards"] if g.get("fast")), key=lambda g: g["cost_seconds"])
     failures = []
@@ -63,7 +79,8 @@ def run_fast(declaration: dict, verbose: bool = True) -> tuple:
     for entry in fast:
         started = time.time()
         try:
-            done = subprocess.run(command(entry["guard"]), cwd=ROOT, capture_output=True, text=True,
+            done = subprocess.run(command(entry["guard"], root), cwd=root or ROOT,
+                                  capture_output=True, text=True,
                                   timeout=max(60, int(entry["cost_seconds"] * 20)))
             code = done.returncode
             said = ((done.stdout or "") + (done.stderr or "")).strip().splitlines()
@@ -154,20 +171,38 @@ def main(argv: list = None) -> int:
     parser.add_argument("--write-docs", action="store_true",
                         help="regenerate %s from the declaration" % os.path.relpath(DOCS, ROOT))
     parser.add_argument("--self-test", action="store_true", help="prove the budget and creep rules fail")
+    parser.add_argument("--expect-version", default="",
+                        help="the fast-gate version this repository declares; the run fails when it "
+                             "is not the one that resolved")
+    parser.add_argument("--print-version", action="store_true", help="print the version and exit")
+    parser.add_argument("--root", default="",
+                        help="the repository whose declaration and guards to run; the action runs "
+                             "the script from soc-suite against the caller's repository")
     args = parser.parse_args(argv)
+    if args.print_version:
+        print("fast-gate v%s" % version())
+        return 0
+    declared = args.expect_version or str(load(args.declaration).get("fast_gate_version", ""))
+    if declared and declared != version():
+        print("REFUSED: this repository declares fast-gate v%s and the action resolved v%s. Bump "
+              "the pin and update gate-declaration.json in the same landing, or point at the "
+              "version you meant - the diff is the record of which fast gate this repository runs."
+              % (declared, version()))
+        return 1
     if args.self_test:
         return self_test()
     if not os.path.exists(args.declaration):
         print("cannot decide: no declaration at %s, so there is no fast set to run" % args.declaration)
         return 3
     declaration = load(args.declaration)
+    root = os.path.abspath(args.root) if args.root else ROOT
     if args.write_docs:
         os.makedirs(os.path.dirname(DOCS), exist_ok=True)
         with open(DOCS, "w", encoding="utf-8") as handle:
             handle.write(docs_section(declaration))
         print("wrote %s from %s" % (os.path.relpath(DOCS, ROOT), os.path.relpath(args.declaration, ROOT)))
         return 0
-    failures, total = run_fast(declaration)
+    failures, total = run_fast(declaration, root=root)
     fast = [g for g in declaration["guards"] if g.get("fast")]
     for failure in failures:
         print("FAIL " + failure)
@@ -176,6 +211,7 @@ def main(argv: list = None) -> int:
               "This is the fast set, not the full gate." % (len(failures), len(fast), total,
                                                             declaration["budget_seconds"]))
         return 1
+    print("fast-gate v%s" % version())
     print("fast gate ok: %d of %d declared fast guard(s), %.1fs of %.0fs budget; the full gate is "
           "not run (%d guard(s) are outside this set, see docs/fast-gate.md)"
           % (len(fast), len(fast), total, declaration["budget_seconds"],
