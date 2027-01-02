@@ -1368,3 +1368,189 @@ probe touched lost its executable bit, and the guard under test then reported a 
 the probe had created. Restore a probed file with `shutil.copyfile` from a saved copy, or with
 `git checkout -- <path>`, never by re-creating it - the same lesson as the fault harness's write-mode
 open, in a place that looks like test scaffolding rather than code.
+
+## Registration is not one list (2027-01-02)
+
+A guard is orphaned when the register that should name it does not, and the register is not always the
+one the author had in mind. Three shapes were measured in one night, in three repositories:
+
+* pramana has two: the gate list in `scripts/check_all.py` and the individually named steps in
+  `.github/workflows/pramana.yml`. A gate in the first and not the second is run by nothing, and the
+  repository's own suite says so - "gates in check_all that the workflow never names:
+  ['scripts/check_worktree_matches_index.py']" - which is a register checking a register.
+* netram's guard set lives in `tools/`, and `tools/tool_coverage.py` reads the workflow to decide what
+  runs. A guard added there without a step is orphaned, and the tool prints the count that shows it:
+  "14 script(s) in tools/, 10 named by a workflow step, 4 declared, 0 unaccounted".
+* kavacham computes the unnamed set from the workflows themselves rather than from a list, so a new
+  guard is run without anyone remembering to add a step.
+
+Before assuming registration is one list, find out what the repository's runner actually reads. And
+when a guard is added, the fault harness is a second register: a guard with no planted-fault case is a
+guard nobody has seen fail, and kavacham's floor is the number of cases its harness declares, so
+raising it below that number is a red build rather than a quieter run.
+
+## A replace that keeps the number true is invisible (2027-01-02)
+
+Credited to the beaconhunter lane. A replace that turns one true number into another true number is
+invisible to every guard, because the check that would catch it is a reader. So a replace over prose is
+only safe on a string that is unique to the sentence you mean - and a number is never unique. Edit the
+sentence, or add the uniqueness assertion first and let it refuse.
+
+## A plant that carries the value it breaks goes stale (2027-01-02)
+
+Credited to the loghawk lane. A planted fault that hard-codes a copy of the value it breaks stops
+finding anything to break the first time the artefact changes, and the harness then reports the
+staleness as the guard failing. loghawk's build-stamp plant carried a page digest, so when the page
+changed the case reported a fault that was not there; it reads the record's own digest and zeroes it
+now. Read the value out of the artefact and break that. A fault that does not know what it changed is
+not a fault, and a fault that carries a hard-coded expectation cannot tell "I broke it" from "it moved
+on its own".
+
+The same shape, from sakshi: a performance-page plant anchored on "101,782 bytes" stopped existing when
+the page changed, and the harness reported the case as out of date rather than the guard as failing.
+Re-anchored to the figure the page now carries.
+
+## A cost declared on one machine and enforced on another is about the wrong thing (2027-01-02)
+
+Credited to the sakshi lane. The same guard, measured twice on the same day: 0.562-0.597s on the
+authoring box where 0.58s was declared, and 0.92s on ubuntu-latest, where the gate enforces it, with
+`samples()` returning the same 13 inputs at both ends. The work had not grown; the machine was
+different. Five repositories declare gate costs and all five declared them on the authoring box while
+the gate ran on the runner, so eleven of 152 declared fast guards were already over a ceiling measured
+somewhere else.
+
+The fix is the machine dimension, not a re-measured number: the declaration names the machine its costs
+came from and carries a factor per machine, and the ceiling scales a declared cost by
+factor(running)/factor(declared). A machine with no entry gets no factor, which is the conservative
+direction - a gate that loosens when it cannot tell what it is running on is worse than one that fails
+loudly. The failure names the machine, both factors, the ratio and the ceiling.
+
+Two corollaries. A declaration that only passes because of the ceiling floor is not a declaration: if
+the measured figure and the declared figure disagree, the declared figure is wrong however green the
+gate is. And a declaration whose `reference_machine` is prose ("this box, 2027-01-02") has to be
+resolved to a table key, or the lookup matches nothing and the factor silently never applies.
+
+## A lookup that matches nothing looks exactly like one that matches everything (2027-01-02)
+
+The machine-factor table was keyed on exact machine names and every existing declaration said "this box,
+2027-01-02". No key matched, no factor was applied, and the feature read as working while scaling
+everything by 1.0. The default it fell through to was a plausible answer rather than an error, which is
+why it was invisible.
+
+A table keyed on a name has to be shown to match the names that exist in the data, not the names the
+author had in mind. The test that catches it is to point the feature at the real declaration rather than
+a fixture - a fixture written to match the implementation will always match it. That is "a check that is
+new cannot be its own evidence" applied to data instead of to a guard.
+
+## A measurement file must carry the identity of what it measured (2027-01-02)
+
+Credited to the beaconhunter lane, two rules in one. Any file that holds a measurement carries the
+commit sha and the input it measured, so a stale file announces itself instead of being read as current;
+a results file without that is not evidence, however recent its timestamp looks. That lane nearly
+published 31.11s and 47.5 MB/s from a `/tmp` file left by an earlier session, and only the old sha
+inside it caught it.
+
+And a tool that cannot find its input must say "input not found at this path", never "no results" or
+"not possible". The two are different failures and only one of them is about the world. The same lane
+committed a note saying its benchmark could not be re-run on that box when the corpus had been on disk
+the whole time.
+
+## A patch's declared sha is a claim about the patch, not the repository (2027-01-02)
+
+`git am --committer-date-is-author-date` preserves a sha only when the tree matches. Applying a patch
+cut against a base that has since moved produces the same message, the same author and a different
+commit, and nothing about the command says so. Twice in one night the record commit then named a commit
+that existed nowhere.
+
+So a record commit is regenerated from the head that exists after the apply, and when the resulting sha
+differs from the one the patch named, the commit message says so rather than the record naming a commit
+from another tree. A record has to describe the thing it is actually attached to.
+
+## The instrument can be missing two ways (2027-01-02)
+
+"The instrument is missing" has two shapes: the repository is not one, and the tool is not installed.
+`sakshi`'s `check_staged` answered the first with cannot-decide and the second with exit 1, so a machine
+with no git on PATH reported a fault that was not there - and the copy carried the hole into every
+repository it reached. keyhawk's own `tests/test_cannot_decide.py`, which runs every guard with git off
+PATH, is what found it. Handle both, and say which one it was.
+
+## Three shapes of one silent skip, in three repositories, in one night (2027-01-02)
+
+`check_readme_row_numbers` was found broken three times, independently, in three repositories:
+
+* soc-suite: it caught `SystemExit` from its own check, printed a skip and returned 0, so a repository
+  with no readable table read as clean.
+* chainfish: the same shape, found the same way, minutes later and without coordination.
+* sakshi: it skipped any row whose cell count did not match the header, so a row that had lost its
+  source cell was reported as "0 problems, 12 numbers checked" while never being examined. It now
+  reports MALFORMED naming the row and both counts.
+
+That is not a bug any more; it is a guard that was never designed to notice its own blind spots. Two
+lanes finding the first shape in two trees, uncoordinated, is what makes it a shape the fleet produces
+rather than one author's mistake.
+
+chainfish drew the line the section needs: sixteen rows in tables that name no source stay printed
+rather than failed, because they are outside what the guard can read rather than checked and found
+clean. A guard that cannot read something must say what it could not read, and must not fold it into
+either the pass or the fail.
+
+## A known fault outranks cannot-decide (2027-01-02)
+
+Credited to the dangle lane. A tree with a bad fallback stack and no brotli returns 1, not 3. This is
+the inverse of the rule enforced everywhere else and it needs stating, or "cannot decide" becomes a
+place to hide a defect you already know about. Say it is wrong when you know it is wrong; say you
+cannot decide only when you genuinely cannot.
+
+Two testing rules from the same lane: a case that mutates process state has to restore it (a case that
+set `sys.modules["brotli"] = None` and did not put a working module back poisoned the cases that ran
+after it in the same process), and run the runner CI runs - that lane's local passes were pytest while
+CI runs unittest, which is why the red survived. Evidence taken somewhere other than where the verdict
+is given is not evidence.
+
+## A guard is canonical in its question, not in its code (2027-01-02)
+
+"Carry the canonical guard" is one name and one question, not one file. Two of the five repositories
+that carry `check_staged` had behaviour inside it that a straight copy dropped - chainfish named the
+untracked files it had found, keyhawk compared modes so a staged chmod was caught as well as a content
+edit - and in both cases the repository's own test is what said so. A copy that drops them looks green
+on the shared batch tests and is quietly worse than what it replaced.
+
+And the other half, which matters more: sometimes the divergence is not a repository's special case but
+the repository being right. Keyhawk's mode comparison was not local behaviour; the canonical was wrong.
+It asked the staged diff whether a path was staged, and that list names a path for a mode change alone,
+so a staged chmod beside an unstaged content edit passed in `--intends-all` mode - the mode a pre-commit
+hook runs. The canonical now compares the index blob with the worktree blob. So when a copy fails a
+repository's own test, the first question is not "what does this repository need that the canonical
+lacks" but "which of the two is correct".
+
+Operational consequence: a port is a graft per repository, proved by running that repository's whole
+suite, not the shared tests alone. If three of five need local behaviour inside one guard, the end state
+is a shared comparison core plus a named per-repository hook, so the divergence is explicit in the code
+and exercised by that repository's own tests. That is a change for a quiet night with the fleet green;
+it is recorded here as debt, with chainfish's untracked note and keyhawk's mode comparison as the
+examples.
+
+## A rewrite is proved against every case the original passed (2027-01-02)
+
+The batched `check_staged` shipped with two new tests that assert invocation counts - one batch call,
+zero per-path calls - and they passed while the guard had stopped catching a case the slow one caught.
+The new tests were written by the person who wrote the bug; the old tests are the behaviour.
+
+So a performance rewrite is proved against every case the original passed, not only against the tests
+written for the rewrite. Two mechanisms answering one question is a defect; one mechanism answering the
+question and another explaining the answer is a refusal a reader can act on, which is why keyhawk's mode
+helpers stay.
+
+## Prose with backticks or a dollar sign never goes in a quoted shell argument (2027-01-02)
+
+A commit message passed as a double-quoted shell argument had two backticked fragments in it, the shell
+executed them, and the sentence now reads "the loop then asked , which is ." instead of naming the
+function and the git command. The code comment carries the explanation, the message does not, and it was
+not force-pushed to repair: a force-push on a public repository other lanes pull from costs more than a
+garbled sentence.
+
+Every commit message, body and prose argument goes through stdin or a file, never as a quoted argument.
+The same rule that keeps a `$50` from becoming `0` in a message keeps a commit message from losing its
+subject.
+
+Note for a reader of soc-suite's history: commit bb8a50e's message is damaged in exactly this way.
