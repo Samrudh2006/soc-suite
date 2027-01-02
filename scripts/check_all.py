@@ -169,6 +169,10 @@ CI_EXCLUSIONS = {
     "scripts/check_build_stamp.py": (
         "fetches each site's build.json over the network; a build has no deploy to read",
         "the sweep, hourly, against the live hub"),
+    "scripts/check_pairs.py": (
+        "reads each sibling clone's last landing, and the ci profile checks out one repository; in "
+        "a runner with no clones it can only say cannot-decide, which is correct and useless there",
+        "the sweep, hourly, where the sixteen clones are: check_all in /tmp/soc-suite"),
     "scripts/check_pins.py": (
         "compares each tool repository's head with the pin, and the build checks out one repository",
         "figures.yml, which clones the three tool repositories"),

@@ -1,0 +1,28 @@
+{
+ "floor": 2,
+ "cases": [
+  {
+   "guard": "scripts/check_tool_count.py",
+   "fault": {
+    "file": "index.html",
+    "find": "sixteen tools",
+    "replace": "twelve tools",
+    "what": "the hub's prose count against its own table",
+    "expect": "MISCOUNT"
+   }
+  },
+  {
+   "guard": "scripts/check_page.py",
+   "fault": {
+    "file": "figures.json",
+    "find": "\"value\": \"127\"",
+    "replace": "\"value\": \"126\"",
+    "what": "a value on the page that figures.json no longer produces",
+    "expect": "the page states"
+   }
+  }
+ ],
+ "cannot_be_mutated_here": {
+  "scripts/check_pairs.py": "reads each sibling clone's last landing; its proof is --self-test, which plants five cases in a throwaway repository"
+ }
+}
