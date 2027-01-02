@@ -41,6 +41,12 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 
 # Guards this harness cannot plant a fault for, and why. Every entry is a debt, not a decision.
 EXCEPTIONS = {
+    "check_pairs.py": "reads each sibling clone's last landing, so a planted fault would be a "
+                      "commit in another repository. Its own proof is --self-test, which plants "
+                      "five cases in a throwaway repository: a source alone refused, both moved "
+                      "passing, an undeclared source refused, a missing declaration refused, and an "
+                      "empty pair list with no reason refused. In a build runner there are no "
+                      "clones, so the guard reports cannot-decide there by design",
     "check_build_stamp.py": "fetches each site's build.json over the network; a fault would have "
                             "to be planted in someone else's deployment",
     "check_live.py": "compares the checkout with the deployed site, which does not exist until "

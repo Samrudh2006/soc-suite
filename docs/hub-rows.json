@@ -149,7 +149,7 @@
    },
    {
     "label": "Collector errors in the run",
-    "value": "129",
+    "value": "127",
     "note": "failures, timeouts and refusals, counted per attempt; a collector that is abandoned at its deadline counts once, and a refusal is asked once more before it is counted"
    }
   ],
@@ -173,7 +173,7 @@
   "Kavacham": [
    {
     "label": "Checks in the published rubric",
-    "value": "11",
+    "value": "12",
     "note": "the rubric dict the tool prints, one entry per check"
    },
    {

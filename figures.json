@@ -457,7 +457,7 @@
      "note": "of 75 saved case files, recomputed from their fields with no network",
      "sources": [
       {
-       "commit": "7448aea",
+       "commit": "a620ace0df0e5eefdc86ecd8a7c91776c4e97f1d",
        "path": "bench/results/summary.json",
        "repo": "Samrudh2006/ioctrace"
       }
@@ -469,7 +469,7 @@
      "note": "of 50 indicators drawn from OpenPhish and the Phishing Army blocklist",
      "sources": [
       {
-       "commit": "7448aea",
+       "commit": "a620ace0df0e5eefdc86ecd8a7c91776c4e97f1d",
        "path": "bench/results/summary.json",
        "repo": "Samrudh2006/ioctrace"
       }
@@ -481,7 +481,7 @@
      "note": "of 25 Tranco top-100k domains; this is the false-positive rate",
      "sources": [
       {
-       "commit": "7448aea",
+       "commit": "a620ace0df0e5eefdc86ecd8a7c91776c4e97f1d",
        "path": "bench/results/summary.json",
        "repo": "Samrudh2006/ioctrace"
       }
@@ -493,12 +493,12 @@
      "note": "failures, timeouts and refusals, counted per attempt; a collector that is abandoned at its deadline counts once, and a refusal is asked once more before it is counted",
      "sources": [
       {
-       "commit": "7448aea",
+       "commit": "a620ace0df0e5eefdc86ecd8a7c91776c4e97f1d",
        "path": "bench/results/summary.json",
        "repo": "Samrudh2006/ioctrace"
       }
      ],
-     "value": "129"
+     "value": "127"
     }
    ],
    "phrases": {},
@@ -519,7 +519,7 @@
     }
    ],
    "source": {
-    "commit": "7448aea",
+    "commit": "a620ace0df0e5eefdc86ecd8a7c91776c4e97f1d",
     "path": "bench/results/summary.json",
     "repo": "Samrudh2006/ioctrace"
    }
@@ -601,19 +601,19 @@
      "note": "the rubric dict the tool prints, one entry per check",
      "sources": [
       {
-       "commit": "bcb15a5",
+       "commit": "5baeef8f8003c3d42a8c5115047205cb39826777",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/kavacham"
       }
      ],
-     "value": "11"
+     "value": "12"
     },
     {
      "name": "Hosts reachable in the measured set",
      "note": "true as of measurement_generated; a reachability count ages with someone else's uptime",
      "sources": [
       {
-       "commit": "bcb15a5",
+       "commit": "5baeef8f8003c3d42a8c5115047205cb39826777",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/kavacham"
       }
@@ -625,7 +625,7 @@
      "note": "grades are counted only over hosts that answered, so the denominator is the reachable set",
      "sources": [
       {
-       "commit": "bcb15a5",
+       "commit": "5baeef8f8003c3d42a8c5115047205cb39826777",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/kavacham"
       }
@@ -637,7 +637,7 @@
      "note": "the results[] entry whose host is github.com: no findings, TLSv1.3",
      "sources": [
       {
-       "commit": "bcb15a5",
+       "commit": "5baeef8f8003c3d42a8c5115047205cb39826777",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/kavacham"
       }
@@ -677,7 +677,7 @@
     }
    ],
    "source": {
-    "commit": "bcb15a5",
+    "commit": "5baeef8f8003c3d42a8c5115047205cb39826777",
     "path": "results/measurement.json",
     "repo": "Samrudh2006/kavacham"
    }
