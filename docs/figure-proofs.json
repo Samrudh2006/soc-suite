@@ -20,24 +20,24 @@
   "proved_at": "2027-01-02"
  },
  "ioctrace": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "a68385ed084a6e9f9433d4536d05cc7d0bcf2e16",
+  "proved_at": "2027-01-02"
  },
  "kapala": {
   "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
   "proved_at": "2026-12-31"
  },
  "kavacham": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "a68385ed084a6e9f9433d4536d05cc7d0bcf2e16",
+  "proved_at": "2027-01-02"
  },
  "keyhawk": {
   "commit": "1ce46709a05823113128003d9697d10b3ae6d8fb",
   "proved_at": "2027-01-02"
  },
  "loghawk": {
-  "commit": "734fe5358b45a3b38c10461c51361341c5a73e73",
-  "proved_at": "2026-12-31"
+  "commit": "",
+  "proved_at": ""
  },
  "overmatch": {
   "commit": "e7ebc88a18f77c71bf68d966c87aee1df0ee0022",

@@ -846,18 +846,6 @@
      "value": "0.03"
     },
     {
-     "name": "Streaming events per second",
-     "note": "10,000,000 events through the bounded-state follower",
-     "sources": [
-      {
-       "commit": "7528b9e",
-       "path": "docs/STREAMING.md",
-       "repo": "Samrudh2006/loghawk"
-      }
-     ],
-     "value": "148297"
-    },
-    {
      "name": "CSIC payload-bearing recall",
      "note": "2,448 of the 2,477 attacks that carry a payload, scored apart from the rest",
      "sources": [

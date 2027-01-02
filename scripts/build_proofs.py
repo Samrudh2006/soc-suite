@@ -166,6 +166,18 @@ def main(argv=None) -> int:
     if not (args.write or args.check):
         ap.error("pass --write or --check")
 
+    # A cell's date is the commit that introduced the block this tree carries, so a block that is
+    # not committed yet has no such commit: the walk below would date the cell from the PREVIOUS
+    # measurement, the landing would carry a date that the next reader recomputes differently, and
+    # the page would go red one landing later for a reason nobody can reproduce on their laptop.
+    # Measured 2027-01-02: a68385e moved ioctrace's and kavacham's blocks, the cells were written
+    # before the commit existed, and the pages job failed on exactly those two cells.
+    if args.write and subprocess.run(["git", "-C", ROOT, "diff", "--quiet", "HEAD", "--",
+                                      "figures.json"]).returncode != 0:
+        print("cannot decide: figures.json has changes that are not committed, so the commit that "
+              "introduced a tool's block does not exist yet. Land the block, then run "
+              "scripts/build_proofs.py --write to date the cells.")
+        return 3
     if git("rev-parse", "--is-shallow-repository").strip() == "true":
         # A guard that reads history must refuse a shallow clone outright. In one it can see a
         # single commit, so "the commit that last changed this tool's block" is that commit for

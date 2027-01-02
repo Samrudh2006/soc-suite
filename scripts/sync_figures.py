@@ -204,8 +204,13 @@ def write(html, tools):
         if not found:
             continue
         original = found.group(1)
+        # A row may carry a note inside the span (<i class="nt">...</i>), and the first version
+        # of this prune required the span to end right after the label - so a figure withdrawn
+        # from figures.json stayed on the page whenever it had a note, which is most of them.
+        # Measured 2027-01-02 withdrawing loghawk's "Streaming events per second": the row
+        # survived its own removal and check_page refused the number the hub no longer produced.
         kept = re.sub(
-            r'<span class="f"><b>[^<]*</b>([^<]*)</span>',
+            r'<span class="f"><b>[^<]*</b>([^<]*)(?:<i class="nt">.*?</i>)?</span>',
             lambda m: m.group(0) if any(m.group(1).strip().startswith(n) for n in names) else "",
             original)
         if kept != original:
@@ -215,7 +220,8 @@ def write(html, tools):
     # vouch for, which is the exact thing being withheld. The row goes with it.
     for tool, spec in tools.items():
         for figure in spec.get("withheld") or []:
-            row = re.compile(r'<span class="f"><b>[^<]*</b>\s*%s\s*</span>' % re.escape(figure["name"]))
+            row = re.compile(r'<span class="f"><b>[^<]*</b>\s*%s\s*(?:<i class="nt">.*?</i>)?</span>'
+                             % re.escape(figure["name"]))
             # Zero is fine: the row is gone, which is what a second run should find.
             out, n = row.subn("", out)
             if n > 1:

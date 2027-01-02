@@ -259,11 +259,6 @@
     "note": "34 alerts over 1,026,289 events of ordinary Windows activity"
    },
    {
-    "label": "Streaming events per second",
-    "value": "148297",
-    "note": "10,000,000 events through the bounded-state follower"
-   },
-   {
     "label": "CSIC payload-bearing recall",
     "value": "0.9883 of the 2,477 attacks that carry a payload",
     "note": "2,448 of the 2,477 attacks that carry a payload, scored apart from the rest"
