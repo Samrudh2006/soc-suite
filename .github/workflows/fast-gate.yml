@@ -1,0 +1,27 @@
+name: fast gate
+
+# The first adopter is this repository, pointed at its own tag. It proves the two pieces that only
+# a real workflow exercises: the fetch at a pinned ref, and --root against a caller's checkout.
+# The ref is a tag, never a branch, and the version the caller declares is compared with the one
+# the action resolves before any guard runs.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fast-gate:
+    name: fast gate (not the full gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1
+        with:
+          version: "1"
+          ref: v1
+          declaration: gate-declaration.json
