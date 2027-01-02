@@ -101,12 +101,16 @@ def guard_of(line: str) -> str:
 
 
 def verdict(output: str, defer: dict) -> tuple:
-    """(blocking, deferred, unreadable) from a gate run's output.
+    """(blocking, undecided, deferred, unreadable) from a gate run's output.
 
-    Both verbs count: exit 1 and exit 3 are both "this landing has not been proved", and the only
-    difference allowed is whether the lane has written the guard down as impossible pre-commit.
+    Three outcomes, and they are not interchangeable. `FAIL ` is a guard that looked and found the
+    fault: it blocks. `cannot decide ` is a guard that could not look - a missing instrument, an
+    unavailable browser - and it permits the landing while naming what was not decided, because a box
+    without an optional dependency cannot be a box that lands nothing. A name this parser cannot read
+    is never deferred. Measured 2027-01-02: the old rule blocked on both verbs, so vajra could not
+    land on a box without brotli and the lane's only way through was a standing waiver.
     """
-    blocking, deferred, unreadable = [], [], []
+    blocking, undecided, deferred, unreadable = [], [], [], []
     for raw in output.splitlines():
         # Only the runner's own verdicts, which start at column 0. A guard's captured output is
         # indented under its own verdict, and a guard that prints "FAIL something" of its own is
@@ -118,11 +122,13 @@ def verdict(output: str, defer: dict) -> tuple:
         name = guard_of(line)
         if not name:
             unreadable.append(line)
+        elif line.startswith("cannot decide "):
+            undecided.append(name)
         elif norm(name) in defer:
             deferred.append(name)
         else:
             blocking.append(name)
-    return blocking, deferred, unreadable
+    return blocking, undecided, deferred, unreadable
 
 
 def stale_waivers(defer: dict) -> list:
@@ -345,17 +351,23 @@ def main(argv=None) -> int:
                     return []
                 with open(path, encoding="utf-8") as handle:
                     return [line.strip() for line in handle if line.strip()]
-            names = read(failed_file) + read(undecided_file)
-            blocking = [name for name in names if norm(name) not in defer]
-            deferred = [name for name in names if norm(name) in defer]
+            failed_names = read(failed_file)
+            undecided_names = read(undecided_file)
+            blocking = [name for name in failed_names if norm(name) not in defer]
+            deferred = [name for name in failed_names if norm(name) in defer]
+            undecided = list(undecided_names)
             unreadable = []
-            print("gate names read from the sweep's own list (%d named, %d declared)"
-                  % (len(names), len(deferred)))
+            print("gate names read from the sweep's own list (%d failed, %d undecided, %d declared)"
+                  % (len(failed_names), len(undecided_names), len(deferred)))
         else:
-            blocking, deferred, unreadable = verdict(output, defer)
+            blocking, undecided, deferred, unreadable = verdict(output, defer)
 
         for name in sorted(set(deferred)):
             print("deferred %s: %s" % (name, defer[norm(name)]))
+        for name in sorted(set(undecided)):
+            # Named, permitted, and never called green: the matrix at the pushed sha is the verdict
+            # for what this gate could not decide.
+            print("undecided %s: this landing is permitted and this run does not prove it" % name)
         if unreadable:
             print("REFUSED: %d line(s) of the gate's output named no guard, and a name this gate "
                   "cannot read is never deferred: %s" % (len(unreadable), unreadable[0][:120]),
@@ -368,7 +380,7 @@ def main(argv=None) -> int:
             print("REFUSED: %d guard(s) failed: %s"
                   % (len(set(blocking)), ", ".join(sorted(set(blocking)))), file=sys.stderr)
             return 1
-        if code != 0 and not deferred:
+        if code != 0 and not (deferred or undecided):
             # A non-zero exit with nothing named is not a pass and is not a deferral: the gate
             # either crashed or printed something this parser does not understand.
             print("REFUSED: the gate exited %d and named no guard, so this gate will not claim it "
