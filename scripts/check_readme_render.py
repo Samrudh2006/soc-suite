@@ -35,7 +35,27 @@ TIMEOUT = 10
 # A rate limit is not a missing file. 403 and 429 are what raw.githubusercontent and
 # camo return when a CI runner asks too often, so they are counted as unverified
 # rather than as a broken image - otherwise a busy afternoon turns every repo red.
+# A link that is gone and a link that could not be reached are different findings, and this guard
+# reported both as exit 1 until 2027-01-02. A runner whose fetch of one link answered 503 turned a
+# landing red for a reason that was not the landing, and the only way through would have been a
+# standing waiver in land_skip.json - the same story as a missing module becoming a permanent
+# exception. Gone is a failure; unreachable is cannot-decide, and cannot-decide exits 3.
+GONE = {404, 410}
 UNVERIFIABLE = {403, 429}
+UNREACHABLE = {408, 425, 500, 502, 503, 504}
+
+
+def verdict_for(code):
+    """What a status means for the reader: "gone", "unreachable", or "ok"."""
+    if code is None:
+        return "unreachable"
+    if code in GONE:
+        return "gone"
+    if code in UNREACHABLE or code in UNVERIFIABLE:
+        return "unreachable"
+    if code >= 400:
+        return "gone"
+    return "ok"
 SEP = re.compile(r"^\s*\|[\s:\-|]+\|\s*$")
 MD_IMAGE = re.compile(r"!\[[^\]]*\]\(\s*([^)\s]+)")
 HTML_IMAGE = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
@@ -119,15 +139,19 @@ def table_problems(lines):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true", help="local checks only")
+    ap.add_argument("--readme", default=README,
+                    help="check this file instead of the repository README (for proving the "
+                         "difference between a link that is gone and one that cannot be reached)")
     args = ap.parse_args()
 
-    if not os.path.exists(README):
-        print("no README.md at the repository root")
+    if not os.path.exists(args.readme):
+        print("no README.md at %s" % args.readme)
         return 1
-    text = open(README, encoding="utf-8").read()
+    text = open(args.readme, encoding="utf-8").read()
     lines = text.split("\n")
     net = Net(args.offline)
     problems = []
+    unreachable = []
 
     images = [(m.group(1), text[:m.start()].count("\n") + 1) for m in MD_IMAGE.finditer(text)]
     images += [(m.group(1), text[:m.start()].count("\n") + 1) for m in HTML_IMAGE.finditer(text)]
@@ -138,8 +162,12 @@ def main() -> int:
             code = net.status(src)
             if code in UNVERIFIABLE:
                 net.skipped += 1
-            elif code is not None and code >= 400:
+            elif verdict_for(code) == "gone":
                 problems.append((line_no, "image answers %d" % code, src[:70]))
+            elif verdict_for(code) == "unreachable" and not args.offline:
+                unreachable.append((line_no, "image could not be reached (%s)"
+                                    % ("%d" % code if code is not None else "no answer"),
+                                    src[:70]))
         else:
             local += 1
             path = src.split("#")[0].split("?")[0]
@@ -153,8 +181,11 @@ def main() -> int:
         code = net.status(url)
         if code in UNVERIFIABLE:
             net.skipped += 1
-        elif code is not None and code >= 400:
+        elif verdict_for(code) == "gone":
             problems.append((0, "live link answers %d" % code, url[:70]))
+        elif verdict_for(code) == "unreachable" and not args.offline:
+            unreachable.append((0, "live link could not be reached (%s)"
+                                % ("%d" % code if code is not None else "no answer"), url[:70]))
 
     for line_no, what, detail in sorted(problems):
         where = "line %d" % line_no if line_no else "link"
@@ -167,7 +198,17 @@ def main() -> int:
     if not images and not live:
         print("the README references no images and no live link: the check would pass on nothing")
         return 1
-    return 1 if problems else 0
+    if problems:
+        return 1
+    if unreachable:
+        for line_no, what, detail in sorted(unreachable):
+            where = "line %d" % line_no if line_no else "link"
+            print("UNDECIDED %-7s %-38s %s" % (where, what, detail))
+        print("cannot decide: %d link(s) could not be reached, which is not the same finding as a "
+              "link that is gone. This run does not prove the README's links are live."
+              % len(unreachable))
+        return 3
+    return 0
 
 
 if __name__ == "__main__":
