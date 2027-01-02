@@ -40,13 +40,16 @@ runs:
         # The action is downloaded on its own, not with its repository, so the runner is fetched
         # here at the pinned ref. That makes the pin an input a reader can see in the workflow,
         # and the version check below makes it a fact the run proves rather than a comment.
-        git init -q --bare "$RUNNER_TEMP/fast-gate"
-        git --git-dir="$RUNNER_TEMP/fast-gate" fetch -q --depth 1 \
+        # A bare repository refuses `checkout -- paths` ("this operation must be run in a work
+        # tree"), which is what the first run of this action said. It is an ordinary repository
+        # with a shallow fetch, not a bare one.
+        git init -q "$RUNNER_TEMP/fast-gate"
+        git -C "$RUNNER_TEMP/fast-gate" fetch -q --depth 1 \
           https://github.com/Samrudh2006/soc-suite "${{ inputs.ref }}"
-        git --git-dir="$RUNNER_TEMP/fast-gate" --work-tree="$RUNNER_TEMP/fast-gate-work" \
-          checkout -q FETCH_HEAD -- scripts/fast_gate.py .github/actions/fast-gate/VERSION
-        chmod -R u+w "$RUNNER_TEMP/fast-gate-work"
-        python3 "$RUNNER_TEMP/fast-gate-work/scripts/fast_gate.py" \
+        git -C "$RUNNER_TEMP/fast-gate" checkout -q FETCH_HEAD -- \
+          scripts/fast_gate.py .github/actions/fast-gate/VERSION
+        chmod -R u+w "$RUNNER_TEMP/fast-gate"
+        python3 "$RUNNER_TEMP/fast-gate/scripts/fast_gate.py" \
           --root "$GITHUB_WORKSPACE" \
           --declaration "$GITHUB_WORKSPACE/${{ inputs.declaration }}" \
           --expect-version "${{ inputs.version }}"
