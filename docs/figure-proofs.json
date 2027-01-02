@@ -8,16 +8,16 @@
   "proved_at": "2027-01-01"
  },
  "chainfish": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "1ce46709a05823113128003d9697d10b3ae6d8fb",
+  "proved_at": "2027-01-02"
  },
  "dangle": {
   "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
   "proved_at": "2026-12-31"
  },
  "dastavej": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "1ce46709a05823113128003d9697d10b3ae6d8fb",
+  "proved_at": "2027-01-02"
  },
  "ioctrace": {
   "commit": "3afbd8b72092709217814acc4bc4d9227c0fcf68",
@@ -32,8 +32,8 @@
   "proved_at": "2026-12-31"
  },
  "keyhawk": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "1ce46709a05823113128003d9697d10b3ae6d8fb",
+  "proved_at": "2027-01-02"
  },
  "loghawk": {
   "commit": "734fe5358b45a3b38c10461c51361341c5a73e73",
@@ -48,12 +48,12 @@
   "proved_at": "2027-01-01"
  },
  "pramana": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "1ce46709a05823113128003d9697d10b3ae6d8fb",
+  "proved_at": "2027-01-02"
  },
  "sakshi": {
-  "commit": "",
-  "proved_at": ""
+  "commit": "1ce46709a05823113128003d9697d10b3ae6d8fb",
+  "proved_at": "2027-01-02"
  },
  "shruti": {
   "commit": "5e8ce5ff318f20afa3d8905621d54eb4afbff355",
