@@ -1617,3 +1617,33 @@ bytes prove and refused to name a protocol it cannot name.
 That is what makes the numbers that do move believable. A description that adds understanding without
 adding a claim is the cheapest kind of honest work, and a fleet that only counts the changes that move
 a figure will not do it - so say so when it happens.
+
+## Reading a matrix: the conclusion field, not the row (2027-01-02)
+
+Credited to this lane, which made the mistake twice in one night and then wrote the procedure down.
+
+What happened: two pushes were reported green off a check-run list read before the jobs had
+finished. The first time the job was still queued; the second time it had already finished red on
+the commit before the push's head, and the report said green because the read happened before it
+started. Queued is not green. It is also not red - it is open, and an open row cannot be reported
+either way.
+
+The procedure, in order:
+
+1. **Read the `conclusion` field of every job at the sha.** Not whether a job appears in the list,
+   not whether the run exists. `success` is green. `skipped` is neither. Everything else -
+   `failure`, `cancelled`, `timed_out`, `startup_failure`, `action_required`, `stale` - is red,
+   whatever the other jobs say. One red is a red matrix.
+2. **`conclusion: null` with `status` queued or in_progress is open.** Report it as open and read
+   it again later. A report that says "green" while one row is open is a false claim about the sha.
+3. **No run at all is not a pass.** A sha with zero check-runs has not been checked; that is a
+   workflow-filter question (which paths trigger which workflow), not a green.
+4. **Only the head of a push gets a run.** Pushing four commits at once produces a matrix for the
+   fourth, and nothing for the first three. So a red at the head may belong to an earlier commit in
+   the batch, and a commit that was never separately checked is not thereby proven: the head's red
+   is the evidence for the whole batch, and bisecting inside the batch is how you find which commit
+   it belongs to. In this lane's case three prose commits rode in untested and the red surfaced two
+   pushes later, naming a guard rather than the commit that broke it.
+
+The reading, in one line: for each job at the sha, `conclusion == "success"` or the row is not
+green; if any row is open, the sha is not yet answerable; if there are no rows, nothing was checked.
