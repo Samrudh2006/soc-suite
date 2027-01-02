@@ -172,8 +172,12 @@ def check(root: str, quiet: bool = False) -> int:
         return 1
 
     if not quiet:
-        print("committed bytes: %d tracked file(s), every index blob is the bytes on disk, and no tracked "
-              "file is zero bytes" % len(paths))
+        # The repository is named in the pass line. A guard that resolves its own root can be run
+        # from somewhere else and report a green about the wrong repository - it happened while
+        # porting this one - and a green that names the path makes that mistake visible instead of
+        # reassuring.
+        print("committed bytes: %d tracked file(s) in %s, every index blob is the bytes on disk, and "
+              "no tracked file is zero bytes" % (len(paths), ROOT))
     return 0
 
 
