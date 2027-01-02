@@ -561,8 +561,16 @@ def anchored(text: str, anchor: str, value: str) -> list[str]:
     return found
 
 
-def statements(text: str, name: str, value: str) -> list[str]:
-    """Every way this file states this figure, so they can be compared with each other."""
+def statements(text: str, name: str, value: str, structured_only: bool = False) -> list[str]:
+    """Every way this file states this figure, so they can be compared with each other.
+
+    `structured_only` keeps the JSON-LD properties and drops the prose. That distinction is the
+    difference between a contradiction and a false one: a page that explains a measurement often
+    discusses two quantities in the same sentence ("25 folds; the threshold is chosen on the other
+    24 captures"), and a check that treats every number near a label as a claim about it reports a
+    page contradicting itself when it is doing its job. Measured 2027-01-02 on beaconhunter's
+    facts page, whose JSON-LD says 25 captures and whose prose legitimately says 24.
+    """
     found = []
     for block in re.findall(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", text, re.S):
         try:
@@ -578,6 +586,8 @@ def statements(text: str, name: str, value: str) -> list[str]:
                 stack.extend(node.values())
             elif isinstance(node, list):
                 stack.extend(node)
+    if structured_only:
+        return found
     pattern = shape_of(value)
     if pattern:
         for match in pattern.finditer(text):
@@ -623,7 +633,16 @@ def check_states(tools: dict, repos: str) -> list[str]:
                 # A file that states one figure two ways is a defect on its own, and it
                 # is what let loghawk's structured block and its own table disagree
                 # while the hub read the half that matched nothing.
-                disagreeing = [s for s in said if not states(s, prop["value"])]
+                # The record is the source of truth and the page is generated from it, so the
+                # page's own structured statement is what the hub is compared against. Prose is
+                # only consulted for a page that carries no structured block at all: a page may
+                # legitimately discuss a subset ("24 of the 25 captures") without contradicting
+                # its own JSON-LD, and reading every number near the label as a claim about it
+                # turned that into a false contradiction on 2027-01-02.
+                structured = statements(run.stdout, prop["name"], prop["value"],
+                                        structured_only=True)
+                disagreeing = [s for s in (structured if structured else said)
+                               if not states(s, prop["value"])]
                 if disagreeing:
                     problems.append("%s: %s states %r as %r and also as %s; one of them is "
                                     "wrong and the hub cannot tell which" % (

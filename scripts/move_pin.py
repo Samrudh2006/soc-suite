@@ -384,8 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     # exits 2 when run without --check. Every build_*.py is checked below whether or not it
     # writes, so a new generator that is missing from this list fails its own check on the next
     # move instead of being forgotten.
-    order = ["build_console.py", "build_reports.py", "build_coverage.py", "build_docs.py",
-             "build_proofs.py"]
+    order = ["build_console.py", "build_reports.py", "build_coverage.py", "build_docs.py"]
     present = sorted(os.path.basename(p) for p in
                      glob.glob(os.path.join(ROOT, "scripts", "build_*.py")))
     missing = [p for p in order if p not in present]
@@ -395,7 +394,11 @@ def main(argv: list[str] | None = None) -> int:
     # A generator that refuses to run without an explicit mode gets one here. build_proofs.py
     # writes docs/figure-proofs.json and the pin cells only under --write, so a move that reached
     # it in the check pass alone failed on every run: the write pass never wrote it.
-    modes = {"build_proofs.py": "--write"}
+    # build_proofs is deliberately NOT here. Its cells are dated from the commit that introduced
+    # each tool's block, and mid-landing that commit does not exist yet: writing them here dates
+    # every cell to the previous measurement and the next reader recomputes a different answer.
+    # The order is two landings - this one moves the pin, the next one dates the cells - and
+    # build_proofs refuses to write while figures.json is uncommitted rather than guessing.
     run(sys.executable, "scripts/sync_figures.py", "--write")
     for generator in order:
         if generator in present:
@@ -403,6 +406,8 @@ def main(argv: list[str] | None = None) -> int:
                 *([modes[generator]] if generator in modes else []))
     run(sys.executable, "scripts/sync_figures.py", "--check", "--verify-repos", args.repos)
     for generator in present:
+        if generator == "build_proofs.py":
+            continue      # dated in the landing after this one; see the note above
         run(sys.executable, os.path.join("scripts", generator), "--check")
     run(sys.executable, "scripts/check_page.py")
     run(sys.executable, "scripts/check_image_claims.py")
