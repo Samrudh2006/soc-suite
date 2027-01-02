@@ -257,8 +257,8 @@
      "note": "every kit case pack re-verifies against its own record",
      "sources": [
       {
-       "commit": "98baa4c",
-       "path": "eval/labelled-summary.json",
+       "commit": "fd7b989",
+       "path": "eval/results.json",
        "repo": "Samrudh2006/chainfish"
       }
      ],
@@ -269,19 +269,19 @@
      "note": "every benign login page re-verifies against its own record; the sample the false-positive figures are out of",
      "sources": [
       {
-       "commit": "98baa4c",
-       "path": "eval/labelled-summary.json",
+       "commit": "fd7b989",
+       "path": "eval/results.json",
        "repo": "Samrudh2006/chainfish"
       }
      ],
-     "value": "41 of 41"
+     "value": "36 of 36"
     },
     {
      "name": "True positives at threshold 15",
      "note": "kit pages flagged at the 15 band, bare file; the default band is 40 and flags 10 of 29",
      "sources": [
       {
-       "commit": "98baa4c",
+       "commit": "fd7b989",
        "path": "eval/thresholds.json",
        "repo": "Samrudh2006/chainfish"
       }
@@ -293,21 +293,21 @@
      "note": "real login pages flagged at the same band, bare file; the price of the low cutoff",
      "sources": [
       {
-       "commit": "98baa4c",
+       "commit": "fd7b989",
        "path": "eval/thresholds.json",
        "repo": "Samrudh2006/chainfish"
       }
      ],
-     "value": "36 of 41"
+     "value": "35 of 36"
     }
    ],
    "phrases": {},
    "probe": [
     "27 of 29",
-    "36 of 41"
+    "35 of 36"
    ],
    "source": {
-    "commit": "98baa4c",
+    "commit": "fd7b989",
     "path": "results/figures.json",
     "repo": "Samrudh2006/chainfish"
    },
@@ -407,7 +407,7 @@
      "note": "the quoted run of scripts/check_cli_memory.py on a 200 MB artefact; runs print 18.4-19.4 MB, so the range is the claim and the guard holds a 5 MB tolerance around 18.6",
      "sources": [
       {
-       "commit": "e76a64b",
+       "commit": "718470a",
        "path": "FACTS.md",
        "repo": "Samrudh2006/dastavej"
       }
@@ -419,7 +419,7 @@
      "note": "one 200 MB artefact, built by scripts/check_cli_memory.py and check_big_case.mjs; the hash is not written down because it changes each run",
      "sources": [
       {
-       "commit": "e76a64b",
+       "commit": "718470a",
        "path": "FACTS.md",
        "repo": "Samrudh2006/dastavej"
       }
@@ -431,7 +431,7 @@
      "note": "JS heap in the tab for the 200 MB case, from the recorded big-case run",
      "sources": [
       {
-       "commit": "e76a64b",
+       "commit": "718470a",
        "path": "FACTS.md",
        "repo": "Samrudh2006/dastavej"
       }
@@ -445,7 +445,7 @@
     "200 MB"
    ],
    "source": {
-    "commit": "e76a64b",
+    "commit": "718470a",
     "path": "FACTS.md",
     "repo": "Samrudh2006/dastavej"
    }
@@ -689,7 +689,7 @@
      "note": "ten public repositories at recorded HEADs",
      "sources": [
       {
-       "commit": "5385e16",
+       "commit": "f77277c",
        "path": "bench/results/public.json",
        "repo": "Samrudh2006/keyhawk"
       }
@@ -701,7 +701,7 @@
      "note": "every finding carries a hand verdict in bench/labels.json",
      "sources": [
       {
-       "commit": "5385e16",
+       "commit": "f77277c",
        "path": "results/figures.json",
        "repo": "Samrudh2006/keyhawk"
       }
@@ -713,7 +713,7 @@
      "note": "a finding kept in the run and judged not to be a credential",
      "sources": [
       {
-       "commit": "5385e16",
+       "commit": "f77277c",
        "path": "results/figures.json",
        "repo": "Samrudh2006/keyhawk"
       }
@@ -725,7 +725,7 @@
      "note": "real credentials among the six findings on it; the sixth is an env file of test filler",
      "sources": [
       {
-       "commit": "5385e16",
+       "commit": "f77277c",
        "path": "bench/results/public.json",
        "repo": "Samrudh2006/keyhawk"
       }
@@ -738,7 +738,7 @@
     "12,625"
    ],
    "source": {
-    "commit": "5385e16",
+    "commit": "f77277c",
     "path": "docs/index.html",
     "repo": "Samrudh2006/keyhawk"
    }
@@ -1134,7 +1134,7 @@
      "note": "one labelled trace per check, each breaking exactly one clause",
      "sources": [
       {
-       "commit": "b7e1d654c226f2900328848f9e7a21a7ab9b8fb5",
+       "commit": "45e7360",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1146,7 +1146,7 @@
      "note": "normal traces: ordinary work the verifier must not flag",
      "sources": [
       {
-       "commit": "b7e1d654c226f2900328848f9e7a21a7ab9b8fb5",
+       "commit": "45e7360",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1158,7 +1158,7 @@
      "note": "pramana.CHECKS, a fixed set of pure functions",
      "sources": [
       {
-       "commit": "b7e1d654c226f2900328848f9e7a21a7ab9b8fb5",
+       "commit": "45e7360",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1170,7 +1170,7 @@
      "note": "three runs in memory and one after reloading the evidence from disk",
      "sources": [
       {
-       "commit": "b7e1d654c226f2900328848f9e7a21a7ab9b8fb5",
+       "commit": "45e7360",
        "path": "results/measurement.json",
        "repo": "Samrudh2006/pramana"
       }
@@ -1197,7 +1197,7 @@
     }
    ],
    "source": {
-    "commit": "b7e1d654c226f2900328848f9e7a21a7ab9b8fb5",
+    "commit": "45e7360",
     "path": "results/measurement.json",
     "repo": "Samrudh2006/pramana"
    }
@@ -1208,7 +1208,7 @@
      "name": "Captures scored",
      "sources": [
       {
-       "commit": "9831ebb",
+       "commit": "c1ff6df",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
@@ -1220,7 +1220,7 @@
      "name": "Observable indicators surfaced",
      "sources": [
       {
-       "commit": "9831ebb",
+       "commit": "c1ff6df",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
@@ -1232,7 +1232,7 @@
      "name": "Packets reconciled",
      "sources": [
       {
-       "commit": "9831ebb",
+       "commit": "c1ff6df",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
@@ -1244,7 +1244,7 @@
      "name": "Benign captures in the bench",
      "sources": [
       {
-       "commit": "9831ebb",
+       "commit": "c1ff6df",
        "path": "bench/results.json",
        "repo": "Samrudh2006/sakshi"
       }
@@ -1272,7 +1272,7 @@
     }
    ],
    "source": {
-    "commit": "9831ebb",
+    "commit": "c1ff6df",
     "path": "bench/results.json",
     "repo": "Samrudh2006/sakshi"
    }

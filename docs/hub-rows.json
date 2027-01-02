@@ -73,7 +73,7 @@
    },
    {
     "label": "Benign samples verified",
-    "value": "41 of 41",
+    "value": "36 of 36",
     "note": "every benign login page re-verifies against its own record; the sample the false-positive figures are out of"
    },
    {
@@ -83,7 +83,7 @@
    },
    {
     "label": "False positives at threshold 15",
-    "value": "36 of 41",
+    "value": "35 of 36",
     "note": "real login pages flagged at the same band, bare file; the price of the low cutoff"
    }
   ],

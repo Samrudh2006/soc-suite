@@ -1,5 +1,9 @@
 # What a gate costs here, what that decides, and what a green is worth
 
+This document is the fleet reference for how the gate behaves and how to operate it, not only for what a
+run costs. The name is narrower than the contents and stays that way: fourteen repositories point at this
+file, and a second canonical document would be worse than a slightly broad title.
+
 Measured 2027-01-02 on the fleet box (Linux, python 3.10), one repository at a time, sequentially, each run
 in a real checkout after `git fetch` + `git reset --hard`, with the elapsed time around the run alone. The
 command was each repository's own `python3 scripts/check_all.py` with no arguments - the full gate.
@@ -113,3 +117,22 @@ exists in the served `build.json`. Hashing the HTML cannot do it.
 `build.json` names the commit *before* the one that contains it, because a file cannot name the commit that
 contains it - its own note field says so. bhaaram's served record names a34264c while the landing is 81b0b81.
 That is the shape working, not a stale deploy.
+
+## Operating the gate: sequencing, and healing a repository
+
+Two procedures that are about when a fact is true rather than about a property of the code. They live here,
+not in the guard rules, because neither is something a guard can assert.
+
+**Asset first, reference second.** A document that references a file the deploy does not have yet is a 404 in
+the window between the push and the deploy, and the served-file guard reads every document reference, so the
+red lands on the push that added the reference rather than on the file. Measured on 2027-01-02 in loghawk:
+`hero-field.js` answered 404 for 50 seconds after its own push, then 200. So the order is two pushes - the
+asset first, the reference after its deploy. The same class as a served page read through a cache: both are
+about when a fact is true rather than whether it is, and both are answered by measuring the served bytes
+rather than by assuming the push was the deploy.
+
+**Healing a corrupt object store.** If a git operation fails with `loose object <sha> is corrupt`, delete that
+object file under `.git/objects` and run `git fsck`. If fsck then reports a missing tree, heal it by copying a
+fresh `git clone --bare https://github.com/Samrudh2006/<repo>` pack and idx into `.git/objects/pack`, then run
+`git fsck` again and require it clean before committing. Never commit on the assumption that the heal worked:
+a repository that commits over a half-healed object store looks fine until someone clones it.

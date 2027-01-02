@@ -351,7 +351,29 @@ def main(argv: list[str] | None = None) -> int:
                                     "started": time.strftime("%Y-%m-%dT%H:%M:%S")},
                                    indent=1) + "\n")
     spec["source"]["commit"] = args.commit
+    # Before the pin is written: if it would strand a figure, nothing is written at all.
+    # re-read the pinned copies and refuse if a quoted figure is no longer stated there. Everything
+    # below regenerates the pages from figures.json and then checks them against figures.json, so a
+    # figure that has not changed passes all of it while the copy it was quoted from moved
+    # underneath: five rows drifted exactly that way (beaconhunter, chainfish, ioctrace, kavacham,
+    # loghawk), and the only thing that noticed was check_pins.py in the hourly sweep, one landing
+    # later. check_pins.py stays the sweep for a pin moved by hand; this is the pre-flight for a pin
+    # moved by this script, and neither owns the other's job.
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import check_pins
+    moved = json.loads(json.dumps(spec))
+    moved.setdefault("source", {})["commit"] = args.commit
+    verdict = check_pins.inspect(args.tool, moved, args.repos, False)
+    # `stale` is the file the figure is quoted from no longer stating it at the new pin;
+    # `moved-values` is the same thing where the file is JSON and a value moved. Both mean the row
+    # would publish a number the pinned copy does not carry. `cannot-look` is not a refusal here:
+    # this guard's instrument is the clone, and a missing clone is the sweep's problem, not a fault.
+    if verdict.get("state") in ("stale", "moved-values"):
+        raise SystemExit("the pin move would strand a figure, so it is refused: %s. Re-derive the "
+                         "figure from its own record at the new commit, or hold the pin."
+                         % verdict.get("why", verdict.get("state")))
     _write(FIGURES, json.dumps(figures, indent=1, ensure_ascii=False) + "\n")
+
 
     # Every generator, enumerated rather than listed, in the order they depend on. A pin move that
     # skipped one left coverage.html stale and docs.html describing the state before coverage was
@@ -362,17 +384,23 @@ def main(argv: list[str] | None = None) -> int:
     # exits 2 when run without --check. Every build_*.py is checked below whether or not it
     # writes, so a new generator that is missing from this list fails its own check on the next
     # move instead of being forgotten.
-    order = ["build_console.py", "build_reports.py", "build_coverage.py", "build_docs.py"]
+    order = ["build_console.py", "build_reports.py", "build_coverage.py", "build_docs.py",
+             "build_proofs.py"]
     present = sorted(os.path.basename(p) for p in
                      glob.glob(os.path.join(ROOT, "scripts", "build_*.py")))
     missing = [p for p in order if p not in present]
     if missing:
         raise SystemExit("the pin-move order names generators this repository does not have: %s"
                          % ", ".join(missing))
+    # A generator that refuses to run without an explicit mode gets one here. build_proofs.py
+    # writes docs/figure-proofs.json and the pin cells only under --write, so a move that reached
+    # it in the check pass alone failed on every run: the write pass never wrote it.
+    modes = {"build_proofs.py": "--write"}
     run(sys.executable, "scripts/sync_figures.py", "--write")
     for generator in order:
         if generator in present:
-            run(sys.executable, os.path.join("scripts", generator))
+            run(sys.executable, os.path.join("scripts", generator),
+                *([modes[generator]] if generator in modes else []))
     run(sys.executable, "scripts/sync_figures.py", "--check", "--verify-repos", args.repos)
     for generator in present:
         run(sys.executable, os.path.join("scripts", generator), "--check")

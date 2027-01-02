@@ -1,0 +1,116 @@
+{
+ "note": "Declared source -> artifact pairs, one entry per repository. A pair says: if this source moves, this artifact must move in the same landing, and this writer is what moves it. A repository with no derived artifact says so with an empty pair list and a reason, rather than being left out - a missing entry is a missing declaration, not a pass.",
+ "repos": {
+  "anveshana": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "beaconhunter": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "chainfish": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "dangle": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "dastavej": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "ioctrace": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "kapala": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "kavacham": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "keyhawk": {
+   "watched": [
+    "SCORES.md",
+    "docs/**"
+   ],
+   "pairs": [
+    {
+     "source": [
+      "SCORES.md",
+      "docs/**"
+     ],
+     "artifact": "docs/build.json",
+     "writer": "scripts/build_stamp.py"
+    }
+   ]
+  },
+  "loghawk": {
+   "watched": [
+    "loghawk/**",
+    "rules/**"
+   ],
+   "pairs": [
+    {
+     "source": [
+      "loghawk/**",
+      "rules/**"
+     ],
+     "artifact": "engine-bundle.json",
+     "writer": "scripts/bundle_engine.py"
+    }
+   ]
+  },
+  "overmatch": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "phishscope": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "pramana": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "sakshi": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  },
+  "shruti": {
+   "watched": [
+    "docs/**"
+   ],
+   "pairs": [
+    {
+     "source": [
+      "docs/**"
+     ],
+     "artifact": "docs/build.json",
+     "writer": "scripts/build_stamp.py"
+    }
+   ]
+  },
+  "vajra": {
+   "pairs": [],
+   "watched": [],
+   "no_pairs_reason": "no derived artifact declared yet"
+  }
+ }
+}
