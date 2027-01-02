@@ -7,7 +7,8 @@ lane runs before pushing, so a broken landing is caught in the lane rather than 
 
 | tag | state | what it is |
 | --- | --- | --- |
-| `v1.1` | current | fetch into an ordinary repository; `git init`, `fetch --depth 1`, `checkout FETCH_HEAD -- <paths>` |
+| `v1.2` | current | the creep check has a 0.25 s floor, and a guard whose input is absent is skipped by name rather than counted as a pass |
+| `v1.1` | superseded | fetch into an ordinary repository; `git init`, `fetch --depth 1`, `checkout FETCH_HEAD -- <paths>` |
 | `v1` | **known broken, do not pin** | created the fetch repository with `git init --bare` and then ran a paths checkout against it, so every run failed at the action's own step with `fatal: this operation must be run in a work tree`, exit 128 |
 
 A tag that moves is not a tag, so `v1` stays at `9dccb05` and the fix has its own tag. If you find

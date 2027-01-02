@@ -25,8 +25,8 @@ jobs:
           # depth-1 checkout makes it cannot-decide (exit 3, "this clone is shallow"). The action
           # is given what its guards need rather than having the set trimmed to fit the checkout.
           fetch-depth: 0
-      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.1
+      - uses: Samrudh2006/soc-suite/.github/actions/fast-gate@v1.2
         with:
-          version: "1.1"
-          ref: v1.1
+          version: "1.2"
+          ref: v1.2
           declaration: gate-declaration.json
