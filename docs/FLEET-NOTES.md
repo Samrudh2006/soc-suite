@@ -1305,3 +1305,66 @@ a floor on how many items the extractor found: an extractor that matches nothing
 fails nothing, and reports agreement. Thirteen command lines is the number measured when this rule
 was written; a page rewritten into a shape the extractor does not understand has to fail loudly
 rather than pass quietly.
+
+## A check that is new cannot be its own evidence (2027-01-02)
+
+A change that added a premise check to a fault harness was pushed with the gate green and was wrong:
+the fingerprint it compared could not see a commit, an index flag or an already-modified file, so it
+reported that nothing had moved when something had. The gate could not have caught it - the check was
+the thing being added, so the gate had nothing to compare it against. The evidence had to come from
+outside the check: replacing a fault command with `pass` and reading the refusal, which the lane did
+after the push rather than before it.
+
+The rule: when a change introduces a check, the proof that the check is right has to come from
+somewhere the check does not control - a hand-run against a known-wrong case, or a case written
+before the change that now behaves differently. A green gate on the commit that adds a check says
+only that the check agrees with itself.
+
+Same lane, different defect: a budget that is printed only in the failure branch is not a budget. Its
+full-profile ceiling note was printed only when the ceiling was exceeded, so a passing nightly said
+nothing about how much of its budget it used; it now prints the total against the ceiling on a pass
+as well. Any limit worth having is worth printing every time it is checked.
+
+## A revert without its reason is a waiver without its reason (2027-01-02)
+
+Four repositories received the same new guard file within thirty seconds and reverted it within six,
+and all four revert bodies were the single line "This reverts commit <sha>." No reason, anywhere. The
+next lane then spent a run establishing whether the guard was wrong, whether it was mis-targeted, or
+whether the batch had landed badly - and the answer was none of those: the file duplicated a job
+another guard already covered, so backing it out was correct and nobody wrote down why.
+
+A revert is a decision. A decision whose reason lives only in someone's head is one the next person
+has to re-derive, and the cost lands on whoever arrives next rather than on whoever decided. One
+sentence in the revert body - what was wrong, or what would make it right - costs nothing and saves a
+run.
+
+## A batch that treats every repository the same breaks the one that differs (2027-01-02)
+
+Nine repositories were pushed through one loop. Eight landed; the ninth was refused by its own guard,
+because that repository's landing path is `scripts/commit.sh`, which writes a `Committed-by` trailer
+that its history guard reads for, and the loop called the fleet's `push.sh` instead. The rule was in
+the lane's notes and had been applied correctly to that repository hours earlier - the loop lost it.
+
+Before a multi-repo push, check per repository, mechanically: does it have its own landing script, and
+does its history guard read for a trailer that script writes. Care taken across nine repositories is
+not a plan; a pre-flight is.
+
+## A rewrite is permitted in one shape (2027-01-02)
+
+A commit that bypassed the landing script cannot be repaired by a follow-up when the guard reads the
+whole history rather than a landing range: the follow-up is newer than the boundary too, and is
+refused for the same reason. The repair is to rewrite that one commit's message, and only in this
+shape: the rewrite changes the message and nothing else, nothing is built on the commit being
+replaced, `git reset --soft` takes it back so the tree is never re-edited, the replacement is made
+through the landing script so the repair itself carries the trailer, and the push is
+`--force-with-lease` pinned to the exact sha being replaced. Anything else - a changed tree, a commit
+with work on top of it, an unpinned force - is a different decision with a different cost.
+
+## A probe that re-creates a file changes its mode (2027-01-02)
+
+A behavioural probe that measured a guard planted its faults by `os.unlink(path)` then
+`open(path, "wb").write(saved)`. Re-creating a file that way gives it mode 644, so every file the
+probe touched lost its executable bit, and the guard under test then reported a mode difference that
+the probe had created. Restore a probed file with `shutil.copyfile` from a saved copy, or with
+`git checkout -- <path>`, never by re-creating it - the same lesson as the fault harness's write-mode
+open, in a place that looks like test scaffolding rather than code.
