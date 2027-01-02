@@ -158,8 +158,21 @@ def _one(case, index):
         clean = _run(copy, guard)
         if clean.returncode != 0:
             tail = (clean.stdout + clean.stderr).strip().splitlines()
+            last = tail[-1][:160] if tail else "no output"
+            # A guard that exits non-zero without printing a verdict has not found a fault - it could
+            # not look. Measured 2027-01-02 in beaconhunter: check_commit_identity with git off PATH
+            # exits 1 with a FileNotFoundError and rc=0 with git present, and the aggregate read that
+            # as a fault in the tree. Only a guard that says what it found is red; a traceback is
+            # cannot-decide, and naming the missing instrument is the guard's own job (the per-guard
+            # `shutil.which` check is the precise version of this same rule).
+            if "Traceback (most recent call last)" in (clean.stdout + clean.stderr) \
+                    or not any(word in (clean.stdout + clean.stderr) for word in
+                               ("FAIL", "PROBLEM", "STALE", "ok ", "ok   ", "cannot decide")):
+                return "unverified", ("%s exited %d without a verdict on an unmodified copy, so it "
+                                      "could not look rather than found a fault: %s"
+                                      % (guard, clean.returncode, last))
             return "fail", ("%s is already red on an unmodified copy, so this case proves nothing: "
-                            "%s" % (guard, tail[-1][:160] if tail else "no output"))
+                            "%s" % (guard, last))
         mutated = original.replace(fault["find"], fault["replace"], 1)
         if mutated == original:
             return "fail", "%s: the mutation changed nothing" % guard
