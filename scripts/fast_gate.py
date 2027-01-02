@@ -177,6 +177,24 @@ def current_machine(flag: str = "") -> str:
     return ""
 
 
+def resolve_machine(name: str, table: dict) -> str:
+    """The table key a declaration's reference_machine names, or "".
+
+    reference_machine is prose in every declaration that already exists - "this box, 2027-01-02",
+    "the authoring box" - and prose is what a reader needs. It is not what a lookup needs, so a
+    name is resolved to the longest table key it contains: exact first, then the longest key that
+    appears in it. A name no key appears in resolves to "", and the caller applies no factor and
+    says which name it could not place, rather than silently scaling by 1.0 as if it had matched.
+    """
+    if not name:
+        return ""
+    if name in table:
+        return name
+    lowered = name.lower()
+    hits = [key for key in table if key.lower() in lowered]
+    return max(hits, key=len) if hits else ""
+
+
 def machine_ratio(declaration: dict, running: str, declared: str) -> tuple:
     """(ratio, note) for this pair of machines: how much slower the running machine is.
 
@@ -190,9 +208,11 @@ def machine_ratio(declaration: dict, running: str, declared: str) -> tuple:
                      "enforced as it stands")
     if not declared:
         declared = running
-    if running not in table or declared not in table:
-        missing = running if running not in table else declared
-        return 1.0, ("%r has no recorded factor, so no factor was applied" % missing)
+    running = resolve_machine(running, table)
+    declared = resolve_machine(declared, table)
+    if not running or not declared:
+        missing = declared or "the machine the cost was measured on"
+        return 1.0, ("%r is not a machine in machine_factors, so no factor was applied" % missing)
     ratio = table[running] / table[declared]
     return ratio, ("factor %.2f on %s against %.2f on %s, so the declared cost is scaled by %.2f"
                    % (table[running], running, table[declared], declared, ratio))
@@ -402,7 +422,10 @@ def main(argv: list = None) -> int:
     if args.write_measured:
         return write_measured(declaration, observed, machine, args.declaration)
     fast = [g for g in declaration["guards"] if g.get("fast")]
-    _, factor_note = machine_ratio(declaration, machine, "")
+    table = machine_factors(declaration)
+    factor_note = ("machine_factors: %s; each guard's cost is scaled by factor(running)/factor(the "
+                   "machine its number was measured on)"
+                   % ", ".join("%s %.2f" % (name, value) for name, value in sorted(table.items())))
     for failure in failures:
         print("FAIL " + failure)
     if failures:
