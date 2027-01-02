@@ -56,12 +56,35 @@ found the fault.
 Until that lands, an "unverified: No module named ..." line is a dependency to install, not a fault to
 chase.
 
+**The landing rule, implemented in `scripts/land.py` on 2027-01-02:** a gate that returns 3 permits the
+push, and the report names every guard that could not be decided. A run that returned 3 is never called
+green - the matrix at the pushed sha is the verdict for what the gate could not decide. A `FAIL` still
+blocks. A line this gate cannot read a guard's name from still refuses. Before that change the gate blocked
+on both verbs, so a box without an optional dependency could not land anything and the only way through was
+a standing waiver in `land_skip.json` - which is how a missing module turns into a permanent exception.
+
 ## The harness itself is nine divergent copies and seven absences
 
 `scripts/check_guards_fail.py` exists in nine repositories and no two are the same file: anveshana 521
 lines, beaconhunter 1074, chainfish 481, dastavej 958, ioctrace 1689, kavacham 370, keyhawk 480, sakshi
 1210, vajra 224. Seven gate repositories have none at all: PhishScope, dangle, kapala, loghawk, overmatch,
 pramana, shruti.
+
+Two halves get called the same thing and they are separate:
+
+- **The runner's outcome model** - red, cannot-decide, green, with the undecided guards named and excluded
+  from the counts, and "not swept" as a declared, ceilinged exclusion. **dangle's `check_all.py` is the
+  reference**: it prints "cannot decide: 1 guard(s) ran without the instrument they need (...); the counts
+  above exclude them", then "48 passed, 0 failed, 1 could not decide, 1 not swept", and exits 3. Its
+  not-swept entries carry a reason and are capped by constants (`MAX_EXEMPT` and one per category), so a
+  guard cannot drop out of a sweep without somebody raising a number on purpose.
+- **The fault harness** - plants a fault per guard and proves the guard fires. Nine divergent copies and
+  seven repositories with none; the inventory is above.
+
+Which repositories have which half, measured 2027-01-02: the runner model exists in dangle (reference),
+ioctrace and beaconhunter (their harnesses mention cannot-decide 21 and 8 times), and is absent from
+chainfish, kavacham, keyhawk, sakshi and vajra. Lifting the model from dangle is cheaper than designing one;
+the harness then only has to report its three outcomes into it.
 
 **Those seven have no fault cases, so their guards have never been observed failing. Their green is a claim
 about a run, not about a guard.** That is not a documentation gap; it is the fleet rule unproven in seven
