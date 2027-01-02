@@ -355,6 +355,21 @@ def main(argv=None) -> int:
                 print("REFUSED: git add failed, so the gate would have read the previous commit: %s"
                       % staged.stderr.strip()[:200], file=sys.stderr)
                 return 1
+            # A blob of NUL bytes of the right size passes every size and every "is it staged"
+            # check: the index holds it, git status is clean, and the file looks committed. Only
+            # `git hash-object` of the working file sees it. push.sh makes that comparison for the
+            # other repositories before their commits; soc-suite lands here instead, so this is the
+            # same comparison, in the one place this repository's landings go through.
+            blobs = os.path.join(ROOT, "scripts", "check_staged.py")
+            if os.path.exists(blobs):
+                check = subprocess.run([sys.executable, blobs], cwd=ROOT, capture_output=True,
+                                       text=True, env=quiet_git_env(), timeout=300)
+                if check.returncode != 0:
+                    print("REFUSED: the staged blobs are not the working tree's bytes, so this "
+                          "commit would not carry what the gate checked:", file=sys.stderr)
+                    for line in ((check.stdout or "") + (check.stderr or "")).splitlines()[-20:]:
+                        print("    " + line, file=sys.stderr)
+                    return 1
             temp = subprocess.run(["git", "commit", "-q", "--no-verify", "-m",
                                    "the tree this landing would push"], cwd=ROOT,
                                   capture_output=True, text=True, env=quiet_git_env())
