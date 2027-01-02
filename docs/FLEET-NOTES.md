@@ -1268,3 +1268,40 @@ catching it as a collection error is the recovery, not the rule.
 
 From the PhishScope lane: a slice on stale offsets deleted 660 lines of a fault-case list, and the
 gate caught it as a collection error before anything was staged.
+
+## A guard that could not check must say so (2027-01-02)
+
+A 0 that means "nothing to report" and a 0 that means "everything fine" are the same byte and must
+not be the same code. chainfish found its README check skipping every remote check when the network
+was unavailable and returning 0, so a README whose live link answered 500 read green; it now
+returns 3 with the count of checks it did not make. That was the third appearance of the shape in
+one day - an index guard that stopped counting a file it could not explain, and a retry loop that
+collapsed rate-limit exhaustion into a stale-deploy verdict.
+
+The pattern is invisible from the outside: a guard returning 0 for two different reasons looks
+identical in a green log, which is the "two failures sharing one counter" problem in a new place. A
+sweep of eighteen repositories found sixteen branches that said they had skipped and returned 0;
+eight were real and eight were the scanner misreading a self-test, a --write path or a branch that
+returned 1 or 3. The real ones shared a tell: the sentence printed said "cannot decide" and the
+exit code said fine.
+
+Where a repository has a skip code, use it and name the dependency (PhishScope: 77 with a
+`skip: <dependency>` line, so the runner can tell an honest skip from a dark guard in a job that
+installs the thing). Where it does not, 3 is cannot-decide. Both are verdicts the sweep prints;
+neither is a pass.
+
+## A guard that reads a document must read it the way a reader copies from it, and say how many items it found (2027-01-02)
+
+A check on the commands a page or a README advertises matched `loghawk <word>` anywhere in the file.
+It found prose ("loghawk should ...", "loghawk export --rules ... carries the set as a single
+file"), so it was narrowed to lines carrying a flag or a path - which dropped the prose and missed
+the hero command itself, because the page writes it as `<b>$</b> loghawk detect ./logs ...` and the
+markup sits between the prompt and the command. The defect the guard existed for was invisible to
+the guard built to find it.
+
+Two rules follow. Read the place a reader copies from - a fenced block in Markdown, `<pre>`/`<code>`
+on a page, a line starting with `$` after the tags are stripped - not the shape of the text. And pin
+a floor on how many items the extractor found: an extractor that matches nothing parses nothing,
+fails nothing, and reports agreement. Thirteen command lines is the number measured when this rule
+was written; a page rewritten into a shape the extractor does not understand has to fail loudly
+rather than pass quietly.
