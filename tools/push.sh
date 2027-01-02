@@ -249,6 +249,40 @@ else
   git -C "$d" diff --cached --name-only | sed 's/^/  /' >&2
 fi
 
+# git decides a file is unmodified from its stat data, so a file rewritten to the same size in the
+# same second keeps the stat data the index already remembers: `git add` above skips it, the old blob
+# stays in the index, and every comparison below refuses a tree that is staged correctly - identically
+# on every retry, because a retry does not change the stat data either. Measured 2027-01-02 in four
+# repositories in one night, in four different costumes: a skipped add, a staged record a landing then
+# rewrote, a sweep that wrote a record it also hashed, and this script handing the repair back to a
+# person on every landing.
+#
+# Pin the index to the bytes on disk for every tracked path that differs, which is the repair dastavej's
+# land.py and shruti's land.py already use. Nothing that matches is touched, and a path gone from the
+# disk is left to `git add`, so a deletion is not resurrected into the index.
+pinned=0
+while IFS= read -r -d '' f; do
+  [ -n "$f" ] || continue
+  [ -f "$d/$f" ] || continue
+  index=$(git -C "$d" rev-parse ":$f" 2>/dev/null || echo none)
+  working=$(git -C "$d" hash-object "$d/$f" 2>/dev/null || echo none)
+  if [ "$index" != "$working" ]; then
+    blob=$(git -C "$d" hash-object -w "$d/$f") || {
+      echo "push.sh: REFUSED - could not write the blob for $f" >&2
+      exit 15
+    }
+    mode=$(git -C "$d" ls-files -s -- "$f" | cut -d' ' -f1)
+    if ! git -C "$d" update-index --cacheinfo "${mode:-100644},$blob,$f"; then
+      echo "push.sh: REFUSED - could not pin $f to the bytes on disk" >&2
+      exit 15
+    fi
+    pinned=$((pinned+1))
+  fi
+done < <(git -C "$d" ls-files -z)
+if [ "$pinned" -gt 0 ]; then
+  echo "push.sh: pinned $pinned file(s) whose stat data had made git skip them" >&2
+fi
+
 # A tree compared against HEAD cannot see a file HEAD never knew about, and `add -A` cannot
 # stage one that .gitignore excludes. ioctrace shipped a changelog describing a module and a
 # test that were not in the commit for exactly this reason, while its check printed the strong
