@@ -220,6 +220,37 @@ def browserless_path(work: str, hidden: list) -> str:
 QUIET_GIT = quiet_git.QUIET
 
 
+def explain(names: list, tree: str) -> None:
+    """Print what each failing guard itself said, on the refusal path.
+
+    On 2027-01-02 this gate refused a landing for `check_readme_row_numbers` and printed only the
+    guard's name. The guard's own output was two lines naming the row and the numbers, and finding
+    it cost two windows of reading the guard by hand and reproducing this gate's temporary commit.
+    A gate that refuses and cannot say why is the same defect as a guard that exits non-zero with
+    no verdict, so the failing guard's own words are printed here, every time, from its own run.
+
+    The gate's own run is not reused: a guard that reads committed files has to be re-run in the
+    same tree this gate ran in, or the output would be about a different tree.
+    """
+    for name in sorted(set(names)):
+        target = os.path.join(tree, name)
+        if not name.endswith(".py") or not os.path.exists(target):
+            continue
+        print("--- %s says:" % name, file=sys.stderr)
+        try:
+            done = subprocess.run([sys.executable, target], cwd=tree, capture_output=True,
+                                  text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            print("    (it did not finish in 120s when run on its own)", file=sys.stderr)
+            continue
+        body = (done.stdout or "") + (done.stderr or "")
+        lines = [line for line in body.splitlines() if line.strip()]
+        for line in lines[-40:]:
+            print("    " + line, file=sys.stderr)
+        if not lines:
+            print("    (it printed nothing and exited %d)" % done.returncode, file=sys.stderr)
+
+
 def quiet_git_env(extra: dict = None) -> dict:
     """The environment every git command in this landing runs with, children included.
 
@@ -379,6 +410,7 @@ def main(argv=None) -> int:
                                capture_output=True, env=quiet_git_env())
             print("REFUSED: %d guard(s) failed: %s"
                   % (len(set(blocking)), ", ".join(sorted(set(blocking)))), file=sys.stderr)
+            explain(blocking, tree)
             return 1
         if code != 0 and not (deferred or undecided):
             # A non-zero exit with nothing named is not a pass and is not a deferral: the gate
