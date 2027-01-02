@@ -90,11 +90,30 @@ def rounds_to(stated: str, known: set[str]) -> bool:
     return False
 
 
-def scaled(stated: str, known: set[str]) -> tuple[float, str] | None:
+SIZE_UNIT = re.compile(r"(?:MB|MiB|GB|GiB|bytes?|KB|KiB)\b", re.I)
+
+
+def carries_a_size(stated: str, row_text) -> bool:
+    """Is this number, where it stands, the one the row is stating a size for?
+
+    On 2027-01-02 a throughput row stating 999,999 lines per second was accepted because the
+    source's peak-memory cell says "1" MB and 1 MB is 1,000,000 bytes, within 0.1% of 999,999.
+    The conversion came out as a NOTE, and a note does not fail, so a wrong throughput figure sat
+    on the page beside a right corpus size and the guard called it fine. The number has to be the
+    one the size belongs to: a size elsewhere in the row is a different quantity.
+    """
+    pattern = re.escape(stated) + r"\s*(?:[a-zA-Z]+\s*)?(?:MB|MiB|GB|GiB|bytes?|KB|KiB)\b"
+    text = row_text if isinstance(row_text, str) else " ".join(str(part) for part in row_text or [])
+    return re.search(pattern, text, re.I) is not None
+
+
+def scaled(stated: str, known: set[str], row_text="") -> tuple[float, str] | None:
     """A row in MB against a file in bytes, or the reverse."""
     try:
         value = float(stated.replace(",", ""))
     except ValueError:
+        return None
+    if not carries_a_size(stated, row_text):
         return None
     # Only a byte count against a megabyte count, and only when the byte count is large enough
     # that the conversion is unambiguous. A "1 against 1004" match is arithmetic, not a unit.
@@ -468,7 +487,7 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
         owned.append((label, known))
 
     checked = 0
-    for label, stated, matches, _body in parsed:
+    for label, stated, matches, row_text in parsed:
         if not matches:
             continue
         known = set()
@@ -503,7 +522,7 @@ def check(repo: str, ref: str = "") -> tuple[list[str], int, int]:
                         unit = (other_unit, label_unit)
                         break
             if unit is None:
-                scale = scaled(number, known)
+                scale = scaled(number, known, row_text)
                 if scale is not None:
                     problems.append("NOTE UNIT %r: states %s, and the source carries %g - %s" %
                                     (label, number, scale[0], scale[1]))
