@@ -62,7 +62,7 @@
    {
     "label": "Throughput megabytes per second",
     "value": "48.6",
-    "note": "the rate the benchmark ran at on the 24-capture subset"
+    "note": "same run"
    }
   ],
   "Chainfish": [

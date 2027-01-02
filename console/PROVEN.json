@@ -94,15 +94,15 @@
    "url": "https://samrudh2006.github.io/keyhawk/console.html"
   },
   "loghawk": {
-   "commit": "7528b9e",
+   "commit": "56353e3",
    "commit_kind": "engine copy the hub console runs, from console/engines/manifest.json",
-   "commit_note": "driven in the cloud browser on 2026-12-31 at 06:36 IST against the deployed console, which serves engine-bundle.json sha256 649a490647207c2177c1ff5855b7782a4ba403d27ce70c820f1a698e608696fc (hashed from the served URL before the drive). Both samples ran in the tab at that bundle: 300 events, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques, 2 rules fired (LH-AUTH-001, LH-AUTH-002), 4 alerts inside 57 minutes; and 73 events with nothing matched. The numbers are the same as the previous drive even though the bundle moved from 90c12b9f to 649a4906: the 72nd rule (LH-LNX-003, a remote script piped into a shell) adds no alert on either sample, so the drive's two answers are unchanged while the engine that produced them is a different one. The pin moved to 7528b9e only after that: the hold on loghawk was released by its own condition - a green sha whose facts.html, MEASUREMENTS.md and eval/results.json all state 1.8 - and this drive is the console half of the same move.",
+   "commit_note": "driven in a local headless Chrome on 2027-01-02 at 12:51 IST against the hub's console page served from this repository, at engine-bundle.json sha256 fd6624e420f93562e86dfeffc28f034648930d50fae58529de3950e28ae36645 (the file 56353e3 publishes; byte-identical at afdcf2c). Sample: 300 events, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques (T1110.001, T1589.001), INC-0001 P2 at 62.0 and INC-0002 P2 at 66.0, LH-AUTH-001 and LH-AUTH-002 fired, loghawk ran in 0.4s. Upload: 73 events, 0 alerts, 0 incidents, 73 rules, the page's own words 'No incident crossed the correlation window. 0 alerts fired and none of them correlated.' The counts are the same as the 2026-12-31 drive even though the bundle moved from 649a4906 to fd6624e4, so the new engine bytes changed nothing this page shows. The upload path itself was broken until this landing: console/worker.js held the file's text in one shared Python global that a finishing run deleted under a run still in flight, so a second file run while the first was going answered 'that did not run' with a NameError. Both states were driven - the refusal on the old worker and the 73 events above on the fixed one, on a fresh origin so no cached worker could answer instead. The 73-event result now comes from this hub's own page; the earlier record of it quoted loghawk's own console page, which is a different page with different wording.",
    "engine": "LogHawk",
    "inputs": [
-    "Load sample capture: the built-in OpenSSH auth.log, 300 real lines, run in the tab at 7528b9e (?sample=0)",
-    "Load sample capture: the built-in Windows Security capture, 73 real process-creation and logon events, clean traffic, run in the tab at 7528b9e (?sample=2)"
+    "The built-in OpenSSH auth.log sample, 300 real lines, run in the tab on the hub console page (console.html?sample=loghawk) at engine-bundle.json sha256 fd6624e4",
+    "windows-security-sample.txt, 73 real process-creation and logon events, clean traffic, uploaded and run in the same tab at the same bundle - the first time this sample was driven through the upload path rather than loghawk's own console page"
    ],
-   "proven": "2026-12-31",
+   "proven": "2027-01-02",
    "results": [
     "300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques, 2 rules fired (LH-AUTH-001 3, LH-AUTH-002 1)",
     "73 events parsed from windows-security-sample.txt, 0 alerts, 0 incidents, 0 techniques - the page's own words: 'The engine parsed 73 events from windows-security-sample.txt and nothing matched a rule. That is the expected result for clean traffic'"

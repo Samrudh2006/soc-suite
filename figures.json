@@ -750,7 +750,7 @@
      "note": "CSIC 2010 test split: 36,000 normal requests and 13,144 held-out attacks",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "eval/results.json",
        "repo": "Samrudh2006/loghawk"
       }
@@ -763,7 +763,7 @@
      "qualifier": "13,144 held-out attacks",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -776,7 +776,7 @@
      "qualifier": "13,144 held-out attacks",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -788,7 +788,7 @@
      "note": "1,561 test blocks, 69 of them anomalous, out of 7,940 labelled blocks",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "facts.html",
        "repo": "Samrudh2006/loghawk"
       }
@@ -801,7 +801,7 @@
      "qualifier": "1,561 test blocks, 69 of them anomalous",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -813,7 +813,7 @@
      "note": "of 17 evaluable scenarios in 18; one scenario has no evaluable capture",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -823,10 +823,10 @@
     {
      "anchor": "ATT&CK captures",
      "name": "ATT&CK alerts per 1,000 events",
-     "note": "68 alerts over 39,339 events of attack captures",
+     "note": "71 alerts over 39,339 events of attack captures",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -838,7 +838,7 @@
      "note": "34 alerts over 1,026,289 events of ordinary Windows activity",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -850,7 +850,7 @@
      "note": "2,448 of the 2,477 attacks that carry a payload, scored apart from the rest",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "MEASUREMENTS.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -862,7 +862,7 @@
      "note": "200,000 real NASA access-log lines: one file vs 1,000 files, wall seconds, then what a file costs end to end in the split run; the same 199,672 events and 4 alerts either way",
      "sources": [
       {
-       "commit": "7528b9e",
+       "commit": "56353e3",
        "path": "docs/MANY-FILES.md",
        "repo": "Samrudh2006/loghawk"
       }
@@ -893,7 +893,7 @@
     "1.8"
    ],
    "source": {
-    "commit": "7528b9e",
+    "commit": "56353e3",
     "path": "facts.html",
     "repo": "Samrudh2006/loghawk"
    }

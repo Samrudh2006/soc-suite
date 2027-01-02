@@ -19,22 +19,6 @@
   "shows": "the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row",
   "taken": "2026-12-29, re-confirmed after the console pin moved to ?: the engine bundle hash is unchanged, so the console renders the same numbers and the shot still shows the measured-on-labelled-data strip: P 1.000, R 0.963, F1 0.981 and the HDFS row"
  },
- "hero-loghawk-phone.png": {
-  "digest": "37d390c4f7b0795b786f92181b462d5f2b0e397d98aac6d6b9b115cdd4f1cc88",
-  "engine": "loghawk",
-  "figures": [],
-  "reconfirmed": "2026-12-31: driven in the cloud browser on 2026-12-31 at 06:36 IST against the deployed console, which serves engine-bundle.json sha256 649a490647207c2177c1ff5855b7782a4ba403d27ce70c820f1a698e608696fc (hashed from the served URL before the drive): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques, 4 alerts inside 57 minutes; sample 2 gave 73 events parsed with nothing matched. The tiles this image shows are those numbers, unchanged from the previous shot, which is why it was not re-shot when the pin moved to 7528b9e: the engine bundle changed (the 72nd rule adds no alert on either sample) but nothing the picture shows did.",
-  "shows": "the same five tiles, phone layout",
-  "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
- },
- "hero-loghawk-wide.png": {
-  "digest": "37d390c4f7b0795b786f92181b462d5f2b0e397d98aac6d6b9b115cdd4f1cc88",
-  "engine": "loghawk",
-  "figures": [],
-  "reconfirmed": "2026-12-31: driven in the cloud browser on 2026-12-31 at 06:36 IST against the deployed console, which serves engine-bundle.json sha256 649a490647207c2177c1ff5855b7782a4ba403d27ce70c820f1a698e608696fc (hashed from the served URL before the drive): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques, 4 alerts inside 57 minutes; sample 2 gave 73 events parsed with nothing matched. The tiles this image shows are those numbers, unchanged from the previous shot, which is why it was not re-shot when the pin moved to 7528b9e: the engine bundle changed (the 72nd rule adds no alert on either sample) but nothing the picture shows did.",
-  "shows": "the console's five tiles and two incident risk scores",
-  "taken": "2026-12-30, re-confirmed after the console pin moved to 071a8c2: 2026-12-30: driven in the cloud browser on 2026-12-30 at 07:31 IST against the deployed console, which serves engine-bundle.json sha256 90c12b9f409eb69ee769692f90fbd54e1b49aed7081aff1046595c3868560a69 (hashed from the served URL): sample 0 gave 300 events parsed, 4 alerts, 2 incidents, 0 P1 open, 2 ATT&CK techniques; sample 2 gave 73 events parsed with nothing matched - the same numbers the shots were taken from"
- },
  "phishscope.png": {
   "digest": "bd6e983f4c8428d14d5024ea927df703903700ba645bcaac07d7f001838348a8",
   "engine": "phishscope",

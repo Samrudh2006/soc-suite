@@ -47,19 +47,19 @@
    "label": "BeaconHunter"
   },
   "loghawk": {
-   "commit": "7528b9e",
+   "commit": "56353e3",
    "files": {
     "README.md": {
-     "bytes": 50092,
-     "sha256": "4bbb1dd4cee7c16ec189a0f08581c910c85dd656c4639dd2294964485eaef025"
+     "bytes": 50299,
+     "sha256": "c8675434ce20133060ba8130b956aac7a1bce95ef91fbcbec3ebe09169f18824"
     },
     "docs/ATTACK-MATRIX.md": {
-     "bytes": 11505,
-     "sha256": "a2dca3d14670d2ebe85336efff4eeb60c28ee295e010b22dfbee56f9c2547df6"
+     "bytes": 11529,
+     "sha256": "0796b5afa54f35b29d5ff52479be9d005313a56972b0a6038ca8cf10743048fa"
     },
     "docs/COMPARISON.md": {
      "bytes": 13301,
-     "sha256": "54a54350258aa6dbf445e89acc01564e1aacddd849d394c9150764e3cc284c36"
+     "sha256": "fa34a34f5bc1bfaaa822b158178567a0ea649c6137d956f05e82fc9664e0266c"
     },
     "docs/WALKTHROUGH.md": {
      "bytes": 7086,

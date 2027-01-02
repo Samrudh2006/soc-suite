@@ -6,10 +6,10 @@
     "sha256": "b5e334d396abef549f56b57493904b285e471f94faf2216677814f8bcefdcf94"
   },
   "loghawk-technical-report.pdf": {
-    "digest": "4b1d95efd3dcc7856373963f5641135fcfd1c03bab7bdf11ba33980628175f8b",
+    "digest": "87e2cacaef8d0f0fe480bde68a41ab4260c286c2c4d3d35dd4cf2dcec09e1ad3",
     "figures": 10,
     "pages": 4,
-    "sha256": "71ef9f99780f0b494602d211aec475ef01174dc0b51607637eb93286bdbe34df"
+    "sha256": "c93bb9a0ff7c6d356b3b39845cc8db64c3fd9f81f689364def2569e45ffc7d5b"
   },
   "phishscope-technical-report.pdf": {
     "digest": "48d6f9efc83aabcf76c26f6b9d297577eeab049e1b560b98effcc48d67c73615",

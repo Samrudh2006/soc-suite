@@ -69,6 +69,7 @@ async function phishscopeFiles() {
   return entry.map((f) => ({ name: f.path.split("/").pop(), version: (f.sha256 || "").slice(0, 12) || null }));
 }
 const installed = new Set();
+let runSeq = 0;
 
 const status = (text) => postMessage({ type: "status", text });
 // Pyodide raises objects, and String(anObject) is "[object Object]" - which
@@ -200,10 +201,19 @@ onmessage = async (e) => {
           `hub_beaconhunter(open('/tmp/upload.bin','rb').read(), ${JSON.stringify(m.name)})`);
       } else {
         const text = new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(m.buffer));
-        pyodide.globals.set("_hub_text", text);
-        out = await pyodide.runPythonAsync(
-          `hub_${m.tool}(_hub_text, ${JSON.stringify(m.name)})`);
-        pyodide.globals.delete("_hub_text");
+        // The text goes into a name that belongs to this run alone. One shared name
+        // broke the page for a reader who started a second file while the first was
+        // still running: the earlier run's cleanup deleted the name out from under
+        // the later one, and the tab answered "that did not run" with a NameError
+        // instead of an analysis. A unique name cannot be deleted by anyone else.
+        const slot = "_hub_text_" + (++runSeq);
+        pyodide.globals.set(slot, text);
+        try {
+          out = await pyodide.runPythonAsync(
+            `hub_${m.tool}(${slot}, ${JSON.stringify(m.name)})`);
+        } finally {
+          pyodide.globals.delete(slot);
+        }
       }
       postMessage({ type: "result", tool: m.tool, ms: Date.now() - t0, payload: JSON.parse(out) });
       return;

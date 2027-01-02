@@ -77,7 +77,7 @@ SIBLING = os.environ.get("SOCSUITE_REPOS") or os.path.dirname(ROOT)
 # fix), and a short file list (the PhishScope copy that could not import). A hash
 # check cannot see any of the three; only loading the thing can.
 PINS = {
-    "loghawk": ("loghawk", "7528b9e", ["engine-bundle.json"]),
+    "loghawk": ("loghawk", "56353e3", ["engine-bundle.json"]),
     "beaconhunter": ("beaconhunter", "780c10e", ["docs/demo/beaconhunter.zip"]),
     # phishscope 2027-01-01  88abd5e -> 67080fe: the engine's file set changed, not just its
     # bytes. explain.py left the shipped engine and params.py and redact.py arrived; the hub
